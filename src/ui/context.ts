@@ -9,6 +9,7 @@ export interface UiState {
   stateId: string | null;
   provinceId: string | null;
   lens: Lens;
+  constructionMap: boolean;
   cities: boolean;
   labels: boolean;
   terrain: boolean;

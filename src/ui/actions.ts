@@ -37,6 +37,7 @@ export function bindActions(app: AtlasApp) {
     if (data.city) app.focusCity(data.city);
     if (data.tab) app.setTab(data.tab as UiState['tab']);
     if (data.provinceFocus) app.focusProvince(data.provinceFocus);
+    if (data.build) ctx.ui.constructionMap = true;
     if (data.build)
       store.setPlacement(store.placement === data.build ? null : (data.build as BuildingType));
     if ('cancelPlacement' in data) store.setPlacement(null);
@@ -56,6 +57,12 @@ export function bindActions(app: AtlasApp) {
     if (data.queueDown) store.move(data.queueDown, 1);
     if (data.queueCancel) store.cancel(data.queueCancel);
     switch (button.id) {
+      case 'open-construction':
+        app.setTab('construction');
+        break;
+      case 'open-territories':
+        app.setTab('states');
+        break;
       case 'start-country':
         app.start();
         break;

@@ -8,7 +8,7 @@ export function mountShell(world: World, index: WorldIndex) {
   $('#app').innerHTML = `
     <header class="topbar">
       <a href="#" class="wordmark" aria-label="IRON & INK 전체 세계지도">${icon('compass')}<span>IRON <em>&</em> INK<small>대전략의 시작</small></span></a>
-      <div class="scenario-name"><span class="eyebrow">WORLD ATLAS</span><span>새로운 시대의 문턱</span></div>
+      <nav class="feature-tabs" aria-label="기능 탭"><button id="open-territories" aria-label="영토 탐색">${icon('globe')}</button><button id="open-construction" aria-label="건설 모드" aria-pressed="false" disabled>${icon('city')}</button></nav><div class="scenario-name"><span class="eyebrow">WORLD ATLAS</span><span>새로운 시대의 문턱</span></div>
       <div class="date-box"><span class="eyebrow">세계 시각</span><b id="game-date">1930 · 01 · 01</b></div>
       <div class="clock-controls"><button id="toggle-clock" disabled aria-label="건설 시간 재생">▶ 재생</button><button id="tick-once" disabled>+6시간</button><select id="time-speed" aria-label="시간 속도"><option value="1">1단계 · 1시간/초</option><option value="2">2단계 · 3시간/초</option><option value="3" selected>3단계 · 6시간/초</option><option value="4">4단계 · 24시간/초</option><option value="5">5단계 · 48시간/초</option></select></div>
       <button class="icon-button" id="help" aria-label="조작 방법과 데이터 안내">${icon('help')}</button>
@@ -51,7 +51,7 @@ export function mountShell(world: World, index: WorldIndex) {
       <div id="news-ticker" class="news-ticker" role="log" aria-live="polite" hidden></div>
       <div id="toast" role="status" hidden></div>
     </main>
-    <footer class="statusbar"><span class="version">CYLINDRICAL <b>0.4</b></span><span>${number(playable.length)} 국가 <i>·</i> ${number(world.states.length)} 주 <i>·</i> ${number(world.provinces.length)} 프로빈스 <i>·</i> ${world.cities.length} 도시</span><span class="controls-hint">드래그 이동 <i>·</i> 휠 확대 <i>·</i> 클릭 선택</span><button id="sources">지도 자료 안내 ${icon('book')}</button></footer>
+    <footer class="statusbar"><span class="version">CONSTRUCTION <b>0.4.1</b></span><span>${number(playable.length)} 국가 <i>·</i> ${number(world.states.length)} 주 <i>·</i> ${number(world.provinces.length)} 프로빈스 <i>·</i> ${world.cities.length} 도시</span><span class="controls-hint">드래그 이동 <i>·</i> 휠 확대 <i>·</i> 클릭 선택</span><button id="sources">지도 자료 안내 ${icon('book')}</button></footer>
     ${helpDialog()}
     <div class="sr-only" aria-live="polite" id="selection-announcement"></div>`;
 }

@@ -130,3 +130,7 @@ npm run build
 - 부대·공군·해군은 아직 미구현. `src/utils/mapWrap.ts`와 `src/engine/navigation.ts`는 이동/사거리/벡터 연동용 순수 함수를 제공. 현재 투영 단위는 경도 1도이며 MAP_WIDTH=360, km가 아님.
 
 검사: `npm run test:wrap`, `npm run test:browser`, `npm run test:construction`, `npm run test:performance`.
+
+## 0.4.1 건설 UI
+
+상단 건설 아이콘 → 원형 건물 버튼 → 지도 프로빈스 클릭. 건설 지도에는 건물 종류별 색상과 건축량/최대량, 공사 중 마커가 표시된다. 마우스를 올리면 기반시설과 종류별 수량을 확대한다. 우클릭하면 좌측 패널·대기열을 유지하면서 기본 지도로 돌아간다. 아래 대기열의 ↓ 버튼으로 우선순위를 내릴 수 있다. UI 검사: `npm run test:construction-ui`.

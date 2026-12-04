@@ -1,3 +1,4 @@
+import { ConstructionOverlay } from './render/construction-overlay';
 import type { Lens, World } from './types';
 import { chooseCountry, createGame, restoreGame } from './game';
 import { worldIndex } from './engine/world-index';
@@ -19,6 +20,7 @@ const SCENARIO_KEY = 'iron-and-ink:scenario:v1';
 export class AtlasApp {
   readonly ctx: UiContext;
   readonly map: WorldMap;
+  readonly constructionOverlay: ConstructionOverlay;
   private toastTimer = 0;
   constructor(world: World, profiles: ConstructionProfiles) {
     const index = worldIndex(world);
@@ -29,6 +31,7 @@ export class AtlasApp {
       stateId: null,
       provinceId: null,
       lens: 'political',
+      constructionMap: false,
       cities: true,
       labels: true,
       terrain: true,
@@ -49,12 +52,19 @@ export class AtlasApp {
     this.ctx = { world, index, ui, construction };
     mountShell(world, index);
     this.map = new WorldMap($('#world-map'), world);
+    this.constructionOverlay = new ConstructionOverlay(this.ctx, this.map);
+    document.addEventListener('contextmenu', (event) => {
+      if ((event.target as Element).closest('#app')) {
+        event.preventDefault();
+        this.basicMap();
+      }
+    });
     this.map.onPick = (state, province) => {
       if (!playing(this.ctx)) {
         this.selectCountry(state.ownerId, false);
         return;
       }
-      if (construction.placement && province) {
+      if (this.ctx.ui.constructionMap && construction.placement && province) {
         const result = construction.enqueue(province.id, construction.placement);
         this.toast(result.ok ? `${province.name}에 건설을 예약했습니다.` : result.reason!);
       }
@@ -77,6 +87,11 @@ export class AtlasApp {
   }
   updateMap() {
     const ui = this.ctx.ui;
+    $('#open-construction').setAttribute(
+      'aria-pressed',
+      String(ui.tab === 'construction' && playing(this.ctx)),
+    );
+    $<HTMLButtonElement>('#open-construction').disabled = !playing(this.ctx);
     this.map.update({
       countryId: ui.candidate,
       playerId: ui.game.playerCountryId,
@@ -111,6 +126,7 @@ export class AtlasApp {
     ui.stateId = null;
     ui.provinceId = null;
     ui.tab = 'states';
+    ui.constructionMap = false;
     construction.setNation(ui.candidate);
     try {
       localStorage.setItem(SCENARIO_KEY, JSON.stringify(ui.game));
@@ -124,6 +140,7 @@ export class AtlasApp {
   changeCountry() {
     const ui = this.ctx.ui;
     ui.game = createGame();
+    ui.constructionMap = false;
     ui.search = '';
     ui.stateId = null;
     ui.provinceId = null;
@@ -132,9 +149,22 @@ export class AtlasApp {
     $('#map-caption').textContent = '국가의 경계 위에, 당신의 이야기를.';
   }
   setTab(tab: UiState['tab']) {
+    $('#tooltip').hidden = true;
     this.ctx.ui.tab = tab;
+    this.ctx.ui.constructionMap = tab === 'construction';
+    if (tab !== 'construction') this.ctx.construction.setPlacement(null);
+    this.constructionOverlay.invalidate();
     this.ctx.ui.search = '';
     renderSidebar(this.ctx);
+    this.updateMap();
+  }
+  basicMap() {
+    this.ctx.ui.constructionMap = false;
+    this.ctx.construction.setPlacement(null);
+    this.constructionOverlay.hover(null);
+    this.constructionOverlay.invalidate();
+    $('#tooltip').hidden = true;
+    this.setLens('political');
   }
   inspect(stateId: string, provinceId: string | null) {
     const { ui, index } = this.ctx;

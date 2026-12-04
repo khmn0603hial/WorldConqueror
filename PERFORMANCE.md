@@ -40,3 +40,7 @@
 ## 0.4 원통형 지도 재검사
 
 같은 1600×1000/DPR2 환경에서 프로빈스 5,110개와 3청크를 적용해 검사했다. 독일 p95 7.2ms/최악 7.3ms, 대서양 p95 7.1ms/최악 7.3ms, 선택+건설 중 p95 7.2ms/최악 7.3ms였다. 세 장면 모두 239개 간격에서 33.4ms/50ms 초과 0회다. 측정은 `test-results/interaction-cylindrical-final.json`에 남긴다. 원통 경계·극지 제한·드래그 중 휠·반복 지도 클릭·3/5단계 시간 속도는 `scripts/wrap-browser-check.mjs`로 별도 검사한다.
+
+## 0.4.1 건설 전용 지도
+
+건설 원 오버레이를 켠 선택+건설 중 이동 검사(동일 Chrome 1600×1000/DPR2, 239개 간격)는 p95 7.2ms, 최악 14ms, 33.4ms/50ms 초과 0회였다. `test-results/interaction-construction-ui.json`. 건설 지도는 원본 지도 타일과 독립적이며 건축/호버/카메라 변경 시 필요한 별도 Canvas만 그린다.

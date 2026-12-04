@@ -1,0 +1,81 @@
+.industry-wheel {
+  width: 200px;
+  height: 200px;
+  position: relative;
+  margin: 12px auto 8px;
+  border: 1px solid #b5bd92;
+  border-radius: 50%;
+  background: var(--factory-pie);
+  overflow: hidden;
+}
+.industry-wheel > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.industry-wheel path {
+  fill: none;
+  stroke: #e8e6c68c;
+  stroke-dasharray: 3 4;
+  stroke-width: 1;
+}
+.wheel-sector {
+  position: absolute;
+  text-align: center;
+  color: #fff5dd !important;
+  font: 10px monospace;
+  width: 50px;
+  text-shadow:
+    0 1px 3px #000,
+    1px 0 3px #000;
+}
+.wheel-sector b {
+  font: bold 11px monospace;
+  margin-top: 2px;
+  color: #fff8e0;
+}
+.sector-0 {
+  left: 105px;
+  top: 25px;
+}
+.sector-1 {
+  left: 143px;
+  top: 81px;
+}
+.sector-2 {
+  left: 105px;
+  top: 140px;
+}
+.sector-3 {
+  left: 42px;
+  top: 140px;
+}
+.sector-4 {
+  left: 5px;
+  top: 81px;
+}
+.sector-5 {
+  left: 42px;
+  top: 25px;
+}
+.industry-wheel > strong {
+  position: absolute;
+  left: 78px;
+  top: 80px;
+  width: 44px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #18291f;
+  color: #eee5bf;
+  font: bold 12px monospace;
+}
+.map-tooltip.construction-tooltip {
+  width: 240px;
+  padding: 12px;
+}
+.construction-tooltip small {
+  line-height: 1.7;
+}

@@ -1,3 +1,5 @@
+import type { Pick } from './picker';
+import type { CameraFrame } from './types';
 import { MAP_WIDTH, getShortestDeltaX } from '../utils/mapWrap';
 import type { Coordinate, Province, State, World } from '../types';
 import { Camera } from './camera';
@@ -27,6 +29,8 @@ export class WorldMap {
     labels: true,
     terrain: true,
   };
+  markerHit: (x: number, y: number) => Pick | null = () => null;
+  onViewport: (camera: CameraFrame) => void = () => {};
   onPick: (state: State, province: Province | null, cityId: string | null) => void = () => {};
   onHover: (state: State | null, province: Province | null, x: number, y: number) => void = () => {};
   onCamera: (zoom: number) => void = () => {};
@@ -43,11 +47,13 @@ export class WorldMap {
       move: () => this.requestDraw(),
       settle: () => this.refresh(),
       pick: (x, y) => {
-        const hit = this.picker.hit(x, y, this.camera, this.ctx, this.view.cities);
+        const hit =
+          this.markerHit(x, y) ?? this.picker.hit(x, y, this.camera, this.ctx, this.view.cities);
         if (hit) this.onPick(hit.state, hit.province, hit.cityId);
       },
       hover: (x, y) => {
-        const hit = this.picker.hit(x, y, this.camera, this.ctx, this.view.cities);
+        const hit =
+          this.markerHit(x, y) ?? this.picker.hit(x, y, this.camera, this.ctx, this.view.cities);
         const id = hit?.state.id ?? null;
         if (id !== this.hoverId) {
           this.hoverId = id;
@@ -144,6 +150,7 @@ export class WorldMap {
     const camera = this.camera.snapshot();
     this.canvas.dataset.camera = JSON.stringify(camera);
     this.surface.move(camera);
+    this.onViewport(camera);
     if (this.surface.needsFrame(camera, this.view)) this.surface.request(camera, this.view);
     const key =
       this.hoverId || this.view.stateId || this.view.provinceId

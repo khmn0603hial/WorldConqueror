@@ -45,7 +45,7 @@ try {
   assert.equal(await page.locator('[data-build=CIVILIAN_COMPLEX]').getAttribute('aria-pressed'), 'true');
   await tick(6);
   assert.equal(await page.locator('[data-job]').count(), 0);
-  assert.match(await page.locator('#construction-summary').innerText(), /25 IC/);
+  assert.match(await page.locator('#construction-summary').textContent(), /25 IC/);
   assert.equal(await page.locator('.factory-slot.occupied').count(), 1);
   for (let i = 0; i < 5; i++) await enqueueHere();
   assert.ok(await page.locator('[data-place-here]').isDisabled());

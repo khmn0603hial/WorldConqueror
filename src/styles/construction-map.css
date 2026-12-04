@@ -1,0 +1,286 @@
+.feature-tabs {
+  display: flex;
+  gap: 5px;
+}
+.feature-tabs button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  background: #1d2c23;
+  color: #aeb89d;
+}
+.feature-tabs svg {
+  width: 21px;
+}
+.feature-tabs [aria-pressed='true'] {
+  color: #ecd59b;
+  border-color: #bca96f;
+  background: #44503a;
+}
+#construction-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+#building-catalog {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px 4px;
+}
+.round-blueprint {
+  align-items: center;
+  border: 0;
+  background: none;
+  text-align: center;
+  gap: 4px;
+  padding: 0;
+}
+.round-building-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #778f85;
+  border-radius: 50%;
+  color: var(--building-color);
+  background: radial-gradient(circle at 40% 30%, #3a504d, #182d30);
+  box-shadow: 0 2px 4px #0005;
+}
+.round-building-icon svg {
+  width: 25px;
+  height: 25px;
+}
+.round-blueprint.selected {
+  background: transparent;
+}
+.round-blueprint.selected .round-building-icon {
+  outline: 2px solid #e9d598;
+  outline-offset: 3px;
+}
+.round-blueprint:hover {
+  background: none;
+}
+.round-blueprint:hover .round-building-icon {
+  border-color: #f3e6b7;
+}
+.round-blueprint > span:last-child {
+  font-size: 9px;
+}
+.construction-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+}
+.construction-stats > div {
+  flex-wrap: wrap;
+  padding: 0;
+  font-size: 10px;
+}
+.queue-strip {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 22px;
+  gap: 8px;
+  padding: 9px 6px;
+}
+.queue-building {
+  padding-top: 7px;
+}
+.queue-building svg {
+  width: 25px;
+  height: 25px;
+}
+.queue-body .queue-location {
+  display: block;
+  font-size: 11px;
+}
+.queue-name {
+  display: block;
+  font-size: 10px;
+  margin: 5px 0;
+  color: #c4cdb7;
+}
+.queue-body > small {
+  display: block;
+  font-size: 9px;
+  color: #94aba8;
+  margin-top: 5px;
+}
+.queue-strip .queue-actions {
+  flex-direction: column;
+  margin: 0;
+  gap: 3px;
+}
+.queue-strip .queue-actions button {
+  padding: 1px 3px;
+  min-height: 23px;
+}
+.striped-progress {
+  position: relative;
+  overflow: hidden;
+  height: 20px;
+  background: #10201d;
+  border: 1px solid #6e8174;
+}
+.striped-progress i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: repeating-linear-gradient(135deg, #a8b591 0 4px, #778f6f 4px 8px);
+}
+.striped-progress b {
+  display: block;
+  position: relative;
+  text-align: center;
+  font: bold 11px/18px monospace;
+  color: #fff6d5;
+  text-shadow:
+    0 1px 2px #000,
+    1px 0 2px #000;
+}
+.ic-allocation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  font-size: 10px;
+}
+.ic-allocation input {
+  width: 100px;
+  accent-color: #b9a66d;
+}
+@media (max-width: 1250px) {
+  .feature-tabs button {
+    width: 30px;
+    height: 32px;
+  }
+  .topbar {
+    gap: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .feature-tabs {
+    gap: 2px;
+  }
+  .feature-tabs button {
+    width: 26px;
+    height: 28px;
+  }
+  .feature-tabs svg {
+    width: 17px;
+  }
+  .wordmark > svg,
+  .wordmark small {
+    display: none;
+  }
+  .topbar {
+    gap: 4px;
+    padding: 0 8px;
+  }
+  .wordmark > span {
+    font-size: 12px;
+  }
+  .date-box {
+    min-width: 0;
+  }
+  #construction-map {
+    height: 365px;
+  }
+  .round-building-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .round-building-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+  #building-catalog {
+    gap: 8px 1px;
+  }
+  .queue-strip {
+    grid-template-columns: 18px minmax(0, 1fr) 18px;
+    gap: 4px;
+    padding: 7px 4px;
+  }
+  .queue-building svg {
+    width: 18px;
+  }
+  .queue-body .queue-location {
+    font-size: 10px;
+  }
+  .construction-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+.construction-dossier {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px;
+}
+.blueprint-heading {
+  flex: none;
+}
+.blueprint-heading h2 {
+  font-size: 18px;
+  margin: 4px 0;
+}
+.blueprint-heading .eyebrow,
+.blueprint-heading p,
+.blueprint-heading .master-stamp {
+  display: none;
+}
+#construction-inspector {
+  flex: none;
+  font-size: 11px;
+  padding: 6px 0;
+}
+.construction-totals {
+  font-size: 10px;
+  margin: 3px 0 8px;
+  flex: none;
+}
+.construction-totals summary {
+  color: #bcc4a1;
+  cursor: pointer;
+}
+.construction-stats {
+  margin: 6px 0;
+}
+.ic-allocation {
+  flex: none;
+}
+#building-catalog {
+  overflow: auto;
+  flex: 1;
+  min-height: 100px;
+  align-content: start;
+  padding: 5px;
+  scrollbar-width: thin;
+}
+#construction-queue {
+  overflow: auto;
+  flex: none;
+  max-height: 155px;
+  min-height: 40px;
+  scrollbar-width: thin;
+}
+.construction-dossier > .section-label {
+  flex: none;
+  margin: 10px 0 6px;
+}
+@media (max-width: 760px) {
+  .construction-dossier {
+    padding: 7px;
+  }
+  #construction-queue {
+    max-height: 135px;
+  }
+  .construction-dossier > .section-label > span:last-child {
+    display: none;
+  }
+}

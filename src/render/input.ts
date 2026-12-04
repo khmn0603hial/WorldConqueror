@@ -43,6 +43,7 @@ export function bindMapInput(
   canvas.addEventListener(
     'pointerdown',
     (e) => {
+      if (e.button !== 0) return;
       canvas.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
       hover = null;
@@ -92,7 +93,8 @@ export function bindMapInput(
     options,
   );
   const release = (e: PointerEvent) => {
-    if (e.type === 'pointerup' && drag && drag.distance < 6) callbacks.pick(e.offsetX, e.offsetY);
+    if (e.type === 'pointerup' && e.button === 0 && drag && drag.distance < 6)
+      callbacks.pick(e.offsetX, e.offsetY);
     pointers.delete(e.pointerId);
     pinch = 0;
     drag = null;
