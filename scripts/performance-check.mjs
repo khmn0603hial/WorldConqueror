@@ -16,7 +16,7 @@ try {
   await page.locator('[data-lens=provinces]').click();
   await page.waitForTimeout(500);
   const result = await page.evaluate(async()=>{
-    const canvas=document.querySelector('canvas'), rect=canvas.getBoundingClientRect();
+    const canvas=document.querySelector('#world-map'), rect=canvas.getBoundingClientRect();
     window.__samples=[]; const inputs=[];
     for(let i=0;i<120;i++) {
       await new Promise(window.__raf);
@@ -28,10 +28,10 @@ try {
     const stats=a=>{a.sort((a,b)=>a-b);return {samples:a.length,meanMs:+(a.reduce((s,x)=>s+x,0)/a.length).toFixed(2),p95Ms:+a[Math.floor(a.length*.95)].toFixed(2)};};
     return {hoverInput:stats(inputs),renderCallbacks:stats(window.__samples),viewport:[innerWidth,innerHeight],dpr:devicePixelRatio};
   });
-  const rect=await page.locator('canvas').boundingBox();
+  const rect=await page.locator('#world-map').boundingBox();
   await page.mouse.move(rect.x+800,rect.y+400);await page.mouse.down();
   result.pan=await page.evaluate(async()=>{
-    window.__samples=[];const intervals=[];let last=0;const canvas=document.querySelector('canvas'),r=canvas.getBoundingClientRect();
+    window.__samples=[];const intervals=[];let last=0;const canvas=document.querySelector('#world-map'),r=canvas.getBoundingClientRect();
     for(let i=0;i<120;i++){const t=await new Promise(window.__raf);if(last)intervals.push(t-last);last=t;canvas.dispatchEvent(new PointerEvent('pointermove',{pointerId:1,clientX:r.x+800+Math.sin(i/20)*300,clientY:r.y+400+Math.cos(i/20)*100,bubbles:true}));}
     await new Promise(window.__raf);intervals.sort((a,b)=>a-b);
     return {meanFrameMs:+(intervals.reduce((s,v)=>s+v,0)/intervals.length).toFixed(2),p95FrameMs:+intervals[Math.floor(intervals.length*.95)].toFixed(2),meanRenderMs:+(window.__samples.reduce((s,v)=>s+v,0)/window.__samples.length).toFixed(2)};

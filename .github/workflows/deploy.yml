@@ -41,6 +41,8 @@ jobs:
           python -m pip install -r scripts/requirements.txt
       - name: Validate game and map data
         run: |
+          npm run check:architecture
+          npm run check:format
           npm test
           python scripts/validate_world.py
       - name: Build for GitHub Pages

@@ -1,0 +1,128 @@
+.topbar {
+  height: 84px;
+  display: flex;
+  align-items: center;
+  gap: 38px;
+  padding: 0 26px;
+  background: linear-gradient(90deg, #15201c, #1c2822);
+  border-bottom: 1px solid #b2b3903d;
+  position: relative;
+  z-index: 5;
+  box-shadow: 0 3px 12px #0003;
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: #e8dfc5;
+  flex-shrink: 0;
+}
+.wordmark > svg {
+  height: 44px;
+  width: 44px;
+  color: var(--gold);
+  stroke-width: 1;
+}
+.wordmark > span {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 25px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+.wordmark em {
+  font-weight: 400;
+  color: var(--gold);
+  font-size: 21px;
+}
+.wordmark small {
+  display: block;
+  font-family: 'Malgun Gothic', sans-serif;
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 5px;
+  color: #8f9e8e;
+  margin-top: 4px;
+  text-align: center;
+}
+.scenario-name {
+  border-left: 1px solid var(--border);
+  padding-left: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+.eyebrow {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  font-weight: 400;
+}
+.date-box {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: center;
+}
+.date-box > .eyebrow {
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+.date-box b {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 24px;
+  letter-spacing: 3px;
+}
+.date-box i {
+  color: #758577;
+  font-size: 18px;
+  margin: 0 3px;
+}
+.paused {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 30px;
+  border-left: 1px solid var(--line);
+  font-size: 14px;
+  color: #c8ccbd;
+}
+.paused svg {
+  width: 18px;
+  color: var(--gold);
+}
+.paused small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.icon-button {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #bac3b3;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font-size: 25px;
+}
+.icon-button:hover {
+  background: #c8c99d10;
+  border-color: var(--border);
+}
+.icon-button.small {
+  height: 26px;
+  width: 26px;
+}
+.icon-button.small svg {
+  width: 16px;
+}

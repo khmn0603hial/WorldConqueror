@@ -1,0 +1,77 @@
+import type { Coordinate } from '../types';
+import { project, type CameraFrame } from './types';
+
+export class Camera implements CameraFrame {
+  width = 1;
+  height = 1;
+  k = 1;
+  tx = 0;
+  ty = 0;
+  baseScale = 1;
+  private initialized = false;
+
+  snapshot(): CameraFrame {
+    const { width, height, k, tx, ty, baseScale } = this;
+    return { width, height, k, tx, ty, baseScale };
+  }
+  resize(width: number, height: number) {
+    this.tx += (width - this.width) / 2;
+    this.ty += (height - this.height) / 2;
+    this.width = width;
+    this.height = height;
+    this.baseScale = Math.min(width / 380, height / 190);
+    if (!this.initialized) {
+      this.fitWorld();
+      this.initialized = true;
+    } else this.clamp();
+  }
+  centerX() {
+    return this.width > 1100 ? this.width / 2 + 25 : this.width / 2;
+  }
+  fitWorld() {
+    this.k = this.baseScale;
+    this.tx = (this.width - 360 * this.k) / 2;
+    this.ty = (this.height - 180 * this.k) / 2;
+  }
+  focusPoint(point: Coordinate, zoom = 10) {
+    this.k = this.baseScale * zoom;
+    const [x, y] = project(point);
+    this.tx = this.centerX() - x * this.k;
+    this.ty = this.height / 2 - y * this.k;
+    this.clamp();
+  }
+  focusBounds([x0, y0, x1, y1]: number[]) {
+    const space =
+      this.width > 1100 ? this.width - 650 : this.width > 760 ? this.width - 340 : this.width;
+    const zoom = Math.min(
+      30,
+      Math.max(
+        1.5,
+        Math.min(space / Math.max(x1 - x0 + 4, 4), (this.height - 170) / Math.max(y1 - y0 + 4, 4)) /
+          this.baseScale,
+      ),
+    );
+    this.focusPoint([(x0 + x1) / 2, (y0 + y1) / 2], zoom);
+  }
+  zoom(factor: number, x = this.centerX(), y = this.height / 2) {
+    const next = Math.max(this.baseScale * 0.75, Math.min(this.baseScale * 36, this.k * factor));
+    const ratio = next / this.k;
+    this.tx = x - (x - this.tx) * ratio;
+    this.ty = y - (y - this.ty) * ratio;
+    this.k = next;
+    this.clamp();
+  }
+  pan(dx: number, dy: number) {
+    this.tx += dx;
+    this.ty += dy;
+    this.clamp();
+  }
+  clamp() {
+    this.tx = Math.max(-360 * this.k + this.width * 0.15, Math.min(this.width * 0.85, this.tx));
+    this.ty = Math.max(-180 * this.k + this.height * 0.15, Math.min(this.height * 0.85, this.ty));
+  }
+  screenPoint(point: Coordinate): Coordinate {
+    const [x, y] = project(point);
+    return [x * this.k + this.tx, y * this.k + this.ty];
+  }
+}

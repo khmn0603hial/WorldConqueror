@@ -1,0 +1,117 @@
+import type { Coordinate } from '../types';
+import type { Camera } from './camera';
+
+export function bindMapInput(
+  canvas: HTMLCanvasElement,
+  camera: Camera,
+  callbacks: {
+    move(): void;
+    settle(): void;
+    pick(x: number, y: number): void;
+    hover(x: number, y: number): void;
+    leave(): void;
+  },
+) {
+  const pointers = new Map<number, Coordinate>();
+  let drag: { x: number; y: number; tx: number; ty: number; distance: number } | null = null;
+  let pinch = 0,
+    pendingHover = false,
+    hover: Coordinate | null = null,
+    settleTimer = 0;
+  const signal = new AbortController();
+  const options = { signal: signal.signal };
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      camera.zoom(Math.exp(-e.deltaY * 0.0015), e.offsetX, e.offsetY);
+      callbacks.move();
+      clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(callbacks.settle, 140);
+    },
+    { ...options, passive: false },
+  );
+  canvas.addEventListener(
+    'pointerdown',
+    (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
+      hover = null;
+      callbacks.leave();
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinch = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        drag = null;
+      } else drag = { x: e.offsetX, y: e.offsetY, tx: camera.tx, ty: camera.ty, distance: 0 };
+      canvas.classList.add('dragging');
+    },
+    options,
+  );
+  canvas.addEventListener(
+    'pointermove',
+    (e) => {
+      if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()],
+          distance = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        if (pinch) camera.zoom(distance / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+        pinch = distance;
+        callbacks.move();
+        return;
+      }
+      if (drag) {
+        const dx = e.offsetX - drag.x,
+          dy = e.offsetY - drag.y;
+        drag.distance = Math.max(drag.distance, Math.hypot(dx, dy));
+        camera.tx = drag.tx + dx;
+        camera.ty = drag.ty + dy;
+        camera.clamp();
+        callbacks.move();
+        return;
+      }
+      hover = [e.offsetX, e.offsetY];
+      if (!pendingHover) {
+        pendingHover = true;
+        requestAnimationFrame(() => {
+          pendingHover = false;
+          if (hover && !drag) callbacks.hover(...hover);
+        });
+      }
+    },
+    options,
+  );
+  const release = (e: PointerEvent) => {
+    if (e.type === 'pointerup' && drag && drag.distance < 6) callbacks.pick(e.offsetX, e.offsetY);
+    pointers.delete(e.pointerId);
+    pinch = 0;
+    drag = null;
+    if (pointers.size === 1) {
+      const [x, y] = [...pointers.values()][0];
+      drag = { x, y, tx: camera.tx, ty: camera.ty, distance: 7 };
+    } else canvas.classList.remove('dragging');
+    callbacks.settle();
+  };
+  canvas.addEventListener('pointerup', release, options);
+  canvas.addEventListener('pointercancel', release, options);
+  canvas.addEventListener(
+    'pointerleave',
+    () => {
+      hover = null;
+      callbacks.leave();
+    },
+    options,
+  );
+  canvas.addEventListener(
+    'dblclick',
+    (e) => {
+      camera.zoom(1.7, e.offsetX, e.offsetY);
+      callbacks.move();
+      callbacks.settle();
+    },
+    options,
+  );
+  return () => {
+    signal.abort();
+    clearTimeout(settleTimer);
+  };
+}

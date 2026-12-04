@@ -1,0 +1,200 @@
+@media (min-width: 1700px) {
+  .left-panel {
+    width: 322px;
+    left: 30px;
+    top: 30px;
+    bottom: 106px;
+  }
+  .right-panel {
+    right: 30px;
+    top: 30px;
+    width: 290px;
+  }
+  .atlas-caption {
+    left: 380px;
+    top: 31px;
+  }
+  #dossier {
+    padding: 24px;
+  }
+  .country-row {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+  .left-panel #left-heading {
+    padding: 30px 25px 25px;
+  }
+  .intro {
+    font-size: 14px;
+  }
+  .map-legend {
+    left: 30px;
+  }
+}
+@media (max-height: 850px) {
+  .left-panel #left-heading {
+    padding: 19px 21px 15px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  .intro {
+    margin-top: 9px;
+    font-size: 12px;
+  }
+  .country-row {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .country-flag.large {
+    margin-top: 18px;
+    margin-bottom: 12px;
+    height: 40px;
+    width: 62px;
+  }
+  .stats-grid {
+    gap: 14px;
+    margin-bottom: 15px;
+  }
+  .stats-grid b {
+    font-size: 25px;
+  }
+  .briefing {
+    margin: 15px 0 12px;
+  }
+  .rule {
+    margin: 15px 0;
+  }
+  .city-list {
+    max-height: 110px;
+  }
+  .data-footnote {
+    margin-top: 9px;
+  }
+  .right-panel {
+    max-height: calc(100% - 155px);
+  }
+  .map-toolbar {
+    bottom: 17px;
+  }
+  .map-actions {
+    bottom: 89px;
+  }
+  .map-legend {
+    bottom: 28px;
+  }
+}
+@media (max-width: 1250px) {
+  .topbar {
+    gap: 24px;
+    padding: 0 20px;
+  }
+  .scenario-name {
+    padding-left: 22px;
+  }
+  .left-panel {
+    width: 270px;
+    left: 16px;
+  }
+  .right-panel {
+    width: 246px;
+    right: 16px;
+  }
+  .atlas-caption {
+    left: 310px;
+  }
+  .map-toolbar {
+    left: 57%;
+    gap: 3px;
+    padding: 8px;
+  }
+  .toolbar-label {
+    display: none;
+  }
+  .lens-buttons button {
+    gap: 5px;
+    padding: 10px 8px;
+  }
+  .map-toolbar kbd {
+    display: none;
+  }
+  .map-legend {
+    left: 18px;
+    font-size: 9px;
+    max-width: 220px;
+    flex-wrap: wrap;
+  }
+  .map-actions {
+    right: 16px;
+  }
+  .statusbar {
+    gap: 14px;
+    padding: 0 16px;
+  }
+  .controls-hint {
+    font-size: 9px;
+  }
+  .country-text b {
+    font-size: 13px;
+  }
+  #dossier {
+    padding: 17px;
+  }
+  .scenario-name > span:last-child {
+    font-size: 12px;
+  }
+}
+@media (max-width: 1000px) {
+  .scenario-name {
+    display: none;
+  }
+  .right-panel {
+    width: 226px;
+  }
+  .left-panel {
+    width: 248px;
+  }
+  .atlas-caption {
+    left: 285px;
+  }
+  .map-legend {
+    display: none;
+  }
+  .map-toolbar {
+    left: 50%;
+  }
+  .controls-hint {
+    display: none;
+  }
+  .statusbar button {
+    margin-left: auto;
+  }
+  .paused {
+    padding-left: 22px;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  .country-text b {
+    font-size: 12px;
+  }
+  .country-row {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .intro {
+    font-size: 11px;
+  }
+  .left-panel #left-heading {
+    padding: 20px 17px;
+  }
+  .right-panel .stats-grid b {
+    font-size: 23px;
+  }
+  .dossier-top .eyebrow {
+    font-size: 9px;
+  }
+  .document-code {
+    display: none;
+  }
+}

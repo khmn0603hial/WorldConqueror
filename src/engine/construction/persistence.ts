@@ -1,0 +1,126 @@
+import type {
+  ConstructionContext,
+  ConstructionState,
+  ProvinceConstruction,
+  SlotBuildingType,
+} from '../../types/construction.ts';
+import { BUILDING_CATALOG, EMPTY_COUNTS } from '../../data/buildings.ts';
+import { createConstructionState, nationState } from './state.ts';
+import { getMaxAllowedSlots } from './rules.ts';
+
+const finite = (n: unknown, low: number, high: number): n is number =>
+  typeof n === 'number' && Number.isFinite(n) && n >= low && n <= high;
+const integer = (n: unknown, low: number, high: number): n is number =>
+  finite(n, low, high) && Number.isInteger(n);
+
+/** Reject incompatible saves; recompute cached totals instead of trusting saved aggregates. */
+export function restoreConstruction(raw: string, context: ConstructionContext): ConstructionState {
+  if (raw.length > 2_000_000) throw new Error('건설 저장 데이터가 너무 큽니다.');
+  const data = JSON.parse(raw) as ConstructionState;
+  if (
+    data.version !== 1 ||
+    !integer(data.tick, 0, 10_000_000) ||
+    !integer(data.nextId, 1, 1_000_000_000) ||
+    !Array.isArray(data.queue) ||
+    data.queue.length > 2000 ||
+    !Array.isArray(data.events) ||
+    !data.provinces ||
+    !data.nations
+  ) {
+    throw new Error('건설 저장 형식이 올바르지 않습니다.');
+  }
+  const state = { ...createConstructionState(), tick: data.tick, nextId: data.nextId };
+  const nations = new Set([...context.profiles.values()].map((p) => p.ownerId));
+  for (const [id, nation] of Object.entries(data.nations)) {
+    if (
+      !nations.has(id) ||
+      !finite(nation.creditIC, 0, 1e9) ||
+      !finite(nation.steel, 0, 1e9) ||
+      !finite(nation.unemployment, 0, 40)
+    )
+      throw new Error('잘못된 국가 건설 저장값');
+    state.nations[id] = {
+      creditIC: nation.creditIC,
+      steel: nation.steel,
+      unemployment: nation.unemployment,
+      buildingCounts: EMPTY_COUNTS(),
+    };
+  }
+  const factoryIds = new Set<string>();
+  for (const [id, saved] of Object.entries(data.provinces)) {
+    const profile = context.profiles.get(id);
+    if (
+      !profile ||
+      saved.id !== id ||
+      !integer(saved.infrastructure, 1, 5) ||
+      !Array.isArray(saved.factorySlots) ||
+      !Array.isArray(saved.deposits) ||
+      !saved.deposits.every((d) => typeof d === 'string') ||
+      !finite(saved.unrestRisk, 0, 1)
+    )
+      throw new Error('잘못된 프로빈스 건설 저장값');
+    const province: ProvinceConstruction = { ...saved, factorySlots: [], works: { ...saved.works } };
+    if (saved.factorySlots.length > getMaxAllowedSlots(province, profile.urbanTier))
+      throw new Error('저장 슬롯 한도 초과');
+    for (const key of [
+      'FORTIFICATIONS',
+      'FLAK_BATTERY',
+      'AIRBASE',
+      'RADAR_TOWER',
+      'NAVAL_PORT',
+    ] as const) {
+      if (!integer(province.works[key], 0, BUILDING_CATALOG[key].maxLevel))
+        throw new Error('잘못된 시설 레벨');
+    }
+    for (const factory of saved.factorySlots) {
+      const definition = BUILDING_CATALOG[factory.type];
+      if (
+        !definition?.isSlotBuilding ||
+        !/^factory-job-\d+$/.test(factory.id) ||
+        factoryIds.has(factory.id) ||
+        !finite(factory.costIC, 1, 1e6) ||
+        !integer(factory.completedAt, 0, data.tick)
+      )
+        throw new Error('잘못된 공장 저장값');
+      if (province.factorySlots.filter((f) => f.type === factory.type).length >= definition.maxLevel)
+        throw new Error('건물 수 제한 초과');
+      factoryIds.add(factory.id);
+      province.factorySlots.push({ ...factory });
+      const nation = state.nations[profile.ownerId] ?? nationState(state, profile.ownerId);
+      nation.buildingCounts[factory.type as SlotBuildingType]++;
+      state.nations[profile.ownerId] = nation;
+      state.nextId = Math.max(state.nextId, Number(factory.id.split('-').at(-1)) + 1);
+    }
+    state.provinces[id] = province;
+  }
+  const jobs = new Set<string>();
+  for (const job of data.queue) {
+    if (
+      !/^job-\d+$/.test(job.id) ||
+      jobs.has(job.id) ||
+      factoryIds.has(`factory-${job.id}`) ||
+      context.profiles.get(job.provinceId)?.ownerId !== job.nationId ||
+      !BUILDING_CATALOG[job.buildingType] ||
+      !finite(job.totalCostIC, 1, 1e6) ||
+      !finite(job.investedIC, 0, job.totalCostIC)
+    )
+      throw new Error('잘못된 대기열 저장값');
+    jobs.add(job.id);
+    state.queue.push({ ...job });
+    state.nextId = Math.max(state.nextId, Number(job.id.slice(4)) + 1);
+  }
+  state.events = data.events
+    .slice(-60)
+    .filter(
+      (e) =>
+        integer(e.id, 1, 1e9) &&
+        integer(e.tick, 0, data.tick) &&
+        nations.has(e.nationId) &&
+        context.profiles.has(e.provinceId) &&
+        typeof e.text === 'string' &&
+        ['COMPLETE', 'DEMOLITION', 'DAMAGE', 'CANCEL'].includes(e.type),
+    )
+    .map((e) => ({ ...e, text: e.text.slice(0, 400) }));
+  for (const event of state.events) state.nextId = Math.max(state.nextId, event.id + 1);
+  return state;
+}

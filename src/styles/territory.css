@@ -1,0 +1,121 @@
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.text-button {
+  font-size: 11px;
+  color: #9ea893;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.player-name {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.player-name h1 {
+  font-size: 24px;
+}
+.player-name .muted {
+  font-size: 11px;
+}
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin: 0 18px 16px;
+  gap: 20px;
+}
+.tabs button {
+  padding: 12px 0;
+  font-size: 12px;
+  color: #8c9d86;
+  border-bottom: 2px solid transparent;
+}
+.tabs button[aria-selected='true'] {
+  color: #d3c08d;
+  border-color: #baa474;
+}
+.tabs span {
+  margin-left: 5px;
+  color: #819276;
+  font-family: Georgia, serif;
+}
+.state-row {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 11px;
+  padding: 14px 17px;
+  width: 100%;
+  border-left: 2px solid transparent;
+  border-bottom: 1px solid #ffffff06;
+}
+.state-row.selected {
+  border-left-color: var(--gold);
+  background: #baa56718;
+}
+.state-row > span:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.state-row b {
+  font-size: 13px;
+}
+.state-row small {
+  font-size: 10px;
+  color: #8a9a82;
+}
+.state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 29px;
+  height: 29px;
+  border: 1px solid #afbc9821;
+  color: #99aa8b;
+}
+.state-icon svg {
+  width: 16px;
+}
+.city-indicator {
+  margin-left: auto;
+  color: var(--gold);
+}
+.city-indicator svg {
+  width: 15px;
+}
+.stage-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 16px;
+  color: #a1ac96;
+}
+.stage-note svg {
+  width: 17px;
+  color: #b5a375;
+}
+.stage-note p {
+  font-size: 11px;
+  line-height: 1.7;
+}
+.stage-note small {
+  display: block;
+  font-size: 10px;
+  color: #788c73;
+}
+.empty-state {
+  padding: 28px 20px;
+  font-size: 13px;
+  text-align: center;
+  line-height: 2;
+  color: #b7c1ab;
+}
+.empty-state small {
+  font-size: 11px;
+  color: #83967b;
+}

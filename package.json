@@ -1,7 +1,7 @@
 {
   "name": "iron-and-ink-1930",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -13,11 +13,16 @@
     "map:build": ".venv\\Scripts\\python.exe scripts/build_world.py",
     "map:check": ".venv\\Scripts\\python.exe scripts/validate_world.py",
     "start": "node scripts/serve.mjs",
-    "test:performance": "node scripts/performance-check.mjs"
+    "test:performance": "node scripts/interaction-check.mjs",
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "check:format": "prettier --check \"src/**/*.{ts,css}\"",
+    "format": "prettier --write \"src/**/*.{ts,css}\"",
+    "test:construction": "node scripts/construction-browser-check.mjs"
   },
   "devDependencies": {
+    "playwright": "^1.57.0",
+    "prettier": "^3.10.2",
     "typescript": "~5.9.3",
-    "vite": "^7.3.0",
-    "playwright": "^1.57.0"
+    "vite": "^7.3.0"
   }
 }

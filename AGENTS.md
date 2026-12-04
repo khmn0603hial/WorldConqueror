@@ -7,5 +7,15 @@
 - `npm run build` creates the local build in `dist/`. `npm run build:pages` creates the Pages build in `dist-pages/` with the `/WorldConqueror/` base path. Keep the local launcher working.
 - Before publication run `npm test`, the spatial validator with the project Python environment, and `npm run build:pages`. Check the deployment workflow and the live site before reporting deployment complete.
 - Keep source data and the Historical Basemaps GPL-3.0 license. Do not commit dependencies, virtual environments, local logs, credentials, or browser test output.
-- Read `ARCHITECTURE.md` and `DATA_SOURCES.md` before changing game data. The initial stage has no time progression, combat, economy, or surrender computation.
+- Read `ARCHITECTURE.md` and `DATA_SOURCES.md` before changing game data. Province construction now has a separate six-hour clock and economy outputs; combat, surrender, 3D and the general simulation clock remain deferred. Read CONSTRUCTION.md for the active rules.
 - Country/capital counts and named city exceptions live in data/layout_rules.json and scripts/scenario_layout.py. Provinces can be 2/3/4/6/10. Sparse African/Soviet interiors merge within the same owner/core; capital and land-frontier states are protected. Preserve actual city coordinates, capital names and core links. Use actual counts in the UI.
+
+## Small, independent changes
+
+- Authored runtime files under `src/` must be readable and at most 300 lines; shared types in `src/types/` at most 150. Do not compress code to satisfy the limit. Split by responsibility. Generated map JSON is exempt and must not be pasted into AI context.
+- Read the file map in ARCHITECTURE.md, then only the relevant types/catalog and feature module. Use focused diffs. Avoid re-reading or rewriting unrelated source and generated data.
+- Keep `src/engine/` pure: no DOM, localStorage, timers or renderer imports. `src/store/` connects engine calls, persistence and clock; `src/ui/` displays state; `src/render/` handles the map.
+- Use the existing TypeScript/Vite/Canvas application. Do not migrate to React, Zustand or Three.js merely because an example mentions them.
+- The current optimization request freezes `public/world.json` byte-for-byte (SHA-256 `0a8581122b180053da9f135e899fc9f52e541a72c4c8342caf1e6d4db17c4b51`). Do not run map:build or change cities/states/provinces without a later explicit map-change request. Update the preservation test deliberately only when such a request exists.
+- Do not rasterize the full map on pointer movement or construction ticks. Worker tiles, camera transforms and selection overlays have separate invalidation paths. Dispose stale ImageBitmaps and bound caches.
+- Run `npm run check:architecture`, `npm run check:format`, `npm test`, and the appropriate build. Rendering/input changes also need browser checks and the frame-interval benchmark; report p95/max and long frames, not just average FPS.

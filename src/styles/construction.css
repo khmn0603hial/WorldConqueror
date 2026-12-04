@@ -1,0 +1,186 @@
+.clock-controls {
+  display: flex;
+  gap: 5px;
+}
+.clock-controls button {
+  border: 1px solid var(--border);
+  padding: 9px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.date-box b {
+  font-size: 18px;
+  white-space: nowrap;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.construction-dossier {
+  color: #cfdfdf;
+  padding: 14px;
+  background: #163645;
+  background-image:
+    linear-gradient(#ffffff06 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff06 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.blueprint-heading h2 {
+  font-size: 20px;
+  margin: 8px 0;
+}
+.blueprint-heading p,
+.queue-empty {
+  font-size: 11px;
+  line-height: 1.7;
+  color: #a8c4ce;
+}
+.construction-stats {
+  margin: 14px 0;
+  padding: 10px;
+  background: #102c39;
+}
+.construction-stats > div,
+.works-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  padding: 4px 0;
+}
+.construction-stats dd,
+.works-list dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.catalog-label {
+  margin: 18px 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #9bc6d7;
+}
+.building-blueprint {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  width: 100%;
+  padding: 10px;
+  text-align: left;
+  margin-bottom: 5px;
+  border: 1px solid #5d819355;
+  background: #153343;
+}
+.building-blueprint b {
+  font-size: 12px;
+  font-weight: 500;
+}
+.building-blueprint span {
+  color: #d4bf86;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.building-blueprint small {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  color: #94b2bd;
+  line-height: 1.6;
+}
+.building-blueprint:hover,
+.building-blueprint.selected {
+  border-color: #9bcce2;
+  background: #285166;
+}
+.construction-job {
+  padding: 12px 10px;
+  margin-bottom: 10px;
+  border: 1px solid #6f94a777;
+  background: #102c39;
+}
+.construction-job > b,
+.construction-job > small {
+  display: block;
+  font-size: 11px;
+  margin-top: 7px;
+}
+.construction-job > small {
+  color: #9bb8c4;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.queue-location {
+  color: #d3c78c;
+  font-size: 12px;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.construction-job progress {
+  width: 100%;
+  height: 7px;
+  margin-top: 10px;
+  accent-color: #8ebdd3;
+}
+.queue-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+}
+.queue-actions button {
+  border: 1px solid #64869988;
+  font-size: 10px;
+  padding: 5px 7px;
+}
+.construction-warning {
+  color: #efaa95;
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+.news-ticker {
+  position: absolute;
+  top: 74px;
+  left: 350px;
+  right: 320px;
+  z-index: 3;
+  padding: 9px 14px;
+  color: #d3d9bb;
+  background: #182d25ee;
+  border-left: 3px solid #aebd8e;
+  font-size: 11px;
+  line-height: 1.6;
+  pointer-events: none;
+}
+.news-ticker.alert {
+  background: #452623ee;
+  border-color: #d17b62;
+  color: #f0b8a6;
+}
+#placement-status {
+  position: absolute;
+  left: 50%;
+  bottom: 100px;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: max-content;
+  max-width: 42%;
+  padding: 10px 14px;
+  background: #163a50ef;
+  border: 1px solid #8bb2c4;
+  font-size: 11px;
+  line-height: 1.8;
+}
+#placement-status b {
+  color: #d0e7f0;
+}
+#placement-status button {
+  border-bottom: 1px solid #a9bac4;
+  margin-left: 8px;
+}
+.workspace.placing #world-map {
+  cursor: crosshair;
+}
+.map-tooltip {
+  left: 0;
+  top: 0;
+  max-width: 245px;
+}

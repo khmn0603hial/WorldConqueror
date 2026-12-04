@@ -1,0 +1,107 @@
+:root {
+  font-family: 'Malgun Gothic', '맑은 고딕', system-ui, sans-serif;
+  color: #e2e2d5;
+  background: #15201d;
+  font-synthesis: none;
+  font-size: 16px;
+  --gold: #c9b47e;
+  --muted: #8f9c92;
+  --line: #ffffff14;
+  --panel: #1b2621f5;
+  --border: #a9b19230;
+  --green: #9ab29a;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+button:disabled {
+  cursor: default;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+canvas:focus-visible {
+  outline: 2px solid #e8ce8c;
+  outline-offset: 3px;
+}
+button {
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+button:hover {
+  color: #f7f0dc;
+}
+a {
+  color: var(--gold);
+}
+svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+button svg {
+  vertical-align: middle;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 27px;
+  letter-spacing: -1px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+h2 {
+  font-size: 29px;
+  letter-spacing: -1px;
+}
+h3 {
+  font-size: 18px;
+}
+p {
+  line-height: 1.8;
+}
+small {
+  font-size: 12px;
+}
+i {
+  font-style: normal;
+}
+b,
+strong {
+  font-weight: 600;
+}
+button::-moz-focus-inner {
+  border: 0;
+}

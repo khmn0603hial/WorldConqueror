@@ -1,0 +1,36 @@
+import type { UiContext } from './context';
+import { BUILDING_CATALOG } from '../data/buildings';
+import { $ } from './dom';
+import { escape } from './icons';
+import { refreshProvinceConstruction } from './province-construction';
+import { refreshConstructionPanel } from './construction-panel';
+
+export function refreshConstructionHud(ctx: UiContext) {
+  const store = ctx.construction;
+  const date = new Date(Date.UTC(1930, 0, 1) + store.state.tick * 6 * 3600_000);
+  $('#game-date').textContent =
+    `${date.getUTCFullYear()} · ${String(date.getUTCMonth() + 1).padStart(2, '0')} · ${String(date.getUTCDate()).padStart(2, '0')} ${String(date.getUTCHours()).padStart(2, '0')}시`;
+  $<HTMLButtonElement>('#toggle-clock').disabled = !store.nationId;
+  $<HTMLButtonElement>('#tick-once').disabled = !store.nationId;
+  $('#toggle-clock').textContent = store.running ? 'Ⅱ 정지' : '▶ 재생';
+  $('#toggle-clock').setAttribute('aria-label', store.running ? '건설 시간 정지' : '건설 시간 재생');
+  const status = $('#placement-status');
+  status.hidden = !store.placement;
+  $('.workspace').classList.toggle('placing', !!store.placement);
+  if (status.dataset.type !== (store.placement ?? 'none')) {
+    status.dataset.type = store.placement ?? 'none';
+    status.innerHTML = store.placement
+      ? `<b>${BUILDING_CATALOG[store.placement].name}</b> · 자국 프로빈스를 클릭해 연속 예약 <button data-cancel-placement>배치 종료 · Esc</button>`
+      : '';
+  }
+  const event = [...store.state.events].reverse().find((e) => e.nationId === store.nationId);
+  const ticker = $('#news-ticker');
+  ticker.hidden = !event;
+  if (event && ticker.dataset.event !== String(event.id)) {
+    ticker.dataset.event = String(event.id);
+    ticker.classList.toggle('alert', event.type === 'DEMOLITION' || event.type === 'DAMAGE');
+    ticker.innerHTML = escape(event.text);
+  }
+  refreshConstructionPanel(ctx);
+  refreshProvinceConstruction(ctx);
+}

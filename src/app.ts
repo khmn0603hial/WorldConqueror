@@ -1,0 +1,183 @@
+import type { Lens, World } from './types';
+import { chooseCountry, createGame, restoreGame } from './game';
+import { worldIndex } from './engine/world-index';
+import { createConstructionContext, type ConstructionProfiles } from './engine/construction/context';
+import { ConstructionStore } from './store/construction-store';
+import { WorldMap } from './map';
+import type { UiContext, UiState } from './ui/context';
+import { playing } from './ui/context';
+import { mountShell } from './ui/shell';
+import { renderSidebar, renderList } from './ui/sidebar';
+import { renderDossier } from './ui/dossier';
+import { refreshConstructionHud } from './ui/construction-hud';
+import { bindActions } from './ui/actions';
+import { bindMapControls } from './ui/map-controls';
+import { bindTooltip } from './ui/tooltip';
+import { $ } from './ui/dom';
+
+const SCENARIO_KEY = 'iron-and-ink:scenario:v1';
+export class AtlasApp {
+  readonly ctx: UiContext;
+  readonly map: WorldMap;
+  private toastTimer = 0;
+  constructor(world: World, profiles: ConstructionProfiles) {
+    const index = worldIndex(world);
+    const ui: UiState = {
+      game: createGame(),
+      saved: null,
+      candidate: 'GER',
+      stateId: null,
+      provinceId: null,
+      lens: 'political',
+      cities: true,
+      labels: true,
+      terrain: true,
+      search: '',
+      region: '전체',
+      tab: 'states',
+    };
+    try {
+      const raw = localStorage.getItem(SCENARIO_KEY);
+      if (raw) ui.saved = restoreGame(raw, world);
+    } catch {
+      /* Unavailable storage does not block play. */
+    }
+    const construction = new ConstructionStore(
+      createConstructionContext(world, profiles),
+      profiles.worldSha256,
+    );
+    this.ctx = { world, index, ui, construction };
+    mountShell(world, index);
+    this.map = new WorldMap($('#world-map'), world);
+    this.map.onPick = (state, province) => {
+      if (!playing(this.ctx)) {
+        this.selectCountry(state.ownerId, false);
+        return;
+      }
+      if (construction.placement && province) {
+        const result = construction.enqueue(province.id, construction.placement);
+        this.toast(result.ok ? `${province.name}에 건설을 예약했습니다.` : result.reason!);
+      }
+      this.inspect(state.id, province?.id ?? null);
+    };
+    this.map.onCamera = (zoom) => {
+      $('#zoom-value').textContent = `${Math.round(zoom * 100)}%`;
+    };
+    bindTooltip(this);
+    bindActions(this);
+    bindMapControls(this);
+    construction.subscribe(() => refreshConstructionHud(this.ctx));
+    this.render();
+  }
+  render() {
+    renderSidebar(this.ctx);
+    renderDossier(this.ctx);
+    refreshConstructionHud(this.ctx);
+    this.updateMap();
+  }
+  updateMap() {
+    const ui = this.ctx.ui;
+    this.map.update({
+      countryId: ui.candidate,
+      playerId: ui.game.playerCountryId,
+      stateId: ui.stateId,
+      provinceId: ui.provinceId,
+      lens: ui.lens,
+      cities: ui.cities,
+      labels: ui.labels,
+      terrain: ui.terrain,
+    });
+    $('#map-legend').innerHTML =
+      ui.lens === 'cores'
+        ? '<span class="key core"></span>선택 국가의 코어 주 <span class="key other"></span>그 외 영역'
+        : '<span class="key city"></span>도시 <span class="key border"></span>국가 경계 <span class="key river"></span>강 <span class="key mountain"></span>산맥';
+  }
+  selectCountry(id: string, focus = true) {
+    const ui = this.ctx.ui;
+    ui.candidate = id;
+    ui.stateId = null;
+    ui.provinceId = null;
+    renderList(this.ctx);
+    renderDossier(this.ctx);
+    this.updateMap();
+    if (focus) this.map.focusCountry(id);
+  }
+  start(resume = false) {
+    const { ui, world, construction } = this.ctx;
+    ui.game = resume && ui.saved ? ui.saved : chooseCountry(ui.game, world, ui.candidate);
+    ui.saved = ui.game;
+    ui.candidate = ui.game.playerCountryId!;
+    ui.search = '';
+    ui.stateId = null;
+    ui.provinceId = null;
+    ui.tab = 'states';
+    construction.setNation(ui.candidate);
+    try {
+      localStorage.setItem(SCENARIO_KEY, JSON.stringify(ui.game));
+    } catch {
+      this.toast('이 브라우저에서는 국가 선택을 저장할 수 없습니다.');
+    }
+    this.render();
+    this.map.focusCountry(ui.candidate);
+    $('#map-caption').textContent = '당신의 국가와 세계의 경계를 살펴보세요.';
+  }
+  changeCountry() {
+    const ui = this.ctx.ui;
+    ui.game = createGame();
+    ui.search = '';
+    ui.stateId = null;
+    ui.provinceId = null;
+    this.ctx.construction.setNation(null);
+    this.render();
+    $('#map-caption').textContent = '국가의 경계 위에, 당신의 이야기를.';
+  }
+  setTab(tab: UiState['tab']) {
+    this.ctx.ui.tab = tab;
+    this.ctx.ui.search = '';
+    renderSidebar(this.ctx);
+  }
+  inspect(stateId: string, provinceId: string | null) {
+    const { ui, index } = this.ctx;
+    const state = index.states.get(stateId)!;
+    ui.stateId = stateId;
+    ui.provinceId = provinceId;
+    if (!playing(this.ctx)) ui.candidate = state.ownerId;
+    renderDossier(this.ctx);
+    renderList(this.ctx);
+    this.updateMap();
+    $('#selection-announcement').textContent =
+      `${index.countries.get(state.ownerId)!.name}, ${state.name}`;
+  }
+  clearState() {
+    this.ctx.ui.stateId = null;
+    this.ctx.ui.provinceId = null;
+    renderDossier(this.ctx);
+    renderList(this.ctx);
+    this.updateMap();
+  }
+  focusCity(id: string) {
+    const city = this.ctx.index.cities.get(id)!;
+    this.inspect(city.stateId, city.provinceId);
+    this.map.focusPoint(city.mapCoordinate, 18);
+  }
+  focusProvince(id: string) {
+    const province = this.ctx.index.provinces.get(id)!;
+    this.inspect(province.stateId, id);
+    this.map.focusPoint(province.center, 18);
+  }
+  setLens(lens: Lens) {
+    this.ctx.ui.lens = lens;
+    document.querySelectorAll<HTMLElement>('[data-lens]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.lens === lens));
+    });
+    this.updateMap();
+  }
+  toast(message: string) {
+    $('#toast').textContent = message;
+    $('#toast').hidden = false;
+    clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => {
+      $('#toast').hidden = true;
+    }, 3500);
+  }
+}

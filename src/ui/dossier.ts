@@ -1,0 +1,58 @@
+import type { UiContext } from './context';
+import { flag, badge, nationDossier } from './nation';
+import { icon, escape } from './icons';
+import { $ } from './dom';
+import { refreshProvinceConstruction } from './province-construction';
+
+export function renderDossier(ctx: UiContext) {
+  if (!ctx.ui.stateId) {
+    $('#dossier').innerHTML = nationDossier(ctx);
+    return;
+  }
+  const { ui, index } = ctx,
+    state = index.states.get(ui.stateId!)!;
+  const province = ui.provinceId ? index.provinces.get(ui.provinceId)! : null;
+  const country = index.countries.get(state.ownerId)!;
+  const city = province?.cityId ? index.cities.get(province.cityId) : null;
+  $('#dossier').innerHTML = `
+    <div class="dossier-top"><span class="eyebrow">TERRITORY DOSSIER</span>
+      <button class="icon-button small" id="clear-state" aria-label="주 정보 닫기">${icon('close')}</button>
+    </div>
+    <div class="dossier-country">${flag(country)}<div><b>${country.name}</b>${badge(ctx, country)}</div></div>
+    <h2 class="state-title">${escape(state.name)}</h2><div class="rule"></div>
+    <dl class="facts">
+      <div><dt>소유국</dt><dd>${country.name}</dd></div>
+      <div><dt>통제국</dt><dd>${index.countries.get(state.controllerId)!.name}</dd></div>
+      <div><dt>코어 국가·지역</dt><dd>${state.coreCountryIds.map((id) => index.countries.get(id)!.name).join(' · ')}</dd></div>
+      <div><dt>주 내부 프로빈스</dt><dd>${state.provinceIds.length}개</dd></div>
+      <div><dt>지역 구분</dt><dd>${state.provinceDensity.label}${state.isCapital ? ' · 수도주' : state.isFrontier ? ' · 국경주' : ''}</dd></div>
+    </dl>
+    <div class="section-label"><span>프로빈스</span><span>클릭하여 선택</span></div>
+    <div class="province-grid">${state.provinceIds
+      .map(
+        (id, i) => `
+      <button data-province="${id}" class="${id === province?.id ? 'active' : ''}" aria-pressed="${id === province?.id}">
+        <span>${String(i + 1).padStart(2, '0')}</span>${index.provinces.get(id)!.cityId ? icon('city') : '<span class="province-dash">—</span>'}
+      </button>`,
+      )
+      .join('')}
+    </div>
+    ${
+      province
+        ? `<div class="province-detail"><span class="eyebrow">PROVINCE ${state.provinceIds.indexOf(province.id) + 1}</span>
+      <h3>${escape(province.name)}</h3><p>${
+        city
+          ? city.capital
+            ? '수도'
+            : city.populationMinimum
+              ? '인구 100만 이상 · 도시권 기준'
+              : '인구 제한 예외 · 시나리오 도시'
+          : `육상 인접 프로빈스 ${province.neighborIds.length}개`
+      }</p>
+      ${city ? '<span class="core-tag">도시가 속한 코어 주</span>' : ''}</div><div id="province-construction"></div>`
+        : `<p class="subtle-hint">이 주는 ${state.provinceIds.length}개의 프로빈스로 이루어집니다.</p>`
+    }
+    <button class="secondary full" id="focus-state">${icon('target')}이 주로 이동</button>
+    <p class="data-footnote">전략 구획 · 실제 행정 경계 아님</p>`;
+  refreshProvinceConstruction(ctx);
+}

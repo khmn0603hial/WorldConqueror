@@ -1,0 +1,299 @@
+@media (max-width: 760px) {
+  body {
+    overflow: auto;
+  }
+  .topbar {
+    height: 68px;
+    gap: 12px;
+    padding: 0 12px;
+  }
+  .wordmark > svg {
+    width: 31px;
+    height: 31px;
+  }
+  .wordmark > span {
+    font-size: 19px;
+    letter-spacing: 1px;
+  }
+  .wordmark small {
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+  .wordmark {
+    gap: 8px;
+  }
+  .date-box b {
+    font-size: 17px;
+    letter-spacing: 1px;
+  }
+  .date-box > .eyebrow {
+    font-size: 9px;
+  }
+  .paused {
+    display: none;
+  }
+  .topbar > .icon-button {
+    width: 30px;
+  }
+  .workspace {
+    height: auto;
+    min-height: calc(100dvh - 105px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 385px 10px 75px;
+    overflow: visible;
+  }
+  #world-map {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 365px;
+    width: 100%;
+  }
+  .atlas-caption {
+    top: 20px;
+    left: 20px;
+  }
+  .atlas-caption .eyebrow {
+    font-size: 11px;
+  }
+  .atlas-caption > span:last-child {
+    font-size: 10px;
+  }
+  .left-panel,
+  .right-panel {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-height: none;
+    min-height: 440px;
+  }
+  .left-panel {
+    height: 540px;
+  }
+  .right-panel {
+    height: 540px;
+    overflow: auto;
+  }
+  .left-panel #left-heading {
+    padding: 15px 12px;
+  }
+  .left-panel h1 {
+    font-size: 20px;
+  }
+  .intro {
+    font-size: 10px;
+  }
+  .left-panel #left-heading > .eyebrow {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+  .search-box {
+    margin: 0 10px 10px;
+    padding: 8px;
+  }
+  .search-box input {
+    font-size: 11px;
+  }
+  .list-caption {
+    padding: 0 12px 8px;
+    font-size: 10px;
+  }
+  .region-filter select {
+    font-size: 10px;
+  }
+  .country-row {
+    gap: 8px;
+    padding: 12px 9px;
+  }
+  .country-row .country-flag {
+    width: 28px;
+    height: 19px;
+  }
+  .country-text small {
+    font-size: 9px;
+  }
+  .row-mark {
+    font-size: 9px;
+  }
+  .country-text b {
+    font-size: 12px;
+  }
+  .selection-hint {
+    padding: 12px;
+    font-size: 9px;
+  }
+  .map-actions {
+    top: 311px;
+    bottom: auto;
+    right: 14px;
+  }
+  .map-toolbar {
+    position: absolute;
+    top: 365px;
+    bottom: auto;
+    height: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border: 0;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+  }
+  .lens-buttons {
+    background: #1b2823f5;
+    border: 1px solid var(--border);
+    padding: 4px;
+  }
+  .lens-buttons button {
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+  .lens-buttons svg {
+    width: 14px;
+  }
+  .map-toolbar .divider,
+  .map-toolbar .toggle-button {
+    display: none;
+  }
+  #dossier {
+    padding: 14px 12px;
+  }
+  .country-title h2 {
+    font-size: 23px;
+  }
+  .full-name {
+    font-size: 10px;
+  }
+  .stats-grid {
+    gap: 13px;
+  }
+  .stats-grid span {
+    font-size: 10px;
+  }
+  .briefing {
+    padding: 10px 8px;
+  }
+  .briefing p {
+    font-size: 10px;
+  }
+  .primary {
+    font-size: 12px;
+  }
+  .data-footnote {
+    font-size: 9px;
+  }
+  .section-label {
+    font-size: 10px;
+  }
+  .dossier-top .eyebrow {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+  .country-flag.large {
+    margin-top: 20px;
+  }
+  .statusbar {
+    height: 37px;
+    padding: 0 10px;
+    font-size: 8px;
+    gap: 8px;
+  }
+  .statusbar .version {
+    font-size: 8px;
+    padding-right: 8px;
+  }
+  .statusbar .version b {
+    display: none;
+  }
+  .statusbar button {
+    font-size: 9px;
+  }
+  .statusbar i {
+    padding: 0 2px;
+  }
+  .statusbar svg {
+    display: none;
+  }
+  #toast {
+    position: fixed;
+    bottom: 20px;
+    min-width: 280px;
+  }
+  .tabs {
+    margin: 0 10px 10px;
+    gap: 12px;
+  }
+  .tabs button {
+    font-size: 11px;
+  }
+  .player-name {
+    gap: 8px;
+  }
+  .player-name h1 {
+    font-size: 19px;
+  }
+  .panel-heading .eyebrow {
+    font-size: 9px;
+  }
+  .text-button {
+    font-size: 10px;
+  }
+  .state-row {
+    padding: 12px 9px;
+    gap: 7px;
+  }
+  .state-row b {
+    font-size: 11px;
+  }
+  .state-row small {
+    font-size: 9px;
+  }
+  .state-icon {
+    display: none;
+  }
+  .facts {
+    font-size: 10px;
+  }
+  .facts > div {
+    gap: 6px;
+  }
+  .state-title {
+    font-size: 21px;
+  }
+  .province-grid button {
+    padding: 7px 8px;
+  }
+  .stage-note {
+    padding: 12px;
+  }
+  .stage-note p {
+    font-size: 10px;
+  }
+  .stage-note small {
+    font-size: 9px;
+  }
+  .data-footnote {
+    line-height: 1.6;
+  }
+  .province-detail h3 {
+    font-size: 15px;
+  }
+  dialog {
+    padding: 27px 23px;
+  }
+  dialog p {
+    font-size: 12px;
+  }
+  .help-grid {
+    gap: 18px;
+  }
+  .empty-state {
+    font-size: 11px;
+    padding: 25px 12px;
+  }
+  .empty-state small {
+    font-size: 10px;
+  }
+}

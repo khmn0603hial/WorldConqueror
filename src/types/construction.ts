@@ -1,0 +1,83 @@
+export type UrbanTier = 'RURAL' | 'TOWN' | 'METROPOLIS';
+export type SlotBuildingType =
+  | 'CIVILIAN_COMPLEX'
+  | 'MILITARY_ARSENAL'
+  | 'HEAVY_SMELTER'
+  | 'SYNTHETIC_PLANT'
+  | 'POWER_STATION'
+  | 'SUPPLY_DEPOT';
+export type WorkType =
+  'INFRASTRUCTURE' | 'FORTIFICATIONS' | 'FLAK_BATTERY' | 'AIRBASE' | 'RADAR_TOWER' | 'NAVAL_PORT';
+export type BuildingType = SlotBuildingType | WorkType;
+export interface BuildingDefinition {
+  id: BuildingType;
+  name: string;
+  costIC: number;
+  isSlotBuilding: boolean;
+  maxLevel: number;
+  effect: string;
+  requires?: 'coastal' | 'deposits';
+}
+export interface Factory {
+  id: string;
+  type: SlotBuildingType;
+  costIC: number;
+  completedAt: number;
+}
+export interface ProvinceConstruction {
+  id: string;
+  infrastructure: number;
+  factorySlots: Factory[];
+  works: Record<Exclude<WorkType, 'INFRASTRUCTURE'>, number>;
+  deposits: string[];
+  unrestRisk: number;
+}
+export interface ProvinceProfile {
+  id: string;
+  name: string;
+  ownerId: string;
+  urbanTier: UrbanTier;
+  isCoastal: boolean;
+  neighborIds: string[];
+}
+export interface ConstructionNation {
+  creditIC: number;
+  steel: number;
+  unemployment: number;
+  buildingCounts: Record<SlotBuildingType, number>;
+}
+export interface ConstructionJob {
+  id: string;
+  nationId: string;
+  provinceId: string;
+  buildingType: BuildingType;
+  investedIC: number;
+  totalCostIC: number;
+}
+export interface ConstructionEvent {
+  id: number;
+  tick: number;
+  type: 'COMPLETE' | 'DEMOLITION' | 'DAMAGE' | 'CANCEL';
+  nationId: string;
+  provinceId: string;
+  buildingType?: BuildingType;
+  count: number;
+  text: string;
+}
+export interface ConstructionState {
+  version: 1;
+  tick: number;
+  nextId: number;
+  provinces: Record<string, ProvinceConstruction>;
+  nations: Record<string, ConstructionNation>;
+  queue: ConstructionJob[];
+  events: ConstructionEvent[];
+}
+export interface ConstructionContext {
+  profiles: ReadonlyMap<string, ProvinceProfile>;
+}
+export interface ConstructionResult {
+  state: ConstructionState;
+  ok: boolean;
+  reason?: string;
+}

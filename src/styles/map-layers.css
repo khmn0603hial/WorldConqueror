@@ -1,0 +1,95 @@
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.panels-hidden .left-panel,
+.panels-hidden .right-panel {
+  visibility: hidden;
+  pointer-events: none;
+}
+.lens-buttons button,
+.toggle-button,
+.primary,
+.secondary {
+  font-size: 14px;
+}
+.country-text b,
+.state-row b {
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .lens-buttons button {
+    font-size: 11px;
+  }
+  .primary,
+  .secondary {
+    font-size: 12px;
+  }
+  .country-text b,
+  .state-row b {
+    font-size: 12px;
+  }
+  .map-actions #toggle-panels {
+    display: none;
+  }
+}
+
+.key.river {
+  background: #79b6c8;
+  height: 2px;
+  width: 16px;
+}
+.key.mountain {
+  background: #867b59;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}
+
+.map-surface {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+  max-width: none;
+}
+#world-map {
+  position: relative;
+}
+.workspace > .panel,
+.map-actions,
+.map-legend,
+.atlas-caption {
+  z-index: 2;
+}
+#tooltip,
+#toast {
+  z-index: 6;
+}
+
+.map-surface {
+  inset: 0;
+  overflow: hidden;
+  transform: none;
+  will-change: auto;
+}
+.map-tile-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.map-tile {
+  position: absolute;
+  width: 512px;
+  height: 512px;
+  overflow: hidden;
+  contain: strict;
+}
+.map-tile canvas {
+  position: absolute;
+  max-width: none;
+}

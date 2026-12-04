@@ -1,0 +1,60 @@
+import type {
+  BuildingType,
+  ConstructionContext,
+  ConstructionState,
+  ProvinceConstruction,
+  UrbanTier,
+  WorkType,
+} from '../../types/construction.ts';
+import { BUILDING_CATALOG } from '../../data/buildings.ts';
+import { provinceState } from './state.ts';
+
+export const hardCap = (tier: UrbanTier) => (tier === 'RURAL' ? 3 : tier === 'TOWN' ? 6 : 10);
+export function getMaxAllowedSlots(
+  province: Pick<ProvinceConstruction, 'infrastructure'>,
+  tier: UrbanTier,
+): number {
+  const infra = Number.isFinite(province.infrastructure)
+    ? Math.max(1, Math.min(5, Math.floor(province.infrastructure)))
+    : 1;
+  if (tier === 'RURAL') return Math.min(3, Math.ceil(infra * 0.6));
+  return tier === 'TOWN' ? infra + 1 : infra * 2;
+}
+export function buildingLevel(province: ProvinceConstruction, type: BuildingType) {
+  if (type === 'INFRASTRUCTURE') return province.infrastructure;
+  return BUILDING_CATALOG[type].isSlotBuilding
+    ? province.factorySlots.filter((f) => f.type === type).length
+    : province.works[type as Exclude<WorkType, 'INFRASTRUCTURE'>];
+}
+export function canConstruct(
+  state: ConstructionState,
+  context: ConstructionContext,
+  nationId: string,
+  provinceId: string,
+  type: BuildingType,
+  reserveQueue = true,
+): { ok: boolean; reason?: string } {
+  const profile = context.profiles.get(provinceId),
+    building = BUILDING_CATALOG[type];
+  if (!profile || !building) return { ok: false, reason: '알 수 없는 프로빈스 또는 건물입니다.' };
+  if (profile.ownerId !== nationId)
+    return { ok: false, reason: '자국 프로빈스에만 건설할 수 있습니다.' };
+  const province = provinceState(state, context, provinceId);
+  if (building.requires === 'coastal' && !profile.isCoastal)
+    return { ok: false, reason: '해안 프로빈스가 아닙니다.' };
+  if (building.requires === 'deposits' && !province.deposits.length)
+    return { ok: false, reason: '자원 매장 정보가 없습니다.' };
+  const queued = reserveQueue ? state.queue.filter((j) => j.provinceId === provinceId) : [];
+  const reservedLevel = queued.filter((j) => j.buildingType === type).length;
+  if (buildingLevel(province, type) + reservedLevel >= building.maxLevel) {
+    return { ok: false, reason: `최대 레벨/개수 ${building.maxLevel}에 도달했습니다. (예약 포함)` };
+  }
+  const reservedSlots = queued.filter((j) => BUILDING_CATALOG[j.buildingType].isSlotBuilding).length;
+  if (
+    building.isSlotBuilding &&
+    province.factorySlots.length + reservedSlots >= getMaxAllowedSlots(province, profile.urbanTier)
+  ) {
+    return { ok: false, reason: '인프라 증설 선행 필요: 허용 슬롯이 가득 찼습니다. (예약 포함)' };
+  }
+  return { ok: true };
+}

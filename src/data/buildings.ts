@@ -1,0 +1,128 @@
+import type { BuildingDefinition, BuildingType, SlotBuildingType } from '../types/construction.ts';
+
+// Initial balance values, kept independent of map geography and UI.
+export const CONSTRUCTION_BALANCE = {
+  baseIC: 20,
+  civilianIC: 5,
+  infrastructureBonus: 0.15,
+  cancelRefund: 0.5,
+  demolitionSalvage: 0.25,
+  unemploymentPerFactory: 0.8,
+  startingUnemployment: 20,
+  maxUnemployment: 40,
+  unrestPerDemolition: 0.08,
+  tickHours: 6,
+  realtimeTickMs: 1000,
+  depotSupply: 20,
+} as const;
+
+export const BUILDING_CATALOG: Record<BuildingType, BuildingDefinition> = {
+  CIVILIAN_COMPLEX: {
+    id: 'CIVILIAN_COMPLEX',
+    name: '민수 공업단지',
+    costIC: 160,
+    isSlotBuilding: true,
+    maxLevel: 10,
+    effect: '국가 건설력 +5 IC · 실업률 −0.8%p',
+  },
+  MILITARY_ARSENAL: {
+    id: 'MILITARY_ARSENAL',
+    name: '군수 병기창',
+    costIC: 180,
+    isSlotBuilding: true,
+    maxLevel: 10,
+    effect: '군수 생산 라인 +1',
+  },
+  HEAVY_SMELTER: {
+    id: 'HEAVY_SMELTER',
+    name: '중공업 제련소',
+    costIC: 220,
+    isSlotBuilding: true,
+    maxLevel: 10,
+    requires: 'deposits',
+    effect: '현지 매장 자원 산출량 +50%',
+  },
+  SYNTHETIC_PLANT: {
+    id: 'SYNTHETIC_PLANT',
+    name: '합성 정유·고무 플랜트',
+    costIC: 240,
+    isSlotBuilding: true,
+    maxLevel: 10,
+    effect: '합성 연료 생산 시설 +1',
+  },
+  POWER_STATION: {
+    id: 'POWER_STATION',
+    name: '발전소',
+    costIC: 120,
+    isSlotBuilding: true,
+    maxLevel: 1,
+    effect: '같은 프로빈스 공장 효율 +20%',
+  },
+  SUPPLY_DEPOT: {
+    id: 'SUPPLY_DEPOT',
+    name: '전선 보급 허브',
+    costIC: 100,
+    isSlotBuilding: true,
+    maxLevel: 10,
+    effect: '현지 및 인접 아군 프로빈스 보급 한도 +20',
+  },
+  INFRASTRUCTURE: {
+    id: 'INFRASTRUCTURE',
+    name: '기반시설',
+    costIC: 100,
+    isSlotBuilding: false,
+    maxLevel: 5,
+    effect: '산업 슬롯 해금 · 건설 속도 +15%/레벨',
+  },
+  FORTIFICATIONS: {
+    id: 'FORTIFICATIONS',
+    name: '지상 요새선',
+    costIC: 80,
+    isSlotBuilding: false,
+    maxLevel: 5,
+    effect: '방어력 +12%/레벨',
+  },
+  FLAK_BATTERY: {
+    id: 'FLAK_BATTERY',
+    name: '대공포 진지',
+    costIC: 80,
+    isSlotBuilding: false,
+    maxLevel: 5,
+    effect: '대공 방어 시설 · 전투 연동 대기',
+  },
+  AIRBASE: {
+    id: 'AIRBASE',
+    name: '군용 비행장',
+    costIC: 140,
+    isSlotBuilding: false,
+    maxLevel: 5,
+    effect: '항공기 수용량 +200기/레벨',
+  },
+  RADAR_TOWER: {
+    id: 'RADAR_TOWER',
+    name: '레이더 감시탑',
+    costIC: 120,
+    isSlotBuilding: false,
+    maxLevel: 3,
+    effect: '주변 2칸 탐지 범위 제공',
+  },
+  NAVAL_PORT: {
+    id: 'NAVAL_PORT',
+    name: '해군 항만',
+    costIC: 160,
+    isSlotBuilding: false,
+    maxLevel: 5,
+    requires: 'coastal',
+    effect: '해안 프로빈스의 함대 기지',
+  },
+};
+export const SLOT_BUILDINGS = Object.values(BUILDING_CATALOG).filter((b) => b.isSlotBuilding);
+export const WORK_BUILDINGS = Object.values(BUILDING_CATALOG).filter((b) => !b.isSlotBuilding);
+export const EMPTY_COUNTS = (): Record<SlotBuildingType, number> => ({
+  CIVILIAN_COMPLEX: 0,
+  MILITARY_ARSENAL: 0,
+  HEAVY_SMELTER: 0,
+  SYNTHETIC_PLANT: 0,
+  POWER_STATION: 0,
+  SUPPLY_DEPOT: 0,
+});

@@ -1,0 +1,90 @@
+import type {
+  ConstructionContext,
+  ConstructionState,
+  SlotBuildingType,
+  WorkType,
+} from '../../types/construction.ts';
+import { BUILDING_CATALOG, CONSTRUCTION_BALANCE as B } from '../../data/buildings.ts';
+import { canConstruct } from './rules.ts';
+import { constructionIC, nationState, provinceState, withEvent } from './state.ts';
+
+/** A six-hour tick advances at most one job per nation. Blocked heads keep their progress. */
+export function processConstructionTick(
+  state: ConstructionState,
+  context: ConstructionContext,
+): ConstructionState {
+  let next: ConstructionState = { ...state, tick: state.tick + 1 };
+  for (const nationId of new Set(state.queue.map((job) => job.nationId))) {
+    const job = next.queue.find((job) => job.nationId === nationId)!;
+    if (!canConstruct(next, context, nationId, job.provinceId, job.buildingType, false).ok) continue;
+    const province = provinceState(next, context, job.provinceId);
+    const nation = nationState(next, nationId);
+    const budget = constructionIC(next, nationId) + nation.creditIC;
+    const progress = Math.min(
+      job.totalCostIC,
+      job.investedIC + budget * (1 + B.infrastructureBonus * province.infrastructure),
+    );
+    next = {
+      ...next,
+      nations: { ...next.nations, [nationId]: { ...nation, creditIC: 0 } },
+      queue: next.queue.map((j) => (j.id === job.id ? { ...j, investedIC: progress } : j)),
+    };
+    if (progress < job.totalCostIC) continue;
+    const building = BUILDING_CATALOG[job.buildingType];
+    const updated = {
+      ...province,
+      factorySlots: [...province.factorySlots],
+      works: { ...province.works },
+    };
+    const owner = { ...nationState(next, nationId), buildingCounts: { ...nation.buildingCounts } };
+    if (building.isSlotBuilding) {
+      const type = job.buildingType as SlotBuildingType;
+      updated.factorySlots.push({
+        id: `factory-${job.id}`,
+        type,
+        costIC: job.totalCostIC,
+        completedAt: next.tick,
+      });
+      owner.buildingCounts[type]++;
+      if (type === 'CIVILIAN_COMPLEX')
+        owner.unemployment = Math.max(0, owner.unemployment - B.unemploymentPerFactory);
+    } else if (job.buildingType === 'INFRASTRUCTURE') updated.infrastructure++;
+    else updated.works[job.buildingType as Exclude<WorkType, 'INFRASTRUCTURE'>]++;
+    next = {
+      ...next,
+      provinces: { ...next.provinces, [province.id]: updated },
+      nations: { ...next.nations, [nationId]: owner },
+      queue: next.queue.filter((j) => j.id !== job.id),
+    };
+    next = withEvent(next, {
+      type: 'COMPLETE',
+      nationId,
+      provinceId: province.id,
+      buildingType: building.id,
+      count: 1,
+      text: `${context.profiles.get(province.id)!.name}: ${building.name} 완공`,
+    });
+  }
+  return next;
+}
+
+export function estimatedTicks(
+  state: ConstructionState,
+  context: ConstructionContext,
+  jobId: string,
+): number | null {
+  const target = state.queue.find((job) => job.id === jobId);
+  if (!target) return null;
+  let ticks = 0;
+  for (const job of state.queue.filter((job) => job.nationId === target.nationId)) {
+    if (!canConstruct(state, context, job.nationId, job.provinceId, job.buildingType, false).ok)
+      return null;
+    const province = provinceState(state, context, job.provinceId);
+    ticks += Math.ceil(
+      (job.totalCostIC - job.investedIC) /
+        (constructionIC(state, job.nationId) * (1 + B.infrastructureBonus * province.infrastructure)),
+    );
+    if (job.id === jobId) return ticks;
+  }
+  return null;
+}

@@ -1,0 +1,183 @@
+.province-industry {
+  border-top: 1px solid var(--border);
+  padding-top: 15px;
+  margin-top: 15px;
+}
+.industry-heading {
+  display: flex;
+  justify-content: space-between;
+  color: #bccdd1;
+  font-size: 12px;
+}
+.infra-level,
+.slot-summary {
+  font-size: 12px;
+  margin: 12px 0 8px;
+}
+.infra-level strong {
+  color: #d7c18b;
+  margin-left: 6px;
+}
+.slot-summary small {
+  display: block;
+  color: #93a19a;
+  margin-top: 5px;
+}
+.factory-slots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.factory-slot {
+  border: 1px dashed #607778;
+  text-align: center;
+  padding: 8px 0;
+  color: #7b969c;
+}
+.factory-slot.occupied {
+  background: #33515a;
+  color: #d4e8e5;
+  border-style: solid;
+}
+.factory-slot.locked {
+  background: #12251e;
+  font-size: 11px;
+  opacity: 0.6;
+}
+.installed-factories {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  font-size: 10px;
+  color: #a0bac0;
+  line-height: 1.7;
+}
+.works-list {
+  color: #a5b4a3;
+  margin: 12px 0;
+}
+.effects-note {
+  font-size: 10px;
+  line-height: 1.8;
+  color: #9cbaa6;
+  margin: 10px 0;
+}
+.province-industry .full {
+  margin-top: 7px;
+  font-size: 11px;
+}
+.damage-test {
+  width: 100%;
+  padding: 10px 5px;
+  font-size: 10px;
+  color: #dc9a87;
+  border: 1px dashed #9e625b99;
+  margin-top: 14px;
+}
+@media (max-width: 1250px) {
+  .news-ticker {
+    left: 300px;
+    right: 280px;
+  }
+}
+@media (max-width: 1000px) {
+  .news-ticker {
+    left: 280px;
+    right: 255px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .topbar {
+    gap: 7px;
+  }
+  .wordmark > span {
+    font-size: 16px;
+  }
+  .wordmark > svg {
+    width: 24px;
+  }
+  .date-box b {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .date-box .eyebrow {
+    font-size: 8px;
+  }
+  .clock-controls {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .clock-controls button {
+    padding: 3px 6px;
+    font-size: 9px;
+  }
+  .topbar > .icon-button {
+    width: 22px;
+    padding: 2px;
+  }
+  .construction-dossier {
+    padding: 9px;
+  }
+  .blueprint-heading h2 {
+    font-size: 16px;
+  }
+  .blueprint-heading .eyebrow {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+  .building-blueprint {
+    padding: 7px;
+    grid-template-columns: 1fr;
+  }
+  .building-blueprint b {
+    font-size: 11px;
+  }
+  .construction-stats {
+    padding: 6px;
+  }
+  .construction-stats > div {
+    font-size: 10px;
+    flex-wrap: wrap;
+  }
+  .queue-actions {
+    flex-wrap: wrap;
+  }
+  .construction-job {
+    padding: 8px;
+  }
+  .factory-slot {
+    padding: 5px 0;
+  }
+  .factory-slot.locked {
+    font-size: 9px;
+  }
+  .works-list > div {
+    font-size: 10px;
+  }
+  .tabs {
+    gap: 8px;
+  }
+  .tabs button {
+    font-size: 10px;
+  }
+  .news-ticker {
+    left: 12px;
+    right: 12px;
+    top: 80px;
+  }
+  #placement-status {
+    top: 225px;
+    bottom: auto;
+    max-width: calc(100% - 24px);
+    width: calc(100% - 24px);
+    font-size: 10px;
+  }
+  .map-surface {
+    height: 365px;
+    bottom: auto;
+  }
+  #world-map {
+    position: absolute;
+  }
+}
