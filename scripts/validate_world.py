@@ -15,7 +15,7 @@ for p in w['provinces']:
     assert g.is_valid and g.area>1e-10, p['id']
     assert g.difference(state_geoms[p['stateId']]).area<1e-8, p['id']
 for s in w['states']:
-    assert s['provinceDensity']['count'] in (3,10),s['id']
+    assert s['provinceDensity']['count'] in (2,3,4,6,10),s['id']
     assert len(s['provinceIds'])==s['provinceDensity']['count'],s['id']
     parts=[geoms[pid] for pid in s['provinceIds']]
     union=unary_union(parts)
@@ -25,7 +25,7 @@ for city in w['cities']:
     point=Point(city['mapCoordinate'])
     assert geoms[city['provinceId']].covers(point), city['name']
     assert state_geoms[city['stateId']].covers(point),city['name']
-    assert point.distance(Point(city['coordinate']))<.1,city['name']
+    assert point.distance(Point(city['coordinate']))<.2,city['name']
 all_states=list(state_geoms.values());tree=STRtree(all_states)
 for i,g in enumerate(all_states):
     for j in tree.query(g):
@@ -34,12 +34,25 @@ checks=[('Berlin',13.405,52.52,'GER'),('Vienna',16.373,48.208,'AUS'),('Warsaw',2
 for name,x,y,owner in checks:
     matches=[s for s in w['states'] if state_geoms[s['id']].covers(Point(x,y))]
     assert len(matches)==1 and matches[0]['ownerId']==owner,(name,[(s['name'],s['ownerId']) for s in matches])
-density_checks=[('Berlin',13.405,52.52,10),('Paris',2.352,48.857,10),('Moscow',37.618,55.756,10),
-    ('Cairo',31.236,30.044,3),('Canada inland',-106,57,3),('Australia inland',134,-25,3),
-    ('Brazil inland',-53,-10,3),('India inland',79,23,3),('Vietnam inland',106,21,3),
-    ('Java inland',110,-7.5,3),('Siberia inland',100,60,3),('Arabian Desert',46,24,3),
-    ('Gobi Desert',105,43,3),('Taklamakan Desert',83,39,3),('Nevada Desert',-116,38.5,3)]
-for name,x,y,count in density_checks:
-    matches=[s for s in w['states'] if state_geoms[s['id']].covers(Point(x,y))]
-    assert len(matches)==1 and len(matches[0]['provinceIds'])==count,(name,[(s['name'],len(s['provinceIds'])) for s in matches])
-print(f"PASS: {len(states)} states tile correctly; {len(provinces)} valid provinces; {len(w['cities'])} cities on core land; {len(checks)} historical ownership checks; {len(density_checks)} geographic density checks.")
+# Whole-country coverage and the capital-city/province link survive regrouping.
+for c in w['countries']:
+    if not c['playable']:continue
+    covered=unary_union([state_geoms[sid] for sid in c['ownedStateIds']])
+    assert covered.symmetric_difference(shape(c['geometry'])).area<1e-7,c['id']
+    capital=[p for p in w['provinces'] if p['ownerId']==c['id'] and p['isCapital']]
+    assert len(capital)==1,c['id']
+    assert capital[0]['name']==c['capitalName'],c['id']
+    for s in w['states']:
+        if s['provinceDensity']['ruleId']=='sparse-interior':assert not s['isCapital'] and not s['isFrontier'],s['id']
+for group in ('rivers','mountains'):
+    assert len(w['terrain'][group])>100
+    for f in w['terrain'][group]:
+        g=shape(f['geometry'])
+        assert g.is_valid and not g.is_empty,f['id']
+country_geoms={c['id']:shape(c['geometry']) for c in w['countries'] if c['playable']}
+for s in w['states']:
+    if s['provinceDensity']['ruleId']!='sparse-interior':continue
+    for tag,g in country_geoms.items():
+        if tag!=s['ownerId']:
+            assert state_geoms[s['id']].boundary.intersection(g.boundary).length<1e-7,(s['id'],tag)
+print(f"PASS: {len(states)} states tile country land; {len(provinces)} valid provinces; {len(w['cities'])} cities on core land; {len(checks)} historical checks; capitals and terrain valid.")

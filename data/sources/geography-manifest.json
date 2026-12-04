@@ -1,0 +1,30 @@
+{
+  "natural-earth-rivers.geojson": {
+    "source": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_rivers_lake_centerlines.geojson",
+    "sha256": "1b4a33f4a42786ef462d66dafd7d1e76affc1c8d994cbb3fc1ec7d4c9edda68d",
+    "retrieved": "2026-12-04",
+    "license": "Public domain",
+    "extract": false
+  },
+  "natural-earth-regions.geojson": {
+    "source": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_geography_regions_polys.geojson",
+    "sha256": "b7b26e50ea917d3696aec87f932def2bf5f890f5770e441d59c162c6f4c92a77",
+    "retrieved": "2026-12-04",
+    "license": "Public domain",
+    "extract": false
+  },
+  "places.json": {
+    "source": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_populated_places.geojson",
+    "sha256": "5af7e2ea1ceb398ff08641e61ed582477fe46034d6cc0a3e468e60c9a6f67a0c",
+    "retrieved": "2026-12-04",
+    "license": "Public domain",
+    "extract": true
+  },
+  "alsace-lorraine.geojson": {
+    "source": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson",
+    "sha256": "a6b83d95a7758c72e0aefab6746dd9f9b95ea8bec33dbcd9819dbd7a502c1444",
+    "retrieved": "2026-12-04",
+    "license": "Public domain",
+    "extract": true
+  }
+}

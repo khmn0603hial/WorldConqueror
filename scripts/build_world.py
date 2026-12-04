@@ -11,11 +11,9 @@ from pathlib import Path
 from shapely import make_valid, voronoi_polygons, STRtree
 from shapely.geometry import shape, mapping, Point, MultiPoint, Polygon, MultiPolygon, box
 from shapely.ops import unary_union, nearest_points
-from province_density import ProvinceDensity
 
 ROOT = Path(__file__).resolve().parents[1]
 config = json.loads((ROOT / 'data/scenario.json').read_text(encoding='utf-8'))
-density_policy = ProvinceDensity()
 source = json.loads((ROOT / 'data/sources/world_1930.geojson').read_text(encoding='utf-8'))
 later = json.loads((ROOT / 'data/sources/world_1938.geojson').read_text(encoding='utf-8'))
 modern = json.loads((ROOT / 'data/sources/natural-earth-countries.geojson').read_text(encoding='utf-8'))
@@ -130,9 +128,17 @@ for n in ('Armenia','Georgia','Azerbaijan','White Russia'):
     groups[n] = clean(groups[n].difference(turkey))
 
 # A documented approximate Saar boundary until a detailed 1920-35 source is added.
-saar = Polygon([(6.36,49.46),(6.52,49.64),(6.98,49.65),(7.31,49.5),(7.4,49.2),(7.1,49.11),(6.72,49.16),(6.36,49.46)]).intersection(groups['Germany'])
+saar = Polygon([(6.36,49.46),(6.52,49.64),(6.98,49.65),(7.31,49.5),(7.4,49.2),(7.1,49.11),(6.72,49.16),(6.36,49.46)]).intersection(groups['Germany'].union(groups['France']))
 groups['Saar'] = saar; names['Saar']='SAR'; translations['Saar']='자르 분지'
 groups['Germany'] = clean(groups['Germany'].difference(saar))
+groups['France'] = clean(groups['France'].difference(saar))
+# Source mistakenly puts Sana'a in Hejaz and labels the Aden area Yemen.
+# Approximate north/south correction: retain the source Aden divide, clip to Yemen land.
+yemen_land=unary_union([shape(f['geometry']) for f in modern['features'] if f['properties']['ADM0_A3']=='YEM'])
+aden=groups['Yemen']
+groups['Aden protectorate']=aden;colony_owners['Aden protectorate']='GBR';translations['Aden protectorate']='아덴 보호령'
+groups['Yemen']=clean(yemen_land.difference(aden))
+groups['Hejaz']=clean(groups['Hejaz'].difference(groups['Yemen']))
 
 countries = {}
 for tag, (name,full,color,capital,region) in config['countries'].items():
@@ -176,94 +182,9 @@ for t in sorted(territories,key=lambda t:t['g'].area):
     occupied = clean(occupied.union(t['g']))
 territories = [t for t in territories if not t['g'].is_empty and t['g'].area > 1e-7]
 
-# Each city gets a point INSIDE the simplified coastline, retaining its real coordinate.
-cities = []
-for cid,name,owner,x,y in config['cities']:
-    eligible = [t for t in territories if t['owner']==owner and t['core']==owner]
-    point = Point(x,y)
-    territory = min(eligible,key=lambda t:t['g'].distance(point))
-    distance = territory['g'].distance(point)
-    if distance > .35: raise ValueError(f'City is outside country: {name} {distance}')
-    if not territory['g'].contains(point):
-        near = nearest_points(territory['g'],point)[0]
-        # Find an interior nearby sample, never attach an off-land city by nearest ID alone.
-        candidates = [Point(near.x + dx,near.y+dy) for dx in (-.025,-.01,0,.01,.025) for dy in (-.025,-.01,0,.01,.025)]
-        point = min((p for p in candidates if territory['g'].contains(p)),key=lambda p:p.distance(Point(x,y)))
-    cities.append(dict(id=cid,name=name,ownerId=owner,coordinate=[x,y],mapCoordinate=[point.x,point.y],populationMinimum=1000000,populationBasis='1930년 전후 도시권 추정',sourceId='neurath-1930',territoryKey=territory['key']))
-
-def sample(g, count, rng):
-    out=[]; x0,y0,x1,y1=g.bounds
-    while len(out)<count:
-        p=Point(rng.uniform(x0,x1),rng.uniform(y0,y1))
-        if g.contains(p): out.append(p)
-    return out
-
-def cells(g, seeds):
-    if len(seeds)==1: return [(g,seeds[0])]
-    result=[]
-    # Ordered Voronoi preserves the seed/name pairing and city ownership.
-    polys=voronoi_polygons(MultiPoint([s['point'] for s in seeds]),extend_to=box(-540,-180,540,180),ordered=True)
-    for poly,seed in zip(polys.geoms,seeds):
-        clipped=clean(poly.intersection(g))
-        if not clipped.is_empty and clipped.area>1e-10: result.append((clipped,seed))
-    return result
-
-states=[]; provinces=[]; state_shapes=[]; province_shapes=[]
-for ti,t in enumerate(sorted(territories,key=lambda t:t['key'])):
-    g=t['g']; rng=random.Random(1930+ti)
-    city_seeds=[dict(point=Point(c['mapCoordinate']),name=c['name']+' 주',cityId=c['id']) for c in cities if c['territoryKey']==t['key']]
-    seeds=city_seeds[:]
-    for name,x,y in config['regions'].get(t['owner'],[]):
-        p=Point(x,y)
-        if t['core']==t['owner'] and g.contains(p) and all(p.distance(s['point'])>.65 for s in seeds):
-            seeds.append(dict(point=p,name=name,cityId=None))
-    # Add evenly spread strategic seeds for large unnamed areas and detached land.
-    target=max(len(seeds),min(85,math.ceil(g.area/38)))
-    if not seeds: seeds=[dict(point=g.representative_point(),name=t['name'],cityId=None)]
-    if len(seeds)<target:
-        candidates=sample(g,max(80,target*25),rng)
-        while len(seeds)<target:
-            p=max(candidates,key=lambda p:min(p.distance(s['point']) for s in seeds))
-            seeds.append(dict(point=p,name=f"{t['name']} {len(seeds)+1}주",cityId=None))
-    for si,(sg,seed) in enumerate(cells(g,seeds)):
-        sid=f"{t['owner']}-{t['key']}-{si+1:03}"
-        core_ids=[t['core']]
-        if t['owner']=='SAR': core_ids.append('GER')
-        density = density_policy.classify(t, sg)
-        st=dict(id=sid,name=seed['name'],ownerId=t['owner'],controllerId=t['owner'],coreCountryIds=core_ids,provinceIds=[],cityIds=[],geometry=geo(sg),center=coord(sg),bounds=list(sg.bounds),boundaryBasis='generated-strategic',provinceDensity=density)
-        states.append(st); state_shapes.append(sg)
-        countries[t['owner']]['ownedStateIds'].append(sid)
-        for core in core_ids: countries[core]['coreStateIds'].append(sid)
-        # Farthest-point Voronoi produces the configured three or ten land cells.
-        p_seeds=[dict(point=seed['point'],name='',cityId=seed['cityId'])]
-        candidates=sample(sg,260,rng)
-        while len(p_seeds)<density['count']:
-            p=max(candidates,key=lambda p:min(p.distance(s['point']) for s in p_seeds))
-            p_seeds.append(dict(point=p,name='',cityId=None))
-        for pi,(pg,ps) in enumerate(cells(sg,p_seeds)):
-            pid=f'{sid}-P{pi+1:02}'
-            pr=dict(id=pid,stateId=sid,name=f"{st['name']} / {pi+1:02}",ownerId=t['owner'],controllerId=t['owner'],cityId=ps['cityId'],neighborIds=[],geometry=geo(pg),center=coord(pg),bounds=list(pg.bounds))
-            provinces.append(pr); province_shapes.append(pg); st['provinceIds'].append(pid)
-            if ps['cityId']:
-                city=next(c for c in cities if c['id']==ps['cityId'])
-                city['stateId']=sid; city['provinceId']=pid; st['cityIds'].append(city['id'])
-        assert len(st['provinceIds'])==density['count'], sid
-
-tree=STRtree(province_shapes)
-for i,g in enumerate(province_shapes):
-    for j in tree.query(g):
-        j=int(j)
-        if j<=i: continue
-        if g.boundary.intersection(province_shapes[j].boundary).length>1e-7:
-            provinces[i]['neighborIds'].append(provinces[j]['id'])
-            provinces[j]['neighborIds'].append(provinces[i]['id'])
-
-for c in countries.values():
-    c['playable']=bool(c['ownedStateIds'])
-    if c['playable']:
-        c['geometry']=geo(clean(unary_union([t['g'] for t in territories if t['owner']==c['id']])))
-for c in cities: del c['territoryKey']
-world=dict(schemaVersion=1,date=config['date'],metadata=dict(title='IRON & INK',provinceCounts=dict(standard=density_policy.rules['defaultCount'],reduced=density_policy.rules['reducedCount']),provinceDensityBasis=density_policy.rules['basis'],cityPopulationThreshold=1000000,stateBoundaryBasis='전략 구획 · 실제 1930년 행정 경계 아님',borderBasis='Historical Basemaps 1930 + 명시적 보정; 자르·하타이 등 일부 근사 경계',coreBasis='본토와 전통적 거주 지역을 구분한 초기 시나리오 설정; 확장 영유권 자동 부여 없음',sourceCommit='2bc211ee968eef5706857a171e68c199ae47c80f'),countries=list(countries.values()),states=states,provinces=provinces,cities=cities,background=[geo(land_antarctica)])
+from scenario_layout import build, terrain
+states, provinces, cities, reduction = build(config, countries, territories)
+world=dict(schemaVersion=1,date=config['date'],metadata=dict(title='IRON & INK',provinceCounts=dict(standard=10,reduced=2),provinceDensityBasis='국가·수도·지역별 2/3/4/6/10 구획',cityPopulationThreshold=1000000,stateBoundaryBasis='전략 구획 · 실제 1930년 행정 경계 아님',borderBasis='Historical Basemaps 1930 + 명시적 보정',coreBasis='본토와 지역별 코어 구분',sourceCommit='2bc211ee968eef5706857a171e68c199ae47c80f',interiorReduction=reduction),countries=list(countries.values()),states=states,provinces=provinces,cities=cities,terrain=terrain(),background=[geo(land_antarctica)])
 path=ROOT/'public/world.json'
-path.write_text(json.dumps(world,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
-print(json.dumps(dict(countries=sum(c['playable'] for c in countries.values()),states=len(states),reducedStates=sum(s['provinceDensity']['count']==3 for s in states),provinces=len(provinces),cities=len(cities),megabytes=round(path.stat().st_size/1e6,2))))
+path.write_text(json.dumps(world,ensure_ascii=False,allow_nan=False,separators=(',',':')),encoding='utf-8')
+print(json.dumps(dict(countries=sum(c['playable'] for c in countries.values()),states=len(states),provinces=len(provinces),cities=len(cities),reduction=reduction,megabytes=round(path.stat().st_size/1e6,2))))

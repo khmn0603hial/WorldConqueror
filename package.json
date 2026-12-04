@@ -1,7 +1,7 @@
 {
   "name": "iron-and-ink-1930",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -12,7 +12,8 @@
     "test:browser": "node scripts/browser-check.mjs",
     "map:build": ".venv\\Scripts\\python.exe scripts/build_world.py",
     "map:check": ".venv\\Scripts\\python.exe scripts/validate_world.py",
-    "start": "node scripts/serve.mjs"
+    "start": "node scripts/serve.mjs",
+    "test:performance": "node scripts/performance-check.mjs"
   },
   "devDependencies": {
     "typescript": "~5.9.3",

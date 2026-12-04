@@ -8,4 +8,4 @@
 - Before publication run `npm test`, the spatial validator with the project Python environment, and `npm run build:pages`. Check the deployment workflow and the live site before reporting deployment complete.
 - Keep source data and the Historical Basemaps GPL-3.0 license. Do not commit dependencies, virtual environments, local logs, credentials, or browser test output.
 - Read `ARCHITECTURE.md` and `DATA_SOURCES.md` before changing game data. The initial stage has no time progression, combat, economy, or surrender computation.
-- Province counts are three for configured reduced regions and ten elsewhere. Use actual counts in the UI and preserve city/core references when regenerating the map.
+- Country/capital counts and named city exceptions live in data/layout_rules.json and scripts/scenario_layout.py. Provinces can be 2/3/4/6/10. Sparse African/Soviet interiors merge within the same owner/core; capital and land-frontier states are protected. Preserve actual city coordinates, capital names and core links. Use actual counts in the UI.

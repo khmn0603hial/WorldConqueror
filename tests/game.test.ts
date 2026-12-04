@@ -28,11 +28,11 @@ test('Loading saves rebuilds enemy relationships and keeps deferred systems disa
   assert.throws(()=>restoreGame('{}',world));assert.throws(()=>restoreGame('{broken',world));
   assert.throws(()=>restoreGame('{"schemaVersion":2,"playerCountryId":"GER"}',world));
 });
-test('Every state has its configured three or ten linked provinces and core owners resolve',()=>{
+test('Every state has its configured two, three, four, six or ten linked provinces and core owners resolve',()=>{
   const provinces=new Map(world.provinces.map(p=>[p.id,p]));const countries=new Map(world.countries.map(c=>[c.id,c]));
   assert.equal(provinces.size,world.provinces.length);
   for(const state of world.states){
-    assert.ok([3,10].includes(state.provinceDensity.count));
+    assert.ok([2,3,4,6,10].includes(state.provinceDensity.count));
     assert.equal(state.provinceIds.length,state.provinceDensity.count);
     assert.equal(new Set(state.provinceIds).size,state.provinceDensity.count);
     assert.ok(countries.get(state.ownerId)?.ownedStateIds.includes(state.id));
@@ -40,43 +40,49 @@ test('Every state has its configured three or ten linked provinces and core owne
     for(const id of state.coreCountryIds)assert.ok(countries.get(id)?.coreStateIds.includes(state.id));
   }
 });
-test('Named regions have three provinces, while colonial home countries retain ten',()=>{
-  const reducedPrefixes=['CAN-canada-','GBR-dominion-of-newfoundland-','AST-australia-',
-    'BRA-brazil-','ARG-argentina-','CHL-chile-','BOL-bolivia-','PRU-peru-',
-    'URU-uruguay-','PAR-paraguay-','ECU-ecuador-','COL-colombia-','VEN-venezuela-',
-    'GBR-guyana-','FRA-french-guiana-','HOL-suriname-',
-    'RAJ-british-raj-','FRA-french-indo-china-','FRA-annam-','FRA-cochin-china-',
-    'HOL-dutch-east-indies-','SOV-far-eastern-ssr-','FRA-algeria-','GBR-nigeria-',
-    'BEL-zaire--belgium-','ITA-libya--it-','POR-angola-','SPR-spanish-sahara-',
-    'EGY-egypt-','ETH-ethiopia-','SAF-union-of-south-africa-'];
-  for(const prefix of reducedPrefixes){
-    const states=world.states.filter(s=>s.id.startsWith(prefix));
-    assert.ok(states.length>0,`${prefix} must exist`);
-    for(const s of states)assert.equal(s.provinceIds.length,3,s.id);
+test('National, capital, Nordic, China and interior simplification rules hold',()=>{
+  const major=['USA','GBR','FRA','SOV','GER','JPN'],nordic=['DEN','NOR','SWE','FIN'];
+  for(const country of world.countries.filter(c=>c.playable)){
+    const home=world.states.filter(s=>s.ownerId===country.id&&s.coreCountryIds.includes(country.id));
+    const capitals=home.filter(s=>s.isCapital);assert.equal(capitals.length,1,country.id);
+    const capital=capitals[0];
+    if(major.includes(country.id)){assert.ok(home.length>=20,country.id);assert.ok(countryStats(world,country.id).cities.length>=15,country.id);}
+    else if(nordic.includes(country.id)){
+      assert.equal(home.length,5);assert.equal(capital.cityIds.length,6);assert.equal(capital.provinceIds.length,6);
+      for(const s of home.filter(s=>!s.isCapital)){assert.equal(s.provinceIds.length,3);assert.equal(s.cityIds.length,1);}
+    }else if(country.id==='ICE'){assert.equal(home.length,1);assert.equal(home[0].provinceIds.length,2);}
+    else if(country.id!=='CHN'){
+      assert.ok(home.length>=2&&home.length<=3,country.id);assert.equal(capital.provinceIds.length,4,country.id);assert.equal(capital.cityIds.length,3,country.id);
+      assert.ok(home.filter(s=>!s.isCapital).every(s=>s.cityIds.length===0),country.id);
+    }
+    const cp=world.provinces.filter(p=>p.ownerId===country.id&&p.isCapital);assert.equal(cp.length,1);assert.equal(cp[0].name,country.capitalName);
   }
-  for(const prefix of ['GER-germany-','FRA-france-','HOL-netherlands-','GBR-united-kingdom-','BEL-belgium-','ITA-italy-','JPN-empire-of-japan-']){
-    for(const s of world.states.filter(s=>s.id.startsWith(prefix)))assert.equal(s.provinceIds.length,10,s.id);
-  }
-  for(const id of ['cairo','sydney','melbourne','calcutta','bombay','rio','sao-paulo','buenos-aires']){
-    const city=world.cities.find(c=>c.id===id)!;
-    assert.equal(world.states.find(s=>s.id===city.stateId)!.provinceIds.length,3,id);
-  }
-  assert.equal(world.states.find(s=>s.name==='모스크바 주')!.provinceIds.length,10);
+  for(const rule of ['china-yellow','china-yangtze']){const states=world.states.filter(s=>s.provinceDensity.ruleId===rule);assert.equal(states.length,10);assert.ok(states.every(s=>s.provinceIds.length===6));}
+  assert.ok(world.states.filter(s=>s.provinceDensity.ruleId==='china-province').every(s=>s.provinceIds.length===4));
+  const sparse=world.states.filter(s=>s.provinceDensity.ruleId==='sparse-interior');assert.ok(sparse.length>0);
+  for(const s of sparse){assert.equal(s.provinceIds.length,2);assert.equal(s.isCapital,false);assert.equal(s.isFrontier,false);}
+  const alsace=world.states.filter(s=>s.historicalRegion==='독일제국령 알자스·로렌');assert.equal(alsace.length,2);assert.ok(alsace.every(s=>s.ownerId==='FRA'));
 });
-test('Cities are unique, above the population threshold, and linked to exactly one core province',()=>{
+
+test('Cities are unique, have honest population metadata, and linked to exactly one core province',()=>{
   assert.equal(new Set(world.cities.map(c=>c.id)).size,world.cities.length);
   for(const city of world.cities){
-    assert.ok(city.populationMinimum>=1000000);
+    assert.ok(city.populationMinimum===null || city.populationMinimum>=1000000);
     const state=world.states.find(s=>s.id===city.stateId)!;
     const province=world.provinces.find(p=>p.id===city.provinceId)!;
     assert.ok(state.coreCountryIds.includes(city.ownerId));assert.equal(province.cityId,city.id);
     assert.ok(state.cityIds.includes(city.id));assert.ok(state.provinceIds.includes(province.id));
     assert.equal(world.provinces.filter(p=>p.cityId===city.id).length,1);
   }
-  assert.equal(countryStats(world,'GER').cities.length,2);
+  assert.ok(countryStats(world,'GER').cities.length>=15);
   assert.ok(world.states.filter(s=>s.ownerId==='JPN').some(s=>s.coreCountryIds.includes('KOR')));
 });
 test('Province adjacency is reciprocal and contains no self references',()=>{
   const provinces=new Map(world.provinces.map(p=>[p.id,p]));
   for(const province of world.provinces){assert.ok(!province.neighborIds.includes(province.id));for(const neighbor of province.neighborIds)assert.ok(provinces.get(neighbor)?.neighborIds.includes(province.id));}
+});
+
+test('Terrain contains named world river systems and mountain ranges',()=>{
+  assert.ok(world.terrain.rivers.length>100);assert.ok(world.terrain.mountains.length>100);
+  for(const name of ['황허강','양쯔강','라인강','나일강'])assert.ok(world.terrain.rivers.some(r=>r.name===name),name);
 });
