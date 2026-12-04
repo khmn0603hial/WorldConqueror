@@ -1,3 +1,4 @@
+import { normalizeX } from '../utils/mapWrap';
 import type { Province, State, World } from '../types';
 import type { Camera } from './camera';
 import { pathOf } from './geometry';
@@ -63,7 +64,7 @@ export class MapPicker {
           cityId: nearest.id,
         };
     }
-    const px = (x - camera.tx) / camera.k,
+    const px = normalizeX((x - camera.tx) / camera.k),
       py = (y - camera.ty) / camera.k;
     const lng = px - 180,
       lat = 90 - py;

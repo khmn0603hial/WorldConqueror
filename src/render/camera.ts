@@ -1,5 +1,6 @@
+import { MAP_WIDTH, normalizeX, getShortestDeltaX } from '../utils/mapWrap.ts';
 import type { Coordinate } from '../types';
-import { project, type CameraFrame } from './types';
+import { project, type CameraFrame } from './types.ts';
 
 export class Camera implements CameraFrame {
   width = 1;
@@ -29,7 +30,7 @@ export class Camera implements CameraFrame {
     return this.width > 1100 ? this.width / 2 + 25 : this.width / 2;
   }
   fitWorld() {
-    this.k = this.baseScale;
+    this.k = Math.max(this.width / MAP_WIDTH, this.height / 180);
     this.tx = (this.width - 360 * this.k) / 2;
     this.ty = (this.height - 180 * this.k) / 2;
   }
@@ -54,7 +55,10 @@ export class Camera implements CameraFrame {
     this.focusPoint([(x0 + x1) / 2, (y0 + y1) / 2], zoom);
   }
   zoom(factor: number, x = this.centerX(), y = this.height / 2) {
-    const next = Math.max(this.baseScale * 0.75, Math.min(this.baseScale * 36, this.k * factor));
+    const next = Math.max(
+      Math.max(this.width / MAP_WIDTH, this.height / 180),
+      Math.min(this.baseScale * 36, this.k * factor),
+    );
     const ratio = next / this.k;
     this.tx = x - (x - this.tx) * ratio;
     this.ty = y - (y - this.ty) * ratio;
@@ -67,11 +71,16 @@ export class Camera implements CameraFrame {
     this.clamp();
   }
   clamp() {
-    this.tx = Math.max(-360 * this.k + this.width * 0.15, Math.min(this.width * 0.85, this.tx));
-    this.ty = Math.max(-180 * this.k + this.height * 0.15, Math.min(this.height * 0.85, this.ty));
+    this.k = Math.max(this.k, this.width / MAP_WIDTH, this.height / 180);
+    const targetX = (this.width / 2 - this.tx) / this.k;
+    this.tx += (targetX - normalizeX(targetX)) * this.k;
+    const targetZ = (this.height / 2 - this.ty) / this.k;
+    const halfHeight = this.height / (2 * this.k);
+    this.ty += (targetZ - Math.max(halfHeight, Math.min(180 - halfHeight, targetZ))) * this.k;
   }
   screenPoint(point: Coordinate): Coordinate {
     const [x, y] = project(point);
-    return [x * this.k + this.tx, y * this.k + this.ty];
+    const center = (this.width / 2 - this.tx) / this.k;
+    return [(center + getShortestDeltaX(center, x)) * this.k + this.tx, y * this.k + this.ty];
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "iron-and-ink-1930",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -17,7 +17,8 @@
     "check:architecture": "node scripts/check-architecture.mjs",
     "check:format": "prettier --check \"src/**/*.{ts,css}\"",
     "format": "prettier --write \"src/**/*.{ts,css}\"",
-    "test:construction": "node scripts/construction-browser-check.mjs"
+    "test:construction": "node scripts/construction-browser-check.mjs",
+    "test:wrap": "node scripts/wrap-browser-check.mjs"
   },
   "devDependencies": {
     "playwright": "^1.57.0",

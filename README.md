@@ -4,7 +4,7 @@
 
 - 소스 저장소: [khmn0603hial/WorldConqueror](https://github.com/khmn0603hial/WorldConqueror)
 - 온라인 게임: [GitHub Pages](https://khmn0603hial.github.io/WorldConqueror/)
-- 현재 지도: 73개 선택 국가 · 664개 주 · 4,017개 프로빈스 · 도시 352곳
+- 현재 지도: 73개 선택 국가 · 684개 주 · 5,110개 프로빈스 · 도시 352곳
 
 ## 웹 배포
 
@@ -82,7 +82,7 @@ npm run test:performance
 
 공간 검증에는 `.venv`의 Python과 Shapely가 필요합니다. 브라우저 검증은 설치된 Chrome 또는 Edge를 사용합니다. 스크린샷은 `test-results/`에 저장합니다. `npm run test:performance`는 별도 실행 중인 로컬 서버를 대상으로 이동 성능을 측정합니다. 측정 조건과 결과는 [PERFORMANCE.md](PERFORMANCE.md)에 있습니다.
 
-**이번 최적화에서는 기존 지도 파일을 변경하지 않았습니다.** 다음 지도 변경이 명시적으로 요청된 경우에만 재생성합니다:
+**0.4에서는 사용자 요청으로 지도 구획을 갱신했습니다.** 아래 기본 생성기는 0.3 기반 지도입니다. 이를 실행한 뒤 `python scripts/upgrade_geography.py`와 `python scripts/build_construction_profiles.py`를 순서대로 실행해야 0.4 구획이 됩니다. 업그레이드는 중복 적용을 거부합니다.
 
 ```powershell
 python -m venv .venv
@@ -118,3 +118,15 @@ npm run build
 지도 원본 및 파생 지도 데이터에는 Historical Basemaps의 GPL-3.0 라이선스가 적용됩니다. 원본 라이선스 전문과 재생성 소스를 포함했습니다.
 
 자세한 코드 탐색 경로와 확장 원칙은 [ARCHITECTURE.md](ARCHITECTURE.md)에 정리했습니다.
+
+## 0.4 원통형 지도 및 시간
+
+- 동서 3청크 반복, 극지 클램프, 복제 지도 클릭의 원본 ID 유지. 드래그 중 휠 확대 기준점 갱신.
+- 지형 모드에서 프로빈스에 맞춘 산악 분포, 기본 모드에서는 확대 시 강 표시.
+- 실제로 육지를 관통하는 강줄기로 1,298개 추가 분할. 작은 섬 38개 주는 2개 프로빈스 유지. 큰 섬/수도/도시 과밀 섬은 유지.
+- 폴란드·이탈리아 역사 지역과 주데텐란트를 게임용 근사 전략 구획으로 구현. 정확한 역사 행정/민족 경계가 아님.
+- 시간 속도 1/2/3/4/5는 각각 1/3/6/24/48시간/초. 건설은 누적 6시간마다 처리. IC 배분 0–100%.
+- 도시 352개의 ID·이름·좌표 보존. 구획 ID가 변경돼 0.3의 건설 저장은 새 지도에 적용하지 않음. 국가 선택은 유지.
+- 부대·공군·해군은 아직 미구현. `src/utils/mapWrap.ts`와 `src/engine/navigation.ts`는 이동/사거리/벡터 연동용 순수 함수를 제공. 현재 투영 단위는 경도 1도이며 MAP_WIDTH=360, km가 아님.
+
+검사: `npm run test:wrap`, `npm run test:browser`, `npm run test:construction`, `npm run test:performance`.

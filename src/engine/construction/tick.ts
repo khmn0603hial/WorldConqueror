@@ -12,6 +12,7 @@ import { constructionIC, nationState, provinceState, withEvent } from './state.t
 export function processConstructionTick(
   state: ConstructionState,
   context: ConstructionContext,
+  allocation = 1,
 ): ConstructionState {
   let next: ConstructionState = { ...state, tick: state.tick + 1 };
   for (const nationId of new Set(state.queue.map((job) => job.nationId))) {
@@ -19,7 +20,8 @@ export function processConstructionTick(
     if (!canConstruct(next, context, nationId, job.provinceId, job.buildingType, false).ok) continue;
     const province = provinceState(next, context, job.provinceId);
     const nation = nationState(next, nationId);
-    const budget = constructionIC(next, nationId) + nation.creditIC;
+    const budget =
+      constructionIC(next, nationId) * Math.max(0, Math.min(1, allocation)) + nation.creditIC;
     const progress = Math.min(
       job.totalCostIC,
       job.investedIC + budget * (1 + B.infrastructureBonus * province.infrastructure),
@@ -72,7 +74,9 @@ export function estimatedTicks(
   state: ConstructionState,
   context: ConstructionContext,
   jobId: string,
+  allocation = 1,
 ): number | null {
+  if (allocation <= 0) return null;
   const target = state.queue.find((job) => job.id === jobId);
   if (!target) return null;
   let ticks = 0;
@@ -82,7 +86,9 @@ export function estimatedTicks(
     const province = provinceState(state, context, job.provinceId);
     ticks += Math.ceil(
       (job.totalCostIC - job.investedIC) /
-        (constructionIC(state, job.nationId) * (1 + B.infrastructureBonus * province.infrastructure)),
+        (constructionIC(state, job.nationId) *
+          allocation *
+          (1 + B.infrastructureBonus * province.infrastructure)),
     );
     if (job.id === jobId) return ticks;
   }

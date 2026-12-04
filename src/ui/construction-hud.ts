@@ -7,7 +7,8 @@ import { refreshConstructionPanel } from './construction-panel';
 
 export function refreshConstructionHud(ctx: UiContext) {
   const store = ctx.construction;
-  const date = new Date(Date.UTC(1930, 0, 1) + store.state.tick * 6 * 3600_000);
+  $<HTMLSelectElement>('#time-speed').value = String(store.speed);
+  const date = new Date(Date.UTC(1930, 0, 1) + (store.state.tick * 6 + store.elapsedHours) * 3600_000);
   $('#game-date').textContent =
     `${date.getUTCFullYear()} · ${String(date.getUTCMonth() + 1).padStart(2, '0')} · ${String(date.getUTCDate()).padStart(2, '0')} ${String(date.getUTCHours()).padStart(2, '0')}시`;
   $<HTMLButtonElement>('#toggle-clock').disabled = !store.nationId;

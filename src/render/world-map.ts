@@ -1,3 +1,4 @@
+import { MAP_WIDTH, getShortestDeltaX } from '../utils/mapWrap';
 import type { Coordinate, Province, State, World } from '../types';
 import { Camera } from './camera';
 import { MapPicker } from './picker';
@@ -104,7 +105,7 @@ export class WorldMap {
       .filter((s) => s.coreCountryIds.includes(id));
     const local = home.filter(
       (s) =>
-        Math.abs(s.center[0] - country.capital[0]) < 45 &&
+        Math.abs(getShortestDeltaX(country.capital[0], s.center[0])) < 45 &&
         Math.abs(s.center[1] - country.capital[1]) < 35,
     );
     const states = local.length ? local : home;
@@ -141,6 +142,7 @@ export class WorldMap {
   }
   private draw() {
     const camera = this.camera.snapshot();
+    this.canvas.dataset.camera = JSON.stringify(camera);
     this.surface.move(camera);
     if (this.surface.needsFrame(camera, this.view)) this.surface.request(camera, this.view);
     const key =
@@ -161,11 +163,16 @@ export class WorldMap {
         ctx.lineWidth = width / camera.k;
         ctx.stroke(path);
       };
-      if (this.hoverId) highlight(this.picker.statePath(this.hoverId), '#fff5d820', '#f1e2b0', 1.4);
-      if (this.view.stateId)
-        highlight(this.picker.statePath(this.view.stateId), '#e8d17b25', '#ffe9a3', 2);
-      if (this.view.provinceId)
-        highlight(this.picker.provincePath(this.view.provinceId), '#fff0b450', '#fff4c9', 1.4);
+      for (const offsetX of [-MAP_WIDTH, 0, MAP_WIDTH]) {
+        ctx.save();
+        ctx.translate(offsetX, 0);
+        if (this.hoverId) highlight(this.picker.statePath(this.hoverId), '#fff5d820', '#f1e2b0', 1.4);
+        if (this.view.stateId)
+          highlight(this.picker.statePath(this.view.stateId), '#e8d17b25', '#ffe9a3', 2);
+        if (this.view.provinceId)
+          highlight(this.picker.provincePath(this.view.provinceId), '#fff0b450', '#fff4c9', 1.4);
+        ctx.restore();
+      }
     }
     const zoom = camera.k / camera.baseScale;
     if (zoom !== this.reportedZoom) {

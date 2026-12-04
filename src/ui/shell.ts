@@ -9,8 +9,8 @@ export function mountShell(world: World, index: WorldIndex) {
     <header class="topbar">
       <a href="#" class="wordmark" aria-label="IRON & INK 전체 세계지도">${icon('compass')}<span>IRON <em>&</em> INK<small>대전략의 시작</small></span></a>
       <div class="scenario-name"><span class="eyebrow">WORLD ATLAS</span><span>새로운 시대의 문턱</span></div>
-      <div class="date-box"><span class="eyebrow">건설 시각</span><b id="game-date">1930 · 01 · 01</b></div>
-      <div class="clock-controls"><button id="toggle-clock" disabled aria-label="건설 시간 재생">▶ 재생</button><button id="tick-once" disabled>+6시간</button></div>
+      <div class="date-box"><span class="eyebrow">세계 시각</span><b id="game-date">1930 · 01 · 01</b></div>
+      <div class="clock-controls"><button id="toggle-clock" disabled aria-label="건설 시간 재생">▶ 재생</button><button id="tick-once" disabled>+6시간</button><select id="time-speed" aria-label="시간 속도"><option value="1">1단계 · 1시간/초</option><option value="2">2단계 · 3시간/초</option><option value="3" selected>3단계 · 6시간/초</option><option value="4">4단계 · 24시간/초</option><option value="5">5단계 · 48시간/초</option></select></div>
       <button class="icon-button" id="help" aria-label="조작 방법과 데이터 안내">${icon('help')}</button>
     </header>
     <main class="workspace">
@@ -38,10 +38,10 @@ export function mountShell(world: World, index: WorldIndex) {
           <button data-lens="political" aria-pressed="true">${icon('flag')}<span>국가</span><kbd>1</kbd></button>
           <button data-lens="states" aria-pressed="false">${icon('layers')}<span>주</span><kbd>2</kbd></button>
           <button data-lens="provinces" aria-pressed="false">${icon('globe')}<span>프로빈스</span><kbd>3</kbd></button>
-          <button data-lens="cores" aria-pressed="false">${icon('target')}<span>코어</span><kbd>4</kbd></button>
+          <button data-lens="terrain" aria-pressed="false">지형</button><button data-lens="cores" aria-pressed="false">${icon('target')}<span>코어</span><kbd>4</kbd></button>
         </div>
         <span class="divider"></span>
-        <button class="toggle-button" id="toggle-terrain" aria-pressed="true">${icon('layers')}<span>산·강</span></button>
+        <button class="toggle-button" id="toggle-terrain" aria-pressed="true">${icon('layers')}<span>강</span></button>
         <button class="toggle-button" id="toggle-cities" aria-pressed="true">${icon('city')}<span>도시</span></button>
         <button class="toggle-button" id="toggle-labels" aria-pressed="true"><b>Aa</b><span>지명</span></button>
       </div>
@@ -51,7 +51,7 @@ export function mountShell(world: World, index: WorldIndex) {
       <div id="news-ticker" class="news-ticker" role="log" aria-live="polite" hidden></div>
       <div id="toast" role="status" hidden></div>
     </main>
-    <footer class="statusbar"><span class="version">CONSTRUCTION <b>0.3</b></span><span>${number(playable.length)} 국가 <i>·</i> ${number(world.states.length)} 주 <i>·</i> ${number(world.provinces.length)} 프로빈스 <i>·</i> ${world.cities.length} 도시</span><span class="controls-hint">드래그 이동 <i>·</i> 휠 확대 <i>·</i> 클릭 선택</span><button id="sources">지도 자료 안내 ${icon('book')}</button></footer>
+    <footer class="statusbar"><span class="version">CYLINDRICAL <b>0.4</b></span><span>${number(playable.length)} 국가 <i>·</i> ${number(world.states.length)} 주 <i>·</i> ${number(world.provinces.length)} 프로빈스 <i>·</i> ${world.cities.length} 도시</span><span class="controls-hint">드래그 이동 <i>·</i> 휠 확대 <i>·</i> 클릭 선택</span><button id="sources">지도 자료 안내 ${icon('book')}</button></footer>
     ${helpDialog()}
     <div class="sr-only" aria-live="polite" id="selection-announcement"></div>`;
 }

@@ -28,7 +28,7 @@ export interface State {
   center: Coordinate;
   bounds: [number, number, number, number];
   boundaryBasis: 'generated-strategic';
-  provinceDensity: { count: 2 | 3 | 4 | 6 | 10; ruleId: string; label: string };
+  provinceDensity: { count: number; ruleId: string; label: string };
   isCapital: boolean;
   isFrontier: boolean;
   historicalRegion: string | null;
@@ -99,4 +99,4 @@ export interface World {
     basis: string;
   };
 }
-export type Lens = 'political' | 'states' | 'provinces' | 'cores';
+export type Lens = 'political' | 'states' | 'provinces' | 'cores' | 'terrain';

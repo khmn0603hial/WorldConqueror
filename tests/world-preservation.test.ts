@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
-test('Existing map stays byte-for-byte identical, including all cities, states, provinces and links', () => {
+test('Reviewed upgraded map and coastal profile hashes stay synchronized', () => {
   const data = readFileSync(new URL('../public/world.json', import.meta.url));
   const digest = createHash('sha256').update(data).digest('hex');
-  assert.equal(digest, '0a8581122b180053da9f135e899fc9f52e541a72c4c8342caf1e6d4db17c4b51');
+  assert.equal(digest, 'e47ef8a0ed4083f09d52a8e86a4c149aa46f638a6a9ff0470713a1ec63f05497');
   const profiles = JSON.parse(
     readFileSync(new URL('../public/construction-profiles.json', import.meta.url), 'utf8'),
   );

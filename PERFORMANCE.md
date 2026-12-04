@@ -36,3 +36,7 @@
 서버가 실행 중인 상태에서 `npm run test:performance`를 실행한다. URL은 `TEST_URL` 환경변수로 바꿀 수 있다. 결과는 `test-results/interaction-current.json`에 저장한다. 구형 `scripts/performance-check.mjs`는 렌더 콜백 시간 참고용이며 현재 성능 판정의 기본 검사는 실제 프레임 간격을 보는 `scripts/interaction-check.mjs`다.
 
 `npm run check:architecture`는 읽기 쉬운 TS/CSS 소스 300줄, 타입 150줄 제한과 엔진의 브라우저 의존성 분리를 검사한다. `npm run check:format`은 여러 함수를 압축하는 방식으로 제한을 피하지 않도록 코드 형식을 검사한다. 생성된 지도 JSON은 줄 수 제한 대상이 아니며 AI 수정 컨텍스트에 넣지 않는다.
+
+## 0.4 원통형 지도 재검사
+
+같은 1600×1000/DPR2 환경에서 프로빈스 5,110개와 3청크를 적용해 검사했다. 독일 p95 7.2ms/최악 7.3ms, 대서양 p95 7.1ms/최악 7.3ms, 선택+건설 중 p95 7.2ms/최악 7.3ms였다. 세 장면 모두 239개 간격에서 33.4ms/50ms 초과 0회다. 측정은 `test-results/interaction-cylindrical-final.json`에 남긴다. 원통 경계·극지 제한·드래그 중 휠·반복 지도 클릭·3/5단계 시간 속도는 `scripts/wrap-browser-check.mjs`로 별도 검사한다.

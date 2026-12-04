@@ -4,7 +4,7 @@ import type {
   ConstructionResult,
   ConstructionState,
 } from '../types/construction';
-import { CONSTRUCTION_BALANCE } from '../data/buildings';
+
 import { createConstructionState } from '../engine/construction/state';
 import { enqueueBuild, cancelBuild, moveQueueItem } from '../engine/construction/queue';
 import { processConstructionTick } from '../engine/construction/tick';
@@ -16,6 +16,9 @@ export class ConstructionStore {
   nationId: string | null = null;
   placement: BuildingType | null = null;
   running = false;
+  allocation = 100;
+  speed = 3;
+  elapsedHours = 0;
   private timer = 0;
   private saveTimer = 0;
   private listeners = new Set<() => void>();
@@ -28,7 +31,15 @@ export class ConstructionStore {
     this.key = `iron-and-ink:construction:v1:${fingerprint}`;
     try {
       const raw = localStorage.getItem(this.key);
-      if (raw) this.state = restoreConstruction(raw, context);
+      if (raw) {
+        this.state = restoreConstruction(raw, context);
+        const saved = JSON.parse(raw);
+        if (Number.isInteger(saved.elapsedHours) && saved.elapsedHours >= 0 && saved.elapsedHours < 6)
+          this.elapsedHours = saved.elapsedHours;
+        if ([1, 2, 3, 4, 5].includes(saved.speed)) this.speed = saved.speed;
+        if (Number.isFinite(saved.allocation) && saved.allocation >= 0 && saved.allocation <= 100)
+          this.allocation = saved.allocation;
+      }
     } catch {
       /* The atlas and a new construction session remain usable if a save is corrupt. */
     }
@@ -78,8 +89,14 @@ export class ConstructionStore {
   }
   tick() {
     if (!this.nationId) return;
-    this.state = processConstructionTick(this.state, this.context);
+    this.state = processConstructionTick(this.state, this.context, this.allocation / 100);
     this.changed();
+  }
+  setSpeed(speed: number) {
+    if (Number.isInteger(speed) && speed >= 1 && speed <= 5) {
+      this.speed = speed;
+      this.emit();
+    }
   }
   toggle() {
     if (this.running) {
@@ -93,8 +110,14 @@ export class ConstructionStore {
         this.pause();
         return;
       }
-      this.tick();
-    }, CONSTRUCTION_BALANCE.realtimeTickMs);
+      const hours = [0, 1, 3, 6, 24, 48][this.speed];
+      this.elapsedHours += hours;
+      while (this.elapsedHours >= 6) {
+        this.state = processConstructionTick(this.state, this.context, this.allocation / 100);
+        this.elapsedHours -= 6;
+      }
+      this.changed();
+    }, 1000);
     this.emit();
   }
   pause() {
@@ -109,7 +132,15 @@ export class ConstructionStore {
   }
   private persist() {
     try {
-      localStorage.setItem(this.key, JSON.stringify(this.state));
+      localStorage.setItem(
+        this.key,
+        JSON.stringify({
+          ...this.state,
+          elapsedHours: this.elapsedHours,
+          speed: this.speed,
+          allocation: this.allocation,
+        }),
+      );
     } catch {
       /* Storage can be disabled. */
     }

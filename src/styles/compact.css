@@ -1,0 +1,49 @@
+.master-stamp {
+  display: inline-block;
+  color: #d29076;
+  border: 1px solid #a96d58;
+  padding: 4px 7px;
+  font: 10px monospace;
+  transform: rotate(-2deg);
+  margin: 4px 0 12px;
+}
+#construction-inspector {
+  font-size: 12px;
+  padding: 9px 0;
+  color: #e5d6ac;
+}
+#building-catalog {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+#building-catalog .catalog-label {
+  grid-column: 1 / -1;
+  margin: 10px 0 4px;
+}
+.building-blueprint {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px;
+  margin: 0;
+}
+.building-blueprint b {
+  font-size: 11px;
+}
+.clock-controls select {
+  background: #1d2a22;
+  color: #d6d4bc;
+  border: 1px solid #63705b;
+  max-width: 125px;
+  font-size: 11px;
+}
+@media (max-width: 760px) {
+  .clock-controls select {
+    max-width: 70px;
+    font-size: 9px;
+  }
+  #building-catalog {
+    grid-template-columns: 1fr;
+  }
+}

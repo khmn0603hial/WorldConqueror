@@ -25,6 +25,15 @@ export function bindMapInput(
     (e) => {
       e.preventDefault();
       camera.zoom(Math.exp(-e.deltaY * 0.0015), e.offsetX, e.offsetY);
+      if (drag) {
+        drag.tx = camera.tx;
+        drag.ty = camera.ty;
+        const point = [...pointers.values()][0];
+        if (point) {
+          drag.x = point[0];
+          drag.y = point[1];
+        }
+      }
       callbacks.move();
       clearTimeout(settleTimer);
       settleTimer = window.setTimeout(callbacks.settle, 140);
@@ -62,9 +71,11 @@ export function bindMapInput(
       if (drag) {
         const dx = e.offsetX - drag.x,
           dy = e.offsetY - drag.y;
-        drag.distance = Math.max(drag.distance, Math.hypot(dx, dy));
-        camera.tx = drag.tx + dx;
-        camera.ty = drag.ty + dy;
+        drag.distance += Math.hypot(dx, dy);
+        camera.tx += dx;
+        camera.ty += dy;
+        drag.x = e.offsetX;
+        drag.y = e.offsetY;
         camera.clamp();
         callbacks.move();
         return;

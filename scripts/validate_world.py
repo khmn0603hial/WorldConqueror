@@ -15,7 +15,7 @@ for p in w['provinces']:
     assert g.is_valid and g.area>1e-10, p['id']
     assert g.difference(state_geoms[p['stateId']]).area<1e-8, p['id']
 for s in w['states']:
-    assert s['provinceDensity']['count'] in (2,3,4,6,10),s['id']
+    assert s['provinceDensity']['count'] >= 2,s['id']
     assert len(s['provinceIds'])==s['provinceDensity']['count'],s['id']
     parts=[geoms[pid] for pid in s['provinceIds']]
     union=unary_union(parts)

@@ -8,9 +8,9 @@ import { canConstruct } from '../engine/construction/rules';
 
 export const constructionPanel = () => `
   <section id="construction-panel" class="construction-dossier">
-    <div class="blueprint-heading"><span class="eyebrow">CONSTRUCTION BUREAU</span><h2>건설 서류철</h2>
+    <div class="blueprint-heading"><span class="eyebrow">CONSTRUCTION BUREAU</span><h2>건설 명령서</h2><span class="master-stamp">CONSTRUCTION MASTER</span>
       <p>청사진을 선택한 뒤 자국 프로빈스를 클릭하세요.</p></div>
-    <div id="construction-summary"></div><div id="building-catalog"></div>
+    <div id="construction-inspector"></div><div id="construction-summary"></div><label class="ic-allocation">건설 IC 배분 <input id="ic-allocation" type="range" min="0" max="100" step="5" value="100"><output id="allocation-value">100%</output></label><div id="building-catalog"></div>
     <div class="section-label"><span>건설 대기열</span><span>국가별 순차 건설</span></div>
     <div id="construction-queue"></div>
   </section>`;
@@ -26,6 +26,12 @@ export function refreshConstructionPanel(ctx: UiContext) {
       <div><dt>철강 비축</dt><dd>${effects.steel.toFixed(0)}</dd></div>
       <div><dt>실업률</dt><dd>${effects.unemployment.toFixed(1)}%</dd></div>
       <div><dt>군수 생산 라인</dt><dd>${effects.militaryLines}</dd></div></dl>`;
+  $('#allocation-value').textContent = `${store.allocation}%`;
+  $<HTMLInputElement>('#ic-allocation').value = String(store.allocation);
+  const selected = ctx.ui.provinceId ? store.context.profiles.get(ctx.ui.provinceId) : null;
+  $('#construction-inspector').textContent = selected
+    ? `${selected.name} · ${selected.urbanTier}`
+    : '지도에서 프로빈스를 선택하세요.';
   const catalog = $('#building-catalog');
   if (catalog.dataset.placement !== (store.placement ?? 'none')) {
     catalog.dataset.placement = store.placement ?? 'none';
@@ -42,7 +48,7 @@ export function refreshConstructionPanel(ctx: UiContext) {
             building,
           ) => `<button class="building-blueprint ${store.placement === building.id ? 'selected' : ''}"
         data-build="${building.id}" aria-pressed="${store.placement === building.id}" title="${building.effect}">
-        <b>${building.name}</b><span>${building.costIC} IC</span><small>${building.effect}</small>
+        <b>${building.name}</b><span>${building.costIC} IC</span>
       </button>`,
         )
         .join('')}`,
@@ -63,10 +69,12 @@ export function refreshConstructionPanel(ctx: UiContext) {
           job.buildingType,
           false,
         );
-        const ticks = estimatedTicks(store.state, store.context, job.id);
+        const ticks = estimatedTicks(store.state, store.context, job.id, store.allocation / 100);
         const eta =
           ticks === null
-            ? '기반시설·조건 충족 후 진행'
+            ? store.allocation === 0
+              ? 'IC 배분 0% · 진행 정지'
+              : '기반시설·조건 충족 후 진행'
             : `약 ${((ticks * 6) / 24).toFixed(1)}일 후 · 현재 건설력 기준`;
         return `<article class="construction-job" data-job="${job.id}">
       <button class="queue-location" data-province-focus="${job.provinceId}">${escape(ctx.index.provinces.get(job.provinceId)!.name)}</button>

@@ -1,3 +1,4 @@
+import { drawWorldChunks } from './world-chunk';
 import type { Coordinate } from '../types';
 import type { MapView, RenderRequest } from './types';
 import { project } from './types';
@@ -24,7 +25,10 @@ export class Scene extends SceneData {
     this.height += request.padding * 2;
     this.tx += request.padding;
     this.ty += request.padding;
-    this.drawBase();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#22383d';
+    ctx.fillRect(0, 0, this.width, this.height);
+    drawWorldChunks(this, () => this.drawBase());
   }
   screenPoint(point: Coordinate): Coordinate {
     const [x, y] = project(point);
@@ -82,7 +86,9 @@ export class Scene extends SceneData {
           ? isCore
             ? '#c6b276'
             : '#52635f'
-          : this.countries.get(state.ownerId)!.color;
+          : this.view.lens === 'terrain'
+            ? '#8a9670'
+            : this.countries.get(state.ownerId)!.color;
       if (this.view.lens !== 'political') ctx.fill(this.statePaths[i], 'evenodd');
       if (this.view.lens === 'states' || zoom > 2.3) {
         ctx.strokeStyle = '#17211e70';
@@ -112,7 +118,7 @@ export class Scene extends SceneData {
         ctx.lineWidth = 1 / this.k;
       }
     }
-    if (this.view.terrain) drawTerrain(this, zoom);
+    drawTerrain(this, zoom);
     ctx.restore();
     if (this.view.labels) {
       drawLabels(this, zoom);
