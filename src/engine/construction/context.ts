@@ -4,6 +4,7 @@ import type { ConstructionContext, ProvinceProfile } from '../../types/construct
 export interface ConstructionProfiles {
   schemaVersion: 1;
   worldSha256: string;
+  previousWorldSha256?: string;
   coastalProvinceIds: string[];
 }
 export function createConstructionContext(

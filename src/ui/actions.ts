@@ -1,3 +1,5 @@
+import { renderFinder } from './finder';
+import { constructionClick } from './sound';
 import type { AtlasApp } from '../app';
 import type { BuildingType } from '../types/construction';
 import type { UiState } from './context';
@@ -11,6 +13,7 @@ export function bindActions(app: AtlasApp) {
       store.allocation = Number(target.value);
       document.querySelector('#allocation-value')!.textContent = `${store.allocation}%`;
     }
+    if (target.id === 'territory-search') renderFinder(ctx);
     if (target.id === 'search') {
       ctx.ui.search = target.value;
       renderList(ctx);
@@ -28,6 +31,12 @@ export function bindActions(app: AtlasApp) {
     const button = (event.target as Element).closest<HTMLButtonElement>('button');
     if (!button || button.disabled) return;
     const data = button.dataset;
+    if (data.demolish && data.targetProvince) {
+      const result = store.demolish(data.targetProvince, data.demolish);
+      if (result.ok) constructionClick();
+      else app.toast(result.reason!);
+      return;
+    }
     if (data.country) app.selectCountry(data.country);
     if (data.state) {
       app.inspect(data.state, null);
@@ -37,13 +46,26 @@ export function bindActions(app: AtlasApp) {
     if (data.city) app.focusCity(data.city);
     if (data.tab) app.setTab(data.tab as UiState['tab']);
     if (data.provinceFocus) app.focusProvince(data.provinceFocus);
-    if (data.build) ctx.ui.constructionMap = true;
+    if (data.build) {
+      ctx.ui.constructionMap = true;
+      constructionClick();
+    }
     if (data.build)
-      store.setPlacement(store.placement === data.build ? null : (data.build as BuildingType));
+      store.setPlacement(
+        !event.shiftKey && store.placement === data.build ? null : (data.build as BuildingType),
+      );
+    if (data.build && event.shiftKey && ctx.ui.provinceId)
+      store.enqueue(ctx.ui.provinceId, data.build as BuildingType, true);
     if ('cancelPlacement' in data) store.setPlacement(null);
     if ('openConstruction' in data) app.setTab('construction');
+    if (data.quickBuild && data.targetProvince) {
+      const result = store.enqueue(data.targetProvince, data.quickBuild as BuildingType, event.shiftKey);
+      if (result.ok) constructionClick();
+      else app.toast(result.reason!);
+    }
     if (data.placeHere && store.placement) {
-      const result = store.enqueue(data.placeHere, store.placement);
+      const result = store.enqueue(data.placeHere, store.placement, event.shiftKey);
+      if (result.ok) constructionClick();
       app.toast(
         result.ok ? '건설을 예약했습니다. 다른 프로빈스에도 계속 배치할 수 있습니다.' : result.reason!,
       );
@@ -61,7 +83,8 @@ export function bindActions(app: AtlasApp) {
         app.setTab('construction');
         break;
       case 'open-territories':
-        app.setTab('states');
+        document.querySelector<HTMLDetailsElement>('#territory-finder')!.open = true;
+        document.querySelector<HTMLInputElement>('#territory-search')!.focus();
         break;
       case 'start-country':
         app.start();
@@ -69,6 +92,7 @@ export function bindActions(app: AtlasApp) {
       case 'resume':
         app.start(true);
         break;
+      case 'change-scenario':
       case 'change-country':
         app.changeCountry();
         break;

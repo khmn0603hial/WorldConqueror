@@ -45,6 +45,7 @@ jobs:
           npm run check:format
           npm test
           python scripts/validate_world.py
+          python scripts/audit_river_boundaries.py
       - name: Build for GitHub Pages
         run: npm run build:pages
       - name: Configure Pages

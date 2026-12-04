@@ -1,21 +1,31 @@
 import type { UiContext } from './context';
+import { playing } from './context';
 import { flag, badge, nationDossier } from './nation';
 import { icon, escape } from './icons';
 import { $ } from './dom';
 import { refreshProvinceConstruction } from './province-construction';
 
 export function renderDossier(ctx: UiContext) {
-  if (!ctx.ui.stateId) {
-    $('#dossier').innerHTML = nationDossier(ctx);
+  document.querySelector<HTMLElement>('.left-panel')!.hidden =
+    playing(ctx) && !ctx.ui.stateId && ctx.ui.tab !== 'construction';
+  if (playing(ctx) && ctx.ui.tab === 'construction') {
+    $('#dossier').innerHTML = '';
+    $('#dossier').hidden = true;
     return;
   }
+  if (!ctx.ui.stateId) {
+    $('#dossier').innerHTML = playing(ctx) ? '' : nationDossier(ctx);
+    $('#dossier').hidden = playing(ctx);
+    return;
+  }
+  $('#dossier').hidden = ctx.ui.tab === 'construction';
   const { ui, index } = ctx,
     state = index.states.get(ui.stateId!)!;
   const province = ui.provinceId ? index.provinces.get(ui.provinceId)! : null;
   const country = index.countries.get(state.ownerId)!;
   const city = province?.cityId ? index.cities.get(province.cityId) : null;
   $('#dossier').innerHTML = `
-    <div class="dossier-top"><span class="eyebrow">TERRITORY DOSSIER</span>
+    <div class="dossier-top"><span class="eyebrow">지역 정보</span>
       <button class="icon-button small" id="clear-state" aria-label="주 정보 닫기">${icon('close')}</button>
     </div>
     <div class="dossier-country">${flag(country)}<div><b>${country.name}</b>${badge(ctx, country)}</div></div>

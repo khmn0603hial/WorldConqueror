@@ -64,10 +64,11 @@ try {
   await page.waitForTimeout(1000);
   const ocean = await drag();
   await page.locator('#toggle-panels').click();
-  await page.locator('[data-tab=cities]').click();
-  await page.locator('#territory-list [data-city=berlin]').click();
-  await page.locator('[data-tab=construction]').click();
-  await page.locator('[data-upgrade]').click();
+  await page.locator('#open-territories').click();
+  await page.locator('#territory-search').fill('베를린');
+  await page.locator('#finder-results [data-city=berlin]').click();
+  await page.locator('#open-construction').click();
+  await page.locator('[data-quick-build=INFRASTRUCTURE]').click();
   await page.locator('#toggle-clock').click();
   await page.waitForTimeout(1000);
   const selectedAndBuilding = await drag();

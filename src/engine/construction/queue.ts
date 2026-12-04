@@ -78,3 +78,22 @@ export function moveQueueItem(
   [queue[a], queue[b]] = [queue[b], queue[a]];
   return { state: { ...state, queue }, ok: true };
 }
+
+/** Reserve to the current capacity, including existing queue reservations. */
+export function enqueueMaxBuild(
+  state: ConstructionState,
+  context: ConstructionContext,
+  nationId: string,
+  provinceId: string,
+  type: BuildingType,
+): ConstructionResult {
+  let next = state,
+    count = 0;
+  for (let i = 0; i < 100; i++) {
+    const result = enqueueBuild(next, context, nationId, provinceId, type);
+    if (!result.ok) return count ? { state: next, ok: true } : result;
+    next = result.state;
+    count++;
+  }
+  return { state: next, ok: true };
+}

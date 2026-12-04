@@ -31,7 +31,8 @@ export class WorldMap {
   };
   markerHit: (x: number, y: number) => Pick | null = () => null;
   onViewport: (camera: CameraFrame) => void = () => {};
-  onPick: (state: State, province: Province | null, cityId: string | null) => void = () => {};
+  onPick: (state: State, province: Province | null, cityId: string | null, maximum: boolean) => void =
+    () => {};
   onHover: (state: State | null, province: Province | null, x: number, y: number) => void = () => {};
   onCamera: (zoom: number) => void = () => {};
 
@@ -46,10 +47,10 @@ export class WorldMap {
     this.unbind = bindMapInput(canvas, this.camera, {
       move: () => this.requestDraw(),
       settle: () => this.refresh(),
-      pick: (x, y) => {
+      pick: (x, y, maximum) => {
         const hit =
           this.markerHit(x, y) ?? this.picker.hit(x, y, this.camera, this.ctx, this.view.cities);
-        if (hit) this.onPick(hit.state, hit.province, hit.cityId);
+        if (hit) this.onPick(hit.state, hit.province, hit.cityId, maximum);
       },
       hover: (x, y) => {
         const hit =

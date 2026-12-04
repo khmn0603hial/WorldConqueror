@@ -44,7 +44,11 @@ export function bindMapControls(app: AtlasApp) {
     if (event.key === '-') map.zoom(1 / 1.3);
     if (event.key === '/') {
       event.preventDefault();
-      $('#search')?.focus();
+      const finder = document.querySelector<HTMLDetailsElement>('#territory-finder')!;
+      if (!finder.hidden) {
+        finder.open = true;
+        $('#territory-search').focus();
+      } else $('#search')?.focus();
     }
     if (event.key.startsWith('Arrow') && (event.target as HTMLElement).tagName !== 'BUTTON') {
       event.preventDefault();

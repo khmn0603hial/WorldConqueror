@@ -1,0 +1,217 @@
+.left-feature-rail {
+  position: absolute;
+  left: 12px;
+  top: 24px;
+  z-index: 5;
+  flex-direction: column;
+  gap: 8px;
+}
+.left-feature-rail button {
+  width: 44px;
+  height: 49px;
+  border-radius: 7px 0 0 7px;
+  color: #695944;
+  border: 1px solid #947956;
+  background: linear-gradient(110deg, #e6d7b5, #c5b28a);
+  box-shadow: 1px 3px 5px #0005;
+}
+.left-feature-rail button[aria-pressed='true'] {
+  background: #f3e3bc;
+  color: #8b3e2e;
+  border-left: 4px solid #8b3e2e;
+}
+.left-panel {
+  left: 65px;
+  top: 24px;
+  bottom: 100px;
+  width: 348px;
+  background:
+    repeating-linear-gradient(0deg, #b69a6310 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at top, #f2e7ca, #d9c6a0);
+  color: #443e31;
+  border: 5px solid #766044;
+  border-radius: 3px 12px 8px 3px;
+  box-shadow:
+    0 6px 25px #0006,
+    inset 6px 0 0 #b6a17e;
+}
+.left-panel [hidden] {
+  display: none !important;
+}
+.left-panel #left-heading {
+  padding: 12px 16px;
+  border-bottom: 1px solid #8f7a5755;
+}
+.left-panel .panel-heading {
+  margin-bottom: 7px;
+}
+.left-panel .player-name h1 {
+  font-size: 21px;
+  color: #443d30;
+}
+.left-panel .player-name .muted,
+.left-panel .eyebrow,
+.left-panel .muted,
+.left-panel .text-button {
+  color: #786647;
+}
+.left-panel .country-text b,
+.left-panel .state-title,
+.left-panel .country-title h2,
+.left-panel .facts dd {
+  color: #443d30;
+}
+.left-panel .country-row {
+  color: #443d30;
+  border-color: #9b866344;
+}
+.left-panel .country-row.selected {
+  background: #cbb17966;
+}
+.left-panel .country-text small,
+.left-panel .row-mark {
+  color: #7c715b;
+}
+.left-panel .search-box {
+  border-color: #ab9670;
+  background: #f5e8c9a0;
+  color: #695c42;
+}
+.left-panel .search-box input {
+  color: #443d30;
+}
+.left-panel .selection-hint,
+.left-panel .data-footnote,
+.left-panel .facts dt {
+  color: #7c715b;
+}
+.left-panel .binder-heading {
+  padding: 8px 16px;
+  color: #8d4132;
+  border-bottom: 1px solid #9c866466;
+  font-size: 13px;
+}
+.left-panel #left-footer {
+  display: none;
+}
+.left-panel .left-inspector {
+  overflow: auto;
+  min-height: 0;
+  padding: 12px 16px;
+  flex: 1;
+  scrollbar-width: thin;
+}
+.left-panel .left-inspector:not([hidden]) + .scroll-list {
+  flex: 0.65;
+}
+.left-panel:has(#construction-panel) #dossier {
+  display: none;
+}
+.left-panel .construction-dossier {
+  background: none;
+  color: #4c4537;
+  padding: 10px;
+}
+.left-panel .blueprint-heading,
+.left-panel .binder-heading {
+  display: none;
+}
+.left-panel .round-building-icon {
+  background: radial-gradient(circle at 35% 25%, #f6eacb, #d3bd91);
+  border-color: #9e8459;
+}
+.left-panel .round-blueprint b,
+.left-panel .round-blueprint > span:last-child {
+  color: #54472f;
+}
+.left-panel .round-blueprint.selected .round-building-icon {
+  outline-color: #a95d35;
+}
+.left-panel .catalog-label,
+.left-panel .section-label,
+.left-panel .ic-allocation,
+.left-panel .construction-totals {
+  color: #725a38;
+}
+.left-panel .construction-stats {
+  background: #cfbb91;
+}
+.left-panel .construction-stats dd {
+  color: #4e4131;
+}
+.left-panel .queue-strip {
+  background: #e4d5b5;
+  border-color: #a58b60;
+}
+.left-panel .queue-location,
+.left-panel .queue-name,
+.left-panel .queue-body > small {
+  color: #5a4933;
+}
+.left-panel .queue-actions button {
+  color: #5a4933;
+  border-color: #a58b60;
+}
+.left-panel .queue-empty,
+.left-panel .subtle-hint {
+  color: #7d6b50;
+}
+.left-panel .primary {
+  background: #ab7c42;
+  color: #fff4d8;
+}
+.left-panel .secondary {
+  color: #685337;
+  border-color: #a58b60;
+}
+.left-panel .construction-warning {
+  color: #9a4128;
+  font-size: 10px;
+}
+.left-panel .facts,
+.left-panel .full-name {
+  font-size: 11px;
+}
+.left-panel .province-grid button {
+  color: #725a38;
+  border-color: #bba27c;
+}
+.left-panel .province-grid button.active {
+  background: #cdb687;
+}
+.left-panel .province-detail {
+  display: none;
+}
+.left-panel .country-title h2 {
+  font-size: 22px;
+}
+.left-panel .briefing {
+  background: #cbb78555;
+}
+.left-panel .briefing p,
+.left-panel .briefing strong {
+  color: #6e5b3f;
+}
+.atlas-caption {
+  left: 440px;
+}
+.map-actions {
+  left: 435px;
+  right: auto;
+}
+.news-ticker {
+  left: 440px;
+  right: 24px;
+}
+.map-toolbar {
+  left: 435px;
+  transform: none;
+}
+
+.left-panel[hidden] {
+  display: none !important;
+}
+
+.left-panel:has(#resume) #left-footer {
+  display: block;
+}

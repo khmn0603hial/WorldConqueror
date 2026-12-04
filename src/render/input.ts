@@ -1,3 +1,4 @@
+import { wheelPixels } from '../utils/wheel';
 import type { Coordinate } from '../types';
 import type { Camera } from './camera';
 
@@ -7,7 +8,7 @@ export function bindMapInput(
   callbacks: {
     move(): void;
     settle(): void;
-    pick(x: number, y: number): void;
+    pick(x: number, y: number, maximum: boolean): void;
     hover(x: number, y: number): void;
     leave(): void;
   },
@@ -24,7 +25,7 @@ export function bindMapInput(
     'wheel',
     (e) => {
       e.preventDefault();
-      camera.zoom(Math.exp(-e.deltaY * 0.0015), e.offsetX, e.offsetY);
+      camera.zoom(Math.exp(-wheelPixels(e.deltaY, e.deltaMode, 60) * 0.002), e.offsetX, e.offsetY);
       if (drag) {
         drag.tx = camera.tx;
         drag.ty = camera.ty;
@@ -94,7 +95,7 @@ export function bindMapInput(
   );
   const release = (e: PointerEvent) => {
     if (e.type === 'pointerup' && e.button === 0 && drag && drag.distance < 6)
-      callbacks.pick(e.offsetX, e.offsetY);
+      callbacks.pick(e.offsetX, e.offsetY, e.shiftKey);
     pointers.delete(e.pointerId);
     pinch = 0;
     drag = null;
@@ -111,15 +112,6 @@ export function bindMapInput(
     () => {
       hover = null;
       callbacks.leave();
-    },
-    options,
-  );
-  canvas.addEventListener(
-    'dblclick',
-    (e) => {
-      camera.zoom(1.7, e.offsetX, e.offsetY);
-      callbacks.move();
-      callbacks.settle();
     },
     options,
   );

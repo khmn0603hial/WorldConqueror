@@ -86,3 +86,11 @@ TypeScript + Vite + Canvas 2D의 로컬 브라우저 게임이다. React/Zustand
 `WorldChunk`는 동일 지오메트리를 -360/0/+360으로 표시만 복제한다. 선택도 같은 오프셋으로 그리며 클릭 좌표만 정규화해 원본 ID를 반환한다. 카메라 중심 X와 이동량을 modulo snap하고 드래그 시작점 대신 직전 입력과의 차이를 사용한다. 카메라 viewport가 남북 범위를 벗어나지 않도록 최소 확대와 극지 클램프를 적용한다.
 
 시간은 1–5단계(1/3/6/24/48시간/초), 건설 틱은 계속 6시간이다. 시간은 탭 숨김 시 정지하고 숨겨진 동안을 따라잡지 않는다. 단위 시간 누적과 속도/IC 배분은 건설 저장에 포함한다. 부대·전투·역사 이벤트 실행기는 아직 없다.
+
+## 0.5 모듈
+
+`ui/finder.ts`: 오른쪽 하단 주/도시 검색. `ui/province-card.ts`와 `construction-tooltip.ts`: 왼쪽/호버의 동일한 실제 비율 파이·슬롯·예약 표시. `ui/icon-hints.ts`, `sound.ts`, `panel-scroll.ts`: 아이콘 설명/클릭음/휠.
+
+`render/supply-marker.ts`: 별도 보급 아이콘 충돌 회피. `engine/construction/demolition.ts`: 수동 철거. `queue.ts`의 enqueueMaxBuild: Shift 최대 예약. UI 없이 검증 가능하다.
+
+`scripts/audit_river_boundaries.py`는 읽기 전용 연결 강 선분 검증이며 누락 시 실패한다. `repair_river_boundaries.py`는 검토된 0.4.1 입력을 한 번 보정한다. 반복 노딩에 따른 ID 충돌을 방지하고 기존 ID는 도시 포함 조각 또는 가장 큰 조각에 유지한다. 모든 기존 ID·도시를 보존한다. 해안 프로필의 previousWorldSha256이 명시한 이전 저장만 검증 후 새 키로 승계하며 임의의 모든 과거 저장을 읽지 않는다.

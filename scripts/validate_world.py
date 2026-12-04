@@ -8,6 +8,7 @@ from shapely.ops import unary_union
 root=Path(__file__).resolve().parents[1]
 w=json.loads((root/'public/world.json').read_text(encoding='utf-8'))
 states={s['id']:s for s in w['states']}; provinces={p['id']:p for p in w['provinces']}
+assert len(states)==len(w['states']) and len(provinces)==len(w['provinces']),'Duplicate geographic IDs'
 geoms={p['id']:shape(p['geometry']) for p in w['provinces']}
 state_geoms={s['id']:shape(s['geometry']) for s in w['states']}
 for p in w['provinces']:

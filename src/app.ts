@@ -1,3 +1,7 @@
+import { bindIconHints } from './ui/icon-hints';
+import { renderFinder } from './ui/finder';
+import { constructionClick } from './ui/sound';
+import { bindPanelScroll } from './ui/panel-scroll';
 import { ConstructionOverlay } from './render/construction-overlay';
 import type { Lens, World } from './types';
 import { chooseCountry, createGame, restoreGame } from './game';
@@ -48,6 +52,7 @@ export class AtlasApp {
     const construction = new ConstructionStore(
       createConstructionContext(world, profiles),
       profiles.worldSha256,
+      profiles.previousWorldSha256,
     );
     this.ctx = { world, index, ui, construction };
     mountShell(world, index);
@@ -59,13 +64,14 @@ export class AtlasApp {
         this.basicMap();
       }
     });
-    this.map.onPick = (state, province) => {
+    this.map.onPick = (state, province, _city, maximum) => {
       if (!playing(this.ctx)) {
         this.selectCountry(state.ownerId, false);
         return;
       }
       if (this.ctx.ui.constructionMap && construction.placement && province) {
-        const result = construction.enqueue(province.id, construction.placement);
+        const result = construction.enqueue(province.id, construction.placement, maximum);
+        if (result.ok) constructionClick();
         this.toast(result.ok ? `${province.name}에 건설을 예약했습니다.` : result.reason!);
       }
       this.inspect(state.id, province?.id ?? null);
@@ -75,6 +81,8 @@ export class AtlasApp {
     };
     bindTooltip(this);
     bindActions(this);
+    bindPanelScroll();
+    bindIconHints();
     bindMapControls(this);
     construction.subscribe(() => refreshConstructionHud(this.ctx));
     this.render();
@@ -92,6 +100,7 @@ export class AtlasApp {
       String(ui.tab === 'construction' && playing(this.ctx)),
     );
     $<HTMLButtonElement>('#open-construction').disabled = !playing(this.ctx);
+    renderFinder(this.ctx);
     this.map.update({
       countryId: ui.candidate,
       playerId: ui.game.playerCountryId,
@@ -156,6 +165,7 @@ export class AtlasApp {
     this.constructionOverlay.invalidate();
     this.ctx.ui.search = '';
     renderSidebar(this.ctx);
+    renderDossier(this.ctx);
     this.updateMap();
   }
   basicMap() {

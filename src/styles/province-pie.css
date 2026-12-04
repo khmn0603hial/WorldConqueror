@@ -1,0 +1,225 @@
+.province-card {
+  color: #4c4231;
+}
+.province-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 4px 0;
+}
+.slot-wheel {
+  width: 220px;
+  height: 220px;
+  margin: 10px auto;
+  border: 0;
+  overflow: visible;
+  background: none;
+}
+.slot-wheel > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.slot-wheel > svg path,
+.slot-wheel > svg circle {
+  stroke: #6f624c;
+  stroke-width: 0.7;
+  stroke-dasharray: none;
+}
+.slot-wheel text {
+  font:
+    11px 'Malgun Gothic',
+    sans-serif;
+  fill: #fff6df;
+  stroke: #4f4735;
+  stroke-width: 0.25;
+  paint-order: stroke;
+}
+.slot-wheel > strong {
+  left: 88px;
+  top: 90px;
+  color: #f4e8ca;
+}
+.pie-slots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pie-slots .factory-slot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 19px;
+  height: 19px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #8b7754;
+  border-radius: 3px;
+  background: #ede0bc;
+  color: #a6987c;
+  font-size: 12px;
+  pointer-events: auto;
+}
+.pie-slots .factory-slot.occupied {
+  color: #fff5dc;
+  background: var(--slot-color);
+}
+.pie-slots .factory-slot.reserved {
+  color: #fff4d2;
+  background: #e78b2e;
+  border: 1px dashed #9c4f16;
+  opacity: 1;
+}
+.pie-slots .factory-slot.locked {
+  color: #8c8473;
+  background: #b9ae96;
+  opacity: 0.85;
+}
+.reserved-count {
+  color: #da7923;
+  font-style: normal;
+  font-weight: bold;
+}
+.pie-meta {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  font: 12px monospace;
+  margin: 8px 0;
+}
+.pie-small-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+.pie-small-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font: 11px monospace;
+}
+.pie-small-legend svg {
+  width: 17px;
+  height: 17px;
+}
+.pie-small-legend .zero-share {
+  opacity: 0.45;
+}
+.works-chips {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  margin: 9px 0;
+}
+.works-chips button {
+  display: grid;
+  justify-items: center;
+  padding: 5px 0;
+  border: 1px solid #aa9167;
+  border-radius: 3px;
+  color: #6d5939;
+  background: #e3d2ac;
+}
+.works-chips svg {
+  width: 19px;
+  height: 19px;
+}
+.works-chips span {
+  font: 11px monospace;
+}
+.selected-blueprint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 29px;
+}
+.selected-blueprint svg {
+  width: 20px;
+  height: 20px;
+}
+.province-more summary {
+  text-align: center;
+  color: #7d6a49;
+  cursor: pointer;
+}
+.map-tooltip.construction-tooltip {
+  width: 250px;
+  max-width: 270px;
+  background: #e7d8b8f5;
+  color: #554932;
+  border-color: #a0875e;
+}
+.map-tooltip.construction-tooltip > b,
+.map-tooltip.construction-tooltip > span {
+  color: #554932;
+}
+.map-tooltip.construction-tooltip .pie-small-legend span {
+  display: inline-flex;
+  color: #655638;
+  margin: 0;
+}
+#construction-inspector {
+  flex: none;
+  max-height: 330px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.left-panel #construction-inspector:has(.province-card) + .construction-totals {
+  margin-top: 6px;
+}
+@media (max-width: 760px) {
+  #construction-inspector {
+    max-height: 330px;
+  }
+  .slot-wheel {
+    margin-top: 12px;
+  }
+}
+
+.slot-wheel text {
+  fill: #403520;
+  stroke: #fff4d6;
+  stroke-width: 0.6;
+  font-weight: bold;
+}
+.province-card {
+  position: relative;
+  padding-right: 35px;
+}
+.province-card .works-chips {
+  position: absolute;
+  top: 38px;
+  right: 0;
+  width: 30px;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+.province-card .works-chips button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 29px;
+  gap: 2px;
+  padding: 2px;
+}
+.province-card .works-chips svg {
+  width: 15px;
+  height: 15px;
+}
+.province-card .works-chips span {
+  font-size: 9px;
+}
+#construction-inspector {
+  max-height: 365px;
+}
+.left-panel .round-building-icon {
+  color: #66543a;
+}
+.left-panel .construction-totals summary {
+  color: #776344;
+}

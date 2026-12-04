@@ -21,11 +21,7 @@ export function renderSidebar(ctx: UiContext) {
     value="${escape(ui.search)}"></label>`;
   $('#left-tools').innerHTML = playing(ctx)
     ? `
-    <div class="tabs" role="tablist" aria-label="내 국가 탐색">
-      <button role="tab" data-tab="states" aria-selected="${ui.tab === 'states'}">주 <span>${country.ownedStateIds.length}</span></button>
-      <button role="tab" data-tab="cities" aria-selected="${ui.tab === 'cities'}">도시 <span>${index.stats.get(country.id)!.cities.length}</span></button>
-      <button role="tab" data-tab="construction" aria-selected="${ui.tab === 'construction'}">건설</button>
-    </div>${ui.tab === 'construction' ? '' : search}`
+    <div class="binder-heading">${ui.tab === 'construction' ? '건설' : '지역 정보'}</div>`
     : `${search}
     <div class="list-caption"><span>플레이 가능한 국가</span><label class="region-filter">
       <select id="region" aria-label="대륙별 국가 필터">
@@ -66,31 +62,7 @@ export function renderList(ctx: UiContext) {
       </button>`,
         )
         .join('') || '<div class="empty-state">검색 결과가 없습니다.</div>';
-  } else if (ui.tab === 'states') {
-    list.innerHTML =
-      index.countryStates
-        .get(ui.game.playerCountryId!)!
-        .filter((s) => s.name.toLocaleLowerCase().includes(query))
-        .map(
-          (s) => `
-      <button class="state-row ${s.id === ui.stateId ? 'selected' : ''}" data-state="${s.id}">
-        <span class="state-icon">${icon('layers')}</span><span><b>${escape(s.name)}</b>
-        <small>${s.coreCountryIds.includes(ui.game.playerCountryId!) ? '코어 주' : '비코어 영토'} · ${s.provinceIds.length} 프로빈스</small></span>
-        ${s.cityIds.length ? `<span class="city-indicator">${icon('city')}</span>` : ''}
-      </button>`,
-        )
-        .join('') || '<div class="empty-state">일치하는 주가 없습니다.</div>';
   } else {
-    list.innerHTML =
-      index.countryCities
-        .get(ui.game.playerCountryId!)!
-        .filter((c) => c.name.toLocaleLowerCase().includes(query))
-        .map(
-          (c) => `
-      <button class="state-row" data-city="${c.id}"><span class="state-icon">${icon('city')}</span>
-        <span><b>${escape(c.name)}</b><small>${c.capital ? '수도' : c.populationMinimum ? '100만 이상 도시권' : '시나리오 도시'}</small></span>
-      </button>`,
-        )
-        .join('') || '<div class="empty-state">해당하는 도시가 없습니다.</div>';
+    list.innerHTML = '';
   }
 }

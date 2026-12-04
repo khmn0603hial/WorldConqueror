@@ -1,3 +1,5 @@
+import { demolishBuilding } from '../engine/construction/demolition';
+import { enqueueMaxBuild } from '../engine/construction/queue';
 import type {
   BuildingType,
   ConstructionContext,
@@ -27,10 +29,15 @@ export class ConstructionStore {
   constructor(
     readonly context: ConstructionContext,
     fingerprint: string,
+    previousFingerprint?: string,
   ) {
     this.key = `iron-and-ink:construction:v1:${fingerprint}`;
     try {
-      const raw = localStorage.getItem(this.key);
+      const raw =
+        localStorage.getItem(this.key) ??
+        (previousFingerprint
+          ? localStorage.getItem(`iron-and-ink:construction:v1:${previousFingerprint}`)
+          : null);
       if (raw) {
         this.state = restoreConstruction(raw, context);
         const saved = JSON.parse(raw);
@@ -72,9 +79,22 @@ export class ConstructionStore {
     }
     return result;
   }
-  enqueue(provinceId: string, type: BuildingType) {
+  enqueue(provinceId: string, type: BuildingType, maximum = false) {
     if (!this.nationId) return { ok: false, reason: '먼저 국가를 선택하세요.' };
-    return this.apply(enqueueBuild(this.state, this.context, this.nationId, provinceId, type));
+    return this.apply(
+      (maximum ? enqueueMaxBuild : enqueueBuild)(
+        this.state,
+        this.context,
+        this.nationId,
+        provinceId,
+        type,
+      ),
+    );
+  }
+  demolish(provinceId: string, target: string) {
+    return this.apply(
+      demolishBuilding(this.state, this.context, this.nationId ?? '', provinceId, target),
+    );
   }
   cancel(id: string) {
     return this.apply(cancelBuild(this.state, this.nationId ?? '', id));

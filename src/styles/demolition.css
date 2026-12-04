@@ -1,0 +1,58 @@
+.work-cell,
+.hub-cell {
+  position: relative;
+  display: inline-flex;
+}
+.work-cell > button:first-child {
+  width: 100%;
+}
+.hub-inventory {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 5px 0;
+}
+.hub-cell {
+  color: #78613d;
+  border: 1px solid #a78a5a;
+  padding: 4px;
+  border-radius: 50%;
+}
+.hub-cell > svg {
+  width: 21px;
+  height: 21px;
+}
+.demolish-x {
+  position: absolute;
+  right: -5px;
+  top: -7px;
+  width: 15px;
+  height: 15px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #8c4e38;
+  border-radius: 50%;
+  background: #aa5740;
+  color: #fff1ce;
+  font: bold 12px/1 monospace;
+  z-index: 3;
+  cursor: pointer;
+}
+.demolish-x:hover {
+  background: #cf5d37;
+}
+
+.province-card .works-chips .demolish-x {
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  display: grid;
+  color: #fff1ce;
+  background: #aa5740;
+}
+
+.province-card .works-chips .demolish-x {
+  right: 0;
+  top: -4px;
+}

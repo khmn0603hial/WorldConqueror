@@ -17,6 +17,8 @@ coastal_ids = [p['id'] for p in world['provinces']
 result = {'schemaVersion': 1, 'worldSha256': hashlib.sha256(source).hexdigest(),
           'basis': 'Exterior coastline of the existing world geometry; no new geographic subdivision',
           'coastalProvinceIds': coastal_ids}
+if world['metadata'].get('connectedRiverRepair'):
+    result['previousWorldSha256'] = world['metadata']['connectedRiverRepair']['inputSha256']
 (ROOT / 'public/construction-profiles.json').write_text(
     json.dumps(result, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 print(f'Coastal provinces: {len(coastal_ids)}; world unchanged: {result["worldSha256"]}')

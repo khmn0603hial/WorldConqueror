@@ -1,3 +1,4 @@
+import { provinceCard } from './province-card';
 import { constructionQueue } from './construction-queue';
 import { buildingIcon, BUILDING_VISUALS } from './building-visuals';
 import type { UiContext } from './context';
@@ -28,9 +29,14 @@ export function refreshConstructionPanel(ctx: UiContext) {
   $('#allocation-value').textContent = `${store.allocation}%`;
   $<HTMLInputElement>('#ic-allocation').value = String(store.allocation);
   const selected = ctx.ui.provinceId ? store.context.profiles.get(ctx.ui.provinceId) : null;
-  $('#construction-inspector').textContent = selected
-    ? `${selected.name} · ${selected.urbanTier}`
-    : '지도에서 프로빈스를 선택하세요.';
+  const inspector = $('#construction-inspector');
+  const key = JSON.stringify([ctx.ui.provinceId, store.state.nextId, store.placement, store.nationId]);
+  if (inspector.dataset.key !== key) {
+    inspector.dataset.key = key;
+    inspector.innerHTML = selected
+      ? provinceCard(ctx, selected.id)
+      : '<p class="select-province-hint">지도에서 선택</p>';
+  }
   const catalog = $('#building-catalog');
   if (catalog.dataset.placement !== (store.placement ?? 'none')) {
     catalog.dataset.placement = store.placement ?? 'none';

@@ -1,3 +1,5 @@
+import type { ConstructionJob } from '../types/construction';
+import { supplyPosition, drawSupply, type Marker } from './supply-marker';
 import type { UiContext } from '../ui/context';
 import type { CameraFrame } from './types';
 import type { WorldMap } from './world-map';
@@ -25,7 +27,6 @@ export class ConstructionOverlay {
       this.draw();
     };
     map.markerHit = (x, y) => {
-      if (!context.ui.constructionMap) return null;
       let best: (typeof this.hits)[number] | null = null,
         distance = Infinity;
       for (const hit of this.hits) {
@@ -53,7 +54,10 @@ export class ConstructionOverlay {
   private draw() {
     const { ui, construction, world } = this.context,
       camera = this.camera;
-    this.canvas.hidden = !ui.constructionMap || !construction.nationId;
+    const hasHubs = Object.values(construction.state.provinces).some((p) =>
+      p.factorySlots.some((f) => f.type === 'SUPPLY_DEPOT'),
+    );
+    this.canvas.hidden = !construction.nationId || (!ui.constructionMap && !hasHubs);
     if (this.canvas.hidden || !camera) {
       this.hits = [];
       return;
@@ -72,14 +76,31 @@ export class ConstructionOverlay {
     this.canvas.height = Math.round(camera.height * dpr);
     const ctx = this.canvas.getContext('2d')!;
     ctx.scale(dpr, dpr);
+    const jobsByProvince = new Map<string, ConstructionJob[]>();
+    for (const job of construction.state.queue) {
+      const list = jobsByProvince.get(job.provinceId) ?? [];
+      list.push(job);
+      jobsByProvince.set(job.provinceId, list);
+    }
     const queued = new Set(construction.state.queue.map((job) => job.provinceId));
     this.hits = [];
+    const hubs: { origin: Marker; pending: boolean }[] = [];
     for (const province of world.provinces) {
       if (province.ownerId !== construction.nationId) continue;
       const profile = construction.context.profiles.get(province.id)!;
       const state = provinceState(construction.state, construction.context, province.id);
-      const max = hardCap(profile.urbanTier),
-        factories = state.factorySlots;
+      const provinceJobs = jobsByProvince.get(province.id) ?? [];
+      const hubCount = state.factorySlots.filter((f) => f.type === 'SUPPLY_DEPOT').length;
+      const max = Math.max(
+          1,
+          hardCap(profile.urbanTier) -
+            hubCount -
+            construction.state.queue.filter(
+              (j) => j.provinceId === province.id && j.buildingType === 'SUPPLY_DEPOT',
+            ).length,
+        ),
+        factories = state.factorySlots.filter((f) => f.type !== 'SUPPLY_DEPOT');
+      const hubPending = provinceJobs.some((j) => j.buildingType === 'SUPPLY_DEPOT');
       const span = Math.min(
         province.bounds[2] - province.bounds[0],
         province.bounds[3] - province.bounds[1],
@@ -91,6 +112,10 @@ export class ConstructionOverlay {
         const y = (90 - province.center[1]) * camera.k + camera.ty;
         if (x < -radius || y < -radius || x > camera.width + radius || y > camera.height + radius)
           continue;
+        const origin = { id: province.id, x, y, radius: ui.constructionMap ? radius : 0 };
+        if (hubCount || (ui.constructionMap && hubPending))
+          hubs.push({ origin, pending: hubCount === 0 });
+        if (!ui.constructionMap) continue;
         ctx.beginPath();
         ctx.arc(x, y, radius, 0, Math.PI * 2);
         ctx.fillStyle = '#25352bee';
@@ -105,6 +130,25 @@ export class ConstructionOverlay {
           ctx.fillStyle = BUILDING_VISUALS[factory.type].color;
           ctx.fill();
           angle = end;
+        }
+        const pending = provinceJobs.filter(
+          (j) =>
+            j.provinceId === province.id &&
+            [
+              'CIVILIAN_COMPLEX',
+              'MILITARY_ARSENAL',
+              'HEAVY_SMELTER',
+              'SYNTHETIC_PLANT',
+              'POWER_STATION',
+            ].includes(j.buildingType),
+        ).length;
+        if (pending) {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.arc(x, y, radius, angle, Math.min(angle + (pending / max) * Math.PI * 2, Math.PI * 1.5));
+          ctx.closePath();
+          ctx.fillStyle = '#eb8d32';
+          ctx.fill();
         }
         ctx.beginPath();
         ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -124,7 +168,7 @@ export class ConstructionOverlay {
         if (queued.has(province.id)) {
           ctx.beginPath();
           ctx.arc(x + radius * 0.8, y - radius * 0.8, 4, 0, Math.PI * 2);
-          ctx.fillStyle = '#ebc563';
+          ctx.fillStyle = '#eb8d32';
           ctx.fill();
           ctx.strokeStyle = '#25342c';
           ctx.lineWidth = 1;
@@ -133,6 +177,15 @@ export class ConstructionOverlay {
         this.hits.push({ id: province.id, x, y, radius });
       }
     }
+    const positions = [];
+    for (const hub of hubs) {
+      const at = supplyPosition(hub.origin, this.hits, camera.width, camera.height);
+      if (!at) continue;
+      drawSupply(ctx, hub.origin, at, hub.pending, ui.constructionMap);
+      this.hits.push({ id: hub.origin.id, ...at, radius: ui.constructionMap ? 8 : 12 });
+      positions.push({ id: hub.origin.id, ...at, pending: hub.pending });
+    }
+    this.canvas.dataset.hubs = JSON.stringify(positions);
     this.canvas.dataset.markers = String(this.hits.length);
   }
 }
