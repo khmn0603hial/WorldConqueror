@@ -1,0 +1,22 @@
+{
+  "name": "iron-and-ink-1930",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "build:pages": "tsc --noEmit && vite build --mode pages --outDir dist-pages",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "test:browser": "node scripts/browser-check.mjs",
+    "map:build": ".venv\\Scripts\\python.exe scripts/build_world.py",
+    "map:check": ".venv\\Scripts\\python.exe scripts/validate_world.py",
+    "start": "node scripts/serve.mjs"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0",
+    "playwright": "^1.57.0"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "defaultCount": 10,
+  "reducedCount": 3,
+  "minimumAreaShare": 0.5,
+  "basis": "게임용 지역별 분할 밀도. 지정 지역은 도시 유무와 관계없이 주당 3개, 그 외는 10개. 사막과 시베리아의 공간 마스크는 주 면적의 50% 이상일 때 적용.",
+  "regions": [
+    {
+      "id": "africa",
+      "label": "아프리카",
+      "ownerIds": ["EGY", "ETH", "LIB", "SAF"],
+      "territoryKeys": [
+        "french-west-africa", "french-equatorial-africa", "british-somaliland",
+        "italian-somaliland", "french-somaliland", "libya--it", "french-cameroons",
+        "nigeria", "spanish-guinea", "togo", "ghana", "morocco", "algeria", "tunisia",
+        "lesotho", "swaziland", "botswana", "zimbabwe", "madagascar--france", "mozambique",
+        "malawi", "zambia", "angola", "burundi", "rwanda--belgium", "tanzania--united-republic-of",
+        "zaire--belgium", "sierra-leone", "uganda", "kenya", "guinea-bissau", "gambia--the",
+        "eritrea", "sudan", "rio-de-oro", "spanish-sahara", "spanish-morocco"
+      ]
+    },
+    { "id": "australia", "label": "호주", "territoryKeys": ["australia"] },
+    { "id": "canada", "label": "캐나다·뉴펀들랜드", "territoryKeys": ["canada", "dominion-of-newfoundland"] },
+    {
+      "id": "south-america", "label": "남미",
+      "territoryKeys": ["brazil", "argentina", "chile", "peru", "bolivia", "paraguay", "uruguay", "colombia", "venezuela", "ecuador", "french-guiana", "suriname", "guyana"]
+    },
+    { "id": "india", "label": "인도·버마", "territoryKeys": ["british-raj"] },
+    { "id": "indochina", "label": "인도차이나", "territoryKeys": ["french-indo-china", "cochin-china", "annam"] },
+    { "id": "indonesia", "label": "인도네시아", "territoryKeys": ["dutch-east-indies"] },
+    { "id": "siberia", "label": "시베리아·극동", "territoryKeys": ["far-eastern-ssr"] },
+    { "id": "polar-desert", "label": "그린란드 극지 사막", "coreIds": ["GRL"] }
+  ],
+  "areaMasks": [
+    {
+      "id": "siberia", "label": "시베리아·극동", "ownerIds": ["SOV"],
+      "polygons": [ [[60,49],[180,49],[180,90],[60,90]], [[-180,49],[-169,49],[-169,90],[-180,90]] ]
+    },
+    {
+      "id": "arabian-desert", "label": "아라비아·시리아 사막",
+      "polygons": [ [[35,29],[39,35],[46,35],[49,30],[57,25],[56,17],[45,16],[42,21],[39,25]] ]
+    },
+    {
+      "id": "iranian-desert", "label": "이란 사막",
+      "polygons": [ [[51,30],[55,28],[61,29],[60,35],[55,37],[51,34]] ]
+    },
+    {
+      "id": "central-asian-desert", "label": "카라쿰·키질쿰 사막",
+      "polygons": [ [[51,37],[64,37],[68,41],[66,47],[57,47],[51,43]] ]
+    },
+    {
+      "id": "taklamakan-desert", "label": "타클라마칸 사막",
+      "polygons": [ [[77,36],[90,36],[92,41],[85,43],[78,41]] ]
+    },
+    {
+      "id": "gobi-desert", "label": "고비 사막",
+      "polygons": [ [[93,39],[105,39],[116,43],[113,46],[102,47],[94,44]] ]
+    },
+    {
+      "id": "north-american-desert", "label": "북미 서남부 사막",
+      "polygons": [ [[-120,37],[-118,42],[-115,43],[-111,41],[-108,36],[-104,33],[-102,28],[-106,25],[-113,27],[-116,32]] ]
+    }
+  ]
+}
