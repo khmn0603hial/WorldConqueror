@@ -97,3 +97,67 @@
     width: auto;
   }
 }
+
+.workspace
+  .left-panel
+  :is(
+    .pie-meta,
+    .pie-meta span,
+    .pie-small-legend span,
+    .pie-small-legend .zero-share,
+    .province-card,
+    .province-card header,
+    .construction-totals,
+    .catalog-label,
+    .section-label,
+    .ic-allocation,
+    .construction-warning,
+    .queue-empty,
+    .subtle-hint,
+    .facts dt,
+    .facts dd,
+    .badge,
+    .row-mark,
+    .empty-state
+  ) {
+  color: #f1e4c9;
+  opacity: 1;
+}
+.workspace .left-panel :is(.pie-meta, .pie-small-legend) svg {
+  color: #dbbf83;
+}
+.workspace
+  .left-panel
+  :is(
+    .province-grid .muted,
+    .row-mark,
+    .ledger-head,
+    .list-caption,
+    .queue-location,
+    .queue-name,
+    .select-province-hint
+  ) {
+  color: #d9c9a8;
+}
+.workspace .left-panel .trade-quantity output {
+  color: #f1e4c9;
+}
+.party-relations {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-bottom: 8px;
+}
+.party-relations text {
+  font-size: 11px;
+  text-anchor: middle;
+  font-weight: 700;
+}
+.bill-docket {
+  margin-top: 18px;
+  padding-top: 9px;
+  border-top: 1px solid #68604d;
+}
+.bill-docket button {
+  margin: 2px;
+}

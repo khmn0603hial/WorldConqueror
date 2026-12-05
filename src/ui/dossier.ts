@@ -18,6 +18,7 @@ export function renderDossier(ctx: UiContext) {
       'production',
       'warehouse',
       'politics',
+      'events',
       'power',
     ].includes(ctx.ui.tab);
   if (
@@ -30,6 +31,7 @@ export function renderDossier(ctx: UiContext) {
       'production',
       'warehouse',
       'politics',
+      'events',
       'power',
     ].includes(ctx.ui.tab)
   ) {

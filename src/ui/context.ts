@@ -14,6 +14,7 @@ export interface UiState {
   resourceMap: boolean;
   civicMap?: boolean;
   originPanel?: boolean;
+  readEvent?: number;
   resourceType: ResourceType;
   cities: boolean;
   labels: boolean;
@@ -29,7 +30,8 @@ export interface UiState {
     | 'nation'
     | 'production'
     | 'warehouse'
-    | 'politics';
+    | 'politics'
+    | 'events';
 }
 export interface UiContext {
   world: World;

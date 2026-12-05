@@ -1,0 +1,91 @@
+import { decideEvent, eventState } from '../engine/coalitions';
+import { initialPolitics, parties } from '../engine/politics';
+import type { PoliticalEvent } from '../types/political-events';
+import type { UiContext } from './context';
+import { escape, icon } from './icons';
+import { updateMarkup } from './update-markup';
+const headlines = {
+  accepted: '연정 협상 타결',
+  rejected: '연정 제안 거부',
+  withdrawn: '연정 결렬',
+  election: '총선 특별판',
+};
+function details(event: PoliticalEvent) {
+  const name = event.party === undefined ? '' : parties[event.party];
+  if (event.kind === 'accepted')
+    return [`${name}이(가) 연정 참여를 수락했다.`, '효과 · 연정 의석 확보, 해당 정당과 관계 +1'];
+  if (event.kind === 'rejected')
+    return [`${name}이(가) 연정 제안을 거절했다.`, '효과 · 정당성 −5, 해당 정당과 관계 −1'];
+  if (event.kind === 'withdrawn') return [`${name}이(가) 연정에서 이탈했다.`, '효과 · 7일 뒤 조기 총선'];
+  return [
+    '총선 결과에 따라 의석이 재편됐다. 새 의회와의 협력을 알리는 대국민 성명을 발표할 수 있다.',
+    '예 · 정치력 최대 5 소모, 정당성 +3. 아니오 · 현 상태 유지. 만료 시 예.',
+  ];
+}
+export function historyPanel(ctx: UiContext, id: string) {
+  const entries = eventState(ctx.construction.state.politics?.[id] ?? initialPolitics(id)).history;
+  return `<h2>${icon('book')} 이벤트 기록</h2>${
+    entries.length
+      ? [...entries]
+          .reverse()
+          .map(
+            (e) =>
+              `<p><button data-read-event="${e.id}">${headlines[e.kind]}</button> · ${Math.floor(e.created / 4) + 1}일차${e.status ? '' : ' · 미처리'}</p>`,
+          )
+          .join('')
+      : '<p>기록된 이벤트 없음</p>'
+  }`;
+}
+export function refreshNewspaper(ctx: UiContext) {
+  const root = document.querySelector<HTMLElement>('#political-newspaper'),
+    id = ctx.construction.nationId;
+  if (!root) return;
+  const events = id
+    ? eventState(ctx.construction.state.politics?.[id] ?? initialPolitics(id)).history
+    : [];
+  const selected = events.find((e) => e.id === ctx.ui.readEvent);
+  const event = selected ?? events.find((e) => !e.status);
+  root.hidden = !event;
+  if (!event) return;
+  const [body, effect] = details(event);
+  const remaining = Math.max(0, Math.ceil((event.expires - ctx.construction.state.tick) / 4));
+  const status = event.status === 'yes' ? '예' : event.status === 'no' ? '아니오' : '확인';
+  const controls = event.status
+    ? `<button data-event-close>닫기</button>`
+    : event.kind === 'election'
+      ? `<button data-event-answer="yes">예</button><button data-event-answer="no">아니오</button>`
+      : `<button data-event-answer="acknowledged">${event.kind === 'rejected' ? '아, 젠장!' : event.kind === 'accepted' ? '좋아!' : '알겠다'}</button>`;
+  updateMarkup(
+    root,
+    `<div class="newspaper-masthead">The World Dispatch</div><p class="newspaper-date">제 ${event.id}호 · ${Math.floor(event.created / 4) + 1}일차 · ${event.kind === 'election' ? '선택' : '공고'}</p>
+    <h2 id="newspaper-title">${headlines[event.kind]}</h2><p>${escape(body)}</p><p class="newspaper-effect">${escape(effect)}</p>
+    <p>${event.status ? `처리 결과 · ${status}` : `남은 기간 ${remaining}일`}</p><div class="newspaper-actions" data-current-event="${event.id}">${controls}</div>`,
+  );
+}
+
+export function handleNewspaperAction(ctx: UiContext, button: HTMLButtonElement) {
+  const data = button.dataset,
+    store = ctx.construction;
+  if (data.readEvent) {
+    ctx.ui.readEvent = Number(data.readEvent);
+    refreshNewspaper(ctx);
+  }
+  if ('eventClose' in data) {
+    ctx.ui.readEvent = undefined;
+    refreshNewspaper(ctx);
+  }
+  const answer = data.eventAnswer;
+  const handled = !!data.readEvent || 'eventClose' in data || !!answer;
+  if (store.nationId && (answer === 'yes' || answer === 'no' || answer === 'acknowledged')) {
+    const nation = store.nationId,
+      event = Number(button.closest<HTMLElement>('[data-current-event]')?.dataset.currentEvent);
+    ctx.ui.readEvent = undefined;
+    store.editGovernment((s) => {
+      const p = s.politics?.[nation];
+      if (!p) return s;
+      const next = decideEvent(p, event, answer);
+      return next === p ? s : { ...s, politics: { ...s.politics, [nation]: next } };
+    });
+  }
+  return handled;
+}

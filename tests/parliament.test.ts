@@ -1,3 +1,10 @@
+import {
+  coalitionLock,
+  decideEvent,
+  eventState,
+  negotiate,
+  relation,
+} from '../src/engine/coalitions.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createConstructionState } from '../src/engine/construction/state.ts';
@@ -29,7 +36,9 @@ test('Independents have a limited vote pool and a concession ends after 30 days'
 test('Enabling act requires 65 coalition seats and a vote; election apportions 100 seats', () => {
   let s = setup();
   assert.equal(proposeBill(s, 'GER', { category: 'enabling', law: 'ENABLING_ACT' }), s);
+  s = proposeBill(s, 'GER', { category: 'trade', law: 'LIMITED_EXPORTS' });
   for (const i of [0, 2]) s = parliamentAction(s, 'GER', 'coalition' + i);
+  for (let i = 0; i < 28; i++) s = processPoliticsTick(s, 'GER');
   s = proposeBill(s, 'GER', { category: 'enabling', law: 'ENABLING_ACT' });
   assert.equal(parliamentAction(s, 'GER', 'decree'), s);
   for (let i = 0; i < 28; i++) s = processPoliticsTick(s, 'GER');
@@ -43,4 +52,30 @@ test('More factories deliver diminishing returns without reducing total output',
   assert.equal(factoryEfficiency(0), 0);
   assert.ok(factoryEfficiency(5) < factoryEfficiency(2));
   assert.ok(factoryEfficiency(5) * 5 > factoryEfficiency(2) * 2);
+});
+
+test('Coalition negotiations require a campaign or bill; refusals and notices persist', () => {
+  const base = initialPolitics('GER');
+  assert.ok(coalitionLock(base, 'GER', 0, 0));
+  const trade = proposeBill(setup(), 'GER', { category: 'trade', law: 'FREE_TRADE' }).politics!.GER;
+  const rejected = negotiate(trade, 'GER', 0, 0);
+  assert.equal(rejected.legitimacy, 70);
+  assert.equal(relation(rejected, 1, 0), 0);
+  const event = eventState(rejected).history[0];
+  assert.equal(event.kind, 'rejected');
+  assert.equal(decideEvent(rejected, event.id, 'yes'), rejected);
+  assert.equal(
+    eventState(decideEvent(rejected, event.id, 'acknowledged')).history[0].status,
+    'acknowledged',
+  );
+  const during = proposeBill(setup(), 'GER', { category: 'trade', law: 'LIMITED_EXPORTS' }).politics!
+    .GER;
+  assert.ok(negotiate(during, 'GER', 2, 0).coalition.includes(2));
+  let state = processPoliticsTick({ ...setup(), tick: ELECTION_TICKS }, 'GER');
+  const eventId = eventState(state.politics!.GER).history[0].id;
+  const no = decideEvent(state.politics!.GER, eventId, 'no');
+  assert.equal(no.legitimacy, 75);
+  state = processPoliticsTick({ ...state, tick: ELECTION_TICKS + 120 }, 'GER');
+  assert.equal(eventState(state.politics!.GER).history[0].status, 'yes');
+  assert.equal(state.politics!.GER.legitimacy, 78);
 });

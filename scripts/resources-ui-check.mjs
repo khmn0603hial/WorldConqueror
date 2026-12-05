@@ -36,6 +36,18 @@ try {
   assert.equal(await page.locator('[data-trade-law=FREE_TRADE]').getAttribute('aria-pressed'), 'false');
   await page.locator('[data-tab=politics]').click();
   assert.equal(await page.locator('.hemicycle circle').count(),100);
+  assert.equal(await page.locator('.party-relations line').count(),6);
+  await page.locator('[data-parliament=coalition0]').click();
+  const news=page.locator('#political-newspaper');
+  assert.match(await news.innerText(), /연정 제안 거부/);
+  assert.equal(await news.locator('[data-event-answer=yes]').count(),0);
+  await news.locator('[data-event-answer=acknowledged]').click();
+  assert.equal(await news.isVisible(),false);
+  await page.locator('[data-tab=events]').click();
+  await page.locator('[data-read-event]').first().click();
+  assert.match(await news.innerText(), /연정 제안 거부/);
+  await news.locator('[data-event-close]').click();
+  await page.locator('[data-tab=politics]').click();
   await page.locator('[data-parliament=decree]').click();
   await page.locator('#open-resources').click();
 

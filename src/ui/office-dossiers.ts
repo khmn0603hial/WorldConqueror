@@ -1,3 +1,4 @@
+import { historyPanel } from './political-events';
 import { updateMarkup } from './update-markup';
 import { fees, maintenancePerDay } from '../engine/treasury';
 import { politicalSupport } from './political-support';
@@ -52,7 +53,9 @@ export function refreshOffice(ctx: UiContext) {
   const game = ctx.construction.resourceGame;
   const nation = game.resources.nations[id];
   const tab = ctx.ui.tab;
-  if (tab === 'politics') {
+  if (tab === 'events') {
+    updateMarkup(root, historyPanel(ctx, id));
+  } else if (tab === 'politics') {
     updateMarkup(root, governmentPanel(ctx, id, true));
   } else if (tab === 'warehouse') {
     updateMarkup(root, '<h2>비축물</h2>' + equipmentCards(ctx, id));

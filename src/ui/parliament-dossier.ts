@@ -1,3 +1,6 @@
+import { partyRelations } from './party-relations';
+import { billTraits, coalitionLock, coalitionRuling, relation } from '../engine/coalitions';
+import { economyLock } from '../engine/economy';
 import type { UiContext } from './context';
 import { parties, PARTY_COLORS, initialPolitics } from '../engine/politics';
 import {
@@ -15,7 +18,11 @@ export function parliamentDossier(ctx: UiContext, id: string) {
   const state = ctx.construction.state,
     p = state.politics?.[id] ?? initialPolitics(id);
   if (p.parliamentAbolished)
-    return '<h3>의회 해산</h3><p>새 법안은 표결 없이 발효됩니다.</p>' + securityBills(p, id);
+    return (
+      '<h3>의회 해산</h3><p>새 법안은 표결 없이 발효됩니다.</p>' +
+      billDocket(ctx, id, p) +
+      partyRelations(p)
+    );
   const c = chamber(p),
     bill = p.bill,
     war = !!state.resources?.nations[id]?.atWarWith.length;
@@ -67,17 +74,43 @@ export function parliamentDossier(ctx: UiContext, id: string) {
         : ''
     }
     <button data-special-bill="ENABLING_ACT" data-hint="${enactHint}" ${bill || coalitionSeats(p, id) < 65 ? 'disabled' : ''}>전권위임법 상정 · ${coalitionSeats(p, id)}/65석</button>
-    ${securityBills(p, id)}
+
     <div class="party-seats">${labels
-      .map(
-        (label, i) => `<p><i style="background:${colors[i]}"></i> ${label} · <b>${seats[i]}석</b>
-      ${i < 4 ? ` · 거리 무장 ${p.militancy[i]} <button data-parliament="coalition${i}" data-hint="연정 파트너는 기본 찬성 · 탈퇴나 극단적 법안으로 파기되면 7일 뒤 조기 총선" ${c.banned.includes(i) || i === rulingBloc(state, id) ? 'disabled' : ''}>${p.coalition.includes(i) ? '연정 해제' : '연정 구성'}</button>` : ''}</p>`,
-      )
-      .join('')}</div>`;
+      .map((label, i) => {
+        const lock = i < 4 ? coalitionLock(p, id, i, state.tick) : '';
+        const value = i < 4 ? relation(p, coalitionRuling(p, id), i) : 0;
+        const trait = billTraits(bill)[i] ?? 0;
+        const hint =
+          lock ||
+          (p.coalition.includes(i)
+            ? '연정 탈퇴 · 7일 뒤 조기 총선'
+            : `관계 ${value.toFixed(1)} · 법안 성향 ${trait >= 0 ? '+' : ''}${trait} · 합계 +1 이상이면 승낙`);
+        return `<p><i style="background:${colors[i]}"></i> ${label} · <b>${seats[i]}석</b>
+      ${i < 4 ? ` · 거리 무장 ${p.militancy[i]} <button data-parliament="coalition${i}" data-hint="${escape(hint)}" ${lock ? 'disabled' : ''}>${p.coalition.includes(i) ? '연정 해제' : '연정 제안'}</button>` : ''}</p>`;
+      })
+      .join('')}</div>
+    ${billDocket(ctx, id, p)}${partyRelations(p)}`;
 }
 function securityBills(p: ReturnType<typeof initialPolitics>, id: string) {
   const c = chamber(p);
   const ruling = p.rulingBloc ?? { SOV: 0, ITA: 3, USA: 2, FRA: 2 }[id] ?? 1;
   return `<details><summary>병역·치안 법안</summary><button data-special-bill="CONSCRIPTION" data-hint="심의 7일 · 징병 확대 상태 활성화" ${p.bill || c.conscription ? 'disabled' : ''}>${c.conscription ? '징병제 확대 시행 중' : '징병제 확대'}</button>
     ${parties.map((name, i) => (i === ruling ? '' : `<button data-special-bill="BAN_PARTY" data-party="${i}" data-hint="심의 7일 · 통과 시 해당 정당의 의석을 재배분" ${p.bill || c.banned.includes(i) ? 'disabled' : ''}>${name} ${c.banned.includes(i) ? '불법화됨' : '불법화'}</button>`)).join('')}</details>`;
+}
+
+function billDocket(ctx: UiContext, id: string, p: ReturnType<typeof initialPolitics>) {
+  const state = ctx.construction.state;
+  const economy = (Object.keys(economyLaws) as (keyof typeof economyLaws)[])
+    .filter((law) => state.economy?.[id]?.law !== law && !economyLock(state, id, law))
+    .map(
+      (law) =>
+        `<button data-economy-law="${law}" data-hint="경제 동원법 · ${p.parliamentAbolished ? '즉시 발효' : '7일 심의'}" ${p.bill ? 'disabled' : ''}>${economyLaws[law].name}</button>`,
+    );
+  const trade = (Object.keys(TRADE_LAWS) as (keyof typeof TRADE_LAWS)[])
+    .filter((law) => state.resources?.nations[id]?.law !== law)
+    .map(
+      (law) =>
+        `<button data-trade-law="${law}" data-hint="무역 법안 · ${TRADE_LAWS[law].exportShare * 100}% 수출" ${p.bill ? 'disabled' : ''}>${TRADE_LAWS[law].name}</button>`,
+    );
+  return `<section class="bill-docket"><h3>발의 가능 법안</h3>${p.bill ? '<p>현재 법안 심의 종료 후 발의</p>' : ''}<div>${[...economy, ...trade].join(' ')}</div>${securityBills(p, id)}</section>`;
 }

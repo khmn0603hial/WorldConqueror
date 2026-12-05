@@ -151,6 +151,7 @@ export class AtlasApp {
     ui.search = '';
     ui.stateId = null;
     ui.provinceId = null;
+    ui.readEvent = undefined;
     ui.tab = 'states';
     ui.constructionMap = false;
     ui.resourceMap = false;

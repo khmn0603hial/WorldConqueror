@@ -1,3 +1,4 @@
+import { initialPolitics } from '../src/engine/politics.ts';
 import { convoyUsage } from '../src/engine/resource-routes.ts';
 import { advanceResourceIndustry } from '../src/engine/industry-tick.ts';
 import { initialEconomy, processEconomyTick, economyAllocation } from '../src/engine/economy.ts';
@@ -238,8 +239,8 @@ test('Fiscal crash freezes construction and bills wait for majority votes', () =
   assert.equal(crashed.economy?.A.crashTicks, 120);
   assert.equal(crashed.economy?.A.inflation, 40);
   assert.ok(economyAllocation(crashed, context, 'A').frozen > 0);
+  state.politics = { A: { ...initialPolitics('A'), coalition: [2] } };
   let voted = proposeBill(state, 'A', { category: 'trade', law: 'FREE_TRADE' });
-  voted = parliamentAction(voted, 'A', 'coalition0');
   voted = parliamentAction(voted, 'A', 'lobby');
   voted = parliamentAction(voted, 'A', 'lobby');
   for (let i = 0; i < 27; i++) voted = processPoliticsTick(voted, 'A');

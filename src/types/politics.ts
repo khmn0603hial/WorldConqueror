@@ -1,3 +1,4 @@
+import type { PoliticalEvents } from './political-events';
 import type { ConcessionType, Parliament } from './parliament';
 import type { EconomyLaw } from './economy';
 import type { TradeLaw } from './resources';
@@ -14,6 +15,7 @@ export type Bill = (
 };
 export interface PoliticsState {
   power: number;
+  events?: PoliticalEvents;
   parliament?: Parliament;
   parliamentAbolished?: boolean;
   legitimacy: number;

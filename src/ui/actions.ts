@@ -1,3 +1,4 @@
+import { handleNewspaperAction } from './political-events';
 import { applyRegionalAction } from '../engine/regional-politics';
 import { bindActionConfirmation } from './confirm-action';
 import { economyLaws } from '../engine/economy';
@@ -80,6 +81,7 @@ export function bindActions(app: AtlasApp) {
     const button = (event.target as Element).closest<HTMLButtonElement>('button');
     if (!button || button.disabled) return;
     const data = button.dataset;
+    if (handleNewspaperAction(ctx, button)) return;
     if ('toggleOrigins' in data) {
       ctx.ui.originPanel = !ctx.ui.originPanel;
       renderList(ctx);
@@ -234,6 +236,7 @@ export function bindActions(app: AtlasApp) {
             'production',
             'warehouse',
             'politics',
+            'events',
           ].includes(ctx.ui.tab)
         )
           app.closeConstruction();

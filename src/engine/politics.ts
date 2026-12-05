@@ -1,3 +1,4 @@
+import { announce, expireEvents, negotiate, updateRelations } from './coalitions.ts';
 import {
   billVotes,
   chamber,
@@ -162,15 +163,8 @@ export function parliamentAction(s: ConstructionState, id: string, action: strin
       true,
     );
   if (/^coalition[0-3]$/.test(action)) {
-    const i = Number(action.slice(-1));
-    const c = chamber(p);
-    if (c.banned.includes(i) || i === (p.rulingBloc ?? scenarioRuling[id] ?? 1)) return s;
-    const leaves = p.coalition.includes(i);
-    return put(s, id, {
-      ...p,
-      parliament: leaves ? { ...c, nextElection: Math.min(c.nextElection, s.tick + 28) } : c,
-      coalition: p.coalition.includes(i) ? p.coalition.filter((n) => n !== i) : [...p.coalition, i],
-    });
+    const result = negotiate(p, id, Number(action.slice(-1)), s.tick);
+    return result === p ? s : put(s, id, result);
   }
   return s;
 }
@@ -190,8 +184,9 @@ export function processPoliticsTick(s: ConstructionState, id: string) {
   if (next.regional && shift > 0) {
     next = { ...next, popularity: popularity.map((v, i) => v + ([0, 3].includes(i) ? shift : -shift)) };
   }
+  next = expireEvents(updateRelations(next, s.tick), s.tick);
   if (!p.parliamentAbolished && s.tick >= chamber(p).nextElection)
-    next = { ...next, parliament: election(next, s.tick) };
+    next = announce({ ...next, parliament: election(next, s.tick) }, 'election', s.tick);
   if (!p.bill) return put(s, id, next);
   if (p.bill.ticks <= 1) return finish(s, id, next, calculateBillSupport(next, war(s, id)) >= 51);
   return put(s, id, { ...next, bill: { ...p.bill, ticks: p.bill.ticks - 1 } });

@@ -1,3 +1,4 @@
+import { eventState } from './coalitions.ts';
 import { CONCESSIONS } from './parliament.ts';
 import { initialPopularity } from './politics.ts';
 import type { State } from '../types/world';
@@ -92,7 +93,40 @@ export function restoreGovernment(
             ),
           }
         : undefined;
+    const defaults = eventState({ ...p, events: undefined });
+    const raw = p.events;
+    const history = Array.isArray(raw?.history)
+      ? raw.history
+          .slice(-80)
+          .filter(
+            (e) =>
+              e &&
+              Number.isSafeInteger(e.id) &&
+              e.id > 0 &&
+              valid(e.created, state.tick) &&
+              valid(e.expires, state.tick + 120) &&
+              ['accepted', 'rejected', 'withdrawn', 'election'].includes(e.kind) &&
+              (e.kind === 'election' || (Number.isInteger(e.party) && valid(e.party!, 3))) &&
+              (!e.status ||
+                (e.kind === 'election'
+                  ? ['yes', 'no'].includes(e.status)
+                  : e.status === 'acknowledged')),
+          )
+      : [];
+    const relations =
+      Array.isArray(raw?.relations) && raw.relations.length === 6
+        ? raw.relations.map((x, i) =>
+            Number.isFinite(x) && x >= -5 && x <= 5 ? x : defaults.relations[i],
+          )
+        : defaults.relations;
+    const lastProposal =
+      Array.isArray(raw?.lastProposal) && raw.lastProposal.length === 4
+        ? raw.lastProposal.map((x) => (valid(x, state.tick) ? x : -999))
+        : defaults.lastProposal;
     (state.politics ??= {})[id] = {
+      events: raw
+        ? { history, relations, lastProposal, nextId: Math.max(0, ...history.map((e) => e.id)) + 1 }
+        : undefined,
       parliament,
       originVersion: p.originVersion === 1 ? 1 : undefined,
       origins:
