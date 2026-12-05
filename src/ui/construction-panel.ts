@@ -1,3 +1,4 @@
+import { updateMarkup } from './update-markup';
 import { economyAllocation } from '../engine/economy';
 import { scrollRail } from './scroll-rails';
 import { icon } from './icons';
@@ -68,7 +69,7 @@ export function refreshConstructionPanel(ctx: UiContext) {
           (
             building,
           ) => `<button class="building-blueprint round-blueprint ${store.placement === building.id ? 'selected' : ''}"
-        data-build="${building.id}" aria-pressed="${store.placement === building.id}" title="${building.name} · ${building.costIC} IC · ${building.effect}" aria-label="${building.name}" style="--building-color:${BUILDING_VISUALS[building.id].color}">
+        data-build="${building.id}" aria-pressed="${store.placement === building.id}" title="${building.name} · ${building.costIC} IC · ${building.effect} · 예약 화폐 2" aria-label="${building.name}" style="--building-color:${BUILDING_VISUALS[building.id].color}">
         <span class="round-building-icon">${buildingIcon(building.id)}</span><b>${BUILDING_VISUALS[building.id].short}</b><span>${building.costIC} IC</span>
       </button>`,
         )
@@ -76,34 +77,5 @@ export function refreshConstructionPanel(ctx: UiContext) {
       )
       .join('');
   }
-  const queue = $('#construction-queue');
-  const template = document.createElement('template');
-  template.innerHTML = constructionQueue(ctx);
-  syncQueue(queue, template.content);
-}
-
-function syncQueue(current: ParentNode, incoming: ParentNode) {
-  const existing = Array.from(current.childNodes);
-  const next = Array.from(incoming.childNodes);
-  if (
-    existing.length !== next.length ||
-    existing.some(
-      (node, i) =>
-        node.nodeName !== next[i].nodeName ||
-        (node instanceof HTMLElement && node.dataset.job !== (next[i] as HTMLElement).dataset?.job),
-    )
-  ) {
-    current.replaceChildren(...next);
-    return;
-  }
-  existing.forEach((node, i) => {
-    const update = next[i];
-    if (node instanceof Element && update instanceof Element) {
-      for (const old of Array.from(node.attributes))
-        if (!update.hasAttribute(old.name) && old.name !== 'data-hint') node.removeAttribute(old.name);
-      for (const attr of Array.from(update.attributes))
-        if (node.getAttribute(attr.name) !== attr.value) node.setAttribute(attr.name, attr.value);
-      syncQueue(node, update);
-    } else if (node.nodeValue !== update.nodeValue) node.nodeValue = update.nodeValue;
-  });
+  updateMarkup($('#construction-queue'), constructionQueue(ctx));
 }

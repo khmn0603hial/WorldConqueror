@@ -16,6 +16,7 @@ export interface TradeDeal {
 export interface ResourceNation {
   law: TradeLaw;
   treasury: number;
+  feeTotals?: Partial<Record<'construction' | 'trade' | 'line' | 'assignment' | 'maintenance', number>>;
   stockpile: Pick<ResourceAmounts, 'OIL' | 'RATIONS'> & Partial<ResourceAmounts>;
   militaryManpower?: number;
   consumption: ResourceAmounts;

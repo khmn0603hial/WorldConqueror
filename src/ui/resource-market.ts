@@ -43,5 +43,5 @@ export function resourceMarket(ctx: UiContext) {
       (r) =>
         `<button data-resource-pick="${r}" title="${RESOURCE_VISUALS[r].name}" aria-label="${RESOURCE_VISUALS[r].name}" aria-pressed="${r === type}">${icon(r.toLowerCase())}</button>`,
     ).join('')}</div>
-    <p class="trade-price">8단위 · ⚙ 2 · ¤ 4/일</p>${rows || '<p class="empty-state">수출 가능한 국가가 없습니다.</p>'}`;
+    <p class="trade-price">8단위 · ⚙ 2 · ¤ 4/일 · 계약 ¤ 0.5 · 해로 ⚓ 1</p>${rows || '<p class="empty-state">수출 가능한 국가가 없습니다.</p>'}`;
 }

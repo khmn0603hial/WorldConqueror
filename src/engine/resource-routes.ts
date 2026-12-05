@@ -45,7 +45,7 @@ export function tradeRoute(
     return { routeType: 'SEA' as const, efficiency: 0, reason: '항구 필요' };
   return { routeType: 'SEA' as const, efficiency: importer.seaEfficiency, reason: '' };
 }
-export function routedDeals(game: ResourceGameState): TradeDeal[] {
+export function routedDeals(game: ResourceGameState): (TradeDeal & { allocatedConvoys: number })[] {
   if (!game.resources.deals.length) return [];
   const convoys = new Map<string, number>();
   const ports =
@@ -57,15 +57,17 @@ export function routedDeals(game: ResourceGameState): TradeDeal[] {
     );
   return game.resources.deals.map((deal) => {
     const route = tradeRoute(game, deal.importerId, deal.exporterId, ports);
-    let efficiency = route.efficiency;
-    if (route.routeType === 'SEA') {
+    let efficiency = route.efficiency,
+      allocatedConvoys = 0;
+    if (route.routeType === 'SEA' && !route.reason) {
       const available =
         convoys.get(deal.importerId) ?? game.resources.nations[deal.importerId]?.convoys ?? 0;
       const needed = deal.units / 8;
-      efficiency *= Math.min(1, available / needed);
-      convoys.set(deal.importerId, Math.max(0, available - needed));
+      allocatedConvoys = Math.min(available, needed);
+      efficiency *= allocatedConvoys / needed;
+      convoys.set(deal.importerId, available - allocatedConvoys);
     }
-    return { ...deal, routeType: route.routeType, efficiency };
+    return { ...deal, routeType: route.routeType, efficiency, allocatedConvoys };
   });
 }
 
@@ -76,4 +78,13 @@ export function activePort(game: ResourceGameState, nation: string) {
       p.controllerId === nation &&
       (game.construction.provinces[p.id]?.works.NAVAL_PORT ?? 0) > 0,
   );
+}
+
+export function convoyUsage(game: ResourceGameState, id: string) {
+  const total = game.resources.nations[id]?.convoys ?? 0;
+  const used = routedDeals(game).reduce(
+    (sum, d) => sum + (d.importerId === id ? d.allocatedConvoys : 0),
+    0,
+  );
+  return { total, used, free: total - used };
 }

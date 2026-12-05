@@ -1,4 +1,4 @@
-import { applyRegionalAction, setIdeologyOrigin } from '../engine/regional-politics';
+import { applyRegionalAction } from '../engine/regional-politics';
 import { bindActionConfirmation } from './confirm-action';
 import { economyLaws } from '../engine/economy';
 import { TRADE_LAWS } from '../data/resources';
@@ -84,14 +84,6 @@ export function bindActions(app: AtlasApp) {
       ctx.ui.originPanel = !ctx.ui.originPanel;
       renderList(ctx);
     }
-    if (data.setOrigin !== undefined && store.nationId) {
-      const nation = store.nationId;
-      const region = ctx.index.states.get(ctx.ui.stateId ?? '');
-      if (region)
-        store.editGovernment((s) =>
-          setIdeologyOrigin(s, nation, region, Number(data.setOrigin), ctx.world.states),
-        );
-    }
     if (store.nationId) {
       const id = store.nationId;
       if (data.economyLaw) {
@@ -112,7 +104,14 @@ export function bindActions(app: AtlasApp) {
       if (data.pickEquipment) {
         const form = document.querySelector<HTMLFormElement>('#production-add')!;
         const tier = String(new FormData(form).get('quality')) as QualityTier;
-        store.editProduction((s) => addProductionLine(s, id, data.pickEquipment as EquipmentType, tier));
+        if (
+          !store.editProduction((s) =>
+            addProductionLine(s, id, data.pickEquipment as EquipmentType, tier),
+          )
+        ) {
+          app.toast('라인 개설에 화폐 1이 필요합니다.');
+          return;
+        }
         button.closest('details')?.removeAttribute('open');
       }
     }
@@ -123,7 +122,7 @@ export function bindActions(app: AtlasApp) {
     if (data.line && store.nationId) {
       const nation = store.nationId,
         id = Number(data.line);
-      store.editProduction((state) => {
+      const updated = store.editProduction((state) => {
         if (data.op === 'remove') return removeProductionLine(state, nation, id);
         if (data.op === 'down') return moveLineDown(state, nation, id);
         const plan = productionPlan(nation, store.resourceGame, state);
@@ -137,6 +136,7 @@ export function bindActions(app: AtlasApp) {
             : plan.factories.length - plan.used,
         );
       });
+      if (!updated) app.toast('공장 추가 배정에 화폐 0.5가 필요합니다.');
     }
     if (data.tradeLaw) {
       const law = data.tradeLaw as TradeLaw;

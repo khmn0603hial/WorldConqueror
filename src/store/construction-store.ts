@@ -1,15 +1,17 @@
+import { advanceResourceIndustry } from '../engine/industry-tick';
+import { enqueuePaidBuild } from '../engine/construction/paid-queue';
+import { chargeFee, productionFee } from '../engine/treasury';
 import { processRegionalPolitics } from '../engine/regional-politics';
 import { processEconomyTick } from '../engine/economy';
 import { processPoliticsTick, proposeBill } from '../engine/politics';
-import { clampProductionFactories, emptyProduction, processProductionTick } from '../engine/production';
+import { clampProductionFactories, emptyProduction } from '../engine/production';
 import type { ProductionState } from '../types/production';
 import { ResourceCache } from './resource-cache';
 import { initializeResources } from '../engine/resource-setup';
-import { processResourceTick, adjustTradeDeal } from '../engine/resources';
+import { adjustTradeDeal } from '../engine/resources';
 import type { TradeLaw, ResourceType } from '../types/resources';
 import { ensureScenarioIndustry } from '../engine/construction/initial-industry';
 import { enqueueDemolition } from '../engine/construction/demolition-queue';
-import { enqueueMaxBuild } from '../engine/construction/queue';
 import type {
   BuildingType,
   ConstructionContext,
@@ -18,7 +20,7 @@ import type {
 } from '../types/construction';
 
 import { createConstructionState } from '../engine/construction/state';
-import { enqueueBuild, cancelBuild, moveQueueItem } from '../engine/construction/queue';
+import { cancelBuild, moveQueueItem } from '../engine/construction/queue';
 import { processConstructionTick } from '../engine/construction/tick';
 import { damageProvinceInfrastructure } from '../engine/construction/damage';
 import { restoreConstruction } from '../engine/construction/persistence';
@@ -118,13 +120,7 @@ export class ConstructionStore {
   enqueue(provinceId: string, type: BuildingType, maximum = false) {
     if (!this.nationId) return { ok: false, reason: '먼저 국가를 선택하세요.' };
     return this.apply(
-      (maximum ? enqueueMaxBuild : enqueueBuild)(
-        this.state,
-        this.context,
-        this.nationId,
-        provinceId,
-        type,
-      ),
+      enqueuePaidBuild(this.state, this.context, this.nationId, provinceId, type, maximum),
     );
   }
   demolish(provinceId: string, target: string) {
@@ -155,7 +151,19 @@ export class ConstructionStore {
     if (!this.nationId) return { ok: false, reason: '국가 선택 필요' };
     const result = adjustTradeDeal(this.nationId, exporterId, type, units, this.resourceGame);
     if (result.ok) {
-      this.state = { ...this.state, resources: result.state };
+      const old =
+        this.state.resources?.deals.find(
+          (d) =>
+            d.importerId === this.nationId && d.exporterId === exporterId && d.resourceType === type,
+        )?.units ?? 0;
+      const next = chargeFee(
+        { ...this.state, resources: result.state },
+        this.nationId,
+        'trade',
+        Math.max(0, units - old) / 8,
+      );
+      if (!next) return { ok: false, reason: '무역 계약 수수료가 부족합니다.' };
+      this.state = next;
       this.changed();
     }
     return result;
@@ -168,21 +176,20 @@ export class ConstructionStore {
     }
   }
   editProduction(edit: (state: ProductionState) => ProductionState) {
-    this.state = { ...this.state, production: edit(this.state.production ?? emptyProduction()) };
+    const id = this.nationId;
+    if (!id) return false;
+    const before = this.state.production ?? emptyProduction(),
+      production = edit(before);
+    const cost = productionFee(before, production, id);
+    const opened = chargeFee({ ...this.state, production }, id, 'line', cost.opened);
+    const next = opened && chargeFee(opened, id, 'assignment', cost.added);
+    if (!next) return false;
+    this.state = next;
     this.changed();
+    return true;
   }
   private advanceTick() {
-    if (this.state.resources) {
-      const game = this.resourceGame;
-      const production = processProductionTick(game, this.state.production ?? emptyProduction());
-      const result = processResourceTick(game, production.consumption);
-      for (const [id, count] of Object.entries(production.convoys)) {
-        const nation = result.state.nations[id];
-        if (nation && count)
-          result.state.nations[id] = { ...nation, convoys: Math.min(1e6, nation.convoys + count) };
-      }
-      this.state = { ...this.state, resources: result.state, production: production.state };
-    }
+    if (this.state.resources) this.state = advanceResourceIndustry(this.resourceGame);
     this.state = processConstructionTick(this.state, this.context, this.allocation / 100);
     if (this.nationId)
       this.state = processRegionalPolitics(

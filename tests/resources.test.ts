@@ -1,3 +1,5 @@
+import { convoyUsage } from '../src/engine/resource-routes.ts';
+import { advanceResourceIndustry } from '../src/engine/industry-tick.ts';
 import { initialEconomy, processEconomyTick, economyAllocation } from '../src/engine/economy.ts';
 import { proposeBill, parliamentAction, processPoliticsTick } from '../src/engine/politics.ts';
 import {
@@ -242,4 +244,27 @@ test('Fiscal crash freezes construction and bills wait for majority votes', () =
   for (let i = 0; i < 27; i++) voted = processPoliticsTick(voted, 'A');
   assert.equal(voted.resources?.nations.A.law, 'LIMITED_EXPORTS');
   assert.equal(processPoliticsTick(voted, 'A').resources?.nations.A.law, 'FREE_TRADE');
+});
+
+test('Sea contracts reserve and release convoys and unfunded production stays paused', () => {
+  let game = fixture();
+  game.landBorders = {};
+  const contract = adjustTradeDeal('A', 'B', 'STEEL', 16, game);
+  assert.equal(contract.ok, true);
+  game = adopt(game, contract.state);
+  assert.deepEqual(convoyUsage(game, 'A'), { total: 20, used: 2, free: 18 });
+  game = adopt(game, adjustTradeDeal('A', 'B', 'STEEL', 0, game).state);
+  assert.deepEqual(convoyUsage(game, 'A'), { total: 20, used: 0, free: 20 });
+  game.construction.provinces.A.factorySlots = [
+    { id: 'factory', type: 'MILITARY_ARSENAL', costIC: 100, completedAt: 0 },
+  ];
+  game.construction.production = addProductionLine(emptyProduction(), 'A', 'INFANTRY_EQ', 'STANDARD');
+  game.construction.production.lines[0].assignedFactories = 1;
+  game.resources.nations.A.treasury = 0;
+  const paused = advanceResourceIndustry(game);
+  assert.equal(paused.production?.lines[0].progressIC, 0);
+  game.resources.nations.A.treasury = 10;
+  const next = advanceResourceIndustry(game);
+  assert.ok((next.production?.lines[0].progressIC ?? 0) > 0);
+  assert.equal(next.resources?.nations.A.feeTotals?.maintenance, 0.05);
 });

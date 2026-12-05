@@ -228,7 +228,10 @@ export function adjustTradeDeal(
     const shipping = others
       .filter(
         (d) =>
-          d.importerId === importerId && tradeRoute(game, importerId, d.exporterId).routeType === 'SEA',
+          d.importerId === importerId &&
+          ((route) => route.routeType === 'SEA' && !route.reason)(
+            tradeRoute(game, importerId, d.exporterId),
+          ),
       )
       .reduce((sum, d) => sum + d.units / 8, 0);
     if (shipping + units / 8 > game.resources.nations[importerId].convoys) return fail('수송선 부족');

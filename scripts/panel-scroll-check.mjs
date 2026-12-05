@@ -51,10 +51,11 @@ try {
   await page.locator('[data-toggle-origins]').click();
   const origins = page.locator('.regional-origins');
   assert.match(await origins.innerText(), /파시즘 · 미설정/);
-  await origins.locator('[data-set-origin="3"]').click();
-  assert.match(await origins.innerText(), /파시즘 · 베를린/);
+  assert.match(await origins.innerText(), /국가중점으로 지정/);
+  assert.equal(await origins.locator('[data-set-origin]').count(),0);
   await page.mouse.click(1000, 420, {button:'right'});
   assert.match(await page.locator('#office-dossier').innerText(), /의회/);
+  assert.ok(await page.locator('[data-metric=political-power]').isVisible());
   console.log('PASS: country selector, resources and construction wheel/rail dragging; politics panel stays open on right-click.');
 } finally {
   await browser.close();

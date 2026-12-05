@@ -1,3 +1,6 @@
+import { updateMarkup } from './update-markup';
+import { convoyUsage } from '../engine/resource-routes';
+import { maintenancePerDay } from '../engine/treasury';
 import { productionPlan } from '../engine/production';
 import type { UiContext } from './context';
 import { RESOURCE_TYPES, RESOURCE_VISUALS, TRADE_LAWS } from '../data/resources';
@@ -19,13 +22,15 @@ export function refreshResourcesDossier(ctx: UiContext) {
   if (!root) return;
   const game = ctx.construction.resourceGame,
     id = ctx.construction.nationId;
+  const convoy = convoyUsage(game, id);
   const nation = game.resources.nations[id],
     ledger = calculateNationalResources(id, game);
   const productionUse = game.construction.production?.lines.some((l) => l.nationId === id)
     ? productionPlan(id, game, game.construction.production).consumed
     : undefined;
   const signed = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}`;
-  root.querySelector('#resource-ledger')!.innerHTML =
+  updateMarkup(
+    root.querySelector('#resource-ledger')!,
     `<div class="ledger-head"><span>/일</span><span>생산</span><span>포함 증산</span><span>수출</span><span>수입</span><span>소모</span><span>순수지</span></div>${RESOURCE_TYPES.map(
       (type) => {
         const use = productionUse?.[type] ?? 0;
@@ -41,7 +46,8 @@ export function refreshResourcesDossier(ctx: UiContext) {
           stock === null ? 0 : Math.min(100, (stock / Math.max(1, row.consumption * 30)) * 100);
         return `<div class="ledger-row" data-resource="${type}"><span class="resource-symbol" data-hint="${v.name}" style="color:${v.color}">${icon(type.toLowerCase())}</span><span>${(row.base + row.bonus).toFixed(1)}</span><span>${signed(row.bonus)}</span><span>−${row.exports.toFixed(0)}</span><span>+${row.imports.toFixed(0)}</span><span>−${row.consumption.toFixed(0)}</span><b class="${row.net < 0 ? 'negative' : 'positive'}">${signed(row.net)}</b></div>${stock === null ? '' : `<div class="stockpile ${!stock && row.net < 0 ? 'depleted' : ''}"><span>${v.name} ${stock.toFixed(0)} · ${!stock && row.net < 0 ? '고갈' : days}</span><meter min="0" max="100" value="${fill}" aria-label="${v.name} 비축 잔여량"></meter></div>`}`;
       },
-    ).join('')}`;
+    ).join('')}`,
+  );
   const deals = effectiveTradeDeals(game),
     payments = deals.reduce(
       (sum, d) =>
@@ -49,8 +55,10 @@ export function refreshResourcesDossier(ctx: UiContext) {
         (d.exporterId === id ? 1 : d.importerId === id ? -1 : 0) * d.paidCurrencyPerDay * d.efficiency,
       0,
     );
-  root.querySelector('#resource-treasury')!.innerHTML =
-    `<div class="resource-wallet">${icon('currency')}<b>${Math.floor(nation.treasury)}</b><span>${signed(currencyIncome(id, game) + payments)}/일</span></div><p>⚙ 무역 ${tradeCivilianIC(game.resources, id)} · ⚓ 수송선 ${nation.convoys}</p>`;
+  updateMarkup(
+    root.querySelector('#resource-treasury')!,
+    `<div class="resource-wallet">${icon('currency')}<b>${Math.floor(nation.treasury)}</b><span>${signed(currencyIncome(id, game) + payments - maintenancePerDay(game.construction, id))}/일</span></div><p>⚙ 무역 ${tradeCivilianIC(game.resources, id)} · ⚓ 수송선 가용 ${convoy.free}/${convoy.total} · 무역 ${convoy.used}</p>`,
+  );
   const laws = root.querySelector<HTMLElement>('#resource-laws')!;
   const bill = game.construction.politics?.[id]?.bill;
   const lawKey = JSON.stringify([nation.law, bill?.category, bill?.law]);
@@ -80,7 +88,7 @@ export function refreshResourcesDossier(ctx: UiContext) {
   if (market.dataset.key !== key) {
     market.dataset.key = key;
     const open = market.querySelector('details')?.open;
-    market.innerHTML = resourceMarket(ctx);
+    updateMarkup(market, resourceMarket(ctx));
     if (open) market.querySelector('details')!.open = true;
   }
 }

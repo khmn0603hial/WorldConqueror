@@ -42,8 +42,8 @@ export function bindIconHints() {
         return;
       }
       observer.observe(item, { attributes: true, attributeFilter: ['data-hint'] });
-      const queue = item.closest('#construction-queue');
-      if (queue) observer.observe(queue, { childList: true, subtree: true });
+      const container = item.closest('.left-panel, #national-status');
+      if (container) observer.observe(container, { childList: true, subtree: true });
       hint.append(symbol, description);
       hint.hidden = false;
       const r = item.getBoundingClientRect();

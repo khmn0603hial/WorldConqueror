@@ -1,3 +1,5 @@
+import { updateMarkup } from './update-markup';
+import { convoyUsage } from '../engine/resource-routes';
 import { cashFlow } from './office-dossiers';
 import type { UiContext } from './context';
 import { flag } from './nation';
@@ -25,13 +27,24 @@ export function refreshNationalStatus(ctx: UiContext) {
     0,
   );
   const population = urbanPopulation(ctx.world.cities, nationId);
+  const convoy = ctx.construction.state.resources
+    ? convoyUsage(ctx.construction.resourceGame, nationId)
+    : { free: 0, total: 0, used: 0 };
   const metrics = [
+    [
+      'political-power',
+      icon('target'),
+      (ctx.construction.state.politics?.[nationId]?.power ?? 20).toFixed(1),
+      '정치력',
+      '하루 +1 · 최대 500',
+    ],
+
     [
       'convoys',
       icon('anchor'),
-      ctx.construction.state.resources?.nations[nationId]?.convoys ?? 0,
+      `${convoy.free}/${convoy.total}`,
       '수송선',
-      '해상 무역에 사용 가능한 전체 수송선',
+      `가용 ${convoy.free} · 무역 배정 ${convoy.used}`,
     ],
     [
       'currency',
@@ -79,10 +92,13 @@ export function refreshNationalStatus(ctx: UiContext) {
   const key = JSON.stringify([nationId, metrics]);
   if (root.dataset.key === key) return;
   root.dataset.key = key;
-  root.innerHTML = metrics
-    .map(
-      ([id, svg, value, label, title]) =>
-        `<div class="national-metric" data-metric="${id}" aria-label="${label} ${value}"><span class="national-metric-icon" tabindex="0" role="img" aria-label="${label}" data-hint="${label} · ${escape(String(title))}">${svg}</span><b>${value}</b></div>`,
-    )
-    .join('');
+  updateMarkup(
+    root,
+    metrics
+      .map(
+        ([id, svg, value, label, title]) =>
+          `<div class="national-metric" data-metric="${id}" aria-label="${label} ${value}"><span class="national-metric-icon" tabindex="0" role="img" aria-label="${label}" data-hint="${label} · ${escape(String(title))}">${svg}</span><b>${value}</b></div>`,
+      )
+      .join(''),
+  );
 }

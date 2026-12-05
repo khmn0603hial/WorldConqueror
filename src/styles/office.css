@@ -137,3 +137,35 @@
 .political-support li b {
   margin-left: auto;
 }
+
+.left-panel :is(.resources-dossier, .construction-dossier) {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.left-panel :is(.resources-dossier, .construction-dossier) button {
+  min-height: 32px;
+}
+.left-panel .ledger-head {
+  font-size: 11px;
+}
+.left-panel .trade-row small,
+.left-panel .queue-body > small {
+  font-size: 12px;
+}
+.left-panel #resource-laws small {
+  font-size: 11px;
+}
+@media (min-width: 1101px) {
+  .workspace .left-panel {
+    width: 418px;
+    left: 77px;
+  }
+  .workspace .left-feature-rail button {
+    width: 54px;
+    height: 52px;
+  }
+  .workspace .left-feature-rail svg {
+    width: 25px;
+    height: 25px;
+  }
+}

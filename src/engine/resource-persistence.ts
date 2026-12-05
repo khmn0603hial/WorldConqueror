@@ -1,3 +1,4 @@
+import { fees } from './treasury.ts';
 import type { ResourceState, ResourceNation, TradeDeal } from '../types/resources';
 import { RESOURCE_TYPES, TRADE_LAWS, TRADE_PRICE } from '../data/resources.ts';
 const finite = (n: unknown, max = 1e9): n is number =>
@@ -30,6 +31,12 @@ export function restoreResources(raw: unknown, initial: ResourceState): Resource
         RARE_METALS: finite(n.stockpile.RARE_METALS) ? n.stockpile.RARE_METALS : 0,
       },
       militaryManpower: finite(n.militaryManpower) ? n.militaryManpower : 0,
+      feeTotals: Object.fromEntries(
+        Object.keys(fees).flatMap((key) => {
+          const value = n.feeTotals?.[key as keyof typeof fees];
+          return finite(value) ? [[key, value]] : [];
+        }),
+      ),
       consumption: Object.fromEntries(
         RESOURCE_TYPES.map((r) => [r, n.consumption[r]]),
       ) as ResourceNation['consumption'],

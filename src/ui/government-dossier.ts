@@ -49,14 +49,8 @@ export function governmentPanel(ctx: UiContext, id: string, political: boolean) 
     const origins = ideologyOrigins(s, id, ctx.world.states);
     const labels = ['공산주의', '민주주의', '보수주의', '파시즘'];
     const originPanel = ctx.ui.originPanel
-      ? `<section class="regional-origins" aria-label="발원지 설정"><h3>발원지 설정</h3>
-      <p>${local ? `선택 주 · ${escape(local.name)}` : '지도에서 자국 주를 선택하세요.'}</p>
-      ${labels
-        .map(
-          (label, i) => `<div><span>${label} · ${origins[i] ? escape(origins[i].name) : '미설정'}</span>
-        <button data-set-origin="${i}" ${!local || local.id === origins[i]?.id ? 'disabled' : ''}>선택 주로 지정</button></div>`,
-        )
-        .join('')}</section>`
+      ? `<section class="regional-origins" aria-label="발원지"><h3>발원지</h3><p>국가중점으로 지정</p>
+      ${labels.map((label, i) => `<p>${label} · ${origins[i] ? escape(origins[i].name) : '미설정'}</p>`).join('')}</section>`
       : '';
     return `<h2>의회</h2>${politicalSupport(ctx, id)}<p>정당성 ${p.legitimacy}% · 정치력 ${p.power.toFixed(1)}</p>
       <p>집권 · ${parties[rulingBloc(s, id)]}</p>

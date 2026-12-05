@@ -97,12 +97,17 @@ export function calculateResourceBalance(
     ]),
   );
 }
-export function processProductionTick(game: ResourceGameState, state: ProductionState) {
+export function processProductionTick(
+  game: ResourceGameState,
+  state: ProductionState,
+  paused = new Set<string>(),
+) {
   const stock = { ...state.equipmentStockpile },
     consumption: Record<string, ResourceAmounts> = {};
   const convoys: Record<string, number> = {};
   const updates = new Map<number, ProductionLine>();
   for (const nation of new Set(state.lines.map((l) => l.nationId))) {
+    if (paused.has(nation)) continue;
     const plan = productionPlan(nation, game, state);
     const law = game.resources.nations[nation]?.law ?? 'CLOSED_ECONOMY';
     consumption[nation] = plan.consumed;
