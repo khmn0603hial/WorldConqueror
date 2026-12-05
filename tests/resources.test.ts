@@ -336,3 +336,16 @@ test('Inflation increases fees and removing the last assigned factory stops all 
   production.lines[0].assignedFactories = 0;
   assert.equal(maintenancePerDay(game.construction, 'A'), 0);
 });
+
+test('Food demand triples for population, troops and other ration use before rationing', () => {
+  const game = fixture();
+  game.population = { A: 4_000_000 };
+  game.resources.nations.A.militaryManpower = 2000;
+  game.resources.nations.A.consumption.RATIONS = 3;
+  game.resources.nations.A.consumption.STEEL = 7;
+  const ledger = calculateNationalResources('A', game);
+  assert.equal(ledger.RATIONS.consumption, 45);
+  assert.equal(ledger.STEEL.consumption, 7);
+  game.construction.economy = { A: { ...initialEconomy('A'), rationingUntil: 120 } };
+  assert.ok(Math.abs(calculateNationalResources('A', game).RATIONS.consumption - 31.5) < 1e-8);
+});

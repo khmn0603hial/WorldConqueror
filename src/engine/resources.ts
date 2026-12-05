@@ -123,7 +123,8 @@ export function calculateNationalResources(
       const rationed =
         type === 'RATIONS' &&
         (game.construction.economy?.[nationId]?.rationingUntil ?? 0) > game.construction.tick;
-      const consumption = ((nation?.consumption[type] ?? 0) + baseline) * (rationed ? 0.7 : 1);
+      const demand = (nation?.consumption[type] ?? 0) + baseline;
+      const consumption = type === 'RATIONS' ? demand * 3 * (rationed ? 0.7 : 1) : demand;
       const net = base[type] + bonus[type] - exports + imports - consumption;
       return [
         type,
