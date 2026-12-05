@@ -5,8 +5,9 @@ import {
   regionalProfile,
   rulingBloc,
 } from '../engine/regional-politics';
-import { billCost } from '../engine/parliament';
-import { fees } from '../engine/treasury';
+import { TAX_POLICIES } from '../engine/tax-policy';
+import { inflationChart } from './inflation-chart';
+import { billPrice, feeCost } from '../engine/treasury';
 import { politicalSupport } from './political-support';
 import type { UiContext } from './context';
 import {
@@ -34,7 +35,7 @@ export function governmentPanel(ctx: UiContext, id: string, political: boolean) 
       .map((action) => {
         const lock = regionalActionLock(s, id, local, action);
         const label = action === 'march' ? '셔츠단 행진' : '공산주의 봉기';
-        return `<button data-regional-action="${action}" ${lock ? 'disabled' : ''}>${label} · 정치력 ${REGIONAL_ACTION_COST[action]} · ¤${fees.politicalAction}</button>${lock ? `<small>${escape(lock)}</small>` : ''}`;
+        return `<button data-regional-action="${action}" ${lock ? 'disabled' : ''}>${label} · 정치력 ${REGIONAL_ACTION_COST[action]} · ¤${feeCost(s, id, 'politicalAction').toFixed(1)}</button>${lock ? `<small>${escape(lock)}</small>` : ''}`;
       })
       .join(' ');
     const regional =
@@ -59,16 +60,26 @@ export function governmentPanel(ctx: UiContext, id: string, political: boolean) 
     d = fiscalEffects(e);
   return `<h3>민수공장 배분</h3><p>소비재 ${a.goods} · 무역 ${a.trade} · 토목 ${a.works} · 동결 ${a.frozen} · 건설 ${a.available}/${a.total}</p>
     <div class="economy-bar">${[a.goods, a.trade, a.works, a.frozen, a.available].map((v, i) => `<i style="flex:${v};background-color:${['#79766d', '#d9af4d', '#8e7052', '#923e30', '#567445'][i]}"></i>`).join('')}</div>
-    <p class="${(s.nations[id]?.unemployment ?? 0) >= 20 ? 'negative' : ''}">실업률 ${(s.nations[id]?.unemployment ?? 0).toFixed(1)}%</p><p class="${e.inflation >= 80 || e.crashTicks ? 'negative' : ''}">인플레이션 ${e.inflation.toFixed(1)}% ${e.crashTicks ? `· 재정 위기 ${(e.crashTicks / 4).toFixed(1)}일` : ''}</p>
+    <p class="${(s.nations[id]?.unemployment ?? 0) >= 20 ? 'negative' : ''}">실업률 ${(s.nations[id]?.unemployment ?? 0).toFixed(1)}%</p>${inflationChart(e, s.tick)}${e.crashTicks ? `<p class="negative">재정 위기 ${(e.crashTicks / 4).toFixed(1)}일</p>` : ''}
+    <section id="tax-laws"><h3>세율</h3>
+    ${(Object.keys(TAX_POLICIES) as (keyof typeof TAX_POLICIES)[])
+      .map((level) => {
+        const item = TAX_POLICIES[level];
+        const active = level === (e.taxLevel ?? 'STANDARD');
+        const cost = billPrice(s, id, { category: 'tax', law: level });
+        const hint = `민간 세입 ×${item.income} · 소요 위험 목표 ${item.unrest > 0 ? '+' : ''}${item.unrest}%p · 일일 실업률 ${(item.unemployment * 4).toFixed(2)}%p 변동 요인`;
+        return `<div><button data-tax-law="${level}" aria-pressed="${active}" data-hint="${hint}" ${active || bill || treasury < cost ? 'disabled' : ''}>${item.name} ${active ? '· 시행 중' : `· ¤${cost.toFixed(1)}`}</button><small>${hint}</small></div>`;
+      })
+      .join('')}</section>
     <section id="economy-laws"><h3>경제 동원법</h3>${(
       Object.keys(economyLaws) as (keyof typeof economyLaws)[]
     )
       .map((k) => {
         const law = economyLaws[k],
-          cost = billCost({ category: 'economy', law: k }),
+          cost = billPrice(s, id, { category: 'economy', law: k }),
           lock = economyLock(s, id, k) || (treasury < cost ? '국고 부족' : '');
-        return `<button data-economy-law="${k}" aria-pressed="${e.law === k}" data-hint="${escape(lock || (bill ? '다른 법안 심의 중' : '심의 7일 · 과반 51석'))} · 소비재 ${Math.round(law.goods * 100)}%" ${lock || bill || e.law === k ? 'disabled' : ''}>${law.name}${e.law === k ? ' · 시행 중' : ` · ¤${cost}`} · 소비재 ${Math.round(law.goods * 100)}% · ${k === 'DEPRESSION' ? '건설 −25%' : `군수 건설 +${Math.round(law.military * 100)}%`}</button>${bill?.category === 'economy' && bill.law === k ? ' 의회 심의 중' : ''}`;
+        return `<button data-economy-law="${k}" aria-pressed="${e.law === k}" data-hint="${escape(lock || (bill ? '다른 법안 심의 중' : '심의 7일 · 과반 51석'))} · 소비재 ${Math.round(law.goods * 100)}%" ${lock || bill || e.law === k ? 'disabled' : ''}>${law.name}${e.law === k ? ' · 시행 중' : ` · ¤${cost.toFixed(1)}`} · 소비재 ${Math.round(law.goods * 100)}% · ${k === 'DEPRESSION' ? '건설 −25%' : `군수 건설 +${Math.round(law.military * 100)}%`}</button>${bill?.category === 'economy' && bill.law === k ? ' 의회 심의 중' : ''}`;
       })
       .join('')}</section>
-    <h3>재정 정책</h3>${(Object.keys(fiscalPolicies) as (keyof typeof fiscalPolicies)[]).map((k) => `<button data-hint="${{ PUBLIC_WORKS: '가용 공장의 20% 사용 · 실업률 감소', DEFICIT_BONDS: '건설·생산 +20% · 인플레이션 상승', AUSTERITY: '건설 −15% · 인플레이션 감소' }[k]}" data-fiscal-policy="${k}" ${!e.policies.includes(k) && treasury < fees.fiscalPolicy ? 'disabled' : ''} aria-pressed="${e.policies.includes(k)}">${fiscalPolicies[k]} ${e.policies.includes(k) ? '해제' : ` · ¤${fees.fiscalPolicy}`}</button>`).join('')}<p>일일 변화 · 실업률 ${(4 * d.unemployment).toFixed(2)}%p · 인플레이션 ${(4 * d.inflation).toFixed(2)}%p</p>`;
+    <h3>재정 정책</h3>${(Object.keys(fiscalPolicies) as (keyof typeof fiscalPolicies)[]).map((k) => `<button data-hint="${{ PUBLIC_WORKS: '가용 공장의 20% 사용 · 실업률 감소', DEFICIT_BONDS: '건설·생산 +20% · 인플레이션 상승', AUSTERITY: '건설 −15% · 인플레이션 감소' }[k]}" data-fiscal-policy="${k}" ${!e.policies.includes(k) && treasury < feeCost(s, id, 'fiscalPolicy') ? 'disabled' : ''} aria-pressed="${e.policies.includes(k)}">${fiscalPolicies[k]} ${e.policies.includes(k) ? '해제' : ` · ¤${feeCost(s, id, 'fiscalPolicy').toFixed(1)}`}</button>`).join('')}<p>일일 변화 · 실업률 ${(4 * d.unemployment).toFixed(2)}%p · 인플레이션 ${(4 * d.inflation).toFixed(2)}%p</p>`;
 }

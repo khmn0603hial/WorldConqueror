@@ -1,5 +1,5 @@
 import type { ResourceGameState } from '../types/resources';
-import { chargeFee, fees, maintenancePerDay } from './treasury.ts';
+import { chargeFee, feeCost, maintenancePerDay } from './treasury.ts';
 import { emptyProduction, processProductionTick } from './production.ts';
 import { processResourceTick } from './resources.ts';
 
@@ -9,7 +9,7 @@ export function advanceResourceIndustry(game: ResourceGameState) {
   for (const id of Object.keys(game.resources.nations)) {
     const due = maintenancePerDay(state, id) / 4;
     if (!due) continue;
-    const paid = chargeFee(state, id, 'maintenance', due / fees.maintenance);
+    const paid = chargeFee(state, id, 'maintenance', due / feeCost(state, id, 'maintenance'));
     if (paid) state = paid;
     else paused.add(id);
   }

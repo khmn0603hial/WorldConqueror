@@ -1,6 +1,8 @@
-import { chargeFee, fees } from './treasury.ts';
+import { billPrice, chargeFee, fees } from './treasury.ts';
 import { nextPartyProposal } from './party-proposals.ts';
-import { EVENT_LIFETIME } from '../types/political-events.ts';
+import { TAX_POLICIES, taxPreferences } from './tax-policy.ts';
+import { applyCrisisChoice } from './economic-crises.ts';
+import { EVENT_LIFETIME, isCrisisEvent } from '../types/political-events.ts';
 import type { BillProposal } from '../types/politics';
 import {
   announce,
@@ -28,7 +30,7 @@ import type { ConcessionType } from '../types/parliament';
 import { historicalSupport } from '../data/historical-support.ts';
 import type { Bill, PoliticsState } from '../types/politics';
 import type { ConstructionState } from '../types/construction';
-import { economyLock, economyLaws, setEconomyLaw } from './economy.ts';
+import { economyLock, economyLaws, initialEconomy, setEconomyLaw } from './economy.ts';
 import { TRADE_LAWS } from '../data/resources.ts';
 export const parties = ['공산·사회주의', '자유·사민주의', '보수·왕당파', '파시스트'];
 export const seats = [15, 35, 35, 15];
@@ -59,10 +61,16 @@ export function proposeBill(s: ConstructionState, id: string, target: BillPropos
   const p = s.politics?.[id] ?? initialPolitics(id);
   if (p.bill) return s;
   const treasury = s.resources?.nations[id]?.treasury;
-  if (treasury !== undefined && treasury + 1e-9 < billCost(target)) return s;
+  if (treasury !== undefined && treasury + 1e-9 < billPrice(s, id, target)) return s;
   if (
     target.category === 'economy' &&
     (!Object.hasOwn(economyLaws, target.law) || economyLock(s, id, target.law))
+  )
+    return s;
+  if (
+    target.category === 'tax' &&
+    (!Object.hasOwn(TAX_POLICIES, target.law) ||
+      (s.economy?.[id]?.taxLevel ?? 'STANDARD') === target.law)
   )
     return s;
   if (target.category === 'trade' && !Object.hasOwn(TRADE_LAWS, target.law)) return s;
@@ -92,7 +100,12 @@ export function proposeBill(s: ConstructionState, id: string, target: BillPropos
         ? { ...c, nextElection: Math.min(c.nextElection, s.tick + 28) }
         : c,
     result: undefined,
-    bill: { ...target, ticks: 28, lobby: 0 },
+    bill: {
+      ...target,
+      ticks: 28,
+      lobby: 0,
+      civicSupport: target.category === 'tax' ? taxPreferences(s, id, target.law) : undefined,
+    },
   };
   return p.parliamentAbolished ? finish(s, id, proposed, true) : put(s, id, proposed);
 }
@@ -112,6 +125,16 @@ function finish(s: ConstructionState, id: string, p: PoliticsState, approved: bo
       resources: {
         ...paid.resources!,
         nations: { ...paid.resources!.nations, [id]: { ...paid.resources!.nations[id], law: bill.law } },
+      },
+    };
+    applied = true;
+  }
+  if (approved && bill.category === 'tax') {
+    next = {
+      ...paid,
+      economy: {
+        ...paid.economy,
+        [id]: { ...(paid.economy?.[id] ?? initialEconomy(id)), taxLevel: bill.law },
       },
     };
     applied = true;
@@ -178,7 +201,7 @@ export function parliamentAction(s: ConstructionState, id: string, action: strin
     action === 'decree' &&
     p.bill &&
     p.bill.category !== 'enabling' &&
-    (s.resources?.nations[id]?.treasury ?? Infinity) >= billCost(p.bill)
+    (s.resources?.nations[id]?.treasury ?? Infinity) >= billPrice(s, id, p.bill)
   )
     return finish(
       s,
@@ -210,6 +233,9 @@ export function resolveGovernmentEvent(
   if (!politics) return state;
   const next = decideEvent(politics, eventId, answer);
   if (next === politics) return state;
+  const event = eventState(politics).history.find((entry) => entry.id === eventId)!;
+  if (isCrisisEvent(event.kind) && answer !== 'acknowledged')
+    return applyCrisisChoice(state, id, next, event, answer);
   const paid = answer === 'yes' ? chargeFee(state, id, 'politicalAction', 1) : state;
   return paid ? put(paid, id, next) : state;
 }
@@ -236,6 +262,8 @@ export function processPoliticsTick(s: ConstructionState, id: string) {
   if (next.regional && shift > 0) {
     next = { ...next, popularity: popularity.map((v, i) => v + ([0, 3].includes(i) ? shift : -shift)) };
   }
+  if (next.bill?.category === 'tax')
+    next.bill = { ...next.bill, civicSupport: taxPreferences(s, id, next.bill.law) };
   next = expireEvents(updateRelations(next, s.tick), s.tick);
   if (!p.parliamentAbolished && s.tick >= chamber(p).nextElection)
     next = announce({ ...next, parliament: election(next, s.tick) }, 'election', s.tick);
@@ -246,7 +274,7 @@ export function processPoliticsTick(s: ConstructionState, id: string) {
     );
   if (!p.bill) return put(s, id, next);
   if (p.bill.ticks <= 1) return finish(s, id, next, calculateBillSupport(next, war(s, id)) >= 51);
-  return put(s, id, { ...next, bill: { ...p.bill, ticks: p.bill.ticks - 1 } });
+  return put(s, id, { ...next, bill: { ...next.bill!, ticks: p.bill.ticks - 1 } });
 }
 
 export const PARTY_COLORS = ['#b85e52', '#588bb7', '#aea05f', '#686573'];

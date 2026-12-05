@@ -1,6 +1,8 @@
 import { TRADE_LAWS } from '../data/resources';
 import { economyLaws } from '../engine/economy';
-import { billCost } from '../engine/parliament';
+import { billPrice } from '../engine/treasury';
+import { TAX_POLICIES } from '../engine/tax-policy';
+import type { TaxLevel } from '../types/economy';
 import { proposeBill } from '../engine/politics';
 import type { ConstructionStore } from '../store/construction-store';
 import type { EconomyLaw } from '../types/economy';
@@ -31,6 +33,10 @@ export function handleBillAction(
     const law = data.economyLaw as EconomyLaw;
     proposal = { category: 'economy', law };
     name = economyLaws[law].name;
+  } else if (data.taxLaw) {
+    const law = data.taxLaw as TaxLevel;
+    proposal = { category: 'tax', law };
+    name = TAX_POLICIES[law].name;
   } else if (data.tradeLaw) {
     const law = data.tradeLaw as TradeLaw;
     proposal = { category: 'trade', law };
@@ -38,8 +44,11 @@ export function handleBillAction(
   } else {
     return false;
   }
-  confirm('법안을 상정하시겠습니까?', `${name} · 통과 시 ¤${billCost(proposal)}`, true, () =>
-    store.editGovernment((state) => proposeBill(state, id, proposal)),
+  confirm(
+    '법안을 상정하시겠습니까?',
+    `${name} · 통과 시 ¤${billPrice(store.state, id, proposal).toFixed(1)}`,
+    true,
+    () => store.editGovernment((state) => proposeBill(state, id, proposal)),
   );
   return true;
 }

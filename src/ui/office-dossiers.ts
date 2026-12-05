@@ -1,7 +1,7 @@
 import { legitimacyGrowth } from '../engine/regional-politics';
 import { historyPanel } from './political-events';
 import { updateMarkup } from './update-markup';
-import { fees, maintenancePerDay } from '../engine/treasury';
+import { feeCost, fees, maintenancePerDay } from '../engine/treasury';
 import { politicalSupport } from './political-support';
 import { governmentPanel } from './government-dossier';
 import type { UiContext } from './context';
@@ -36,6 +36,7 @@ export function cashFlow(ctx: UiContext, id: string) {
   const totals = game.resources.nations[id]?.feeTotals;
   const labels = {
     construction: '건설 예약',
+    constructionUpkeep: '공사 운영비',
     trade: '계약 수수료',
     line: '생산라인 개설·전환',
     assignment: '공장 추가 배정',
@@ -44,6 +45,7 @@ export function cashFlow(ctx: UiContext, id: string) {
     legislation: '법안 통과',
     politicalAction: '정치 협상',
     fiscalPolicy: '재정 정책',
+    crisisRelief: '위기 대응',
   };
   for (const kind of Object.keys(fees) as (keyof typeof fees)[]) {
     const paid = totals?.[kind] ?? 0;
@@ -88,7 +90,9 @@ export function refreshOffice(ctx: UiContext) {
     const plan = productionPlan(id, game, state);
     const unfunded = nation.treasury + 1e-9 < maintenancePerDay(game.construction, id) / 4;
     if (!root.querySelector('form'))
-      root.innerHTML = `<h2>${icon('lever')} 생산</h2><button data-production-map>자원 지도</button><section class="equipment-picker"><h3>장비</h3><p>개설·전환 ¤20 · 공장 추가 ¤10 · 유지 ¤2/일(라인·공장당)</p><form id="production-add"><select name="quality" aria-label="규격">${QUALITIES.map((k) => `<option value="${k}" ${k === 'STANDARD' ? 'selected' : ''}>${tiers[k]}</option>`).join('')}</select></form><div id="equipment-options"></div></section><div id="production-lines"></div>`;
+      root.innerHTML = `<h2>${icon('lever')} 생산</h2><button data-production-map>자원 지도</button><section class="equipment-picker"><h3>장비</h3><p id="production-fees"></p><form id="production-add"><select name="quality" aria-label="규격">${QUALITIES.map((k) => `<option value="${k}" ${k === 'STANDARD' ? 'selected' : ''}>${tiers[k]}</option>`).join('')}</select></form><div id="equipment-options"></div></section><div id="production-lines"></div>`;
+    root.querySelector('#production-fees')!.textContent =
+      `개설·전환 ¤${feeCost(game.construction, id, 'line').toFixed(1)} · 공장 추가 ¤${feeCost(game.construction, id, 'assignment').toFixed(1)} · 유지 ¤${feeCost(game.construction, id, 'maintenance').toFixed(1)}/일(배정 공장당)`;
     const options = root.querySelector('#equipment-options')!;
     const cards = equipmentCards(ctx, id, true);
     if (options.innerHTML !== cards) options.innerHTML = cards;
@@ -100,7 +104,7 @@ export function refreshOffice(ctx: UiContext) {
           return `<span class="${n < 0 ? 'negative' : 'positive'}">${RESOURCE_VISUALS[r].name} ${n >= 0 ? '+' : ''}${n.toFixed(1)}/일</span>`;
         })
         .join(' · ')} · 병력 ${(nation.militaryManpower ?? 0).toLocaleString('ko-KR')}명</p>
-      ${plan.lines.map(({ line, daily, coverage, efficiency }, i) => `<article class="trade-row"><b>${icon('resources')} <select data-retool="${line.id}" aria-label="생산 병기">${EQUIPMENT.map((k) => `<option value="${k}" ${k === line.equipmentType ? 'selected' : ''}>${equipment[k].name}</option>`).join('')}</select></b> · ${tiers[line.quality]}<div class="trade-quantity"><button data-line="${line.id}" data-op="minus" data-hint="공장 1개를 반환하고 규모 페널티를 줄임" aria-label="공장 빼기" ${line.assignedFactories ? '' : 'disabled'}>−</button><output>${line.assignedFactories}</output><button data-line="${line.id}" data-op="plus" data-hint="가용 공장과 화폐 10 필요 · 생산량은 늘고 공장당 효율은 감소" aria-label="공장 추가" ${(line.equipmentType === 'CONVOY' ? plan.usedYards < plan.yards.length : plan.used < plan.factories.length) ? '' : 'disabled'}>+</button><button data-line="${line.id}" data-op="down" data-hint="자원과 공장 배정 순위를 한 칸 내림" aria-label="우선순위 내리기" ${i + 1 < plan.lines.length ? '' : 'disabled'}>↓</button><button data-line="${line.id}" data-op="remove" data-hint="라인 폐쇄 · 배정 공장 반환 · 누적 생산력 소멸" aria-label="라인 폐쇄">×</button></div><div class="striped-progress" data-hint="숙련도 ${Math.round(line.efficiency * 100)}% · 공장 2개째부터 규모 페널티 · 적용 효율 ${Math.round(efficiency * 100)}%"><i style="width:${efficiency * 100}%"></i><b>${Math.round(efficiency * 100)}%</b></div><p>${(['STEEL', 'OIL', 'RARE_METALS'] as const).map((r, j) => (equipment[line.equipmentType].needs[j] ? `<span title="${RESOURCE_VISUALS[r].name} · 실제 소비 / 필요량">${icon(r.toLowerCase())} ${(equipment[line.equipmentType].needs[j] * line.assignedFactories * coverage).toFixed(1)}/${equipment[line.equipmentType].needs[j] * line.assignedFactories}</span>` : '')).join(' · ')} </p><p>${(unfunded ? 0 : daily).toFixed(1)}/일 ${coverage < 1 ? '<span class="negative">자원 부족</span>' : ''}</p></article>`).join('')}
+      ${plan.lines.map(({ line, daily, coverage, efficiency }, i) => `<article class="trade-row"><b>${icon('resources')} <select data-retool="${line.id}" aria-label="생산 병기">${EQUIPMENT.map((k) => `<option value="${k}" ${k === line.equipmentType ? 'selected' : ''}>${equipment[k].name}</option>`).join('')}</select></b> · ${tiers[line.quality]}<div class="trade-quantity"><button data-line="${line.id}" data-op="minus" data-hint="공장 1개를 반환하고 규모 페널티를 줄임" aria-label="공장 빼기" ${line.assignedFactories ? '' : 'disabled'}>−</button><output>${line.assignedFactories}</output><button data-line="${line.id}" data-op="plus" data-hint="가용 공장과 화폐 ${feeCost(game.construction, id, 'assignment').toFixed(1)} 필요 · 생산량은 늘고 공장당 효율은 감소" aria-label="공장 추가" ${(line.equipmentType === 'CONVOY' ? plan.usedYards < plan.yards.length : plan.used < plan.factories.length) ? '' : 'disabled'}>+</button><button data-line="${line.id}" data-op="down" data-hint="자원과 공장 배정 순위를 한 칸 내림" aria-label="우선순위 내리기" ${i + 1 < plan.lines.length ? '' : 'disabled'}>↓</button><button data-line="${line.id}" data-op="remove" data-hint="라인 폐쇄 · 배정 공장 반환 · 누적 생산력 소멸" aria-label="라인 폐쇄">×</button></div><div class="striped-progress" data-hint="숙련도 ${Math.round(line.efficiency * 100)}% · 공장 2개째부터 규모 페널티 · 적용 효율 ${Math.round(efficiency * 100)}%"><i style="width:${efficiency * 100}%"></i><b>${Math.round(efficiency * 100)}%</b></div><p>${(['STEEL', 'OIL', 'RARE_METALS'] as const).map((r, j) => (equipment[line.equipmentType].needs[j] ? `<span title="${RESOURCE_VISUALS[r].name} · 실제 소비 / 필요량">${icon(r.toLowerCase())} ${(equipment[line.equipmentType].needs[j] * line.assignedFactories * coverage).toFixed(1)}/${equipment[line.equipmentType].needs[j] * line.assignedFactories}</span>` : '')).join(' · ')} </p><p>${(unfunded ? 0 : daily).toFixed(1)}/일 ${coverage < 1 ? '<span class="negative">자원 부족</span>' : ''}</p></article>`).join('')}
       <h3>병기 비축고</h3><ul>${EQUIPMENT.map((k) => `<li>${equipment[k].name} · ${QUALITIES.map((t) => `${tiers[t]} ${state.equipmentStockpile[id]?.[`${k}:${t}`] ?? 0}`).join(' / ')}</li>`).join('')}</ul>`;
     if (body.dataset.rendered !== markup) {
       updateMarkup(body, markup);
@@ -120,7 +124,7 @@ function equipmentCards(ctx: UiContext, id: string, pick = false) {
           : QUALITIES.reduce((sum, q) => sum + (stock?.[`${k}:${q}`] ?? 0), 0);
       const label = `${icon('resources')} <span>${equipment[k].name}</span><strong>${total.toLocaleString('ko-KR')}</strong>`;
       return pick
-        ? `<button data-pick-equipment="${k}" data-hint="화폐 20 · 새 생산라인 개설">${label}</button>`
+        ? `<button data-pick-equipment="${k}" data-hint="화폐 ${feeCost(ctx.construction.state, id, 'line').toFixed(1)} · 새 생산라인 개설">${label}</button>`
         : `<article>${label}<small>${QUALITIES.map((q) => `${tiers[q]} ${stock?.[`${k}:${q}`] ?? 0}`).join(' · ')}</small></article>`;
     }).join('') +
     '</div>'

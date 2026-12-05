@@ -1,0 +1,26 @@
+.inflation-graph {
+  margin: 12px 0;
+  padding: 8px;
+  border: 1px solid #a7875c;
+  color: #553922;
+}
+.inflation-graph figcaption {
+  display: flex;
+  justify-content: space-between;
+}
+.inflation-graph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 10px;
+}
+#tax-laws div {
+  display: grid;
+  gap: 4px;
+  margin-block: 8px;
+}
+#tax-laws button[aria-pressed='true'] {
+  opacity: 1;
+  outline: 2px solid #ac781d;
+  outline-offset: -2px;
+}

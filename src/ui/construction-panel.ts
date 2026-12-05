@@ -1,3 +1,4 @@
+import { constructionCashBlocked } from '../engine/economic-crises';
 import { updateMarkup } from './update-markup';
 import { economyAllocation } from '../engine/economy';
 import { scrollRail } from './scroll-rails';
@@ -35,8 +36,9 @@ export function refreshConstructionPanel(ctx: UiContext) {
   const store = ctx.construction,
     nationId = store.nationId!,
     effects = nationalEffects(store.state, nationId);
-  $('#available-factories').textContent =
-    `⚙ ${economyAllocation(store.state, store.context, nationId).available}`;
+  $('#available-factories').textContent = constructionCashBlocked(store.state, nationId)
+    ? '국고 부족 · 공사 중단'
+    : `⚙ ${economyAllocation(store.state, store.context, nationId).available}`;
   $('#construction-summary').innerHTML =
     `<dl class="construction-stats"><div><dt>⚙ 민간공장</dt><dd>${store.state.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0}개</dd></div><div><dt>▣ 철강</dt><dd>${effects.steel.toFixed(0)}</dd></div></dl>`;
   const selected = ctx.ui.provinceId ? store.context.profiles.get(ctx.ui.provinceId) : null;

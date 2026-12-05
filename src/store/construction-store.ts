@@ -1,3 +1,4 @@
+import { constructionCashBlocked, processEconomicCrises } from '../engine/economic-crises';
 import { GAME_HOURS_PER_SECOND } from '../data/time-rates';
 import { advanceResourceIndustry } from '../engine/industry-tick';
 import { enqueuePaidBuild } from '../engine/construction/paid-queue';
@@ -190,13 +191,21 @@ export class ConstructionStore {
     return true;
   }
   private advanceTick() {
-    if (this.state.resources) this.state = advanceResourceIndustry(this.resourceGame);
+    const arrears = this.nationId ? constructionCashBlocked(this.state, this.nationId) : false;
     this.state = processConstructionTick(this.state, this.context, this.allocation / 100);
+    if (this.state.resources) this.state = advanceResourceIndustry(this.resourceGame);
     if (this.nationId)
       this.state = processRegionalPolitics(
         processPoliticsTick(processEconomyTick(this.state, this.nationId), this.nationId),
         this.nationId,
         this.context.politicalStates ?? [],
+      );
+    if (this.nationId && this.state.resources)
+      this.state = processEconomicCrises(
+        this.resourceGame,
+        this.nationId,
+        this.context.politicalStates ?? [],
+        arrears,
       );
   }
   tick() {

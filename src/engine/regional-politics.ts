@@ -1,4 +1,5 @@
-import { chargeFee, fees } from './treasury.ts';
+import { TAX_POLICIES } from './tax-policy.ts';
+import { chargeFee, feeCost } from './treasury.ts';
 import type { ConstructionState } from '../types/construction';
 import type { State } from '../types/world';
 import { initialPolitics, initialPopularity } from './politics.ts';
@@ -106,9 +107,10 @@ export function processRegionalPolitics(
       return origin ? 1 / (1 + distance(origin, region) / radius) ** 2 : 0;
     })();
   const regional: NonNullable<typeof politics.regional> = {};
+  const unrest = TAX_POLICIES[state.economy?.[nation]?.taxLevel ?? 'STANDARD'].unrest;
   for (const region of own) {
     const profile = regionalProfile(state, region);
-    const target = Math.min(95, 10 + profile.factories * 2.2);
+    const target = Math.max(0, Math.min(95, 10 + profile.factories * 2.2 + unrest));
     const risk = profile.risk + (target - profile.risk) * 0.025;
     const democratOrigin = 0.1 * influence(1, region, 900);
     const growth = [
@@ -160,7 +162,9 @@ export function regionalActionLock(
   if (profile.lastAction !== undefined && state.tick - profile.lastAction < 28)
     return '이 주에서 7일 후 다시 실행 가능';
   if (p.power < REGIONAL_ACTION_COST[action]) return '정치력 부족';
-  if ((state.resources?.nations[nation]?.treasury ?? Infinity) < fees.politicalAction)
+  if (
+    (state.resources?.nations[nation]?.treasury ?? Infinity) < feeCost(state, nation, 'politicalAction')
+  )
     return '국고 부족';
   return '';
 }

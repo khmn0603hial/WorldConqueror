@@ -1,16 +1,18 @@
 import type { IgnoredAlert, PoliticalEvents } from './political-events';
 import type { ConcessionType, Parliament } from './parliament';
-import type { EconomyLaw } from './economy';
+import type { EconomyLaw, TaxLevel } from './economy';
 import type { TradeLaw } from './resources';
 type BillTarget =
   | { category: 'economy'; law: EconomyLaw }
   | { category: 'trade'; law: TradeLaw }
+  | { category: 'tax'; law: TaxLevel }
   | { category: 'security'; law: 'CONSCRIPTION' | 'BAN_PARTY' }
   | { category: 'enabling'; law: 'ENABLING_ACT' };
 export type BillProposal = BillTarget & { party?: number };
 export type Bill = BillProposal & {
   ticks: number;
   lobby: number;
+  civicSupport?: number[];
   concessions?: ConcessionType[];
 };
 export interface PoliticsState {

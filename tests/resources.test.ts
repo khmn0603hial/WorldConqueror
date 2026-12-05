@@ -1,3 +1,8 @@
+import { processEconomicCrises } from '../src/engine/economic-crises.ts';
+import { eventState } from '../src/engine/coalitions.ts';
+import { resolveGovernmentEvent } from '../src/engine/politics.ts';
+import { chargeFee, maintenancePerDay } from '../src/engine/treasury.ts';
+import type { State } from '../src/types/world.ts';
 import { initialPolitics } from '../src/engine/politics.ts';
 import { convoyUsage } from '../src/engine/resource-routes.ts';
 import { advanceResourceIndustry } from '../src/engine/industry-tick.ts';
@@ -126,7 +131,7 @@ test('Eight imports lease two factories and pay currency; cancellation frees con
     },
   ];
   assert.equal(assignedFactories(game.construction, context).get('j'), 3);
-  assert.equal(jobSpeed(game.construction, context, 'j', 3), 3 * 0.125 * 1.45 * 1.05);
+  assert.equal(jobSpeed(game.construction, context, 'j', 3), 3 * 0.0625 * 1.45 * 1.05);
   const next = processResourceTick(game);
   assert.equal(next.state.nations.A.treasury, 1000 + 0.25 / 4 - 20);
   assert.equal(next.state.nations.B.treasury, 1000 + 0.25 / 4 + 20);
@@ -271,5 +276,63 @@ test('Sea contracts reserve and release convoys and unfunded production stays pa
   game.resources.nations.A.treasury = 10;
   const next = advanceResourceIndustry(game);
   assert.ok((next.production?.lines[0].progressIC ?? 0) > 0);
-  assert.equal(next.resources?.nations.A.feeTotals?.maintenance, 1);
+  assert.equal(next.resources?.nations.A.feeTotals?.maintenance, 0.5);
+});
+
+test('Persistent arrears, food shortage and industrial risk create distinct one-time crisis choices', () => {
+  const game = fixture();
+  const province = game.construction.provinces.A;
+  province.factorySlots = Array.from({ length: 5 }, (_, i) => ({
+    id: String(i),
+    type: 'CIVILIAN_COMPLEX',
+    costIC: 160,
+    completedAt: 0,
+  }));
+  game.resources.nations.A.consumption.RATIONS = 200;
+  game.resources.nations.A.stockpile.RATIONS = 0;
+  game.construction.nations.A.unemployment = 65;
+  game.construction.politics = {
+    A: { ...initialPolitics('A'), regional: { industrial: { popularity: [15, 35, 35, 15], risk: 64 } } },
+  };
+  const region = { id: 'industrial', ownerId: 'A', controllerId: 'A', provinceIds: ['A'] } as State;
+  for (let tick = 1; tick <= 36; tick++) {
+    game.construction = processEconomicCrises(
+      { ...game, construction: { ...game.construction, tick } },
+      'A',
+      [region],
+      true,
+    );
+    if (tick === 19) assert.equal(eventState(game.construction.politics!.A).history.length, 0);
+  }
+  const events = eventState(game.construction.politics!.A).history;
+  assert.deepEqual(
+    events.map((e) => [e.kind, e.created]),
+    [
+      ['food_crisis', 20],
+      ['arrears', 28],
+      ['strike', 28],
+    ],
+  );
+  assert.equal(game.construction.economy!.A.workStoppage!.stateId, 'industrial');
+  const rationed = resolveGovernmentEvent(game.construction, 'A', events[0].id, 'no');
+  assert.equal(rationed.economy!.A.rationingUntil, 156);
+  assert.equal(rationed.politics!.A.legitimacy, 70);
+  const borrowed = resolveGovernmentEvent(rationed, 'A', events[1].id, 'yes');
+  assert.equal(borrowed.resources!.nations.A.treasury, 1600);
+  assert.equal(borrowed.economy!.A.inflation, 10);
+});
+test('Inflation increases fees and removing the last assigned factory stops all line upkeep', () => {
+  const game = fixture();
+  game.construction.economy = { A: initialEconomy('GER') };
+  assert.equal(initialEconomy('USA').inflation, 78);
+  assert.equal(initialEconomy('SOV').inflation, 0);
+  const production = addProductionLine(emptyProduction(), 'A', 'INFANTRY_EQ', 'STANDARD');
+  game.construction.production = production;
+  assert.equal(maintenancePerDay(game.construction, 'A'), 0);
+  production.lines[0].assignedFactories = 1;
+  assert.ok(Math.abs(maintenancePerDay(game.construction, 'A') - 3.64) < 1e-8);
+  const paid = chargeFee(game.construction, 'A', 'line', 1);
+  assert.ok(Math.abs(paid!.resources!.nations.A.treasury - 963.6) < 1e-8);
+  production.lines[0].assignedFactories = 0;
+  assert.equal(maintenancePerDay(game.construction, 'A'), 0);
 });

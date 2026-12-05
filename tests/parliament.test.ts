@@ -1,3 +1,5 @@
+import { TAX_POLICIES, taxPreferences } from '../src/engine/tax-policy.ts';
+import { initialEconomy } from '../src/engine/economy.ts';
 import { newResourceNation } from '../src/engine/resource-setup.ts';
 import {
   coalitionLock,
@@ -126,4 +128,26 @@ test('An AI party puts a bill on the agenda, with a separate review decision', (
   const reviewed = parliamentAction(offered, 'GER', 'party-review');
   assert.equal(reviewed.politics!.GER.aiProposal, undefined);
   assert.equal(reviewed.politics!.GER.bill?.law, offered.politics!.GER.aiProposal!.law);
+});
+
+test('Treasury and shortages can move opposition votes toward a public-interest tax increase', () => {
+  const s = setup();
+  const nation = newResourceNation();
+  nation.treasury = 0;
+  nation.stockpile.RATIONS = 0;
+  const state = {
+    ...s,
+    economy: { GER: initialEconomy('GER') },
+    resources: { version: 1 as const, nextId: 1, deals: [], nations: { GER: nation } },
+  };
+  const urgent = Array.from({ length: 20 }, (_, i) =>
+    taxPreferences({ ...state, tick: i * 28 }, 'GER', 'HIGH'),
+  );
+  assert.ok(urgent.some((parties) => parties.includes(2) || parties.includes(3)));
+  nation.treasury = 2000;
+  assert.deepEqual(taxPreferences(state, 'GER', 'HIGH'), []);
+  const bill = proposeBill(state, 'GER', { category: 'tax', law: 'HIGH' });
+  const enacted = parliamentAction(bill, 'GER', 'decree');
+  assert.equal(enacted.economy?.GER.taxLevel, 'HIGH');
+  assert.ok(TAX_POLICIES.HIGH.income > 1 && TAX_POLICIES.HIGH.unrest > 0);
 });

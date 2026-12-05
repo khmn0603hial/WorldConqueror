@@ -1,3 +1,4 @@
+import { TAX_POLICIES } from './tax-policy.ts';
 import type {
   ResourceGameState,
   ResourceAmounts,
@@ -119,7 +120,10 @@ export function calculateNationalResources(
           : game.population && !game.construction.production
             ? industry * { STEEL: 0.6, OIL: 0.2, RARE_METALS: 0.15 }[type]
             : 0;
-      const consumption = (nation?.consumption[type] ?? 0) + baseline;
+      const rationed =
+        type === 'RATIONS' &&
+        (game.construction.economy?.[nationId]?.rationingUntil ?? 0) > game.construction.tick;
+      const consumption = ((nation?.consumption[type] ?? 0) + baseline) * (rationed ? 0.7 : 1);
       const net = base[type] + bonus[type] - exports + imports - consumption;
       return [
         type,
@@ -265,5 +269,10 @@ export function tradeCivilianIC(resources: ResourceState | undefined, nationId: 
 }
 
 export function currencyIncome(nationId: string, game: ResourceGameState) {
-  return (game.construction.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0) * 0.05;
+  const { nations, economy } = game.construction;
+  return (
+    (nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0) *
+    0.05 *
+    TAX_POLICIES[economy?.[nationId]?.taxLevel ?? 'STANDARD'].income
+  );
 }

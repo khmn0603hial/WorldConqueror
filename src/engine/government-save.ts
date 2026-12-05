@@ -1,4 +1,6 @@
-import { ALERT_KINDS, EVENT_LIFETIME } from '../types/political-events.ts';
+import { TAX_POLICIES } from './tax-policy.ts';
+import { restoreEconomyDetails } from './economy-save.ts';
+import { ALERT_KINDS, EVENT_LIFETIME, isChoiceEvent, isCrisisEvent } from '../types/political-events.ts';
 import { MAX_POLITICAL_POWER } from './parliament.ts';
 import { eventState } from './coalitions.ts';
 import { CONCESSIONS } from './parliament.ts';
@@ -26,6 +28,7 @@ export function restoreGovernment(
     )
       (state.economy ??= {})[id] = {
         ...e,
+        ...restoreEconomyDetails(e, state.tick, regions, id),
         policies: [...new Set(e.policies.filter((x) => Object.hasOwn(fiscalPolicies, x)))],
       };
     if (
@@ -44,6 +47,7 @@ export function restoreGovernment(
       valid(b.ticks, 28) &&
       valid(b.lobby, 100) &&
       ((b.category === 'trade' && Object.hasOwn(TRADE_LAWS, b.law)) ||
+        (b.category === 'tax' && Object.hasOwn(TAX_POLICIES, b.law)) ||
         (b.category === 'economy' && Object.hasOwn(economyLaws, b.law)) ||
         (b.category === 'enabling' && b.law === 'ENABLING_ACT') ||
         (b.category === 'security' &&
@@ -52,6 +56,9 @@ export function restoreGovernment(
         ? {
             ...b,
             lobby: Math.min(15, b.lobby),
+            civicSupport: Array.isArray(b.civicSupport)
+              ? [...new Set(b.civicSupport.filter((i) => Number.isInteger(i) && valid(i, 3)))]
+              : undefined,
             concessions: Array.isArray(b.concessions)
               ? b.concessions.filter((k) => Object.hasOwn(CONCESSIONS, k))
               : undefined,
@@ -108,10 +115,10 @@ export function restoreGovernment(
               valid(e.created, state.tick) &&
               valid(e.expires, state.tick + EVENT_LIFETIME) &&
               state.tick - e.created < EVENT_LIFETIME &&
-              ['accepted', 'rejected', 'withdrawn', 'election'].includes(e.kind) &&
-              (e.kind === 'election' || (Number.isInteger(e.party) && valid(e.party!, 3))) &&
+              (isChoiceEvent(e.kind) || ['accepted', 'rejected', 'withdrawn'].includes(e.kind)) &&
+              (isChoiceEvent(e.kind) || (Number.isInteger(e.party) && valid(e.party!, 3))) &&
               (!e.status ||
-                (e.kind === 'election'
+                (isChoiceEvent(e.kind)
                   ? ['yes', 'no'].includes(e.status)
                   : e.status === 'acknowledged')),
           )
@@ -126,7 +133,20 @@ export function restoreGovernment(
               valid(r.legitimacyLoss, 5)
                 ? r
                 : undefined;
-            return { ...e, refusal };
+            const crisis = isCrisisEvent(e.kind)
+              ? {
+                  stateId:
+                    typeof e.crisis?.stateId === 'string' &&
+                    regions.some((r) => r.id === e.crisis!.stateId && r.controllerId === id)
+                      ? e.crisis?.stateId
+                      : undefined,
+                  relief:
+                    typeof e.crisis?.relief === 'number' && valid(e.crisis.relief, 1e9)
+                      ? e.crisis.relief
+                      : undefined,
+                }
+              : undefined;
+            return { ...e, refusal, crisis };
           })
       : [];
     const relations =

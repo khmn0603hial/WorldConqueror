@@ -1,4 +1,4 @@
-import { EVENT_LIFETIME } from '../types/political-events.ts';
+import { EVENT_LIFETIME, isChoiceEvent } from '../types/political-events.ts';
 import type { PoliticalEvent, PoliticalEvents } from '../types/political-events';
 import type { PoliticsState, Bill } from '../types/politics';
 import { chamber, scenarioRuling } from './parliament.ts';
@@ -53,6 +53,12 @@ export function billTraits(bill?: Bill): number[] {
       return [-1, -1, 2, 3];
     case 'BAN_PARTY':
       return [0, -3, 1, 2].map((v, i) => (i === bill.party ? -5 : v));
+    case 'LOW':
+      return [-2, 2, 2, 0];
+    case 'STANDARD':
+      return [0, 0, 1, 0];
+    case 'HIGH':
+      return [2, -1, -3, 0];
     case 'ENABLING_ACT':
       return [-2, -5, -1, 4];
   }
@@ -72,6 +78,7 @@ export function announce(
   tick: number,
   party?: number,
   refusal?: PoliticalEvent['refusal'],
+  crisis?: PoliticalEvent['crisis'],
 ): PoliticsState {
   const events = eventState(p);
   const record = {
@@ -79,6 +86,7 @@ export function announce(
     kind,
     party,
     refusal,
+    crisis,
     created: tick,
     expires: tick + EVENT_LIFETIME,
   };
@@ -154,11 +162,11 @@ export function updateRelations(p: PoliticsState, tick: number) {
 export function decideEvent(p: PoliticsState, id: number, answer: 'yes' | 'no' | 'acknowledged') {
   const e = eventState(p),
     event = e.history.find((x) => x.id === id);
-  if (!event || event.status || (event.kind === 'election') === (answer === 'acknowledged')) return p;
+  if (!event || event.status || isChoiceEvent(event.kind) === (answer === 'acknowledged')) return p;
   return {
     ...p,
-    legitimacy: Math.min(100, p.legitimacy + (answer === 'yes' ? 3 : 0)),
-    power: Math.max(0, p.power - (answer === 'yes' ? 5 : 0)),
+    legitimacy: Math.min(100, p.legitimacy + (event.kind === 'election' && answer === 'yes' ? 3 : 0)),
+    power: Math.max(0, p.power - (event.kind === 'election' && answer === 'yes' ? 5 : 0)),
     events: { ...e, history: e.history.map((x) => (x === event ? { ...x, status: answer } : x)) },
   };
 }

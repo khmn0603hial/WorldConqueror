@@ -1,3 +1,5 @@
+import { TAX_POLICIES } from './tax-policy.ts';
+import { startingInflation } from '../data/inflation.ts';
 import { chargeFee } from './treasury.ts';
 import { concessionActive } from './parliament.ts';
 import type { EconomyLaw, EconomyState, FiscalPolicy } from '../types/economy';
@@ -15,9 +17,11 @@ export const fiscalPolicies = {
   AUSTERITY: '긴축 재정',
 };
 export const initialEconomy = (id: string): EconomyState => ({
-  law: ['USA', 'GBR', 'FRA', 'GER', 'ITA', 'JPN'].includes(id) ? 'DEPRESSION' : 'CIVILIAN',
+  law: Object.hasOwn(startingInflation, id) ? 'DEPRESSION' : 'CIVILIAN',
+  taxLevel: 'STANDARD',
   policies: [],
-  inflation: 0,
+  inflation: startingInflation[id] ?? 0,
+  inflationHistory: [{ day: 0, rate: startingInflation[id] ?? 0 }],
   crashTicks: 0,
 });
 export function economyAllocation(state: ConstructionState, context: ConstructionContext, id: string) {
@@ -103,7 +107,8 @@ export function fiscalEffects(e: EconomyState) {
     (e.policies.includes('DEFICIT_BONDS') ? 0.25 : 0) - (e.policies.includes('AUSTERITY') ? 0.4 : 0);
   const unemployment =
     (e.law === 'DEPRESSION' ? 0.02 : 0) +
-    (0.3 - economyLaws[e.law].goods) * 0.05 -
+    (0.3 - economyLaws[e.law].goods) * 0.05 +
+    TAX_POLICIES[e.taxLevel ?? 'STANDARD'].unemployment -
     (e.policies.includes('PUBLIC_WORKS') ? 0.18 : 0);
   return {
     inflation: inflation < 0 ? inflation * 0.1 : inflation,
@@ -124,10 +129,15 @@ export function processEconomyTick(state: ConstructionState, id: string): Constr
     crashTicks = 120;
     policies = policies.filter((p) => p !== 'DEFICIT_BONDS');
   }
-  const law = e.law;
+  const day = Math.floor(state.tick / 4);
+  const previous = e.inflationHistory ?? [{ day, rate: e.inflation }];
+  const inflationHistory =
+    previous.at(-1)?.day === day
+      ? previous
+      : [...previous.filter((point) => point.day > day - 60), { day, rate: inflation }];
   return {
     ...state,
-    economy: { ...state.economy, [id]: { law, inflation, crashTicks, policies } },
+    economy: { ...state.economy, [id]: { ...e, inflation, crashTicks, policies, inflationHistory } },
     nations: { ...state.nations, [id]: { ...nation, unemployment } },
   };
 }

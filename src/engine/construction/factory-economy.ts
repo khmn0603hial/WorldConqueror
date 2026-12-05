@@ -4,6 +4,7 @@ import { TRADE_LAWS } from '../../data/resources.ts';
 import { seedFactories, industrialProfiles } from './initial-industry.ts';
 import type { ConstructionContext, ConstructionState } from '../../types/construction.ts';
 import { provinceState, nationState } from './state.ts';
+import { feeCost } from '../treasury.ts';
 import { canProgressJob } from './demolition-queue.ts';
 export function initializeFactoryEconomy(
   state: ConstructionState,
@@ -30,6 +31,8 @@ export function assignedFactories(
   allocation = 1,
 ) {
   const available = new Map<string, number>();
+  const balance = new Map<string, number>();
+  const stopped = new Map<string, ReadonlySet<string>>();
   const result = new Map<string, number>();
   for (const job of state.queue) {
     if (!canProgressJob(state, context, job).ok) {
@@ -42,7 +45,18 @@ export function assignedFactories(
         Math.max(0, economyAllocation(state, context, job.nationId).available) *
           Math.max(0, Math.min(1, allocation)),
       );
-    const assigned = Math.min(15, remaining);
+    const stoppage = state.economy?.[job.nationId]?.workStoppage;
+    if (stoppage && stoppage.until > state.tick && !stopped.has(job.nationId))
+      stopped.set(
+        job.nationId,
+        new Set(context.politicalStates?.find((s) => s.id === stoppage.stateId)?.provinceIds),
+      );
+    const blocked = stopped.get(job.nationId)?.has(job.provinceId);
+    const cash =
+      balance.get(job.nationId) ?? state.resources?.nations[job.nationId]?.treasury ?? Infinity;
+    const unitCost = feeCost(state, job.nationId, 'constructionUpkeep');
+    const assigned = blocked ? 0 : Math.min(15, remaining, Math.floor((cash + 1e-9) / unitCost));
+    balance.set(job.nationId, cash - unitCost * assigned);
     result.set(job.id, assigned);
     available.set(job.nationId, remaining - assigned);
   }
@@ -61,12 +75,13 @@ export function jobSpeed(
   const job = state.queue.find((j) => j.id === id);
   if (!job || factories <= 0) return 0;
   const province = provinceState(state, context, job.provinceId);
-  // 0.5 IC per factory per day; four six-hour ticks. Infrastructure does not speed itself up.
+  // 0.25 IC per factory per day; four six-hour ticks. Infrastructure does not speed itself up.
   const infrastructure = 1 + infrastructureSpeedBonus(province.infrastructure, job.buildingType) / 100;
   const law = state.resources?.nations[job.nationId]?.law;
   return (
     factories *
     B.factoryICPerTick *
+    (job.operation === 'demolish' ? 2 : 1) *
     infrastructure *
     (1 + (law ? TRADE_LAWS[law].construction : 0)) *
     economySpeed(state, job.nationId, job.buildingType)

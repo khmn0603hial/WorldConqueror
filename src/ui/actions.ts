@@ -1,3 +1,4 @@
+import { feeCost } from '../engine/treasury';
 import { handleBillAction } from './bill-actions';
 import { bindTopAlerts } from './top-alerts';
 import { handleNewspaperAction } from './political-events';
@@ -106,7 +107,7 @@ export function bindActions(app: AtlasApp) {
             addProductionLine(s, id, data.pickEquipment as EquipmentType, tier),
           )
         ) {
-          app.toast('라인 개설에 화폐 20이 필요합니다.');
+          app.toast(`라인 개설에 화폐 ${feeCost(store.state, id, 'line').toFixed(1)}이 필요합니다.`);
           return;
         }
         button.closest('details')?.removeAttribute('open');
@@ -133,7 +134,10 @@ export function bindActions(app: AtlasApp) {
             : plan.factories.length - plan.used,
         );
       });
-      if (!updated) app.toast('공장 추가 배정에 화폐 10이 필요합니다.');
+      if (!updated)
+        app.toast(
+          `공장 추가 배정에 화폐 ${feeCost(store.state, nation, 'assignment').toFixed(1)}이 필요합니다.`,
+        );
     }
     if (data.resourcePick) {
       ctx.ui.resourceType = data.resourcePick as typeof ctx.ui.resourceType;

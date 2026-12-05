@@ -87,6 +87,15 @@ export function billPositions(p: PoliticsState, b: Bill, war: boolean, ruling = 
     if (p.coalition.includes(i)) return { yes: true, reason: '연정 합의에 따라 지지' };
     if (b.concessions?.some((k) => CONCESSIONS[k].party === i))
       return { yes: true, reason: '정책 양보를 받아 이번 표결에 찬성' };
+    if (b.category === 'tax') {
+      if (b.civicSupport?.includes(i))
+        return { yes: true, reason: '공익 · 국고와 필수 지출을 지킬 재원이 필요' };
+      const taxPreference = b.law === 'HIGH' ? i === 0 : b.law === 'LOW' ? i === 1 || i === 2 : i === 2;
+      return {
+        yes: taxPreference,
+        reason: taxPreference ? '당의 조세 정책에 부합' : '당의 조세 정책과 충돌',
+      };
+    }
     return { yes: preferred, reason: preferred ? policyReasons[i] : opposition[i] };
   });
 }

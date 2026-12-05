@@ -19,6 +19,7 @@ export interface ResourceNation {
   feeTotals?: Partial<
     Record<
       | 'construction'
+      | 'constructionUpkeep'
       | 'trade'
       | 'line'
       | 'assignment'
@@ -26,7 +27,8 @@ export interface ResourceNation {
       | 'lobby'
       | 'legislation'
       | 'politicalAction'
-      | 'fiscalPolicy',
+      | 'fiscalPolicy'
+      | 'crisisRelief',
       number
     >
   >;

@@ -1,3 +1,4 @@
+import { chargeFee } from '../treasury.ts';
 import { assignedFactories, jobSpeed } from './factory-economy.ts';
 import type {
   ConstructionContext,
@@ -31,7 +32,12 @@ export function processConstructionTick(
       if (job.operation === 'demolish') next = cancelBuild(next, nationId, job.id).state;
       continue;
     }
-    if (state.factoryEconomyVersion === 1 && !(assignments.get(job.id) ?? 0)) continue;
+    const assigned = assignments.get(job.id) ?? 0;
+    if (state.factoryEconomyVersion === 1 && !assigned) continue;
+    if ((next.resources?.nations[nationId]?.treasury ?? Infinity) <= 0) continue;
+    const paid = chargeFee(next, nationId, 'constructionUpkeep', assigned);
+    if (!paid) continue;
+    next = paid;
     const province = provinceState(next, context, job.provinceId);
     const nation = nationState(next, nationId);
     const budget =
@@ -40,7 +46,7 @@ export function processConstructionTick(
       job.totalCostIC,
       job.investedIC +
         (state.factoryEconomyVersion === 1
-          ? jobSpeed(state, context, job.id, assignments.get(job.id) ?? 0) + nation.creditIC
+          ? jobSpeed(state, context, job.id, assigned) + nation.creditIC
           : budget * (1 + B.infrastructureBonus * province.infrastructure)),
     );
     next = {

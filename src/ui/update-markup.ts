@@ -9,6 +9,7 @@ const identity = [
   'data-line',
   'data-exporter',
   'data-trade-law',
+  'data-tax-law',
   'data-economy-law',
   'data-parliament',
   'data-metric',
