@@ -23,10 +23,18 @@ export function characterDossier(ctx: UiContext, id: string) {
   const state = ctx.construction.state;
   const assignments = state.politics?.[id]?.appointments ?? [];
   const roster = characters(id);
-  const selected = roster.find((person) => person.id === ctx.ui.personPlacement);
+  const appointment = ctx.ui.characterView === 'appointment';
+  const selected = appointment
+    ? roster.find((person) => person.id === ctx.ui.personPlacement)
+    : undefined;
   return `<div class="leader-portrait"><img class="person-portrait" src="${leaderPhoto}" width="216" height="288" alt="가상 지도자 상징 사진"><div><b>${leaders[id] ?? '국가 지도자'}</b><small>지도자 · 상징 사진</small></div></div>
+    <nav class="character-tabs" aria-label="인물 창">
+      <button data-character-view="roster" aria-pressed="${!appointment}" aria-controls="character-view">${icon('book')} 인물 명부</button>
+      <button data-character-view="appointment" aria-pressed="${appointment}" aria-controls="character-view">${icon('person')} 임명</button>
+    </nav>
+    ${appointment && !selected ? '<p>인물을 고른 뒤 지도에서 배치할 주를 선택하세요.</p>' : ''}
     ${selected ? `<p role="status"><b>${selected.name}</b> · 지도에서 ${selected.role === 'spy' ? '' : '자국 '}주를 선택하세요. <button data-person-cancel>취소</button></p>` : ''}
-    <section aria-label="임명 가능한 인물">${roster
+    <section id="character-view" aria-label="${appointment ? '인물 임명' : '인물 명부'}">${roster
       .map((person) => {
         const assignment = assignments.find((entry) => entry.id === person.id);
         if (assignment?.dead) return '';
@@ -40,8 +48,13 @@ export function characterDossier(ctx: UiContext, id: string) {
       <div><header tabindex="0" data-hint="${escape(hint)}">${icon(roleIcons[person.role])}<b>${person.name}</b></header>
       <small>${roleLabels[person.role]} · ${ideologyLabels[person.ideology]}</small>
       <p>${region ? escape(region.name) + intel : '미배치'}</p>
-      <button data-person-place="${person.id}" aria-pressed="${selected?.id === person.id}">${region ? '재배치' : '임명'}</button>
-      ${region ? `<button data-person-remove="${person.id}">해임</button>` : ''}</div></article>`;
+      ${
+        appointment
+          ? `<button data-person-place="${person.id}" aria-pressed="${selected?.id === person.id}">${region ? '재배치' : '배치할 주 선택'}</button>`
+          : region
+            ? `<button data-person-remove="${person.id}">해임</button>`
+            : ''
+      }</div></article>`;
       })
       .join('')}</section>`;
 }
@@ -49,6 +62,12 @@ export function handleCharacterButton(app: AtlasApp, data: DOMStringMap) {
   const { ui, construction } = app.ctx;
   const id = construction.nationId;
   if (!id) return false;
+  if (data.characterView === 'roster' || data.characterView === 'appointment') {
+    ui.characterView = data.characterView;
+    ui.personPlacement = undefined;
+    app.render();
+    return true;
+  }
   if (data.personPlace !== undefined || 'personCancel' in data) {
     ui.personPlacement = data.personPlace === undefined ? undefined : Number(data.personPlace);
     app.render();

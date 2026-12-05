@@ -3,7 +3,7 @@
   z-index: 12;
   left: 50%;
   top: 43%;
-  transform: translate(-50%, -50%);
+  transform: translate(calc(-50% + var(--newspaper-x, 0px)), calc(-50% + var(--newspaper-y, 0px)));
   width: min(500px, 88vw);
   padding: 18px 22px;
   color: #282118;
@@ -17,6 +17,9 @@
   display: none;
 }
 .newspaper-masthead {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
   font-weight: 900;
   font-size: clamp(23px, 5vw, 38px);
   text-align: center;
@@ -45,4 +48,8 @@
   background: #3d3c30;
   color: #fff1d2;
   padding: 8px 18px;
+}
+
+#political-newspaper.dragging .newspaper-masthead {
+  cursor: grabbing;
 }

@@ -16,6 +16,7 @@ export interface UiState {
   originPanel?: boolean;
   readEvent?: number;
   personPlacement?: number;
+  characterView?: 'roster' | 'appointment';
   resourceType: ResourceType;
   cities: boolean;
   labels: boolean;
@@ -42,3 +43,16 @@ export interface UiContext {
   construction: ConstructionStore;
 }
 export const playing = (ctx: UiContext) => ctx.ui.game.phase === 'atlas';
+
+const officeTabs = [
+  'economy',
+  'nation',
+  'production',
+  'warehouse',
+  'politics',
+  'events',
+  'characters',
+] as const;
+export const isOfficeTab = (tab: UiState['tab']) => officeTabs.some((office) => office === tab);
+export const isFeatureTab = (tab: UiState['tab']) =>
+  isOfficeTab(tab) || tab === 'construction' || tab === 'resources';

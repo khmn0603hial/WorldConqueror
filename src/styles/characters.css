@@ -32,3 +32,23 @@
   display: block;
   margin: 3px 0;
 }
+.character-tabs {
+  display: flex;
+  gap: 6px;
+  margin-block: 10px;
+}
+.character-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.character-tabs button[aria-pressed='true'] {
+  background: #ddc495;
+  color: #392d1f;
+  outline: 2px solid #926021;
+  outline-offset: -2px;
+}
+.character-tabs svg {
+  width: 17px;
+  height: 17px;
+}

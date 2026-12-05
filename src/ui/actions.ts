@@ -24,6 +24,7 @@ import { renderFinder } from './finder';
 import { constructionClick } from './sound';
 import type { AtlasApp } from '../app';
 import type { BuildingType } from '../types/construction';
+import { isFeatureTab } from './context';
 import type { UiState } from './context';
 import { renderList } from './sidebar';
 export function bindActions(app: AtlasApp) {
@@ -222,20 +223,7 @@ export function bindActions(app: AtlasApp) {
     if (data.queueCancel) store.cancel(data.queueCancel);
     switch (button.id) {
       case 'close-left-panel':
-        if (
-          [
-            'construction',
-            'resources',
-            'economy',
-            'nation',
-            'production',
-            'warehouse',
-            'politics',
-            'events',
-            'characters',
-          ].includes(ctx.ui.tab)
-        )
-          app.closeConstruction();
+        if (isFeatureTab(ctx.ui.tab)) app.closeConstruction();
         else app.clearState();
         break;
       case 'close-construction':

@@ -1,40 +1,16 @@
 import { cityPopulationDescription } from '../engine/city-population';
 import type { UiContext } from './context';
-import { playing } from './context';
+import { isFeatureTab, playing } from './context';
 import { flag, badge } from './nation';
 import { icon, escape } from './icons';
 import { $ } from './dom';
 import { refreshProvinceConstruction } from './province-construction';
 
 export function renderDossier(ctx: UiContext) {
+  const featureOpen = playing(ctx) && isFeatureTab(ctx.ui.tab);
   document.querySelector<HTMLElement>('.left-panel')!.hidden =
-    playing(ctx) &&
-    !ctx.ui.stateId &&
-    ![
-      'construction',
-      'resources',
-      'economy',
-      'nation',
-      'production',
-      'warehouse',
-      'politics',
-      'events',
-      'power',
-    ].includes(ctx.ui.tab);
-  if (
-    playing(ctx) &&
-    [
-      'construction',
-      'resources',
-      'economy',
-      'nation',
-      'production',
-      'warehouse',
-      'politics',
-      'events',
-      'power',
-    ].includes(ctx.ui.tab)
-  ) {
+    playing(ctx) && !ctx.ui.stateId && !featureOpen;
+  if (featureOpen) {
     $('#dossier').innerHTML = '';
     $('#dossier').hidden = true;
     return;

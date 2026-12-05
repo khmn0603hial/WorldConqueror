@@ -1,3 +1,4 @@
+import { bindNewspaperDrag } from './ui/newspaper-drag';
 import { bindPieHints } from './ui/support-hints';
 import { ResourceOverlay } from './render/resource-overlay';
 import { bindClockDisplay } from './ui/clock-display';
@@ -76,6 +77,7 @@ export class AtlasApp {
     );
     this.ctx = { world, index, ui, construction };
     mountShell();
+    bindNewspaperDrag($('#political-newspaper'));
     this.map = new WorldMap($('#world-map'), world);
     this.constructionOverlay = new ConstructionOverlay(this.ctx, this.map);
     this.resourceOverlay = new ResourceOverlay(this.ctx, this.map);
