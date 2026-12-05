@@ -3,6 +3,7 @@ export type UrbanTier = 'RURAL' | 'TOWN' | 'METROPOLIS';
 export type SlotBuildingType =
   | 'CIVILIAN_COMPLEX'
   | 'MILITARY_ARSENAL'
+  | 'FARM'
   | 'HEAVY_SMELTER'
   | 'SYNTHETIC_PLANT'
   | 'POWER_STATION'
@@ -86,6 +87,7 @@ export interface ConstructionState {
 }
 export interface ConstructionContext {
   resourceGeography?: {
+    population?: Readonly<Record<string, number>>;
     provinces: Readonly<Record<string, ResourceProvince>>;
     landBorders: Readonly<Record<string, string[]>>;
   };

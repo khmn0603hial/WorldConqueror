@@ -33,6 +33,14 @@ export const BUILDING_CATALOG: Record<BuildingType, BuildingDefinition> = {
     maxLevel: 10,
     effect: '군수 생산 라인 +1',
   },
+  FARM: {
+    id: 'FARM',
+    name: '농지 개간',
+    costIC: 90,
+    isSlotBuilding: true,
+    maxLevel: 10,
+    effect: '계절에 따라 식량 생산',
+  },
   HEAVY_SMELTER: {
     id: 'HEAVY_SMELTER',
     name: '중공업 제련소',
@@ -121,6 +129,7 @@ export const WORK_BUILDINGS = Object.values(BUILDING_CATALOG).filter((b) => !b.i
 export const EMPTY_COUNTS = (): Record<SlotBuildingType, number> => ({
   CIVILIAN_COMPLEX: 0,
   MILITARY_ARSENAL: 0,
+  FARM: 0,
   HEAVY_SMELTER: 0,
   SYNTHETIC_PLANT: 0,
   POWER_STATION: 0,

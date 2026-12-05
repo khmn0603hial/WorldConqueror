@@ -2,7 +2,7 @@ import type { UiContext } from './context';
 import { RESOURCE_TYPES, RESOURCE_VISUALS, TRADE_LAWS } from '../data/resources';
 import { allDomesticResources, effectiveTradeDeals } from '../engine/resources';
 import { tradeRoute } from '../engine/resource-routes';
-import { escape } from './icons';
+import { escape, icon } from './icons';
 export function resourceMarket(ctx: UiContext) {
   const game = ctx.construction.resourceGame,
     nation = ctx.construction.nationId!;
@@ -31,5 +31,17 @@ export function resourceMarket(ctx: UiContext) {
     })
     .filter(Boolean)
     .join('');
-  return `<label class="resource-filter">수입 자원<select id="resource-type">${RESOURCE_TYPES.map((r) => `<option value="${r}" ${r === type ? 'selected' : ''}>${RESOURCE_VISUALS[r].symbol} ${RESOURCE_VISUALS[r].name}</option>`).join('')}</select></label><p class="trade-price">8단위 · ⚙ 2 · ¤ 4/일</p>${rows || '<p class="empty-state">수출 가능한 국가가 없습니다.</p>'}`;
+  const contracts = deals
+    .filter((d) => d.importerId === nation)
+    .map(
+      (d) =>
+        `<article class="trade-row"><b>${escape(ctx.index.countries.get(d.exporterId)?.name ?? d.exporterId)}</b> ${icon(d.resourceType.toLowerCase())} ${d.units}<button data-trade-exporter="${d.exporterId}" data-trade-resource="${d.resourceType}" data-trade-units="0">수입 취소</button></article>`,
+    )
+    .join('');
+  return `<details class="resource-contracts"><summary>수입 중인 국가</summary>${contracts || '<p>수입 계약 없음</p>'}</details>
+    <div class="resource-picks" role="group" aria-label="수입 품목">${RESOURCE_TYPES.map(
+      (r) =>
+        `<button data-resource-pick="${r}" title="${RESOURCE_VISUALS[r].name}" aria-label="${RESOURCE_VISUALS[r].name}" aria-pressed="${r === type}">${icon(r.toLowerCase())}</button>`,
+    ).join('')}</div>
+    <p class="trade-price">8단위 · ⚙ 2 · ¤ 4/일</p>${rows || '<p class="empty-state">수출 가능한 국가가 없습니다.</p>'}`;
 }

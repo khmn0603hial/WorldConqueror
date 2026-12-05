@@ -42,7 +42,7 @@ try {
   await page.locator('#toggle-clock').click();
   const readings = await page.evaluate(async () => {
     const values = [];
-    for (let i = 0; i < 12; i++) { await new Promise((r) => setTimeout(r, 35)); values.push(document.querySelector('#game-date').textContent); }
+    for (let i = 0; i < 12; i++) { await new Promise((r) => setTimeout(r, 35)); values.push(document.querySelector('#game-date').textContent + document.querySelector('.clock-seconds').textContent); }
     return values;
   });
   assert.ok(new Set(readings).size > 6, JSON.stringify(readings));
@@ -62,6 +62,12 @@ try {
   await page.locator('#open-resources').click();
   assert.equal(await page.locator('[data-trade-law=FREE_TRADE]').getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('[data-exporter=USA] output').innerText(), '8');
+  await page.locator('[data-resource-pick=RATIONS]').click();
+  await page.locator('[data-exporter=USA] [data-trade-units="8"]').click();
+  await page.locator('.resource-contracts summary').click();
+  await page.locator('[data-trade-resource=RATIONS][data-trade-units="0"]').click();
+  assert.equal(await page.locator('[data-trade-resource=RATIONS][data-trade-units="0"]').count(), 0);
+  assert.equal(await page.locator('[data-trade-resource=STEEL][data-trade-units="0"]').count(), 1);
   await page.locator('#close-left-panel').click();
   await page.keyboard.press('Home');
   await page.waitForTimeout(1000);

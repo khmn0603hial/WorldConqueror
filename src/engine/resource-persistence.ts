@@ -23,7 +23,13 @@ export function restoreResources(raw: unknown, initial: ResourceState): Resource
     nations[id] = {
       law: n.law,
       treasury: finite(n.treasury) ? n.treasury : 1000,
-      stockpile: { OIL: n.stockpile.OIL, RATIONS: n.stockpile.RATIONS },
+      stockpile: {
+        OIL: n.stockpile.OIL,
+        RATIONS: n.stockpile.RATIONS,
+        STEEL: finite(n.stockpile.STEEL) ? n.stockpile.STEEL : 0,
+        RARE_METALS: finite(n.stockpile.RARE_METALS) ? n.stockpile.RARE_METALS : 0,
+      },
+      militaryManpower: finite(n.militaryManpower) ? n.militaryManpower : 0,
       consumption: Object.fromEntries(
         RESOURCE_TYPES.map((r) => [r, n.consumption[r]]),
       ) as ResourceNation['consumption'],
@@ -74,5 +80,5 @@ export function restoreResources(raw: unknown, initial: ResourceState): Resource
     finite(saved.nextId) ? Math.floor(saved.nextId) : 1,
     ...deals.map((d) => Number(/^trade-(\d+)$/.exec(d.id)?.[1] ?? 0) + 1),
   );
-  return { version: 1, nextId, nations, deals };
+  return { ...initial, version: 1, nextId, nations, deals };
 }

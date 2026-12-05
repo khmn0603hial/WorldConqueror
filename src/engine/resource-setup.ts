@@ -1,4 +1,7 @@
-import type { World } from '../types/world';
+import { CITY_POPULATIONS } from './city-population.ts';
+import { getMaxAllowedSlots } from './construction/rules.ts';
+import { nationState } from './construction/state.ts';
+import type { Coordinate, World } from '../types/world';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type {
   ResourceGameState,
@@ -9,6 +12,15 @@ import type {
 import { emptyResources } from '../data/resources.ts';
 import { provinceState } from './construction/state.ts';
 const hash = (id: string) => [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 17);
+function insideRing([x, y]: Coordinate, ring: Coordinate[]) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [ax, ay] = ring[i],
+      [bx, by] = ring[j];
+    if (ay > y !== by > y && x < ax + ((bx - ax) * (y - ay)) / (by - ay)) inside = !inside;
+  }
+  return inside;
+}
 export function createResourceGeography(world: World, context: ConstructionContext) {
   const provinces: Record<string, ResourceProvince> = {},
     borders: Record<string, Set<string>> = {};
@@ -17,20 +29,49 @@ export function createResourceGeography(world: World, context: ConstructionConte
     const profile = context.profiles.get(p.id)!,
       n = hash(p.id),
       [lng, lat] = p.center;
-    const oilBelt =
-      (lng < -85 && lng > -125 && lat > 20 && lat < 42) ||
-      (lng > 35 && lng < 65 && lat > 20 && lat < 52) ||
-      (lng > 90 && lng < 120 && lat < 8);
+    const inBox = ([west, south, east, north]: number[]) =>
+      lng >= west && lng <= east && lat >= south && lat <= north;
+    const oilBelt = [
+      [-125, 30, -95, 44],
+      [43, 16, 57, 32],
+      [47, 38, 52, 43],
+      [24, 43, 28, 46],
+      [-5, 23, 32, 33],
+      [46, 26, 57, 36],
+      [-74, 7, -62, 12],
+    ].some(inBox);
+    const cornBelt = p.ownerId === 'USA' && inBox([-102, 36, -81, 46]);
+    const nearRiver = world.terrain.rivers.some(
+      (r) =>
+        inBox([r.bounds[0] - 0.65, r.bounds[1] - 0.65, r.bounds[2] + 0.65, r.bounds[3] + 0.65]) &&
+        (r.geometry.type === 'LineString' ? [r.geometry.coordinates] : r.geometry.coordinates).some(
+          (line) =>
+            line.some(
+              ([x, y]) => Math.hypot((x - lng) * Math.cos((lat * Math.PI) / 180), y - lat) < 0.85,
+            ),
+        ),
+    );
+    const mountain = world.terrain.mountains.some((m) => {
+      if (!inBox(m.bounds)) return false;
+      const polygons = m.geometry.type === 'Polygon' ? [m.geometry.coordinates] : m.geometry.coordinates;
+      return polygons.some(
+        ([outer, ...holes]) =>
+          insideRing(p.center, outer) && !holes.some((ring) => insideRing(p.center, ring)),
+      );
+    });
+    const farmland = cornBelt || (p.ownerId !== 'USA' && nearRiver && Math.abs(lat) < 62 && n % 3 === 0);
     provinces[p.id] = {
       id: p.id,
+      location: p.center,
+      farmland,
       controllerId: p.controllerId,
       coastal: profile.isCoastal,
       neighborIds: p.neighborIds,
       base: {
-        STEEL: n % 5 === 0 ? 8 + (profile.industryWeight ?? 0) * 4 : 0,
-        OIL: oilBelt && n % 3 === 0 ? 16 : n % 43 === 0 ? 4 : 0,
+        STEEL: mountain && n % 3 === 0 ? 8 + (profile.industryWeight ?? 0) * 4 : 0,
+        OIL: oilBelt ? 16 : 0,
         RARE_METALS: n % 11 === 0 ? 8 : 0,
-        RATIONS: Math.abs(lat) < 65 ? (p.cityId ? 2 : 4) : 0.5,
+        RATIONS: 0,
       },
     };
     borders[p.controllerId] ??= new Set();
@@ -39,7 +80,13 @@ export function createResourceGeography(world: World, context: ConstructionConte
       if (other && other !== p.controllerId) borders[p.controllerId].add(other);
     }
   }
+  const population: Record<string, number> = {};
+  for (const city of world.cities) {
+    const nation = provinces[city.provinceId]?.controllerId ?? city.ownerId;
+    population[nation] = (population[nation] ?? 0) + (CITY_POPULATIONS[city.id]?.population ?? 0);
+  }
   return {
+    population,
     provinces,
     landBorders: Object.fromEntries(Object.entries(borders).map(([id, list]) => [id, [...list]])),
   };
@@ -64,22 +111,48 @@ export function initializeResources(
   if (!context.resourceGeography) return state;
   const nations = { ...state.resources?.nations },
     provinces = { ...state.provinces };
+  const constructionNations = { ...state.nations };
+  let nextId = state.nextId;
+  const seedFarms = !state.resources?.farmsInitialized;
   const ports = new Map<string, string>();
   for (const profile of context.profiles.values()) {
     nations[profile.ownerId] ??= newResourceNation();
     const base = context.resourceGeography.provinces[profile.id]?.base;
     const province = provinceState(state, context, profile.id);
-    if (base && (base.STEEL || base.RARE_METALS))
+    if (base && (base.STEEL || base.RARE_METALS || province.deposits.length))
       provinces[profile.id] = {
         ...province,
         deposits: [
           ...new Set([
-            ...province.deposits,
+            ...province.deposits.filter((deposit) => !['STEEL', 'RARE_METALS'].includes(deposit)),
             ...(base.STEEL ? ['STEEL'] : []),
             ...(base.RARE_METALS ? ['RARE_METALS'] : []),
           ]),
         ],
       };
+    const current = provinces[profile.id] ?? province;
+    if (
+      seedFarms &&
+      context.resourceGeography.provinces[profile.id]?.farmland &&
+      current.factorySlots.length < getMaxAllowedSlots(current, profile.urbanTier) &&
+      !state.queue.some((job) => job.provinceId === profile.id)
+    ) {
+      provinces[profile.id] = {
+        ...current,
+        factorySlots: [
+          ...current.factorySlots,
+          { id: 'factory-job-' + nextId++, type: 'FARM', costIC: 90, completedAt: 0 },
+        ],
+      };
+      const nation = constructionNations[profile.ownerId] ?? nationState(state, profile.ownerId);
+      constructionNations[profile.ownerId] = {
+        ...nation,
+        buildingCounts: {
+          ...nation.buildingCounts,
+          FARM: (nation.buildingCounts.FARM ?? 0) + 1,
+        },
+      };
+    }
     if (
       profile.isCoastal &&
       (!ports.has(profile.ownerId) ||
@@ -99,7 +172,13 @@ export function initializeResources(
       }
     }
   const resources: ResourceState = state.resources ?? { version: 1, nextId: 1, nations, deals: [] };
-  return { ...state, provinces, resources: { ...resources, nations } };
+  return {
+    ...state,
+    provinces,
+    nations: constructionNations,
+    nextId,
+    resources: { ...resources, nations, farmsInitialized: true },
+  };
 }
 export function resourceGame(state: ConstructionState, context: ConstructionContext): ResourceGameState {
   if (!state.resources || !context.resourceGeography) throw new Error('자원 데이터 없음');

@@ -10,6 +10,7 @@ export const BUILDING_VISUALS: Record<BuildingType, { color: string; short: stri
     short: '군수',
     path: 'm4 4 16 16M20 4 4 20M2 6l4-4m12 20 4-4M18 2l4 4M2 18l4 4',
   },
+  FARM: { color: '#789451', short: '농지', path: 'M12 22V3m0 8L5 6v5l7 5 7-5V6Zm0 10-7-5m7 5 7-5' },
   HEAVY_SMELTER: { color: '#91a0aa', short: '제련', path: 'M4 21V10h11v11M7 10V3h4v7m4 5h5v6M7 16h4' },
   SYNTHETIC_PLANT: {
     color: '#659fb9',

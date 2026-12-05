@@ -3,7 +3,7 @@ import type { WorldMap } from './world-map';
 import type { CameraFrame } from './types';
 import { MAP_WIDTH, getShortestDeltaX } from '../utils/mapWrap';
 import { RESOURCE_VISUALS } from '../data/resources';
-import { effectiveTradeDeals } from '../engine/resources';
+import { effectiveTradeDeals, provinceProduction } from '../engine/resources';
 export class ResourceOverlay {
   readonly canvas = document.createElement('canvas');
   private key = '';
@@ -43,6 +43,7 @@ export class ResourceOverlay {
     const key = JSON.stringify([
       camera,
       ui.resourceMap,
+      construction.placement,
       ui.resourceType,
       construction.state.tick,
       construction.state.nextId,
@@ -57,21 +58,21 @@ export class ResourceOverlay {
     this.hits = [];
     const cells = new Set<string>(),
       zoom = camera.k / camera.baseScale;
-    const type = ui.resourceType,
-      visual = RESOURCE_VISUALS[type];
+    const smelting = construction.placement === 'HEAVY_SMELTER';
+    const showResources = ui.resourceMap || smelting;
+    const type = smelting ? 'STEEL' : ui.resourceType;
+    const visual = RESOURCE_VISUALS[type],
+      game = construction.resourceGame;
     for (const province of world.provinces) {
       const port = construction.state.provinces[province.id]?.works.NAVAL_PORT ?? 0;
-      const resource = construction.context.resourceGeography?.provinces[province.id];
-      const base = resource?.base[type] ?? 0;
-      const factories = construction.state.provinces[province.id]?.factorySlots ?? [];
+      const resource = game.provinces[province.id];
       const amount =
-        base *
-          (1 +
-            (type === 'STEEL' || type === 'RARE_METALS'
-              ? factories.filter((f) => f.type === 'HEAVY_SMELTER').length * 0.5
-              : 0)) +
-        (type === 'OIL' ? factories.filter((f) => f.type === 'SYNTHETIC_PLANT').length * 8 : 0);
-      if (!port && (!ui.resourceMap || !amount)) continue;
+        showResources && resource
+          ? smelting
+            ? resource.base.STEEL
+            : provinceProduction(resource, game, type)
+          : 0;
+      if (!port && !amount) continue;
       for (const offset of [-MAP_WIDTH, 0, MAP_WIDTH]) {
         const x = (province.center[0] + 180 + offset) * camera.k + camera.tx;
         const y = (90 - province.center[1]) * camera.k + camera.ty;
@@ -91,13 +92,13 @@ export class ResourceOverlay {
           g.fillText('⚓', x + 12, y - 12 + r * 0.55);
           this.hits.push({ id: province.id, x: x + 12, y: y - 12 });
         }
-        if (!ui.resourceMap || !amount) continue;
+        if (!amount) continue;
         const cell = `${Math.floor(x / 38)}:${Math.floor(y / 24)}`;
         if (zoom < 10 && cells.has(cell)) continue;
         cells.add(cell);
         g.font = 'bold 11px sans-serif';
         g.textAlign = 'center';
-        const label = `${visual.symbol} ${amount.toFixed(0)}`,
+        const label = `${visual.symbol} ${amount.toFixed(type === 'RATIONS' ? 1 : 0)}`,
           width = g.measureText(label).width + 8;
         g.fillStyle = '#16251fee';
         g.fillRect(x - width / 2, y - 8, width, 17);

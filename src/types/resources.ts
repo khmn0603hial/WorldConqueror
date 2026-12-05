@@ -16,7 +16,8 @@ export interface TradeDeal {
 export interface ResourceNation {
   law: TradeLaw;
   treasury: number;
-  stockpile: { OIL: number; RATIONS: number };
+  stockpile: Pick<ResourceAmounts, 'OIL' | 'RATIONS'> & Partial<ResourceAmounts>;
+  militaryManpower?: number;
   consumption: ResourceAmounts;
   convoys: number;
   seaEfficiency: number;
@@ -27,16 +28,20 @@ export interface ResourceProvince {
   id: string;
   controllerId: string;
   coastal: boolean;
+  location?: [number, number];
+  farmland?: boolean;
   neighborIds: string[];
   base: ResourceAmounts;
 }
 export interface ResourceState {
+  farmsInitialized?: boolean;
   version: 1;
   nextId: number;
   nations: Record<string, ResourceNation>;
   deals: TradeDeal[];
 }
 export interface ResourceGameState {
+  population?: Readonly<Record<string, number>>;
   production?: Record<string, { base: ResourceAmounts; bonus: ResourceAmounts }>;
   ports?: ReadonlySet<string>;
   resources: ResourceState;

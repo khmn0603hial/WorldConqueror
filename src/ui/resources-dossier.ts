@@ -22,15 +22,15 @@ export function refreshResourcesDossier(ctx: UiContext) {
     ledger = calculateNationalResources(id, game);
   const signed = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}`;
   root.querySelector('#resource-ledger')!.innerHTML =
-    `<div class="ledger-head"><span>/일</span><span>채굴</span><span>보너스</span><span>수출</span><span>수입</span><span>소모</span><span>순수지</span></div>${RESOURCE_TYPES.map(
+    `<div class="ledger-head"><span>/일</span><span>생산</span><span>포함 증산</span><span>수출</span><span>수입</span><span>소모</span><span>순수지</span></div>${RESOURCE_TYPES.map(
       (type) => {
         const row = ledger[type],
           v = RESOURCE_VISUALS[type];
-        const stock = type === 'OIL' || type === 'RATIONS' ? nation.stockpile[type] : null;
+        const stock = nation.stockpile[type] ?? 0;
         const days = row.net < 0 && stock !== null ? `${(stock / -row.net).toFixed(1)}일` : '충족';
         const fill =
           stock === null ? 0 : Math.min(100, (stock / Math.max(1, row.consumption * 30)) * 100);
-        return `<div class="ledger-row" data-resource="${type}"><span class="resource-symbol" data-hint="${v.name}" style="color:${v.color}">${icon(type.toLowerCase())}</span><span>${row.base.toFixed(0)}</span><span>${signed(row.bonus)}</span><span>−${row.exports.toFixed(0)}</span><span>+${row.imports.toFixed(0)}</span><span>−${row.consumption.toFixed(0)}</span><b class="${row.net < 0 ? 'negative' : 'positive'}">${signed(row.net)}</b></div>${stock === null ? '' : `<div class="stockpile ${!stock && row.net < 0 ? 'depleted' : ''}"><span>${v.name} ${stock.toFixed(0)} · ${!stock && row.net < 0 ? '고갈' : days}</span><meter min="0" max="100" value="${fill}" aria-label="${v.name} 비축 잔여량"></meter></div>`}`;
+        return `<div class="ledger-row" data-resource="${type}"><span class="resource-symbol" data-hint="${v.name}" style="color:${v.color}">${icon(type.toLowerCase())}</span><span>${(row.base + row.bonus).toFixed(1)}</span><span>${signed(row.bonus)}</span><span>−${row.exports.toFixed(0)}</span><span>+${row.imports.toFixed(0)}</span><span>−${row.consumption.toFixed(0)}</span><b class="${row.net < 0 ? 'negative' : 'positive'}">${signed(row.net)}</b></div>${stock === null ? '' : `<div class="stockpile ${!stock && row.net < 0 ? 'depleted' : ''}"><span>${v.name} ${stock.toFixed(0)} · ${!stock && row.net < 0 ? '고갈' : days}</span><meter min="0" max="100" value="${fill}" aria-label="${v.name} 비축 잔여량"></meter></div>`}`;
       },
     ).join('')}`;
   const deals = effectiveTradeDeals(game),
@@ -55,6 +55,7 @@ export function refreshResourcesDossier(ctx: UiContext) {
   const market = root.querySelector<HTMLElement>('#resource-market')!;
   const key = JSON.stringify([
     ctx.ui.resourceType,
+    Math.floor(game.construction.tick / 4),
     game.resources.deals,
     Object.entries(game.resources.nations).map(([id, n]) => [
       id,
@@ -67,6 +68,8 @@ export function refreshResourcesDossier(ctx: UiContext) {
   ]);
   if (market.dataset.key !== key) {
     market.dataset.key = key;
+    const open = market.querySelector('details')?.open;
     market.innerHTML = resourceMarket(ctx);
+    if (open) market.querySelector('details')!.open = true;
   }
 }

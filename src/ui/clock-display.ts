@@ -6,10 +6,15 @@ export function formatGameDate(hours: number) {
 }
 export function bindClockDisplay(store: ConstructionStore) {
   const root = document.querySelector<HTMLElement>('#game-date')!;
+  const seconds = document.createElement('span');
+  seconds.className = 'clock-seconds';
+  root.after(seconds);
   let frame = 0;
   const update = () => {
     const text = formatGameDate(store.nationId ? store.displayHours : 0);
-    if (root.textContent !== text) root.textContent = text;
+    const main = text.slice(0, -3);
+    if (root.textContent !== main) root.textContent = main;
+    if (seconds.textContent !== text.slice(-3)) seconds.textContent = text.slice(-3);
     frame = store.running ? requestAnimationFrame(update) : 0;
   };
   store.subscribe(() => {

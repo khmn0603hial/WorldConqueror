@@ -197,3 +197,34 @@
 #resource-laws button[aria-pressed='true'] span {
   color: #fff3d4;
 }
+
+.clock-seconds {
+  display: inline-block;
+  width: 3ch;
+  color: var(--gold);
+  font:
+    0.85em ui-monospace,
+    monospace;
+  text-align: left;
+}
+.resource-picks {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.resource-picks button,
+.resource-contracts button {
+  border: 1px solid #9d8254;
+  padding: 5px;
+  color: #413421;
+}
+.resource-picks button[aria-pressed='true'] {
+  background: #596044;
+  color: #fff3d4;
+}
+
+.date-box:has(.clock-seconds) {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0;
+}

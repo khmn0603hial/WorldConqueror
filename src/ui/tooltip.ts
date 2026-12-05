@@ -1,3 +1,4 @@
+import { provinceProduction } from '../engine/resources';
 import { RESOURCE_TYPES, RESOURCE_VISUALS } from '../data/resources';
 import { icon } from './icons';
 import { constructionTooltip } from './construction-tooltip';
@@ -52,15 +53,8 @@ export function bindTooltip(app: AtlasApp) {
         if (port) tooltip.innerHTML += `<small>⚓ 항구 Lv.${port}</small>`;
         const resource = store.context.resourceGeography?.provinces[province.id];
         if (ctx.ui.resourceMap && resource) {
-          const factories = store.state.provinces[province.id]?.factorySlots ?? [];
           tooltip.innerHTML += RESOURCE_TYPES.map((r) => {
-            const bonus =
-              r === 'STEEL' || r === 'RARE_METALS'
-                ? resource.base[r] * factories.filter((f) => f.type === 'HEAVY_SMELTER').length * 0.5
-                : r === 'OIL'
-                  ? factories.filter((f) => f.type === 'SYNTHETIC_PLANT').length * 8
-                  : 0;
-            return `<small>${icon(r.toLowerCase())} ${RESOURCE_VISUALS[r].name} ${(resource.base[r] + bonus).toFixed(1)}/일</small>`;
+            return `<small>${icon(r.toLowerCase())} ${RESOURCE_VISUALS[r].name} ${provinceProduction(resource, store.resourceGame, r).toFixed(1)}/일</small>`;
           }).join('');
         }
       }

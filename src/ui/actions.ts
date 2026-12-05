@@ -23,11 +23,6 @@ export function bindActions(app: AtlasApp) {
   document.addEventListener('change', (event) => {
     const target = event.target as HTMLSelectElement;
     if (target.id === 'time-speed') store.setSpeed(Number(target.value));
-    if (target.id === 'resource-type') {
-      ctx.ui.resourceType = target.value as typeof ctx.ui.resourceType;
-      refreshResourcesDossier(ctx);
-      app.resourceOverlay.invalidate();
-    }
     if (target.id === 'region') {
       ctx.ui.region = target.value;
       renderList(ctx);
@@ -38,8 +33,17 @@ export function bindActions(app: AtlasApp) {
     if (!button || button.disabled) return;
     const data = button.dataset;
     if (data.tradeLaw) store.setTradeLaw(data.tradeLaw as TradeLaw);
-    if (data.tradeExporter && data.tradeUnits) {
-      const result = store.adjustTrade(data.tradeExporter, ctx.ui.resourceType, Number(data.tradeUnits));
+    if (data.resourcePick) {
+      ctx.ui.resourceType = data.resourcePick as typeof ctx.ui.resourceType;
+      refreshResourcesDossier(ctx);
+      app.resourceOverlay.invalidate();
+    }
+    if (data.tradeExporter && data.tradeUnits !== undefined) {
+      const result = store.adjustTrade(
+        data.tradeExporter,
+        (data.tradeResource ?? ctx.ui.resourceType) as typeof ctx.ui.resourceType,
+        Number(data.tradeUnits),
+      );
       if (!result.ok) app.toast(result.reason!);
     }
     if (data.demolish && data.targetProvince) {
