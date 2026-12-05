@@ -1,0 +1,51 @@
+.workspace .left-panel:has([data-parliament-view]) {
+  width: min(560px, calc(100% - 92px));
+}
+.workspace .left-panel .hemicycle {
+  width: 100%;
+  height: auto;
+  min-height: 140px;
+}
+.parliament-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.party-seats {
+  margin-top: 12px;
+}
+.party-seats i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+}
+.workspace .left-panel .decree-warning {
+  border: 1px solid #a34b3a;
+  background: #ead0b6;
+}
+@media (max-width: 760px) {
+  .workspace .left-panel:has([data-parliament-view]) {
+    width: auto;
+  }
+}
+
+.party-relations {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-bottom: 8px;
+}
+.party-relations text {
+  font-size: 11px;
+  text-anchor: middle;
+  font-weight: 700;
+}
+.bill-docket {
+  margin-top: 18px;
+  padding-top: 9px;
+  border-top: 1px solid #68604d;
+}
+.bill-docket button {
+  margin: 2px;
+}
