@@ -1,3 +1,4 @@
+import { stateIndustry } from '../engine/economy';
 import { parties, PARTY_COLORS, statePoliticalProfile } from '../engine/politics';
 import { activePort } from '../engine/resource-routes';
 import { effectiveTradeDeals } from '../engine/resources';
@@ -42,10 +43,11 @@ export function bindTooltip(app: AtlasApp) {
     const store = ctx.construction,
       type = store.placement;
     const politics = ctx.ui.civicMap && ctx.ui.tab === 'politics';
-    const key = `${state.id}|${province?.id}|${ctx.ui.lens}|${store.nationId}|${type}|${store.state.nextId}|${store.state.tick}|${ctx.ui.constructionMap}|${ctx.ui.resourceMap}|${politics}|${store.state.resources?.nations[store.nationId ?? '']?.law}`;
+    const economy = ctx.ui.civicMap && ctx.ui.tab === 'economy';
+    const key = `${state.id}|${province?.id}|${ctx.ui.lens}|${store.nationId}|${type}|${store.state.nextId}|${store.state.tick}|${ctx.ui.constructionMap}|${ctx.ui.resourceMap}|${politics}|${economy}|${store.state.resources?.nations[store.nationId ?? '']?.law}`;
     if (key !== lastKey) {
       lastKey = key;
-      tooltip.innerHTML = `<b>${escape(politics ? state.name : (province?.name ?? state.name))}</b>
+      tooltip.innerHTML = `<b>${escape(politics || economy ? state.name : (province?.name ?? state.name))}</b>
         <span>${ctx.index.countries.get(state.ownerId)!.name}${store.nationId ? (state.ownerId === store.nationId ? ' · 플레이어' : ' · 적국') : ''}</span>`;
       if (ctx.ui.constructionMap && province && store.nationId)
         tooltip.innerHTML += constructionTooltip(ctx, province.id);
@@ -65,10 +67,14 @@ export function bindTooltip(app: AtlasApp) {
             .join('') +
           `<small>주 소요 위험 ${risk.toFixed(0)}%</small>`;
       }
-      if (!politics && (!ctx.ui.constructionMap || !province)) {
+      if (economy) {
+        const { risk } = statePoliticalProfile(store.state, state.controllerId, state.provinceIds);
+        tooltip.innerHTML += `<small>주 산업 시설 ${stateIndustry(store.state, state.provinceIds)}개</small><small>주 소요 위험 ${risk.toFixed(0)}%</small>`;
+      }
+      if (!economy && !politics && (!ctx.ui.constructionMap || !province)) {
         tooltip.innerHTML += `<small>${state.provinceIds.length} 프로빈스</small>`;
       }
-      if (province && !politics) {
+      if (province && !politics && !economy) {
         const port = store.state.provinces[province.id]?.works.NAVAL_PORT ?? 0;
         if (port && store.state.resources) {
           const game = store.resourceGame;

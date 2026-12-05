@@ -10,6 +10,7 @@ export interface PoliticsState {
   legitimacy: number;
   coalition: number[];
   militancy: number[];
+  supportVersion?: 1;
   popularity?: number[];
   bill?: Bill;
   result?: string;

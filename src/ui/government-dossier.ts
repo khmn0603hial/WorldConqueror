@@ -1,3 +1,4 @@
+import { politicalSupport } from './political-support';
 import type { UiContext } from './context';
 import {
   economyAllocation,
@@ -13,7 +14,7 @@ import { escape } from './icons';
 export function governmentPanel(ctx: UiContext, id: string, political: boolean) {
   const store = ctx.construction,
     s = store.state,
-    p = s.politics?.[id] ?? initialPolitics(),
+    p = s.politics?.[id] ?? initialPolitics(id),
     bill = p.bill;
   const pending = bill
     ? bill.category === 'economy'
@@ -24,7 +25,7 @@ export function governmentPanel(ctx: UiContext, id: string, political: boolean) 
     const support = calculateBillSupport(p, !!s.resources?.nations[id]?.atWarWith.length);
     const votes = bill ? partyVotes(p, bill, !!s.resources?.nations[id]?.atWarWith.length) : [];
     let lobby = bill?.lobby ?? 0;
-    return `<h2>의회</h2><p>정당성 ${p.legitimacy}% · 정치력 ${p.power.toFixed(1)}</p>
+    return `<h2>의회</h2>${politicalSupport(ctx, id)}<p>정당성 ${p.legitimacy}% · 정치력 ${p.power.toFixed(1)}</p>
       <svg class="hemicycle" viewBox="0 0 240 125" role="img" aria-label="의회 100석">${Array.from(
         { length: 100 },
         (_, i) => {

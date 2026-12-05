@@ -120,3 +120,21 @@ export function processEconomyTick(state: ConstructionState, id: string): Constr
     nations: { ...state.nations, [id]: { ...nation, unemployment } },
   };
 }
+
+const industrialTypes = new Set<BuildingType>([
+  'CIVILIAN_COMPLEX',
+  'MILITARY_ARSENAL',
+  'HEAVY_SMELTER',
+  'POWER_STATION',
+  'SYNTHETIC_PLANT',
+  'SHIPYARD',
+]);
+export function stateIndustry(state: ConstructionState, provinceIds: readonly string[]) {
+  return provinceIds.reduce(
+    (sum, id) =>
+      sum +
+      (state.provinces[id]?.factorySlots.filter((factory) => industrialTypes.has(factory.type)).length ??
+        0),
+    0,
+  );
+}

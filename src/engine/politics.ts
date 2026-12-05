@@ -1,10 +1,18 @@
+import { historicalSupport } from '../data/historical-support.ts';
 import type { Bill, PoliticsState } from '../types/politics';
 import type { ConstructionState } from '../types/construction';
 import { economyLock, economyLaws, setEconomyLaw } from './economy.ts';
 import { TRADE_LAWS } from '../data/resources.ts';
 export const parties = ['공산·사회주의', '자유·사민주의', '보수·왕당파', '파시스트'];
 export const seats = [15, 35, 35, 15];
-export const initialPolitics = (): PoliticsState => ({
+export function initialPopularity(id: string): number[] {
+  const source = historicalSupport[id] ?? seats;
+  const sum = source.reduce((a, b) => a + b, 0);
+  return source.map((n) => (100 * n) / sum);
+}
+export const initialPolitics = (id = ''): PoliticsState => ({
+  popularity: initialPopularity(id),
+  supportVersion: 1,
   power: 20,
   legitimacy: 75,
   coalition: [],
@@ -38,7 +46,7 @@ export function proposeBill(
     | Pick<Extract<Bill, { category: 'economy' }>, 'category' | 'law'>
     | Pick<Extract<Bill, { category: 'trade' }>, 'category' | 'law'>,
 ) {
-  const p = s.politics?.[id] ?? initialPolitics();
+  const p = s.politics?.[id] ?? initialPolitics(id);
   if (p.bill) return s;
   if (
     target.category === 'economy' &&
@@ -70,7 +78,7 @@ function finish(s: ConstructionState, id: string, p: PoliticsState, approved: bo
   return put(next, id, { ...p, bill: undefined, result: applied ? '법안 통과' : '법안 부결' });
 }
 export function parliamentAction(s: ConstructionState, id: string, action: string) {
-  const p = s.politics?.[id] ?? initialPolitics();
+  const p = s.politics?.[id] ?? initialPolitics(id);
   if (action === 'lobby' && p.bill && p.power >= 10)
     return put(s, id, {
       ...p,
@@ -100,7 +108,7 @@ export function parliamentAction(s: ConstructionState, id: string, action: strin
   return s;
 }
 export function processPoliticsTick(s: ConstructionState, id: string) {
-  const p = s.politics?.[id] ?? initialPolitics();
+  const p = s.politics?.[id] ?? initialPolitics(id);
   const stress = Math.max(0, (s.nations[id]?.unemployment ?? 0) - 15);
   const popularity = p.popularity ?? seats;
   const shift = Math.min(popularity[1], popularity[2], stress * 0.002);
@@ -120,7 +128,7 @@ export function statePoliticalProfile(
   controllerId: string,
   provinceIds: readonly string[],
 ) {
-  const popularity = state.politics?.[controllerId]?.popularity ?? seats;
+  const popularity = state.politics?.[controllerId]?.popularity ?? initialPopularity(controllerId);
   const unrest =
     provinceIds.reduce((total, id) => total + (state.provinces[id]?.unrestRisk ?? 0), 0) /
     Math.max(1, provinceIds.length);

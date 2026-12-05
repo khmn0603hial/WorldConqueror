@@ -1,3 +1,4 @@
+import { politicalSupport } from './political-support';
 import { governmentPanel } from './government-dossier';
 import type { UiContext } from './context';
 import { emptyProduction, productionPlan, equipment } from '../engine/production';
@@ -45,10 +46,12 @@ export function refreshOffice(ctx: UiContext) {
         .map((x) => `<li>${escape(x)}</li>`)
         .join('')}</ul>` + governmentPanel(ctx, id, false);
   } else if (tab === 'nation') {
-    if (root.dataset.law === nation.law) return;
-    root.dataset.law = nation.law;
+    const key = JSON.stringify([nation.law, game.construction.politics?.[id]?.popularity]);
+    if (root.dataset.law === key) return;
+    const expanded = root.querySelector('details')?.open;
+    root.dataset.law = key;
     const law = TRADE_LAWS[nation.law];
-    root.innerHTML = `<h2>${icon('flag')} 국가</h2><p>1930년 시작 지도자 · ${leaders[id] ?? '미등록'}</p><p>${icon('lever')} ${law.name} · 건설 +${law.construction * 100}% · 생산 효율 성장 +${law.production * 100}%</p><details><summary>진행 중인 국가중점</summary><p>미구현</p></details>`;
+    root.innerHTML = `<h2>${icon('flag')} 국가</h2>${politicalSupport(ctx, id)}<p>1930년 시작 지도자 · ${leaders[id] ?? '미등록'}</p><p>${icon('lever')} ${law.name} · 건설 +${law.construction * 100}% · 생산 효율 성장 +${law.production * 100}%</p><details ${expanded ? 'open' : ''}><summary>진행 중인 국가중점</summary><p>미구현</p></details>`;
   } else if (tab === 'production') {
     const state = game.construction.production ?? emptyProduction();
     const plan = productionPlan(id, game, state);

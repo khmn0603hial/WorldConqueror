@@ -1,3 +1,4 @@
+import { initialPopularity } from './politics.ts';
 import type { ConstructionState } from '../types/construction';
 import { economyLaws, fiscalPolicies } from './economy.ts';
 import { TRADE_LAWS } from '../data/resources.ts';
@@ -48,12 +49,14 @@ export function restoreGovernment(
       militancy: p.militancy,
       bill,
       result: p.result === '법안 통과' || p.result === '법안 부결' ? p.result : undefined,
+      supportVersion: 1,
       popularity:
+        p.supportVersion === 1 &&
         Array.isArray(p.popularity) &&
         p.popularity.length === 4 &&
         p.popularity.every((x) => valid(x, 100))
           ? p.popularity
-          : undefined,
+          : initialPopularity(id),
     };
   }
 }

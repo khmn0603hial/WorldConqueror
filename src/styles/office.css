@@ -104,3 +104,36 @@
 .action-confirmation kbd {
   font-size: 10px;
 }
+
+.political-support {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 10px 0 16px;
+}
+.political-support-pie {
+  width: 76px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #705a3c;
+  flex: none;
+}
+.political-support ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+}
+.political-support li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.political-support li i {
+  width: 8px;
+  height: 8px;
+  flex: none;
+}
+.political-support li b {
+  margin-left: auto;
+}
