@@ -1,4 +1,5 @@
 const icons: Record<string, string> = {
+  speed: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
   compass: '<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/><circle cx="12" cy="12" r="2"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
   globe:

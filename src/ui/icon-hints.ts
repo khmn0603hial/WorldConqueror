@@ -24,7 +24,7 @@ export function bindIconHints() {
       hint.replaceChildren();
       const symbol = document.createElement('span');
       symbol.className = 'hint-icon';
-      symbol.innerHTML = item.querySelector('svg')?.outerHTML ?? icon('help');
+      symbol.innerHTML = item.querySelector('svg')?.outerHTML ?? icon(item.dataset.hintIcon ?? 'help');
       const description = document.createElement('span');
       description.textContent = text;
       hint.append(symbol, description);

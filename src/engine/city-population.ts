@@ -36,7 +36,5 @@ export function urbanPopulation(cities: City[], nation: string) {
 }
 export function cityPopulationDescription(cityId: string) {
   const city = CITY_POPULATIONS[cityId];
-  return city
-    ? `${city.approximate ? '약 ' : ''}${city.population.toLocaleString('ko-KR')}명 · ${city.year}년${city.note ? ' · ' + city.note : ' 도시 통계'}`
-    : '당시 도시 인구 미확인';
+  return city ? `${city.population.toLocaleString('ko-KR')}명` : '—';
 }

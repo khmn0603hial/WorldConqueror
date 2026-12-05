@@ -43,17 +43,17 @@ export function refreshNationalStatus(ctx: UiContext) {
       'population',
       '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3"/><path d="M5 22v-6a7 7 0 0 1 14 0v6M8 22v-7m8 7v-7"/></svg>',
       population.known
-        ? `${population.approximate ? '약 ' : ''}${(population.population / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}만`
+        ? `${(population.population / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}만`
         : '—',
       '총인구',
-      `1930년 기준 소유 영토 전체 · 식민지 포함 · 기존 도시와 소도시권(주변 농촌 포함)의 합계 · 별도 선택 국가는 제외`,
+      `식민지 포함`,
     ],
     [
       'unemployment',
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 21 3M7 7h.01M17 17h.01"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/></svg>',
       `${nation.unemployment.toFixed(1)}%`,
       '실업률',
-      '건설·철거에 따라 변하는 게임 실업률',
+      '건설·철거에 따라 변동',
     ],
     ['steel', buildingIcon('HEAVY_SMELTER'), Math.floor(nation.steel), '철강', '철강 비축량'],
     ['states', icon('layers'), country.ownedStateIds.length, '주', '보유 주'],

@@ -55,15 +55,15 @@ try {
   await page.locator('[data-lens=provinces]').click();
   await page.waitForTimeout(1000);
   const germany = await drag();
-  await page.locator('#world-fit').click();
-  await page.locator('#toggle-panels').click();
+  await page.keyboard.press('Home');
+  await page.evaluate(() => document.querySelector('.workspace').classList.toggle('panels-hidden'));
   const box = await page.locator('#world-map').boundingBox();
   const k = Math.min(box.width / 380, box.height / 190);
   await page.mouse.move(box.x + box.width / 2 - 30 * k, box.y + box.height / 2 - 10 * k);
   await page.mouse.wheel(0, -1800);
   await page.waitForTimeout(1000);
   const ocean = await drag();
-  await page.locator('#toggle-panels').click();
+  await page.evaluate(() => document.querySelector('.workspace').classList.toggle('panels-hidden'));
   await page.locator('#open-territories').click();
   await page.locator('#territory-search').fill('베를린');
   await page.locator('#finder-results [data-city=berlin]').click();

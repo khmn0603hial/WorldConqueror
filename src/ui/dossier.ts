@@ -56,14 +56,13 @@ export function renderDossier(ctx: UiContext) {
           ? city.capital
             ? '수도'
             : city.populationMinimum
-              ? '인구 100만 이상 · 도시권 기준'
-              : '인구 제한 예외 · 시나리오 도시'
+              ? '도시'
+              : '도시'
           : `육상 인접 프로빈스 ${province.neighborIds.length}개`
       }</p>
       ${city ? '<span class="core-tag">도시가 속한 코어 주</span>' : ''}</div><div id="province-construction"></div>`
         : `<p class="subtle-hint">이 주는 ${state.provinceIds.length}개의 프로빈스로 이루어집니다.</p>`
     }
-    <button class="secondary full" id="focus-state">${icon('target')}이 주로 이동</button>
-    <p class="data-footnote">전략 구획 · 실제 행정 경계 아님</p>`;
+    <button class="secondary full" id="focus-state">${icon('target')}이 주로 이동</button>`;
   refreshProvinceConstruction(ctx);
 }

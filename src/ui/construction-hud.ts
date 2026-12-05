@@ -34,7 +34,6 @@ export function refreshConstructionHud(ctx: UiContext) {
   $('#game-date').textContent =
     `${date.getUTCFullYear()} · ${String(date.getUTCMonth() + 1).padStart(2, '0')} · ${String(date.getUTCDate()).padStart(2, '0')} ${String(date.getUTCHours()).padStart(2, '0')}시`;
   $<HTMLButtonElement>('#toggle-clock').disabled = !store.nationId;
-  $<HTMLButtonElement>('#tick-once').disabled = !store.nationId;
   $('#toggle-clock').textContent = store.running ? 'Ⅱ' : '▶';
   $('#toggle-clock').setAttribute('aria-label', store.running ? '건설 시간 정지' : '건설 시간 재생');
   const status = $('#placement-status');

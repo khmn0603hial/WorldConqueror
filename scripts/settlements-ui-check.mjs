@@ -36,8 +36,8 @@ try {
   await page.locator('#open-territories').click();
   await page.locator('#territory-search').fill(minor.name);
   await page.locator(`[data-city="${minor.id}"]`).click();
-  assert.match(await page.locator('.selected-city-population').innerText(), /주변 농촌 포함/);
-  assert.equal(await page.locator('#zoom-value').innerText(), '1800%');
+  assert.doesNotMatch(await page.locator('.selected-city-population').innerText(), /추정|주변 농촌|약 /);
+
   await page.waitForTimeout(1000);
   await page.screenshot({ path: 'test-results/settlements-local.png' });
   await page.locator('[data-lens=terrain]').click();
@@ -50,9 +50,24 @@ try {
   await page.waitForTimeout(250);
   assert.equal(await page.locator('#icon-hint').isVisible(), true);
   await page.mouse.move(1200, 400);
-  await page.locator('#world-fit').click();
+  await page.keyboard.press('Home');
   await page.waitForTimeout(1200);
   await page.screenshot({ path: 'test-results/settlements-world.png' });
+  await page.locator('#open-territories').click();
+  await page.locator('#territory-search').fill('뉴욕');
+  await page.locator('#finder-results [data-city]').first().click();
+  await page.locator('#open-construction').click();
+  await page.locator('[data-quick-build=FORTIFICATIONS]').first().click();
+  const speed = page.locator('.construction-speed').first();
+  await speed.hover();
+  await page.waitForTimeout(300);
+  assert.match(await page.locator('#icon-hint').innerText(), /투입률 100%/);
+  assert.match(await page.locator('#icon-hint').innerText(), /기반시설 Lv\.\d · \+\d+%/);
+  assert.match(await page.locator('#icon-hint').innerText(), /속도 보너스 합계/);
+  assert.equal(await page.locator('#tick-once, #help, #map-caption, .statusbar, .map-actions, #toggle-labels').count(), 0);
+  const rail = await page.locator('.map-toolbar').boundingBox();
+  assert.ok(rail.x > 1400 && rail.height > rail.width);
+  await page.screenshot({ path: 'test-results/speed-tooltip.png' });
   assert.deepEqual(errors, []);
   console.log(
     'PASS: six nation factory counts, colonial population hint, minor settlement population/focus, full left-panel close, no question-mark cursor.',

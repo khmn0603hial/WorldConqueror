@@ -67,7 +67,7 @@ export class AtlasApp {
       ),
     );
     this.ctx = { world, index, ui, construction };
-    mountShell(world, index);
+    mountShell();
     this.map = new WorldMap($('#world-map'), world);
     this.constructionOverlay = new ConstructionOverlay(this.ctx, this.map);
     document.addEventListener('contextmenu', (event) => {
@@ -87,9 +87,6 @@ export class AtlasApp {
         this.toast(result.ok ? `${province.name}에 건설을 예약했습니다.` : result.reason!);
       }
       this.inspect(state.id, province?.id ?? null);
-    };
-    this.map.onCamera = (zoom) => {
-      $('#zoom-value').textContent = `${Math.round(zoom * 100)}%`;
     };
     bindTooltip(this);
     bindActions(this);
@@ -125,10 +122,6 @@ export class AtlasApp {
       labels: ui.labels,
       terrain: ui.terrain,
     });
-    $('#map-legend').innerHTML =
-      ui.lens === 'cores'
-        ? '<span class="key core"></span>선택 국가의 코어 주 <span class="key other"></span>그 외 영역'
-        : '<span class="key city"></span>도시 <span class="key border"></span>국가 경계 <span class="key river"></span>강 <span class="key mountain"></span>산맥';
   }
   selectCountry(id: string, focus = true) {
     const ui = this.ctx.ui;
@@ -165,7 +158,6 @@ export class AtlasApp {
     }
     this.render();
     this.map.focusCountry(ui.candidate);
-    $('#map-caption').textContent = '당신의 국가와 세계의 경계를 살펴보세요.';
   }
   changeCountry() {
     const ui = this.ctx.ui;
@@ -176,7 +168,6 @@ export class AtlasApp {
     ui.provinceId = null;
     this.ctx.construction.setNation(null);
     this.render();
-    $('#map-caption').textContent = '국가의 경계 위에, 당신의 이야기를.';
   }
   setTab(tab: UiState['tab']) {
     $('#tooltip').hidden = true;

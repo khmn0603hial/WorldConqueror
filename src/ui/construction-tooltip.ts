@@ -1,3 +1,4 @@
+import { infrastructureSpeedBonus } from '../engine/construction/factory-economy';
 import type { UiContext } from './context';
 import { BUILDING_CATALOG, SLOT_BUILDINGS } from '../data/buildings';
 import { BUILDING_VISUALS, buildingIcon } from './building-visuals';
@@ -84,5 +85,5 @@ export function constructionTooltip(ctx: UiContext, id: string, interactive = fa
        `<span class="${s.count ? '' : 'zero-share'}" title="${BUILDING_CATALOG[s.id].name}: ${((s.count / Math.max(1, cap)) * 100).toFixed(0)}%" aria-label="${BUILDING_CATALOG[s.id].name} ${s.count}">${buildingIcon(s.id)}${s.count ? `${s.count} · ` : ''}${((s.count / Math.max(1, cap)) * 100).toFixed(0)}%</span>`,
    )
    .join('')}</div>
- <div class="pie-meta"><span title="기반시설">▱ ${province.infrastructure}/5</span>${jobs.length ? `<span class="reserved-count" title="예약">◷ ${jobs.length}</span>` : ''}<span title="최대 슬롯">▦ ${cap}</span>${hubCount ? `<span title="보급중심지 · 별도 슬롯">▣ ${hubCount}</span>` : ''}</div>`;
+ <div class="pie-meta"><span title="기반시설">▱ ${province.infrastructure}/5</span>${jobs.length ? `<span class="reserved-count" title="예약">◷ ${jobs.length}</span>` : ''}<span tabindex="0" data-hint-icon="speed" data-hint="건설 속도 보너스&#10;기반시설 Lv.${province.infrastructure} · +${infrastructureSpeedBonus(province.infrastructure, 'CIVILIAN_COMPLEX')}%&#10;기반시설 공사 +0%" aria-label="건설 속도 보너스">◷ +${infrastructureSpeedBonus(province.infrastructure, 'CIVILIAN_COMPLEX')}%</span><span title="최대 슬롯">▦ ${cap}</span>${hubCount ? `<span title="보급중심지 · 별도 슬롯">▣ ${hubCount}</span>` : ''}</div>`;
 }

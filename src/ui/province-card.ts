@@ -18,7 +18,7 @@ export function provinceCard(ctx: UiContext, id: string) {
   const cityId = ctx.index.provinces.get(id)?.cityId;
   const population =
     cityId && ctx.ui.tab === 'construction'
-      ? `<p class="province-city-population" title="1930년 전후 실제 도시 통계 · 도시별 경계와 기준연도는 자료에 따름">♙ ${cityPopulationDescription(cityId)}</p>`
+      ? `<p class="province-city-population">♙ ${cityPopulationDescription(cityId)}</p>`
       : '';
   const own = profile.ownerId === store.nationId;
   const selected = store.placement ? BUILDING_CATALOG[store.placement] : null;

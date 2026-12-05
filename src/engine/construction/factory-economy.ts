@@ -45,6 +45,10 @@ export function assignedFactories(
   }
   return result;
 }
+export function infrastructureSpeedBonus(level: number, buildingType: string) {
+  return buildingType === 'INFRASTRUCTURE' ? 0 : level * 15;
+}
+
 export function jobSpeed(
   state: ConstructionState,
   context: ConstructionContext,
@@ -55,6 +59,6 @@ export function jobSpeed(
   if (!job || factories <= 0) return 0;
   const province = provinceState(state, context, job.provinceId);
   // Five IC per factory per day; four six-hour ticks. Infrastructure does not speed itself up.
-  const infrastructure = job.buildingType === 'INFRASTRUCTURE' ? 1 : 1 + province.infrastructure * 0.15;
+  const infrastructure = 1 + infrastructureSpeedBonus(province.infrastructure, job.buildingType) / 100;
   return ((factories * 5) / 4) * infrastructure;
 }
