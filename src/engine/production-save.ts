@@ -19,7 +19,9 @@ export function restoreProduction(
       l.assignedFactories < 0 ||
       !Number.isFinite(l.efficiency) ||
       l.efficiency < 0.1 ||
-      l.efficiency > 1 ||
+      l.efficiency > 1.7 + 1e-9 ||
+      (l.modelLevel !== undefined &&
+        (!Number.isInteger(l.modelLevel) || l.modelLevel < 1 || l.modelLevel > 10)) ||
       !Number.isFinite(l.progressIC) ||
       l.progressIC < 0 ||
       l.progressIC > 100
@@ -40,5 +42,24 @@ export function restoreProduction(
         if (typeof count === 'number' && Number.isSafeInteger(count) && count >= 0) stock[key] = count;
       }
   }
-  return { lines, nextId: Math.max(0, ...ids) + 1, equipmentStockpile };
+  const variantStockpile: NonNullable<ProductionState['variantStockpile']> = {};
+  for (const id of nations) {
+    const variants = raw.variantStockpile?.[id];
+    if (!variants) continue;
+    const clean = (variantStockpile[id] = {} as NonNullable<
+      ProductionState['variantStockpile']
+    >[string]);
+    for (const type of EQUIPMENT)
+      for (const quality of QUALITIES) {
+        let remaining = equipmentStockpile[id]?.[`${type}:${quality}`] ?? 0;
+        for (let level = 10; level >= 1 && remaining > 0; level--) {
+          const key = `${type}:${quality}:${level}` as const;
+          const value = variants[key];
+          if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) continue;
+          clean[key] = Math.min(remaining, value);
+          remaining -= clean[key]!;
+        }
+      }
+  }
+  return { lines, nextId: Math.max(0, ...ids) + 1, equipmentStockpile, variantStockpile };
 }

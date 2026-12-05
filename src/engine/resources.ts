@@ -1,3 +1,4 @@
+import { getScienceModifiers } from './science-tech.ts';
 import { assignedPeople } from './characters.ts';
 import { TAX_POLICIES } from './tax-policy.ts';
 import type {
@@ -15,6 +16,7 @@ import { routedDeals, tradeRoute } from './resource-routes.ts';
 export function provinceProduction(p: ResourceProvince, game: ResourceGameState, type: ResourceType) {
   const factories = game.construction.provinces[p.id]?.factorySlots ?? [];
   const count = (building: string) => factories.filter((f) => f.type === building).length;
+  const science = getScienceModifiers(game.construction, p.controllerId);
   if (type === 'RATIONS' && p.location) {
     const [longitude, latitude] = p.location;
     const day = Math.floor(game.construction.tick / 4) + longitude / 360;
@@ -24,10 +26,15 @@ export function provinceProduction(p: ResourceProvince, game: ResourceGameState,
     return (
       (p.base[type] +
         count('FARM') * (p.farmland ? 18 : 9) * (1 - seasonality + seasonality * summer ** 2)) *
-      1.2
+      1.2 *
+      (1 + (science.foodOutputBonus ?? 0))
     );
   }
-  if (type === 'OIL') return (p.base[type] + count('SYNTHETIC_PLANT') * 8) * 1.2;
+  if (type === 'RATIONS') return p.base[type] * 1.2 * (1 + (science.foodOutputBonus ?? 0));
+  if (type === 'OIL')
+    return (
+      (p.base[type] + count('SYNTHETIC_PLANT') * 8 * (1 + (science.syntheticOutputBonus ?? 0))) * 1.2
+    );
   return p.base[type] * 1.2 * (1 + count('HEAVY_SMELTER') * 0.5);
 }
 export function resourceOutputMultiplier(game: ResourceGameState, nationId: string) {
@@ -116,6 +123,7 @@ export function calculateNationalResources(
   };
   const deals = economy.deals;
   const output = resourceOutputMultiplier(game, nationId);
+  const foodReduction = getScienceModifiers(game.construction, nationId).rationUseReduction ?? 0;
   return Object.fromEntries(
     RESOURCE_TYPES.map((type) => {
       const produced = base[type] * output;
@@ -129,7 +137,7 @@ export function calculateNationalResources(
       const industry = factories?.MILITARY_ARSENAL ?? 0;
       const baseline =
         type === 'RATIONS'
-          ? population / 400000 + (nation?.militaryManpower ?? 0) / 1000
+          ? (population / 400000) * (1 - foodReduction) + (nation?.militaryManpower ?? 0) / 1000
           : game.population && !game.construction.production
             ? industry * { STEEL: 0.6, OIL: 0.2, RARE_METALS: 0.15 }[type]
             : 0;

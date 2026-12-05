@@ -15,6 +15,7 @@ export interface ProductionLine {
   nationId: string;
   equipmentType: EquipmentType;
   quality: QualityTier;
+  modelLevel?: number;
   assignedFactories: number;
   efficiency: number;
   progressIC: number;
@@ -22,5 +23,9 @@ export interface ProductionLine {
 export interface ProductionState {
   nextId: number;
   lines: ProductionLine[];
+  variantStockpile?: Record<
+    string,
+    Partial<Record<`${EquipmentType}:${QualityTier}:${number}`, number>>
+  >;
   equipmentStockpile: Record<string, Partial<Record<`${EquipmentType}:${QualityTier}`, number>>>;
 }

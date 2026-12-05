@@ -1,3 +1,4 @@
+import { getScienceModifiers } from '../science-tech.ts';
 import type {
   ConstructionContext,
   ConstructionResult,
@@ -15,7 +16,11 @@ export function enforceInfrastructureCap(
   const profile = context.profiles.get(provinceId);
   if (!profile) return state;
   const province = provinceState(state, context, provinceId);
-  const maximum = getMaxAllowedSlots(province, profile.urbanTier);
+  const maximum = getMaxAllowedSlots(
+    province,
+    profile.urbanTier,
+    getScienceModifiers(state, profile.ownerId).maxSlotsBonus,
+  );
   const demolished = province.factorySlots.slice(maximum);
   if (!demolished.length) return state;
   const nation = nationState(state, profile.ownerId),

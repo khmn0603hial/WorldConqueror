@@ -1,0 +1,152 @@
+import { SCIENCE_LABELS, SCIENCE_TREE } from '../data/science-tree';
+import { getEquipmentBaseStats, RESEARCH_WEAPONS, weaponLabels } from '../engine/equipment-models';
+import { getScienceModifiers } from '../engine/science-tech';
+import {
+  assignResearch,
+  cancelResearch,
+  gameYear,
+  nationResearch,
+  projectedRate,
+  researchComplete,
+  researchLock,
+  researchName,
+  researchPoints,
+  researchProject,
+  weaponProjects,
+} from '../engine/research';
+import type { ResearchProject } from '../engine/research';
+import type { ScienceModifiers } from '../types/research';
+import type { AtlasApp } from '../app';
+import type { UiContext } from './context';
+import { equipmentSilhouette } from './equipment-silhouette';
+import { escape, icon } from './icons';
+import { renderList } from './sidebar';
+
+const effectLabels: Record<keyof ScienceModifiers, string> = {
+  maxSlotsBonus: '공장 슬롯',
+  constructionSpeedBonus: '건설 속도',
+  bombingProtection: '시설 폭격 피해 감소',
+  efficiencyCapBonus: '생산 효율 상한',
+  efficiencyRetentionBonus: '라인 교체 효율 유지',
+  factoryOutputBonus: '공장 출력',
+  foodOutputBonus: '식량 산출',
+  syntheticOutputBonus: '합성 정유소 산출',
+  rationUseReduction: '식량 소비 감소',
+  radarRangeBonus: '레이더 탐지 범위',
+  interceptionBonus: '요격 명중률',
+  surpriseBombingProtection: '기습 폭격 피해 감소',
+  interceptionPenaltyReduction: '야간·악천후 요격 페널티 상쇄',
+  targetingBonus: '대공·해안 포격 명중률',
+  bomberInterceptBonus: '폭격기 격추율',
+  researchSpeedBonus: '연구 속도',
+  encryptionBonus: '암호 방어력',
+  decryptionBonus: '해독 속도',
+  intelligenceCombatBonus: '해독 우세 전투력',
+  atomicPrerequisite: '원자력 선행 기술',
+  strategicUnlock: '전략 병기 연구 해금',
+};
+
+function effectHint(effects: Partial<ScienceModifiers>) {
+  return (Object.entries(effects) as [keyof ScienceModifiers, number][])
+    .map(([key, value]) => {
+      if (key === 'radarRangeBonus') return `레이더 탐지 +${value} 프로빈스`;
+      if (key === 'atomicPrerequisite' || key === 'strategicUnlock') return effectLabels[key];
+      return `${effectLabels[key]} +${Math.round(value * 100)}%`;
+    })
+    .join('\n');
+}
+
+export function researchDossier(ctx: UiContext, nation: string) {
+  const { state } = ctx.construction;
+  const research = nationResearch(state, nation);
+  const year = gameYear(state.tick);
+  const bonus = getScienceModifiers(state, nation).researchSpeedBonus ?? 0;
+  const science = ctx.ui.researchView === 'science';
+  const color = ctx.index.countries.get(nation)!.color;
+  const slots = research.slots
+    .map((slot, i) => {
+      const project = slot ? researchProject(slot.id) : undefined;
+      if (!project || !slot)
+        return `<button data-research-slot="${i}" aria-pressed="${ctx.ui.researchSlot === i}"><b>${i + 1}번 슬롯</b> · + 신규 기술 연구 배정</button>`;
+      const target = researchPoints(project);
+      const percent = Math.min(100, (slot.progress / target) * 100);
+      const days = Math.ceil((target - slot.progress) / projectedRate(project, year, bonus) / 4);
+      return `<article class="research-progress" data-research-slot-card="${i}"><div><b>${i + 1}번 · ${escape(researchName(project, nation))}</b><button data-research-cancel="${i}" aria-label="${i + 1}번 연구 취소">×</button></div>
+      <div class="striped-progress" role="progressbar" aria-valuenow="${percent.toFixed(1)}" aria-label="연구 진행률"><i style="width:${percent}%"></i><b>${percent.toFixed(1)}%</b></div>
+      <small>현 속도 약 ${days.toLocaleString('ko-KR')}일</small></article>`;
+    })
+    .join('');
+  const tile = (project: ResearchProject) => {
+    const lock = researchLock(research, project);
+    const ahead = Math.max(0, project.targetYear - year);
+    const done = researchComplete(research, project);
+    const stats =
+      'category' in project ? getEquipmentBaseStats(project.category, project.level) : undefined;
+    const title = researchName(project, nation);
+    const hint = [
+      title,
+      stats
+        ? `화력 ${stats.attack} · 방어 ${stats.defense} · 돌파 ${stats.breakthrough} · 생산 ${stats.costIC} IC`
+        : 'effects' in project
+          ? effectHint(project.effects)
+          : '',
+      ahead ? `현 연도 기준 기본 연구 속도의 ${(projectedRate(project, year) * 100).toFixed(1)}%` : '',
+      lock,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    return `<div class="research-node ${ahead ? 'research-ahead' : ''} ${'isBreakthrough' in project && project.isBreakthrough ? 'research-breakthrough' : ''}" data-hint="${escape(hint)}" ${lock ? 'tabindex="0"' : ''}>
+      <button data-research-project="${project.id}" ${lock ? 'disabled' : ''}>
+        ${'category' in project ? equipmentSilhouette(project.category, project.level, color) : icon('research')}
+        <small>${project.targetYear} · ${project.baseDays}일</small>
+        <b>${escape(title)}</b>
+        ${done ? '<span class="approved-stamp">APPROVED</span>' : ahead ? `<small class="negative">${ahead}년 앞서감</small>` : ''}
+      </button></div>`;
+  };
+  const rows = science
+    ? (Object.keys(SCIENCE_LABELS) as (keyof typeof SCIENCE_LABELS)[]).map((branch) => ({
+        title: SCIENCE_LABELS[branch],
+        projects: SCIENCE_TREE.filter((node) => node.branch === branch),
+      }))
+    : RESEARCH_WEAPONS.map((category) => ({
+        title: weaponLabels[category],
+        projects: weaponProjects.filter((node) => node.category === category),
+      }));
+  return `<section id="research-slots" aria-label="연구 진행 현황"><h2>${icon('research')} 연구</h2>${slots}</section>
+    <nav class="research-tabs" aria-label="연구 분야">
+      <button data-research-view="equipment" aria-pressed="${!science}">병기 개발</button>
+      <button data-research-view="science" aria-pressed="${science}">과학·산업</button>
+    </nav>
+    <div id="research-tree" class="research-tree" role="region" aria-label="연구 계통도 가로 스크롤" tabindex="0">
+      ${rows.map(({ title, projects }) => `<section class="research-branch"><h3>${title}</h3><div>${projects.map(tile).join('')}</div></section>`).join('')}
+    </div>`;
+}
+
+export function handleResearchAction(app: AtlasApp, data: DOMStringMap) {
+  const { ui, construction } = app.ctx;
+  const id = construction.nationId;
+  if (!id) return false;
+  if (data.researchView === 'equipment' || data.researchView === 'science') {
+    ui.researchView = data.researchView;
+    renderList(app.ctx);
+    return true;
+  }
+  if (data.researchSlot !== undefined) {
+    ui.researchSlot = Number(data.researchSlot);
+    renderList(app.ctx);
+    document.querySelector('#research-tree')?.scrollIntoView({ block: 'nearest' });
+    return true;
+  }
+  if (data.researchProject) {
+    const next = assignResearch(construction.state, id, data.researchProject, ui.researchSlot);
+    if (next === construction.state) return true;
+    ui.researchSlot = undefined;
+    construction.editGovernment(() => next);
+    return true;
+  }
+  if (data.researchCancel !== undefined) {
+    construction.editGovernment((state) => cancelResearch(state, id, Number(data.researchCancel)));
+    return true;
+  }
+  return false;
+}

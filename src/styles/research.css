@@ -1,0 +1,79 @@
+.research-tabs {
+  display: flex;
+  gap: 6px;
+  margin-block: 14px;
+}
+.research-tabs button[aria-pressed='true'],
+#research-slots button[aria-pressed='true'] {
+  outline: 2px solid #917344;
+  outline-offset: -2px;
+  background: #d9c397;
+}
+#research-slots > button,
+.research-progress {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  padding: 8px;
+  border: 1px solid #ad9471;
+}
+.research-progress > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.research-tree {
+  overflow-x: auto;
+  padding-bottom: 10px;
+  scrollbar-color: #967d52 #e7d8b7;
+}
+.research-branch > div {
+  display: flex;
+  gap: 14px;
+  width: max-content;
+}
+.research-branch h3 {
+  position: sticky;
+  left: 0;
+}
+.research-node {
+  position: relative;
+  width: 108px;
+  flex: 0 0 108px;
+}
+.research-node:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 14px;
+  border-top: 1px solid #a9966b;
+}
+.research-node button {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 126px;
+  width: 100%;
+  padding: 7px 5px;
+  font-size: 12px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.research-node button:disabled {
+  pointer-events: none;
+  opacity: 0.78;
+}
+.research-node svg {
+  width: 42px;
+  height: 24px;
+  margin-inline: auto;
+}
+.research-breakthrough button {
+  border-color: #9a442e;
+}
+.approved-stamp {
+  color: #823428;
+  font: bold 10px monospace;
+}

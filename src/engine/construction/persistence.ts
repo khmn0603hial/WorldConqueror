@@ -1,3 +1,5 @@
+import { getScienceModifiers } from '../science-tech.ts';
+import { restoreResearch } from '../research.ts';
 import { restoreGovernment } from '../government-save.ts';
 import { restoreProduction } from '../production-save.ts';
 import { initializeResources } from '../resource-setup.ts';
@@ -43,6 +45,8 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     state.industrialSetupVersion = data.industrialSetupVersion;
   if (data.factoryEconomyVersion === 1) state.factoryEconomyVersion = 1;
   const nations = new Set([...context.profiles.values()].map((p) => p.ownerId));
+  const research = restoreResearch(data.research, nations, state.tick);
+  if (research) state.research = research;
   for (const [id, nation] of Object.entries(data.nations)) {
     if (
       !nations.has(id) ||
@@ -72,7 +76,14 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     )
       throw new Error('잘못된 프로빈스 건설 저장값');
     const province: ProvinceConstruction = { ...saved, factorySlots: [], works: { ...saved.works } };
-    if (saved.factorySlots.length > getMaxAllowedSlots(province, profile.urbanTier))
+    if (
+      saved.factorySlots.length >
+      getMaxAllowedSlots(
+        province,
+        profile.urbanTier,
+        getScienceModifiers(state, profile.ownerId).maxSlotsBonus,
+      )
+    )
       throw new Error('저장 슬롯 한도 초과');
     for (const key of [
       'FORTIFICATIONS',

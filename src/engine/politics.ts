@@ -1,6 +1,7 @@
 import { settleWeeklyEvent } from './weekly-effects.ts';
 import { isWeeklyEvent } from '../types/weekly-events.ts';
-import { billPrice, chargeFee, fees } from './treasury.ts';
+import { billPrice, chargeFee, feeCost } from './treasury.ts';
+import { sellFactory } from './factory-sale.ts';
 import { TAX_POLICIES, taxPreferences } from './tax-policy.ts';
 import { applyCrisisChoice } from './economic-crises.ts';
 import { isCrisisEvent } from '../types/political-events.ts';
@@ -15,7 +16,6 @@ import {
 } from './coalitions.ts';
 import {
   billVotes,
-  billCost,
   chamber,
   coalitionForBill,
   LOBBY_COST,
@@ -29,7 +29,7 @@ import {
 import type { ConcessionType } from '../types/parliament';
 import { historicalSupport } from '../data/historical-support.ts';
 import type { Bill, PoliticsState } from '../types/politics';
-import type { ConstructionState } from '../types/construction';
+import type { ConstructionContext, ConstructionState } from '../types/construction';
 import { economyLock, economyLaws, initialEconomy, setEconomyLaw } from './economy.ts';
 import { TRADE_LAWS } from '../data/resources.ts';
 export const parties = ['공산·사회주의', '자유·사민주의', '보수·왕당파', '파시스트'];
@@ -136,9 +136,15 @@ export function proposeBill(s: ConstructionState, id: string, target: BillPropos
 export function finishBill(s: ConstructionState, id: string, p: PoliticsState, approved: boolean) {
   const bill = p.bill!;
   if (bill.voteEvent !== undefined) p = decideEvent(p, bill.voteEvent, 'no');
-  const paid = approved ? chargeFee(s, id, 'legislation', billCost(bill) / fees.legislation) : s;
+  const paid = approved
+    ? chargeFee(s, id, 'legislation', billPrice(s, id, bill) / feeCost(s, id, 'legislation'))
+    : s;
   if (!paid)
-    return updatePolitics(s, id, { ...p, bill: undefined, result: '법안 폐기 · 통과 비용 부족' });
+    return updatePolitics(
+      s,
+      id,
+      announce({ ...p, bill: undefined, result: '법안 폐기 · 통과 비용 부족' }, 'factory_sale', s.tick),
+    );
   let next = paid,
     applied = false;
   if (approved && bill.category === 'economy') {
@@ -250,12 +256,18 @@ export function resolveGovernmentEvent(
   id: string,
   eventId: number,
   answer: 'yes' | 'no' | 'acknowledged',
+  context?: ConstructionContext,
 ) {
   const politics = state.politics?.[id];
   if (!politics) return state;
   const next = decideEvent(politics, eventId, answer);
   if (next === politics) return state;
   const event = eventState(politics).history.find((entry) => entry.id === eventId)!;
+  if (event.kind === 'factory_sale') {
+    if (answer === 'no') return updatePolitics(state, id, next);
+    const sold = context ? sellFactory(state, context, id, event.id) : state;
+    return sold === state ? state : updatePolitics(sold, id, next);
+  }
   if (event.kind === 'ai_vote') {
     return politics.bill?.voteEvent === eventId && answer !== 'acknowledged'
       ? updatePolitics(state, id, { ...next, bill: { ...politics.bill, rulingVote: answer === 'yes' } })

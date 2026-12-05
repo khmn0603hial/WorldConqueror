@@ -1,5 +1,6 @@
+import { nationResearch, researchName, researchProject } from '../engine/research';
 import { characters } from '../data/characters';
-import { canPlaceInState } from '../engine/characters';
+import { assignedPeople, canPlaceInState } from '../engine/characters';
 import { RESOURCE_TYPES, RESOURCE_VISUALS } from '../data/resources';
 import { emptyProduction, productionPlan } from '../engine/production';
 import { maintenancePerDay } from '../engine/treasury';
@@ -20,6 +21,8 @@ const destinations: Record<AlertKind, [UiState['tab'], string]> = {
   economy: ['economy', '#economy-laws'],
   party: ['politics', '#party-proposals'],
   appointment: ['characters', '#character-view'],
+  research_idle: ['research', '#research-slots'],
+  research_done: ['research', '#research-slots'],
 };
 const symbols: Record<AlertKind, string> = {
   construction: icon('city'),
@@ -29,6 +32,8 @@ const symbols: Record<AlertKind, string> = {
   economy: icon('currency'),
   party: icon('book'),
   appointment: icon('person'),
+  research_idle: icon('research'),
+  research_done: icon('research'),
 };
 
 export function refreshTopAlerts(ctx: UiContext) {
@@ -69,8 +74,21 @@ export function refreshTopAlerts(ctx: UiContext) {
     (person) =>
       !politics?.appointments?.some((entry) => entry.id === person.id && (entry.dead || entry.stateId)),
   ).length;
-  if (unassigned && ctx.world.states.some((region) => canPlaceInState(id, region)))
+  if (
+    unassigned &&
+    !assignedPeople(state, id).length &&
+    ctx.world.states.some((region) => canPlaceInState(id, region))
+  )
     conditions.set('appointment', `미배치 인물 ${unassigned}명 · 임명 탭 열기`);
+  const research = nationResearch(state, id);
+  const emptySlots = research.slots.filter((slot) => !slot).length;
+  if (emptySlots) conditions.set('research_idle', `빈 연구 슬롯 ${emptySlots}칸`);
+  const last = research.lastCompleted;
+  const project = last && researchProject(last.id);
+  const completedKey = last && `${store.session}:${last.id}:${last.tick}`;
+  if (ctx.ui.tab === 'research') ctx.ui.researchSeen = completedKey;
+  if (project && completedKey !== ctx.ui.researchSeen)
+    conditions.set('research_done', researchName(project, id));
   const ignored = politics?.ignoredAlerts ?? [];
   if (ignored.some((entry) => !entry.resolved && !conditions.has(entry.kind))) {
     queueMicrotask(() => {

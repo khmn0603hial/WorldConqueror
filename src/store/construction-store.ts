@@ -1,3 +1,4 @@
+import { processResearchTick } from '../engine/research';
 import { processNationalCivics } from '../engine/national-civics';
 import { constructionCashBlocked } from '../engine/economic-crises';
 import { GAME_HOURS_PER_SECOND } from '../data/time-rates';
@@ -191,7 +192,9 @@ export class ConstructionStore {
   }
   private advanceTick() {
     const arrears = this.nationId ? constructionCashBlocked(this.state, this.nationId) : false;
-    this.state = processConstructionTick(this.state, this.context, this.allocation / 100);
+    this.state = processResearchTick(
+      processConstructionTick(this.state, this.context, this.allocation / 100),
+    );
     if (this.state.resources) this.state = advanceResourceIndustry(this.resourceGame);
     if (this.nationId && this.state.resources)
       this.state = processNationalCivics(

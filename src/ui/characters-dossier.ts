@@ -31,9 +31,7 @@ export function characterDossier(ctx: UiContext, id: string) {
   const assignments = state.politics?.[id]?.appointments ?? [];
   const roster = characters(id);
   const appointment = ctx.ui.characterView === 'appointment';
-  const selected = appointment
-    ? roster.find((person) => person.id === ctx.ui.personPlacement)
-    : undefined;
+  const selected = roster.find((person) => person.id === ctx.ui.personPlacement);
   return `<div class="leader-portrait"><img class="person-portrait" src="${leaderPhoto}" width="216" height="288" alt="가상 지도자 상징 사진"><div><b>${leaders[id] ?? '국가 지도자'}</b><small>지도자 · 상징 사진</small></div></div>
     <nav class="character-tabs" aria-label="인물 창">
       <button data-character-view="roster" aria-pressed="${!appointment}" aria-controls="character-view">${icon('book')} 인물 명부</button>
@@ -60,13 +58,8 @@ export function characterDossier(ctx: UiContext, id: string) {
       <p>${region ? escape(region.name) + intel : '미배치'}</p>
       <button data-person-effects="${person.id}" aria-label="${person.name} 효과 보기" aria-expanded="${expanded}" aria-controls="${effectId}" data-hint="${escape(hint)}">${icon('help')} 효과 보기</button>
       <div id="${effectId}" class="character-effects" ${expanded ? '' : 'hidden'}><p>${roleEffects[person.role]}</p><p>${ideology}</p><small>${region ? escape(region.name) + '에 배치됨' : '배치하면 적용'}</small></div>
-      ${
-        appointment
-          ? `<button data-person-place="${person.id}" aria-pressed="${selected?.id === person.id}">${region ? '재배치' : '배치할 주 선택'}</button>`
-          : region
-            ? `<button data-person-remove="${person.id}">해임</button>`
-            : ''
-      }</div></article>`;
+      <button data-person-place="${person.id}" aria-pressed="${selected?.id === person.id}">${region ? '재배치' : '배치할 주 선택'}</button>
+      ${!appointment && region ? `<button data-person-remove="${person.id}">해임</button>` : ''}</div></article>`;
       })
       .join('')}</section>`;
 }

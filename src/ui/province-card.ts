@@ -1,3 +1,4 @@
+import { provinceEffects } from '../engine/construction/effects';
 import { cityPopulationDescription } from '../engine/city-population';
 import type { UiContext } from './context';
 import { constructionTooltip } from './construction-tooltip';
@@ -21,12 +22,15 @@ export function provinceCard(ctx: UiContext, id: string) {
       ? `<p class="province-city-population">♙ ${cityPopulationDescription(cityId)}</p>`
       : '';
   const own = profile.ownerId === store.nationId;
+  const radar = province.works.RADAR_TOWER
+    ? provinceEffects(store.state, store.context, id).radarRange
+    : 0;
   const selected = store.placement ? BUILDING_CATALOG[store.placement] : null;
   const allowed = selected
     ? canConstruct(store.state, store.context, store.nationId!, id, selected.id)
     : null;
   return `<section class="province-card" aria-label="프로빈스 건설 정보"><header><b>${escape(profile.name)}</b><span>${profile.isCoastal ? '⚓' : ''}</span></header>
-    ${population}${constructionTooltip(ctx, id, true)}
+    ${population}${radar ? `<p>레이더 감시 · ${radar}칸</p>` : ''}${constructionTooltip(ctx, id, true)}
     <div class="works-chips">${WORK_BUILDINGS.map((building) => {
       const level =
         building.id === 'INFRASTRUCTURE'

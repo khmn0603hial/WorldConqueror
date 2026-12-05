@@ -1,3 +1,4 @@
+import { getScienceModifiers } from '../science-tech.ts';
 import type {
   ConstructionContext,
   ConstructionState,
@@ -33,10 +34,11 @@ export function migrateProvinceAliases(data: ConstructionState, context: Constru
     const profile = context.profiles.get(id);
     if (!profile || !Array.isArray(province.factorySlots) || !Number.isInteger(province.infrastructure))
       continue;
-    const cap = getMaxAllowedSlots({ ...province, infrastructure: 5 }, profile.urbanTier);
+    const bonus = getScienceModifiers(data, profile.ownerId).maxSlotsBonus;
+    const cap = getMaxAllowedSlots({ ...province, infrastructure: 5 }, profile.urbanTier, bonus);
     while (
       province.infrastructure < 5 &&
-      province.factorySlots.length > getMaxAllowedSlots(province, profile.urbanTier)
+      province.factorySlots.length > getMaxAllowedSlots(province, profile.urbanTier, bonus)
     )
       province.infrastructure++;
     const retained: typeof province.factorySlots = [];
@@ -74,7 +76,7 @@ export function migrateProvinceAliases(data: ConstructionState, context: Constru
         const destProfile = context.profiles.get(target);
         if (target === id || destProfile?.ownerId !== profile.ownerId) continue;
         const dest = provinces[target] ?? provinceState(createConstructionState(), context, target);
-        const maximum = getMaxAllowedSlots({ ...dest, infrastructure: 5 }, destProfile.urbanTier);
+        const maximum = getMaxAllowedSlots({ ...dest, infrastructure: 5 }, destProfile.urbanTier, bonus);
         const definition = BUILDING_CATALOG[factory.type];
         if (
           !definition ||
@@ -84,7 +86,7 @@ export function migrateProvinceAliases(data: ConstructionState, context: Constru
           continue;
         while (
           dest.infrastructure < 5 &&
-          dest.factorySlots.length + 1 > getMaxAllowedSlots(dest, destProfile.urbanTier)
+          dest.factorySlots.length + 1 > getMaxAllowedSlots(dest, destProfile.urbanTier, bonus)
         )
           dest.infrastructure++;
         dest.factorySlots = [...dest.factorySlots, factory];

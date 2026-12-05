@@ -1,3 +1,5 @@
+import { currentModel, equipmentCategoryLabel, inventoryByModel, modelLabel } from './production-models';
+import { researchDossier } from './research-dossier';
 import { characterDossier } from './characters-dossier';
 import { legitimacyGrowth } from '../engine/regional-politics';
 import { historyPanel } from './political-events';
@@ -61,7 +63,9 @@ export function refreshOffice(ctx: UiContext) {
   const game = ctx.construction.resourceGame;
   const nation = game.resources.nations[id];
   const tab = ctx.ui.tab;
-  if (tab === 'characters') {
+  if (tab === 'research') {
+    updateMarkup(root, researchDossier(ctx, id));
+  } else if (tab === 'characters') {
     updateMarkup(root, characterDossier(ctx, id));
   } else if (tab === 'events') {
     updateMarkup(root, historyPanel(ctx, id));
@@ -114,7 +118,19 @@ export function refreshOffice(ctx: UiContext) {
           return `<span class="${n < 0 ? 'negative' : 'positive'}">${RESOURCE_VISUALS[r].name} ${n >= 0 ? '+' : ''}${n.toFixed(1)}/일</span>`;
         })
         .join(' · ')} · 병력 ${(nation.militaryManpower ?? 0).toLocaleString('ko-KR')}명</p>
-      ${plan.lines.map(({ line, daily, coverage, efficiency }, i) => `<article class="trade-row"><b>${icon('resources')} <select data-retool="${line.id}" aria-label="생산 병기">${EQUIPMENT.map((k) => `<option value="${k}" ${k === line.equipmentType ? 'selected' : ''}>${equipment[k].name}</option>`).join('')}</select></b> · ${tiers[line.quality]}<div class="trade-quantity"><button data-line="${line.id}" data-op="minus" data-hint="공장 1개를 반환하고 규모 페널티를 줄임" aria-label="공장 빼기" ${line.assignedFactories ? '' : 'disabled'}>−</button><output>${line.assignedFactories}</output><button data-line="${line.id}" data-op="plus" data-hint="가용 공장과 화폐 ${feeCost(game.construction, id, 'assignment').toFixed(1)} 필요 · 생산량은 늘고 공장당 효율은 감소" aria-label="공장 추가" ${(line.equipmentType === 'CONVOY' ? plan.usedYards < plan.yards.length : plan.used < plan.factories.length) ? '' : 'disabled'}>+</button><button data-line="${line.id}" data-op="down" data-hint="자원과 공장 배정 순위를 한 칸 내림" aria-label="우선순위 내리기" ${i + 1 < plan.lines.length ? '' : 'disabled'}>↓</button><button data-line="${line.id}" data-op="remove" data-hint="라인 폐쇄 · 배정 공장 반환 · 누적 생산력 소멸" aria-label="라인 폐쇄">×</button></div><div class="striped-progress" data-hint="숙련도 ${Math.round(line.efficiency * 100)}% · 공장 2개째부터 규모 페널티 · 적용 효율 ${Math.round(efficiency * 100)}%"><i style="width:${efficiency * 100}%"></i><b>${Math.round(efficiency * 100)}%</b></div><p>${(['STEEL', 'OIL', 'RARE_METALS'] as const).map((r, j) => (equipment[line.equipmentType].needs[j] ? `<span title="${RESOURCE_VISUALS[r].name} · 실제 소비 / 필요량">${icon(r.toLowerCase())} ${(equipment[line.equipmentType].needs[j] * line.assignedFactories * coverage).toFixed(1)}/${equipment[line.equipmentType].needs[j] * line.assignedFactories}</span>` : '')).join(' · ')} </p><p>${(unfunded ? 0 : daily).toFixed(1)}/일 ${coverage < 1 ? '<span class="negative">자원 부족</span>' : ''}</p></article>`).join('')}
+      ${plan.lines
+        .map(
+          (
+            { line, daily, coverage, efficiency },
+            i,
+          ) => `<article class="trade-row"><b>${icon('resources')} <select data-retool="${line.id}" aria-label="생산 병기">${EQUIPMENT.map((k) => `<option value="${k}" ${k === line.equipmentType ? 'selected' : ''}>${equipmentCategoryLabel(k)}</option>`).join('')}</select></b> · ${tiers[line.quality]}<p class="production-model">${escape(modelLabel(id, line.equipmentType, line.modelLevel ?? 1))}
+      ${
+        (line.modelLevel ?? 1) < currentModel(game.construction, id, line.equipmentType)
+          ? `<span class="negative">구형 장비</span> <button data-line="${line.id}" data-op="upgrade">신형 전환 · ¤${feeCost(game.construction, id, 'line').toFixed(1)}</button>`
+          : ''
+      }</p><div class="trade-quantity"><button data-line="${line.id}" data-op="minus" data-hint="공장 1개를 반환하고 규모 페널티를 줄임" aria-label="공장 빼기" ${line.assignedFactories ? '' : 'disabled'}>−</button><output>${line.assignedFactories}</output><button data-line="${line.id}" data-op="plus" data-hint="가용 공장과 화폐 ${feeCost(game.construction, id, 'assignment').toFixed(1)} 필요 · 생산량은 늘고 공장당 효율은 감소" aria-label="공장 추가" ${(line.equipmentType === 'CONVOY' ? plan.usedYards < plan.yards.length : plan.used < plan.factories.length) ? '' : 'disabled'}>+</button><button data-line="${line.id}" data-op="down" data-hint="자원과 공장 배정 순위를 한 칸 내림" aria-label="우선순위 내리기" ${i + 1 < plan.lines.length ? '' : 'disabled'}>↓</button><button data-line="${line.id}" data-op="remove" data-hint="라인 폐쇄 · 배정 공장 반환 · 누적 생산력 소멸" aria-label="라인 폐쇄">×</button></div><div class="striped-progress" data-hint="숙련도 ${Math.round(line.efficiency * 100)}% · 공장 2개째부터 규모 페널티 · 적용 효율 ${Math.round(efficiency * 100)}%"><i style="width:${efficiency * 100}%"></i><b>${Math.round(efficiency * 100)}%</b></div><p>${(['STEEL', 'OIL', 'RARE_METALS'] as const).map((r, j) => (equipment[line.equipmentType].needs[j] ? `<span title="${RESOURCE_VISUALS[r].name} · 실제 소비 / 필요량">${icon(r.toLowerCase())} ${(equipment[line.equipmentType].needs[j] * line.assignedFactories * coverage).toFixed(1)}/${equipment[line.equipmentType].needs[j] * line.assignedFactories}</span>` : '')).join(' · ')} </p><p>${(unfunded ? 0 : daily).toFixed(1)}/일 ${coverage < 1 ? '<span class="negative">자원 부족</span>' : ''}</p></article>`,
+        )
+        .join('')}
       <h3>병기 비축고</h3><ul>${EQUIPMENT.map((k) => `<li>${equipment[k].name} · ${QUALITIES.map((t) => `${tiers[t]} ${state.equipmentStockpile[id]?.[`${k}:${t}`] ?? 0}`).join(' / ')}</li>`).join('')}</ul>`;
     if (body.dataset.rendered !== markup) {
       updateMarkup(body, markup);
@@ -132,10 +148,23 @@ function equipmentCards(ctx: UiContext, id: string, pick = false) {
         k === 'CONVOY'
           ? (ctx.construction.state.resources?.nations[id]?.convoys ?? 0)
           : QUALITIES.reduce((sum, q) => sum + (stock?.[`${k}:${q}`] ?? 0), 0);
-      const label = `${icon('resources')} <span>${equipment[k].name}</span><strong>${total.toLocaleString('ko-KR')}</strong>`;
+      const name = pick
+        ? modelLabel(id, k, currentModel(ctx.construction.state, id, k))
+        : equipmentCategoryLabel(k);
+      const label = `${icon('resources')} <span>${escape(name)}</span><strong>${total.toLocaleString('ko-KR')}</strong>`;
       return pick
         ? `<button data-pick-equipment="${k}" data-hint="화폐 ${feeCost(ctx.construction.state, id, 'line').toFixed(1)} · 새 생산라인 개설">${label}</button>`
-        : `<article>${label}<small>${QUALITIES.map((q) => `${tiers[q]} ${stock?.[`${k}:${q}`] ?? 0}`).join(' · ')}</small></article>`;
+        : `<article>${label}<small>${QUALITIES.map((q) => `${tiers[q]} ${stock?.[`${k}:${q}`] ?? 0}`).join(' · ')}</small>
+          ${
+            k === 'CONVOY'
+              ? ''
+              : inventoryByModel(ctx.construction.state.production, id, k)
+                  .map(
+                    ({ level, count }) =>
+                      `<small>${escape(modelLabel(id, k, level))} · ${count.toLocaleString('ko-KR')}</small>`,
+                  )
+                  .join('')
+          }</article>`;
     }).join('') +
     '</div>'
   );

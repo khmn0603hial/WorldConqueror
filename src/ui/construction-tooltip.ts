@@ -1,3 +1,4 @@
+import { getScienceModifiers } from '../engine/science-tech';
 import { TRADE_LAWS } from '../data/resources';
 import { infrastructureSpeedBonus } from '../engine/construction/factory-economy';
 import type { UiContext } from './context';
@@ -18,8 +19,12 @@ export function constructionTooltip(ctx: UiContext, id: string, interactive = fa
   const hubPending = store.state.queue.filter(
     (j) => j.provinceId === id && j.buildingType === 'SUPPLY_DEPOT' && j.operation !== 'demolish',
   ).length;
-  const cap = Math.max(0, hardCap(profile.urbanTier) - hubCount - hubPending),
-    allowed = Math.max(0, getMaxAllowedSlots(province, profile.urbanTier) - hubCount - hubPending);
+  const bonus = getScienceModifiers(store.state, profile.ownerId).maxSlotsBonus;
+  const cap = Math.max(0, hardCap(profile.urbanTier, bonus) - hubCount - hubPending),
+    allowed = Math.max(
+      0,
+      getMaxAllowedSlots(province, profile.urbanTier, bonus) - hubCount - hubPending,
+    );
   const factories = province.factorySlots.filter((f) => f.type !== 'SUPPLY_DEPOT');
   const jobs = store.state.queue.filter((j) => j.provinceId === id && j.operation !== 'demolish');
   const reserved = jobs.filter(

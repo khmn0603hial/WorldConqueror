@@ -7,6 +7,7 @@ export class ResourceCache {
   private geography: ConstructionContext['resourceGeography'];
   private production: ResourceGameState['production'];
   private day = -1;
+  private scienceKey = '';
   private ports = new Set<string>();
   read(state: ConstructionState, context: ConstructionContext): ResourceGameState {
     const game = resourceGame(state, context);
@@ -21,7 +22,12 @@ export class ResourceCache {
       );
     }
     const day = Math.floor(state.tick / 4);
-    if (day !== this.day) {
+    const scienceKey = Object.entries(state.research ?? {})
+      .filter(([, value]) => value.completed.length)
+      .map(([id, value]) => `${id}:${value.completed.join(',')}`)
+      .join('|');
+    if (day !== this.day || scienceKey !== this.scienceKey) {
+      this.scienceKey = scienceKey;
       this.day = day;
       this.production = allDomesticResources(game);
     }

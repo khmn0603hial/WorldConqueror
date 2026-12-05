@@ -1,3 +1,4 @@
+import { drawRadarCoverage } from './radar-coverage';
 import { drawCharacterMarkers } from './character-markers';
 import { drawPlanning } from './planning-overlay';
 import type { ConstructionJob } from '../types/construction';
@@ -70,6 +71,8 @@ export class ConstructionOverlay {
       camera,
       construction.state.nextId,
       ui.constructionMap,
+      ui.provinceId,
+      ui.constructionMap ? construction.state.research?.[construction.nationId!]?.completed : undefined,
       construction.nationId,
       this.hovered,
       construction.placement,
@@ -93,6 +96,7 @@ export class ConstructionOverlay {
       return;
     }
     drawPlanning(ctx, camera, this.context);
+    drawRadarCoverage(ctx, camera, this.context);
     const jobsByProvince = new Map<string, ConstructionJob[]>();
     for (const job of construction.state.queue) {
       const list = jobsByProvince.get(job.provinceId) ?? [];

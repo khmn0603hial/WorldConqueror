@@ -23,7 +23,7 @@ export function feeCost(state: ConstructionState, id: string, kind: FeeType, uni
   return fees[kind] * units * priceMultiplier(state, id);
 }
 export function billPrice(state: ConstructionState, id: string, bill: BillProposal) {
-  return feeCost(state, id, 'legislation', billCost(bill) / fees.legislation);
+  return Math.min(300, billCost(bill) * priceMultiplier(state, id));
 }
 export function chargeFee(state: ConstructionState, id: string, kind: FeeType, units: number) {
   const resources = state.resources,
@@ -53,7 +53,12 @@ export function productionFee(before: ProductionState, after: ProductionState, i
   for (const line of after.lines)
     if (line.nationId === id) {
       const old = previous.get(line.id);
-      if (!old || old.equipmentType !== line.equipmentType) opened++;
+      if (
+        !old ||
+        old.equipmentType !== line.equipmentType ||
+        (old.modelLevel ?? 1) !== (line.modelLevel ?? 1)
+      )
+        opened++;
       added += Math.max(0, line.assignedFactories - (old?.assignedFactories ?? 0));
     }
   return { opened, added };

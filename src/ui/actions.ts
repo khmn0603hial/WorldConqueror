@@ -1,3 +1,6 @@
+import { currentModel } from './production-models';
+import { getScienceModifiers } from '../engine/science-tech';
+import { handleResearchAction } from './research-dossier';
 import { handleCharacterButton } from './characters-dossier';
 import { bindCashFeedback } from './cash-feedback';
 import { feeCost } from '../engine/treasury';
@@ -46,21 +49,6 @@ export function bindActions(app: AtlasApp) {
     },
     true,
   );
-  document.addEventListener('submit', (event) => {
-    const form = event.target as HTMLFormElement;
-    if (form.id !== 'production-add' || !store.nationId) return;
-    event.preventDefault();
-    const data = new FormData(form),
-      nation = store.nationId;
-    store.editProduction((state) =>
-      addProductionLine(
-        state,
-        nation,
-        data.get('equipment') as EquipmentType,
-        data.get('quality') as QualityTier,
-      ),
-    );
-  });
   document.addEventListener('input', (event) => {
     const target = event.target as HTMLInputElement;
     if (target.id === 'time-speed') store.setSpeed(Number(target.value));
@@ -80,7 +68,14 @@ export function bindActions(app: AtlasApp) {
       );
       if (
         !store.editProduction((state) =>
-          retoolLine(state, nation, Number(target.dataset.retool), target.value as EquipmentType),
+          retoolLine(
+            state,
+            nation,
+            Number(target.dataset.retool),
+            target.value as EquipmentType,
+            currentModel(store.state, nation, target.value as EquipmentType),
+            0.3 + (getScienceModifiers(store.state, nation).efficiencyRetentionBonus ?? 0),
+          ),
         )
       ) {
         if (previous) target.value = previous.equipmentType;
@@ -96,7 +91,12 @@ export function bindActions(app: AtlasApp) {
     const button = (event.target as Element).closest<HTMLButtonElement>('button');
     if (!button || button.disabled) return;
     const data = button.dataset;
-    if (handleNewspaperAction(ctx, button) || handleCharacterButton(app, data)) return;
+    if (
+      handleNewspaperAction(ctx, button) ||
+      handleCharacterButton(app, data) ||
+      handleResearchAction(app, data)
+    )
+      return;
     if ('toggleOrigins' in data) {
       ctx.ui.originPanel = !ctx.ui.originPanel;
       renderList(ctx);
@@ -118,7 +118,13 @@ export function bindActions(app: AtlasApp) {
         const tier = String(new FormData(form).get('quality')) as QualityTier;
         if (
           !store.editProduction((s) =>
-            addProductionLine(s, id, data.pickEquipment as EquipmentType, tier),
+            addProductionLine(
+              s,
+              id,
+              data.pickEquipment as EquipmentType,
+              tier,
+              currentModel(store.state, id, data.pickEquipment as EquipmentType),
+            ),
           )
         ) {
           app.toast(`라인 개설에 화폐 ${feeCost(store.state, id, 'line').toFixed(1)}이 필요합니다.`);
@@ -137,6 +143,19 @@ export function bindActions(app: AtlasApp) {
       const updated = store.editProduction((state) => {
         if (data.op === 'remove') return removeProductionLine(state, nation, id);
         if (data.op === 'down') return moveLineDown(state, nation, id);
+        if (data.op === 'upgrade') {
+          const line = state.lines.find((entry) => entry.id === id && entry.nationId === nation);
+          return line
+            ? retoolLine(
+                state,
+                nation,
+                id,
+                line.equipmentType,
+                currentModel(store.state, nation, line.equipmentType),
+                0.3 + (getScienceModifiers(store.state, nation).efficiencyRetentionBonus ?? 0),
+              )
+            : state;
+        }
         const plan = productionPlan(nation, store.resourceGame, state);
         return adjustLineFactories(
           state,
@@ -148,7 +167,8 @@ export function bindActions(app: AtlasApp) {
             : plan.factories.length - plan.used,
         );
       });
-      if (!updated)
+      if (!updated && data.op === 'upgrade') app.toast('화폐 부족');
+      else if (!updated)
         app.toast(
           `공장 추가 배정에 화폐 ${feeCost(store.state, nation, 'assignment').toFixed(1)}이 필요합니다.`,
         );

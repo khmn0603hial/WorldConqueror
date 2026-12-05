@@ -1,6 +1,8 @@
+import { bindNewspaperDrag, raiseNewspaper } from './newspaper-drag';
 import { weeklyBriefs } from '../data/weekly-events';
 import { characters } from '../data/characters';
 import { isWeeklyEvent } from '../types/weekly-events';
+import { FACTORY_SALE_VALUE, factorySaleCandidates } from '../engine/factory-sale';
 import { cashGate } from './cash-feedback';
 import { alertLabels } from './alert-labels';
 import { eventState } from '../engine/coalitions';
@@ -17,6 +19,7 @@ const headlines = {
   withdrawn: '연정 결렬',
   election: '총선 특별판',
   ai_vote: '야당 발의안에 대한 집권당 표결',
+  factory_sale: '공장 매각 처분',
   person_lost: '소요 현장에서 인물 사망',
   arrears: '공사대금 체불',
   food_crisis: '도시 식량난',
@@ -26,6 +29,11 @@ const headline = (kind: PoliticalEvent['kind']) =>
   isWeeklyEvent(kind) ? weeklyBriefs[kind].title : headlines[kind];
 let pausedNews = '';
 function details(event: PoliticalEvent, electionCost: number) {
+  if (event.kind === 'factory_sale')
+    return [
+      '통과 비용이 부족해 법안이 폐기됐다.',
+      `자국 프로빈스의 공장 1곳을 무작위로 매각하면 국고 +¤${FACTORY_SALE_VALUE}.`,
+    ];
   const name = event.party === undefined ? '' : parties[event.party];
   if (event.kind === 'ai_vote')
     return [
@@ -103,31 +111,56 @@ export function historyPanel(ctx: UiContext, id: string) {
   }${ignored ? '<h3>무시한 알림</h3>' + ignored : ''}`;
 }
 export function refreshNewspaper(ctx: UiContext) {
-  const root = document.querySelector<HTMLElement>('#political-newspaper'),
-    id = ctx.construction.nationId;
+  const root = document.querySelector<HTMLElement>('#newspaper-windows');
+  const id = ctx.construction.nationId;
   if (!root) return;
   const events = id
     ? eventState(ctx.construction.state.politics?.[id] ?? initialPolitics(id)).history
     : [];
-  const selected = events.find((e) => e.id === ctx.ui.readEvent);
-  const event =
-    selected ??
-    events.find((e) => !e.status && e.kind === 'ai_vote') ??
-    events.find((e) => !e.status && isWeeklyEvent(e.kind)) ??
-    events.find((e) => !e.status);
-  root.hidden = !event;
-  if (!event) return;
-  const pauseKey = `${ctx.construction.session}:${id}:${event.id}:${event.created}`;
-  if (
-    !event.status &&
-    (isWeeklyEvent(event.kind) || event.kind === 'ai_vote') &&
-    pausedNews !== pauseKey
-  ) {
-    pausedNews = pauseKey;
-    queueMicrotask(() => {
-      if (pausedNews === pauseKey && ctx.construction.running) ctx.construction.pause();
-    });
-  }
+  const visible = events.filter((e) => !e.status || ctx.ui.readEvents?.includes(e.id));
+  const current = new Map(
+    Array.from(root.children, (card) => [
+      (card as HTMLElement).dataset.eventWindow,
+      card as HTMLElement,
+    ]),
+  );
+  root.hidden = visible.length === 0;
+  visible.forEach((event, index) => {
+    const key = `${ctx.construction.session}:${event.id}:${event.created}`;
+    const previous = current.get(key);
+    const card = previous ?? document.createElement('section');
+    current.delete(key);
+    card.className = card.classList.contains('dragging')
+      ? 'political-newspaper dragging'
+      : 'political-newspaper';
+    card.dataset.eventWindow = key;
+    card.setAttribute('aria-labelledby', `newspaper-title-${event.id}`);
+    renderNewspaper(ctx, card, event, id!);
+    if (!previous) {
+      root.append(card);
+      bindNewspaperDrag(card, (index % 7) * 27);
+    }
+  });
+  for (const old of current.values()) old.remove();
+  const urgent =
+    visible.find((e) => !e.status && e.kind === 'ai_vote') ??
+    visible.find((e) => !e.status && isWeeklyEvent(e.kind));
+  if (!urgent) return;
+  const key = `${ctx.construction.session}:${id}:${urgent.id}:${urgent.created}`;
+  if (pausedNews === key) return;
+  pausedNews = key;
+  const front = [...root.children].find(
+    (card) =>
+      (card as HTMLElement).dataset.eventWindow ===
+      `${ctx.construction.session}:${urgent.id}:${urgent.created}`,
+  ) as HTMLElement;
+  if (front) raiseNewspaper(front);
+  queueMicrotask(() => {
+    if (pausedNews === key && ctx.construction.running) ctx.construction.pause();
+  });
+}
+
+function renderNewspaper(ctx: UiContext, root: HTMLElement, event: PoliticalEvent, id: string) {
   const state = ctx.construction.state;
   const reliefCost = id ? feeCost(state, id, 'crisisRelief') : 0;
   const electionCost = id ? feeCost(state, id, 'politicalAction') : 0;
@@ -153,15 +186,17 @@ export function refreshNewspaper(ctx: UiContext) {
       ? `<button data-event-answer="yes">${brief.yes}</button>${brief.no ? `<button data-event-answer="no">${brief.no}</button>` : ''}`
       : isCrisisEvent(event.kind)
         ? crisisButtons(event, reliefCost, treasury)
-        : event.kind === 'ai_vote'
-          ? '<button data-event-answer="yes">찬성</button><button data-event-answer="no">반대 · 무시</button>'
-          : event.kind === 'election'
-            ? `<button data-event-answer="yes" ${cashGate(electionCost, treasury)}>예 · ¤${electionCost.toFixed(1)}</button><button data-event-answer="no">아니오</button>`
-            : `<button data-event-answer="acknowledged">${event.kind === 'rejected' ? '아, 젠장!' : event.kind === 'accepted' ? '좋아!' : '알겠다'}</button>`;
+        : event.kind === 'factory_sale'
+          ? `<button data-event-answer="yes" ${factorySaleCandidates(state, ctx.construction.context, id).length ? '' : 'disabled'}>공장 매각</button><button data-event-answer="no">거절</button>`
+          : event.kind === 'ai_vote'
+            ? '<button data-event-answer="yes">찬성</button><button data-event-answer="no">반대 · 무시</button>'
+            : event.kind === 'election'
+              ? `<button data-event-answer="yes" ${cashGate(electionCost, treasury)}>예 · ¤${electionCost.toFixed(1)}</button><button data-event-answer="no">아니오</button>`
+              : `<button data-event-answer="acknowledged">${event.kind === 'rejected' ? '아, 젠장!' : event.kind === 'accepted' ? '좋아!' : '알겠다'}</button>`;
   updateMarkup(
     root,
     `<div class="newspaper-masthead">${brief || event.kind === 'ai_vote' ? '긴급 전신 결재' : 'The World Dispatch'}</div><p class="newspaper-date">제 ${event.id}호 · ${Math.floor(event.created / 4) + 1}일차 · ${isChoiceEvent(event.kind) ? '선택' : '공고'}</p>
-    <h2 id="newspaper-title">${headline(event.kind)}</h2><p>${escape(body)}</p><p class="newspaper-effect">${escape(effect)}</p>
+    <h2 id="newspaper-title-${event.id}">${headline(event.kind)}</h2><p>${escape(body)}</p><p class="newspaper-effect">${escape(effect)}</p>
     <p>${event.status ? `처리 결과 · ${status}` : `남은 기간 ${remaining}일`}</p><div class="newspaper-actions" data-current-event="${event.id}">${controls}</div>`,
   );
 }
@@ -169,21 +204,28 @@ export function refreshNewspaper(ctx: UiContext) {
 export function handleNewspaperAction(ctx: UiContext, button: HTMLButtonElement) {
   const data = button.dataset,
     store = ctx.construction;
+  const event = Number(button.closest<HTMLElement>('[data-current-event]')?.dataset.currentEvent);
   if (data.readEvent) {
-    ctx.ui.readEvent = Number(data.readEvent);
+    const id = Number(data.readEvent);
+    ctx.ui.readEvents = [...new Set([...(ctx.ui.readEvents ?? []), id])];
     refreshNewspaper(ctx);
+    const card = document
+      .querySelector<HTMLElement>(`.political-newspaper [data-current-event="${id}"]`)
+      ?.closest<HTMLElement>('.political-newspaper');
+    if (card) raiseNewspaper(card);
+    return true;
   }
   if ('eventClose' in data) {
-    ctx.ui.readEvent = undefined;
+    ctx.ui.readEvents = ctx.ui.readEvents?.filter((id) => id !== event);
     refreshNewspaper(ctx);
+    return true;
   }
   const answer = data.eventAnswer;
-  const handled = !!data.readEvent || 'eventClose' in data || !!answer;
   if (store.nationId && (answer === 'yes' || answer === 'no' || answer === 'acknowledged')) {
-    const nation = store.nationId,
-      event = Number(button.closest<HTMLElement>('[data-current-event]')?.dataset.currentEvent);
-    ctx.ui.readEvent = undefined;
-    store.editGovernment((s) => resolveGovernmentEvent(s, nation, event, answer));
+    const nation = store.nationId;
+    ctx.ui.readEvents = ctx.ui.readEvents?.filter((id) => id !== event);
+    store.editGovernment((s) => resolveGovernmentEvent(s, nation, event, answer, store.context));
+    return true;
   }
-  return handled;
+  return false;
 }

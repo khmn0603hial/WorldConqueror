@@ -1,3 +1,4 @@
+import { getScienceModifiers } from '../science-tech.ts';
 import { CONSTRUCTION_BALANCE as B } from '../../data/buildings.ts';
 import { economyAllocation, economySpeed } from '../economy.ts';
 import { TRADE_LAWS } from '../../data/resources.ts';
@@ -84,6 +85,7 @@ export function jobSpeed(
     (job.operation === 'demolish' ? 2 : 1) *
     infrastructure *
     (1 + (law ? TRADE_LAWS[law].construction : 0)) *
-    economySpeed(state, job.nationId, job.buildingType)
+    economySpeed(state, job.nationId, job.buildingType) *
+    (1 + (getScienceModifiers(state, job.nationId).constructionSpeedBonus ?? 0))
   );
 }

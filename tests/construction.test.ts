@@ -178,7 +178,7 @@ test('Military facilities, resources and neighboring supply expose effects witho
   assert.equal(effects.productionMultiplier, 1.2);
   assert.equal(effects.resourceMultiplier, 1.5);
   assert.equal(effects.aircraftCapacity, 200);
-  assert.equal(effects.radarRange, 2);
+  assert.equal(effects.radarRange, 1);
   assert.equal(provinceEffects(state, context, 'rural').supplyBonus, 20);
   assert.equal(nationalEffects(state, 'GER').syntheticPlants, 1);
   assert.deepEqual(restoreConstruction(JSON.stringify(state), context), state);

@@ -10,9 +10,10 @@ import {
 } from '../src/engine/coalitions.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createConstructionState } from '../src/engine/construction/state.ts';
+import { createConstructionState, nationState } from '../src/engine/construction/state.ts';
 import {
   proposeBill,
+  finishBill,
   resolveGovernmentEvent,
   parliamentAction,
   processPoliticsTick,
@@ -91,30 +92,30 @@ test('Coalition negotiations require a campaign or bill; refusals and notices pe
 test('Lobbying charges cash and power and a successful law charges once at enactment', () => {
   const initial = setup();
   initial.politics.GER.power = 500;
-  const treasury = { ...newResourceNation(), treasury: 299 };
+  const treasury = { ...newResourceNation(), treasury: 149 };
   const initialState = {
     ...initial,
     resources: { version: 1 as const, nextId: 1, deals: [], nations: { GER: treasury } },
   };
   assert.equal(proposeBill(initialState, 'GER', { category: 'trade', law: 'FREE_TRADE' }), initialState);
-  treasury.treasury = 599;
+  treasury.treasury = 449;
   let state = proposeBill(initialState, 'GER', { category: 'trade', law: 'FREE_TRADE' });
-  assert.equal(state.resources!.nations.GER.treasury, 599);
+  assert.equal(state.resources!.nations.GER.treasury, 449);
   state = parliamentAction(state, 'GER', 'lobby');
-  assert.equal(state.resources!.nations.GER.treasury, 299);
+  assert.equal(state.resources!.nations.GER.treasury, 149);
   assert.equal(state.politics!.GER.power, 200);
   assert.equal(parliamentAction(state, 'GER', 'decree'), state);
   state = {
     ...state,
     resources: {
       ...state.resources!,
-      nations: { GER: { ...state.resources!.nations.GER, treasury: 300 } },
+      nations: { GER: { ...state.resources!.nations.GER, treasury: 150 } },
     },
   };
   state = parliamentAction(state, 'GER', 'decree');
   assert.equal(state.resources!.nations.GER.treasury, 0);
   assert.equal(state.resources!.nations.GER.law, 'FREE_TRADE');
-  assert.equal(state.resources!.nations.GER.feeTotals?.legislation, 300);
+  assert.equal(state.resources!.nations.GER.feeTotals?.legislation, 150);
 });
 
 test('AI bills are free to submit and the ruling party defaults to no unless the player approves', () => {
@@ -173,4 +174,53 @@ test('A general election apportions party seats by current popular support', () 
   state.tick = ELECTION_TICKS;
   const elected = processPoliticsTick(state, 'GER');
   assert.deepEqual(chamber(elected.politics!.GER).partySeats, [54, 18, 9, 9]);
+});
+test('A majority-approved unfunded bill is discarded and offers a one-time factory sale', () => {
+  const initial = setup();
+  const profile = {
+    id: 'p',
+    name: 'Test',
+    ownerId: 'GER',
+    urbanTier: 'RURAL' as const,
+    isCoastal: false,
+    neighborIds: [],
+  };
+  const context = { profiles: new Map([[profile.id, profile]]) };
+  const nation = nationState(initial, 'GER');
+  const state = {
+    ...initial,
+    resources: {
+      version: 1 as const,
+      nextId: 1,
+      deals: [],
+      nations: { GER: { ...newResourceNation(), treasury: 0 } },
+    },
+    provinces: {
+      p: {
+        id: 'p',
+        infrastructure: 1,
+        works: { FORTIFICATIONS: 0, FLAK_BATTERY: 0, AIRBASE: 0, RADAR_TOWER: 0, NAVAL_PORT: 0 },
+        deposits: [],
+        unrestRisk: 10,
+        factorySlots: [
+          { id: 'factory', type: 'CIVILIAN_COMPLEX' as const, costIC: 100, completedAt: 0 },
+        ],
+      },
+    },
+    nations: { GER: { ...nation, buildingCounts: { ...nation.buildingCounts, CIVILIAN_COMPLEX: 1 } } },
+  };
+  const pending = proposeBill(state, 'GER', { category: 'trade', law: 'FREE_TRADE' }, 2);
+  const politics = pending.politics!.GER;
+  const rejected = finishBill(pending, 'GER', politics, false);
+  assert.ok(!eventState(rejected.politics!.GER).history.some((event) => event.kind === 'factory_sale'));
+  const unfunded = finishBill(pending, 'GER', politics, true);
+  assert.equal(unfunded.politics!.GER.bill, undefined);
+  const event = eventState(unfunded.politics!.GER).history.find(
+    (entry) => entry.kind === 'factory_sale',
+  )!;
+  const sold = resolveGovernmentEvent(unfunded, 'GER', event.id, 'yes', context);
+  assert.equal(sold.resources!.nations.GER.treasury, 100);
+  assert.equal(sold.provinces.p.factorySlots.length, 0);
+  assert.equal(sold.nations.GER.buildingCounts.CIVILIAN_COMPLEX, 0);
+  assert.equal(resolveGovernmentEvent(sold, 'GER', event.id, 'yes', context), sold);
 });

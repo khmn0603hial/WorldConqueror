@@ -22,6 +22,7 @@ const icons: Record<string, string> = {
   help: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3v1"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',
+  research: '<path d="M9 3h6m-5 0v7L4 20q-.5 1 1 1h14q1.5 0 1-1l-6-10V3M7 15h10"/>',
   person: '<circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3M3 22h18"/>',
   warehouse: '<path d="M3 21V9l9-6 9 6v12H3Zm4 0V11h10v10M7 15h10M7 18h10"/>',
   book: '<path d="M12 5c-3-2-6-2-10-1v16c4-1 7-1 10 1 3-2 6-2 10-1V4c-4-1-7-1-10 1Zm0 0v16"/>',

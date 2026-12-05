@@ -6,4 +6,6 @@ export const alertLabels = {
   economy: '경제 동원법 검토',
   party: '정당 발의 심의 중',
   appointment: '미배치 인물 있음',
+  research_idle: '빈 연구 슬롯 있음',
+  research_done: '연구 완료',
 };

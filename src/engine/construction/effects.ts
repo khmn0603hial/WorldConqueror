@@ -1,3 +1,4 @@
+import { getScienceModifiers } from '../science-tech.ts';
 import { TRADE_LAWS } from '../../data/resources.ts';
 import { tradeCivilianIC } from '../resources.ts';
 import type { ConstructionContext, ConstructionState } from '../../types/construction.ts';
@@ -41,7 +42,9 @@ export function provinceEffects(
     supplyBonus: supply,
     defenseBonus: province.works.FORTIFICATIONS * 0.12,
     aircraftCapacity: province.works.AIRBASE * 200,
-    radarRange: province.works.RADAR_TOWER ? 2 : 0,
+    radarRange: province.works.RADAR_TOWER
+      ? 1 + (getScienceModifiers(state, profile.ownerId).radarRangeBonus ?? 0)
+      : 0,
     flakLevel: province.works.FLAK_BATTERY,
     navalPortLevel: province.works.NAVAL_PORT,
     unrestRisk: province.unrestRisk,

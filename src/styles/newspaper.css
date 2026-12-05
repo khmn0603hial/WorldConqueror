@@ -1,11 +1,22 @@
-#political-newspaper {
+#newspaper-windows {
   position: absolute;
+  inset: 0;
   z-index: 12;
+  pointer-events: none;
+}
+#newspaper-windows[hidden] {
+  display: none;
+}
+.political-newspaper {
+  position: absolute;
+  pointer-events: auto;
   left: 50%;
   top: 43%;
   transform: translate(calc(-50% + var(--newspaper-x, 0px)), calc(-50% + var(--newspaper-y, 0px)));
   width: min(500px, 88vw);
   padding: 18px 22px;
+  max-height: 80vh;
+  overflow: auto;
   color: #282118;
   background: repeating-linear-gradient(0deg, #eee3c7 0 2px, #f2e7ce 2px 4px);
   border: 2px solid #796746;
@@ -13,7 +24,7 @@
   font-family: Georgia, serif;
   line-height: 1.55;
 }
-#political-newspaper[hidden] {
+.political-newspaper[hidden] {
   display: none;
 }
 .newspaper-masthead {
@@ -30,7 +41,7 @@
   font-size: 12px;
   margin-bottom: 10px;
 }
-#political-newspaper h2 {
+.political-newspaper h2 {
   font-size: 24px;
   margin: 10px 0;
 }
@@ -50,6 +61,6 @@
   padding: 8px 18px;
 }
 
-#political-newspaper.dragging .newspaper-masthead {
+.political-newspaper.dragging .newspaper-masthead {
   cursor: grabbing;
 }

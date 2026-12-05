@@ -1,6 +1,13 @@
-export function bindNewspaperDrag(root: HTMLElement) {
-  let x = 0;
-  let y = 0;
+let stack = 0;
+export function raiseNewspaper(root: HTMLElement) {
+  root.style.zIndex = String(++stack);
+}
+export function bindNewspaperDrag(root: HTMLElement, offset: number) {
+  let x = offset;
+  let y = offset;
+  root.style.setProperty('--newspaper-x', `${x}px`);
+  root.style.setProperty('--newspaper-y', `${y}px`);
+  raiseNewspaper(root);
   let drag: { id: number; startX: number; startY: number; x: number; y: number } | undefined;
 
   const move = (nextX: number, nextY: number) => {
@@ -21,7 +28,9 @@ export function bindNewspaperDrag(root: HTMLElement) {
   };
 
   root.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || !(event.target as Element).closest('.newspaper-masthead')) return;
+    if (event.button !== 0) return;
+    raiseNewspaper(root);
+    if (!(event.target as Element).closest('.newspaper-masthead')) return;
     drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x, y };
     root.setPointerCapture(event.pointerId);
     root.classList.add('dragging');
@@ -35,5 +44,5 @@ export function bindNewspaperDrag(root: HTMLElement) {
     drag = undefined;
     root.classList.remove('dragging');
   });
-  window.addEventListener('resize', () => move(x, y));
+  move(x, y);
 }

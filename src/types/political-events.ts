@@ -12,6 +12,8 @@ export const ALERT_KINDS = [
   'economy',
   'party',
   'appointment',
+  'research_idle',
+  'research_done',
 ] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 export type IgnoredAlert = { kind: AlertKind; tick: number; resolved?: true };
@@ -27,6 +29,7 @@ export type PoliticalEvent = {
     | 'election'
     | 'ai_vote'
     | 'person_lost'
+    | 'factory_sale'
     | CrisisKind
     | WeeklyEventKind;
   party?: number;
@@ -37,7 +40,11 @@ export type PoliticalEvent = {
 export const isCrisisEvent = (kind: PoliticalEvent['kind']): kind is CrisisKind =>
   CRISIS_KINDS.some((crisis) => crisis === kind);
 export const isChoiceEvent = (kind: PoliticalEvent['kind']) =>
-  kind === 'election' || kind === 'ai_vote' || isCrisisEvent(kind) || isWeeklyEvent(kind);
+  kind === 'election' ||
+  kind === 'ai_vote' ||
+  kind === 'factory_sale' ||
+  isCrisisEvent(kind) ||
+  isWeeklyEvent(kind);
 export interface PoliticalEvents {
   nextId: number;
   history: PoliticalEvent[];

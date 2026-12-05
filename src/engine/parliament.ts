@@ -4,10 +4,10 @@ import type { ConcessionType, Parliament } from '../types/parliament';
 export const ELECTION_TICKS = 4 * 365 * 4;
 export const LOBBY_COST = 300;
 export function billCost(bill: BillProposal) {
-  if (bill.category === 'enabling' || bill.law === 'TOTAL_MOB') return 900;
+  if (bill.category === 'enabling' || bill.law === 'TOTAL_MOB') return 300;
   if (bill.law === 'WAR_ECONOMY' || bill.law === 'BAN_PARTY' || bill.law === 'CLOSED_ECONOMY')
-    return 600;
-  return 300;
+    return 225;
+  return 150;
 }
 export const MAX_POLITICAL_POWER = 1000;
 export const INDEPENDENT_SEATS = 10;

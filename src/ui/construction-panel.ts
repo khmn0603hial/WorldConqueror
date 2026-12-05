@@ -50,6 +50,7 @@ export function refreshConstructionPanel(ctx: UiContext) {
     store.placement,
     store.nationId,
     store.state.resources?.nations[nationId]?.law,
+    store.state.research?.[nationId]?.completed,
   ]);
   if (inspector.dataset.key !== key) {
     inspector.dataset.key = key;

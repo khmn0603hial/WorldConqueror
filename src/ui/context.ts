@@ -14,7 +14,10 @@ export interface UiState {
   resourceMap: boolean;
   civicMap?: boolean;
   originPanel?: boolean;
-  readEvent?: number;
+  readEvents?: number[];
+  researchView?: 'equipment' | 'science';
+  researchSlot?: number;
+  researchSeen?: string;
   personPlacement?: number;
   characterView?: 'roster' | 'appointment';
   personEffects?: number;
@@ -35,7 +38,8 @@ export interface UiState {
     | 'warehouse'
     | 'politics'
     | 'events'
-    | 'characters';
+    | 'characters'
+    | 'research';
 }
 export interface UiContext {
   world: World;
@@ -53,6 +57,7 @@ const officeTabs = [
   'politics',
   'events',
   'characters',
+  'research',
 ] as const;
 export const isOfficeTab = (tab: UiState['tab']) => officeTabs.some((office) => office === tab);
 export const isFeatureTab = (tab: UiState['tab']) =>

@@ -1,3 +1,5 @@
+import { getEquipmentBaseStats } from './equipment-models.ts';
+import { getScienceModifiers } from './science-tech.ts';
 import { economySpeed } from './economy.ts';
 import {
   EQUIPMENT,
@@ -42,6 +44,7 @@ export const factoryEfficiency = (count: number) => (count ? 1 / (1 + (count - 1
 export function productionPlan(nation: string, game: ResourceGameState, state: ProductionState) {
   const economy = game.construction.economy?.[nation];
   const tick = game.construction.tick;
+  const science = getScienceModifiers(game.construction, nation);
   const factories = factoryOutputs(game, nation),
     ledger = calculateNationalResources(nation, game);
   const supply = inputs.map((r) =>
@@ -69,7 +72,11 @@ export function productionPlan(nation: string, game: ResourceGameState, state: P
         consumed[r] += requested[i] * coverage;
         supply[i] -= requested[i] * coverage;
       });
-      const cost = equipment[line.equipmentType].cost * qualityFactors[line.quality].cost;
+      const baseCost =
+        line.equipmentType === 'CONVOY'
+          ? equipment.CONVOY.cost
+          : getEquipmentBaseStats(line.equipmentType, line.modelLevel ?? 1).costIC;
+      const cost = baseCost * qualityFactors[line.quality].cost;
       const efficiency = line.efficiency * factoryEfficiency(assignedFactories);
       return {
         efficiency,
@@ -79,6 +86,7 @@ export function productionPlan(nation: string, game: ResourceGameState, state: P
         daily:
           (output *
             0.5 *
+            (1 + (science.factoryOutputBonus ?? 0)) *
             (game.construction.economy?.[nation]?.policies.includes('DEFICIT_BONDS') ? 1.2 : 1) *
             efficiency *
             Math.max(0, 1 + eventModifier(economy, tick, 'production')) *
@@ -110,6 +118,7 @@ export function processProductionTick(
   paused = new Set<string>(),
 ) {
   const stock = { ...state.equipmentStockpile },
+    variants = { ...state.variantStockpile },
     consumption: Record<string, ResourceAmounts> = {};
   const convoys: Record<string, number> = {};
   const updates = new Map<number, ProductionLine>();
@@ -119,17 +128,23 @@ export function processProductionTick(
     const law = game.resources.nations[nation]?.law ?? 'CLOSED_ECONOMY';
     consumption[nation] = plan.consumed;
     const warehouse = (stock[nation] = { ...stock[nation] });
+    const models = (variants[nation] = { ...variants[nation] });
+    const cap = 1 + (getScienceModifiers(game.construction, nation).efficiencyCapBonus ?? 0);
     for (const { line, cost, daily } of plan.lines) {
       const progress = line.progressIC + (daily * cost) / 4;
       const completed = Math.floor(progress / cost);
       const key = `${line.equipmentType}:${line.quality}` as const;
       warehouse[key] = (warehouse[key] ?? 0) + completed;
+      if (completed > 0 && line.equipmentType !== 'CONVOY') {
+        const model = `${key}:${line.modelLevel ?? 1}` as const;
+        models[model] = (models[model] ?? 0) + completed;
+      }
       if (line.equipmentType === 'CONVOY') convoys[nation] = (convoys[nation] ?? 0) + completed;
       updates.set(line.id, {
         ...line,
         progressIC: progress - completed * cost,
         efficiency: Math.min(
-          1,
+          cap,
           line.efficiency + (line.assignedFactories ? 0.0005 * (1 + TRADE_LAWS[law].production) : 0),
         ),
       });
@@ -140,6 +155,7 @@ export function processProductionTick(
       ...state,
       lines: state.lines.map((l) => updates.get(l.id) ?? l),
       equipmentStockpile: stock,
+      variantStockpile: variants,
     },
     consumption,
     convoys,
@@ -150,6 +166,7 @@ export function addProductionLine(
   nationId: string,
   equipmentType: EquipmentType,
   quality: QualityTier,
+  modelLevel = 1,
 ) {
   if (!EQUIPMENT.includes(equipmentType) || !QUALITIES.includes(quality) || state.lines.length >= 500)
     return state;
@@ -163,6 +180,7 @@ export function addProductionLine(
         nationId,
         equipmentType,
         quality,
+        modelLevel: equipmentType === 'CONVOY' ? 1 : modelLevel,
         assignedFactories: 0,
         efficiency: 0.1,
         progressIC: 0,
@@ -204,13 +222,28 @@ export function removeProductionLine(state: ProductionState, nation: string, id:
   return { ...state, lines: state.lines.filter((l) => l.id !== id || l.nationId !== nation) };
 }
 
-export function retoolLine(state: ProductionState, nation: string, id: number, type: EquipmentType) {
+export function retoolLine(
+  state: ProductionState,
+  nation: string,
+  id: number,
+  type: EquipmentType,
+  modelLevel = 1,
+  retention = 0.35,
+) {
   if (!EQUIPMENT.includes(type)) return state;
   return {
     ...state,
     lines: state.lines.map((l) =>
-      l.id === id && l.nationId === nation && l.equipmentType !== type
-        ? { ...l, equipmentType: type, efficiency: Math.max(0.1, l.efficiency * 0.35), progressIC: 0 }
+      l.id === id &&
+      l.nationId === nation &&
+      (l.equipmentType !== type || (l.modelLevel ?? 1) !== modelLevel)
+        ? {
+            ...l,
+            equipmentType: type,
+            modelLevel,
+            efficiency: Math.max(0.1, l.efficiency * retention),
+            progressIC: 0,
+          }
         : l,
     ),
   };
