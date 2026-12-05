@@ -1,0 +1,20 @@
+#map-season-tint {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background-color: transparent;
+  transition: background-color 700ms ease;
+}
+.workspace[data-season='spring'] #map-season-tint {
+  background-color: #9caf581f;
+}
+.workspace[data-season='summer'] #map-season-tint {
+  background-color: #efca551d;
+}
+.workspace[data-season='autumn'] #map-season-tint {
+  background-color: #b8643030;
+}
+.workspace[data-season='winter'] #map-season-tint {
+  background-color: #a7d2ef32;
+}

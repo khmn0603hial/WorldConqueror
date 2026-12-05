@@ -6,6 +6,8 @@ let notice: HTMLElement | undefined;
 let hideTimer = 0;
 let spending: HTMLElement | undefined;
 let spendTimer = 0;
+let shownAmount = 0;
+let queuedAmount = 0;
 let previous: { key: string; paid: number } | undefined;
 
 export function cashGate(price: number, treasury: number, locked = false) {
@@ -39,21 +41,48 @@ function placeNotice(element: HTMLElement) {
   element.style.top = `${Math.max(6, Math.min(innerHeight - bounds.height - 6, y + 10))}px`;
 }
 
-export function refreshCashSpending(key: string, nation: ResourceNation | undefined) {
-  const paid =
-    (nation?.importPayments ?? 0) + Object.values(nation?.feeTotals ?? {}).reduce((a, b) => a + b, 0);
-  const amount = previous?.key === key && nation ? paid - previous.paid : 0;
-  if (previous?.key !== key) spending?.remove();
-  previous = { key, paid };
-  if (amount <= 1e-6) return;
+function paintSpending(amount: number) {
   const parent = document.querySelector('dialog[open]') ?? document.body;
   spending ??= document.createElement('div');
   spending.className = 'cash-shortage cash-spending';
   spending.textContent = `−$ ${amount.toLocaleString('ko-KR', { maximumFractionDigits: amount < 0.01 ? 4 : 2 })}`;
   if (spending.parentElement !== parent) parent.append(spending);
   placeNotice(spending);
-  clearTimeout(spendTimer);
-  spendTimer = window.setTimeout(() => spending?.remove(), 1000);
+}
+
+function showQueuedSpending() {
+  if (!queuedAmount) return;
+  shownAmount = queuedAmount;
+  queuedAmount = 0;
+  paintSpending(shownAmount);
+  spendTimer = window.setTimeout(() => {
+    spending?.remove();
+    shownAmount = 0;
+    spendTimer = window.setTimeout(() => {
+      spendTimer = 0;
+      showQueuedSpending();
+    }, 320);
+  }, 850);
+}
+
+export function refreshCashSpending(key: string, nation: ResourceNation | undefined) {
+  const paid =
+    (nation?.importPayments ?? 0) + Object.values(nation?.feeTotals ?? {}).reduce((a, b) => a + b, 0);
+  if (previous?.key !== key) {
+    clearTimeout(spendTimer);
+    spendTimer = shownAmount = queuedAmount = 0;
+    spending?.remove();
+  }
+  const amount = previous?.key === key && nation ? paid - previous.paid : 0;
+  previous = { key, paid };
+  if (amount <= 1e-6) return;
+  if (shownAmount) {
+    shownAmount += amount;
+    paintSpending(shownAmount);
+    return;
+  }
+  queuedAmount += amount;
+  if (!spendTimer) showQueuedSpending();
 }
 
 export function bindCashFeedback(treasury: () => number | undefined) {
