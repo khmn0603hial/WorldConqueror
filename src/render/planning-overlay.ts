@@ -1,3 +1,4 @@
+import { PARTY_COLORS, statePoliticalProfile } from '../engine/politics';
 import { pathOf } from './geometry';
 import { canConstruct } from '../engine/construction/rules';
 import type { UiContext } from '../ui/context';
@@ -19,6 +20,10 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
     id = store.nationId,
     type = ui.constructionMap ? store.placement : null;
   if (!id || (!type && !ui.civicMap)) return;
+  if (!type && ui.tab === 'politics') {
+    drawStatePolitics(g, camera, ctx, id);
+    return;
+  }
   let checks = eligibility.get(store);
   if (!checks || checks.state !== store.state || checks.type !== type || checks.nation !== id) {
     checks = { state: store.state, type: type ?? '', nation: id, values: new Map() };
@@ -47,7 +52,7 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
   const masks = type ? [new Path2D(), new Path2D()] : null;
   const occupied = new Set<string>();
   for (const p of ctx.world.provinces) {
-    if (!type && p.controllerId !== id) continue;
+    if (type ? p.ownerId !== id || p.controllerId !== id : p.controllerId !== id) continue;
     const [left, south, right, north] = p.bounds;
     const top = (90 - north) * camera.k + camera.ty,
       bottom = (90 - south) * camera.k + camera.ty;
@@ -97,15 +102,7 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
         g.fillStyle = risk >= 40 ? '#812f2be8' : '#203c2ee8';
         g.fillRect(x - 31, y - 9, 62, 17);
         g.fillStyle = '#fff3d1';
-        const bloc = store.state.politics?.[id]?.popularity ?? [15, 35, 35, 15];
-        const dominant = ['좌파', '자유', '보수', '극우'][bloc.indexOf(Math.max(...bloc))];
-        g.fillText(
-          ui.tab === 'politics'
-            ? `${dominant} · ${risk.toFixed(0)}%`
-            : `⚙ ${factories} · ${risk.toFixed(0)}%`,
-          x,
-          y + 4,
-        );
+        g.fillText(`⚙ ${factories} · ${risk.toFixed(0)}%`, x, y + 4);
       }
     }
   }
@@ -117,5 +114,70 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
       g.fill(mask, 'evenodd');
     });
     g.restore();
+  }
+}
+
+function drawStatePolitics(
+  g: CanvasRenderingContext2D,
+  camera: CameraFrame,
+  ctx: UiContext,
+  id: string,
+) {
+  const store = ctx.construction;
+  for (const state of ctx.world.states) {
+    if (state.controllerId !== id) continue;
+    const [left, south, right, north] = state.bounds;
+    if ((90 - north) * camera.k + camera.ty > camera.height || (90 - south) * camera.k + camera.ty < 0)
+      continue;
+    const { popularity, risk } = statePoliticalProfile(store.state, id, state.provinceIds);
+    const total = popularity.reduce((sum, value) => sum + value, 0) || 1;
+    const party = popularity.indexOf(Math.max(...popularity));
+    let path = paths.get(state);
+    if (!path) {
+      path = pathOf(state.geometry);
+      paths.set(state, path);
+    }
+    for (const offset of [-MAP_WIDTH, 0, MAP_WIDTH]) {
+      const tx = camera.tx + (180 + offset) * camera.k;
+      if (left * camera.k + tx > camera.width || right * camera.k + tx < 0) continue;
+      g.save();
+      g.translate(camera.tx + offset * camera.k, camera.ty);
+      g.scale(camera.k, camera.k);
+      g.fillStyle = ['#a4493d40', '#52779a40', '#82744740', '#54504940'][party];
+      g.strokeStyle = risk >= 40 ? '#b85c4c' : '#778f78';
+      g.lineWidth = 1 / camera.k;
+      g.fill(path, 'evenodd');
+      g.stroke(path);
+      g.restore();
+      const x = state.center[0] * camera.k + tx,
+        y = (90 - state.center[1]) * camera.k + camera.ty;
+      const radius = Math.max(4, Math.min(23, Math.min(right - left, north - south) * camera.k * 0.37));
+      let angle = -Math.PI / 2;
+      popularity.forEach((value, i) => {
+        if (!value) return;
+        const end = angle + (Math.PI * 2 * value) / total;
+        g.fillStyle = PARTY_COLORS[i];
+        g.beginPath();
+        g.moveTo(x, y);
+        g.arc(x, y, radius, angle, end);
+        g.closePath();
+        g.fill();
+        angle = end;
+      });
+      g.beginPath();
+      g.arc(x, y, radius, 0, Math.PI * 2);
+      g.strokeStyle = '#f3dfac';
+      g.lineWidth = 1;
+      g.stroke();
+      if (radius < 13) continue;
+      g.beginPath();
+      g.arc(x, y, radius * 0.56, 0, Math.PI * 2);
+      g.fillStyle = risk >= 40 ? '#812f2b' : '#203c2e';
+      g.fill();
+      g.font = 'bold 8px sans-serif';
+      g.textAlign = 'center';
+      g.fillStyle = '#fff3d1';
+      g.fillText(`${Math.round(risk)}%`, x, y + 3);
+    }
   }
 }

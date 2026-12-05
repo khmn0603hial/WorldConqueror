@@ -228,10 +228,6 @@ export function bindActions(app: AtlasApp) {
       case 'resume':
         app.start(true);
         break;
-      case 'change-scenario':
-      case 'change-country':
-        app.changeCountry();
-        break;
       case 'clear-state':
         app.clearState();
         break;

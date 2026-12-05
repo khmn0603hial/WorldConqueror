@@ -1,10 +1,13 @@
 .shared-panel-scroll {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
+  display: flex;
+  overflow: hidden;
 }
 .shared-panel-scroll #left-content {
-  height: 100%;
+  flex: 1 1 0;
   min-height: 0;
+  min-width: 0;
   overflow: auto;
 }
 .shared-panel-scroll .scroll-list,
@@ -12,11 +15,22 @@
   overflow: visible;
   max-height: none;
 }
+.shared-panel-scroll:has(#construction-panel) {
+  padding-right: 0;
+}
 .shared-panel-scroll:has(#construction-panel) > .scroll-rail {
   display: none;
 }
-.shared-panel-scroll:has(#construction-panel) #left-content {
+.shared-panel-scroll:has(#construction-panel) #left-content,
+.shared-panel-scroll:has(#construction-panel) #territory-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   overflow: hidden;
+}
+.shared-panel-scroll:has(#construction-panel) #construction-panel {
+  flex: 1 1 0;
+  min-height: 0;
 }
 .equipment-picker summary {
   cursor: pointer;

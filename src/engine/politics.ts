@@ -113,3 +113,17 @@ export function processPoliticsTick(s: ConstructionState, id: string) {
   if (p.bill.ticks <= 1) return finish(s, id, next, calculateBillSupport(p, war(s, id)) >= 51);
   return put(s, id, { ...next, bill: { ...p.bill, ticks: p.bill.ticks - 1 } });
 }
+
+export const PARTY_COLORS = ['#b85e52', '#588bb7', '#aea05f', '#686573'];
+export function statePoliticalProfile(
+  state: ConstructionState,
+  controllerId: string,
+  provinceIds: readonly string[],
+) {
+  const popularity = state.politics?.[controllerId]?.popularity ?? seats;
+  const unrest =
+    provinceIds.reduce((total, id) => total + (state.provinces[id]?.unrestRisk ?? 0), 0) /
+    Math.max(1, provinceIds.length);
+  const risk = Math.min(100, (state.nations[controllerId]?.unemployment ?? 0) * 2 + unrest * 100);
+  return { popularity, risk };
+}

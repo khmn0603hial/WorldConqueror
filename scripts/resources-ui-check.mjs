@@ -147,7 +147,7 @@ try {
   await page.locator('[data-tab=warehouse]').click();
   assert.match(await page.locator('#office-dossier').innerText(), /보병 장비/);
   await page.locator('#open-territories').click();
-  await page.locator('#change-scenario').click();
+  await page.reload();
   await page.locator('[data-country=SOV]').click();
   await page.locator('#start-country').click();
   await page.locator('#open-territories').click();

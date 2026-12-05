@@ -170,18 +170,6 @@ export class AtlasApp {
     this.render();
     this.map.focusCountry(ui.candidate);
   }
-  changeCountry() {
-    const ui = this.ctx.ui;
-    ui.game = createGame();
-    ui.constructionMap = false;
-    ui.resourceMap = false;
-    ui.civicMap = false;
-    ui.search = '';
-    ui.stateId = null;
-    ui.provinceId = null;
-    this.ctx.construction.setNation(null);
-    this.render();
-  }
   setTab(tab: UiState['tab']) {
     $('#tooltip').hidden = true;
     this.ctx.ui.tab = tab;
