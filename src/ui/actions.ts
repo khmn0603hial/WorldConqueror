@@ -21,6 +21,8 @@ export function bindActions(app: AtlasApp) {
   });
   document.addEventListener('change', (event) => {
     const target = event.target as HTMLSelectElement;
+    if (target.dataset.factoryLimit)
+      store.setFactoryLimit(target.dataset.factoryLimit, Number(target.value));
     if (target.id === 'time-speed') store.setSpeed(Number(target.value));
     if (target.id === 'region') {
       ctx.ui.region = target.value;

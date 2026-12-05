@@ -1,3 +1,4 @@
+import { initializeFactoryEconomy } from '../engine/construction/factory-economy';
 import { enqueueDemolition } from '../engine/construction/demolition-queue';
 import { enqueueMaxBuild } from '../engine/construction/queue';
 import type {
@@ -30,6 +31,7 @@ export class ConstructionStore {
     readonly context: ConstructionContext,
     fingerprint: string,
     previousFingerprint?: string,
+    factoryTargets: Record<string, number> = {},
   ) {
     this.key = `iron-and-ink:construction:v1:${fingerprint}`;
     try {
@@ -50,6 +52,7 @@ export class ConstructionStore {
     } catch {
       /* The atlas and a new construction session remain usable if a save is corrupt. */
     }
+    this.state = initializeFactoryEconomy(this.state, context, factoryTargets);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.pause();
     });
@@ -95,6 +98,16 @@ export class ConstructionStore {
     return this.apply(
       enqueueDemolition(this.state, this.context, this.nationId ?? '', provinceId, target),
     );
+  }
+  setFactoryLimit(id: string, value: number) {
+    if (!Number.isInteger(value) || value < 0 || value > 15) return;
+    this.state = {
+      ...this.state,
+      queue: this.state.queue.map((j) =>
+        j.id === id && j.nationId === this.nationId ? { ...j, factoryLimit: value } : j,
+      ),
+    };
+    this.changed();
   }
   cancel(id: string) {
     return this.apply(cancelBuild(this.state, this.nationId ?? '', id));

@@ -10,7 +10,7 @@ import { nationalEffects } from '../engine/construction/effects';
 
 export const constructionPanel = () => `
   <section id="construction-panel" class="construction-dossier">
-    <header class="construction-book-header">${icon('city')}<b>건설</b></header>
+    <header class="construction-book-header">${icon('city')}<b>건설</b><small id="available-factories" title="보유 민간공장"></small></header>
     <div class="scroll-region construction-document-region">
       <div id="construction-document" class="rail-viewport">
         <div id="construction-inspector"></div>
@@ -34,8 +34,10 @@ export function refreshConstructionPanel(ctx: UiContext) {
   const store = ctx.construction,
     nationId = store.nationId!,
     effects = nationalEffects(store.state, nationId);
+  $('#available-factories').textContent =
+    `⚙ ${store.state.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0}`;
   $('#construction-summary').innerHTML = `
-    <dl class="construction-stats"><div><dt>건설력 / 6시간</dt><dd>${effects.constructionIC} IC</dd></div>
+    <dl class="construction-stats"><div><dt>보유 민간공장</dt><dd>${store.state.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0}개</dd></div><div><dt>기본 IC / 6시간</dt><dd>${effects.constructionIC} IC</dd></div>
       <div><dt>환불된 건설력</dt><dd>${effects.creditIC.toFixed(1)} IC</dd></div>
       <div><dt>철강 비축</dt><dd>${effects.steel.toFixed(0)}</dd></div>
       <div><dt>실업률</dt><dd>${effects.unemployment.toFixed(1)}%</dd></div>

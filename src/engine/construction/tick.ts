@@ -1,3 +1,4 @@
+import { assignedFactories, jobSpeed } from './factory-economy.ts';
 import type {
   ConstructionContext,
   ConstructionState,
@@ -17,19 +18,30 @@ export function processConstructionTick(
   allocation = 1,
 ): ConstructionState {
   let next: ConstructionState = { ...state, tick: state.tick + 1 };
-  for (const nationId of new Set(state.queue.map((job) => job.nationId))) {
-    const job = next.queue.find((job) => job.nationId === nationId)!;
+  const assignments = assignedFactories(state, context, allocation);
+  const active =
+    state.factoryEconomyVersion === 1
+      ? state.queue
+      : state.queue.filter((j, i, a) => a.findIndex((x) => x.nationId === j.nationId) === i);
+  for (const original of active) {
+    const nationId = original.nationId;
+    const job = next.queue.find((j) => j.id === original.id);
+    if (!job) continue;
     if (!canProgressJob(next, context, job).ok) {
       if (job.operation === 'demolish') next = cancelBuild(next, nationId, job.id).state;
       continue;
     }
+    if (state.factoryEconomyVersion === 1 && !(assignments.get(job.id) ?? 0)) continue;
     const province = provinceState(next, context, job.provinceId);
     const nation = nationState(next, nationId);
     const budget =
       constructionIC(next, nationId) * Math.max(0, Math.min(1, allocation)) + nation.creditIC;
     const progress = Math.min(
       job.totalCostIC,
-      job.investedIC + budget * (1 + B.infrastructureBonus * province.infrastructure),
+      job.investedIC +
+        (state.factoryEconomyVersion === 1
+          ? jobSpeed(state, context, job.id, assignments.get(job.id) ?? 0) + nation.creditIC
+          : budget * (1 + B.infrastructureBonus * province.infrastructure)),
     );
     next = {
       ...next,
@@ -89,6 +101,11 @@ export function estimatedTicks(
   if (allocation <= 0) return null;
   const target = state.queue.find((job) => job.id === jobId);
   if (!target) return null;
+  if (state.factoryEconomyVersion === 1) {
+    const assigned = assignedFactories(state, context, allocation).get(jobId) ?? 0;
+    const speed = jobSpeed(state, context, jobId, assigned);
+    return speed > 0 ? Math.ceil((target.totalCostIC - target.investedIC) / speed) : null;
+  }
   let ticks = 0;
   for (const job of state.queue.filter((job) => job.nationId === target.nationId)) {
     if (!canProgressJob(state, context, job).ok) return null;

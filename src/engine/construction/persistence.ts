@@ -29,7 +29,12 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
   ) {
     throw new Error('건설 저장 형식이 올바르지 않습니다.');
   }
-  const state = { ...createConstructionState(), tick: data.tick, nextId: data.nextId };
+  const state: ConstructionState = {
+    ...createConstructionState(),
+    tick: data.tick,
+    nextId: data.nextId,
+  };
+  if (data.factoryEconomyVersion === 1) state.factoryEconomyVersion = 1;
   const nations = new Set([...context.profiles.values()].map((p) => p.ownerId));
   for (const [id, nation] of Object.entries(data.nations)) {
     if (
@@ -96,6 +101,7 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
   const jobs = new Set<string>();
   for (const job of data.queue) {
     if (
+      (job.factoryLimit !== undefined && !integer(job.factoryLimit, 0, 15)) ||
       (job.operation !== undefined && !['build', 'demolish'].includes(job.operation)) ||
       (job.operation === 'demolish' &&
         (typeof job.targetId !== 'string' ||

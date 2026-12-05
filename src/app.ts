@@ -55,6 +55,22 @@ export class AtlasApp {
       createConstructionContext(world, profiles),
       profiles.worldSha256,
       profiles.previousWorldSha256,
+      Object.fromEntries(
+        world.countries
+          .filter((c) => c.playable)
+          .map((c) => [
+            c.id,
+            c.category === 'major'
+              ? 24
+              : c.category === 'nordic'
+                ? 8
+                : c.category === 'china'
+                  ? 12
+                  : c.category === 'iceland'
+                    ? 2
+                    : 4,
+          ]),
+      ),
     );
     this.ctx = { world, index, ui, construction };
     mountShell(world, index);

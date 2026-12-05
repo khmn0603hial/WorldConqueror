@@ -45,7 +45,8 @@ export function nationState(state: ConstructionState, id: string): ConstructionN
   );
 }
 export function constructionIC(state: ConstructionState, id: string) {
-  return B.baseIC + nationState(state, id).buildingCounts.CIVILIAN_COMPLEX * B.civilianIC;
+  const count = nationState(state, id).buildingCounts.CIVILIAN_COMPLEX;
+  return state.factoryEconomyVersion === 1 ? (count * 5) / 4 : B.baseIC + count * B.civilianIC;
 }
 export function withEvent(
   state: ConstructionState,

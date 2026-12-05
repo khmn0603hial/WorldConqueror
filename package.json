@@ -1,7 +1,7 @@
 {
   "name": "iron-and-ink-1930",
   "private": true,
-  "version": "0.5.1",
+  "version": "0.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -22,7 +22,8 @@
     "test:construction-ui": "node scripts/construction-ui-check.mjs",
     "test:binder": "node scripts/binder-browser-check.mjs",
     "map:audit-rivers": ".venv\\Scripts\\python.exe scripts/audit_river_boundaries.py",
-    "test:construction-book": "node scripts/construction-book-check.mjs"
+    "test:construction-book": "node scripts/construction-book-check.mjs",
+    "test:factory-economy": "node scripts/factory-economy-check.mjs"
   },
   "devDependencies": {
     "playwright": "^1.57.0",

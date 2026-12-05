@@ -23,7 +23,7 @@ export const BUILDING_CATALOG: Record<BuildingType, BuildingDefinition> = {
     costIC: 160,
     isSlotBuilding: true,
     maxLevel: 10,
-    effect: '국가 건설력 +5 IC · 실업률 −0.8%p',
+    effect: '민간공장 +1 · 기본 건설력 +5 IC/일',
   },
   MILITARY_ARSENAL: {
     id: 'MILITARY_ARSENAL',

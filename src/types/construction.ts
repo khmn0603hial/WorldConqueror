@@ -49,6 +49,7 @@ export interface ConstructionNation {
 export interface ConstructionJob {
   operation?: 'build' | 'demolish';
   targetId?: string;
+  factoryLimit?: number;
   id: string;
   nationId: string;
   provinceId: string;
@@ -67,6 +68,7 @@ export interface ConstructionEvent {
   text: string;
 }
 export interface ConstructionState {
+  factoryEconomyVersion?: 1;
   version: 1;
   tick: number;
   nextId: number;
