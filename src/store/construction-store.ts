@@ -1,3 +1,7 @@
+import { ResourceCache } from './resource-cache';
+import { initializeResources } from '../engine/resource-setup';
+import { processResourceTick, setTradeLaw, adjustTradeDeal } from '../engine/resources';
+import type { TradeLaw, ResourceType } from '../types/resources';
 import { ensureScenarioIndustry } from '../engine/construction/initial-industry';
 import { enqueueDemolition } from '../engine/construction/demolition-queue';
 import { enqueueMaxBuild } from '../engine/construction/queue';
@@ -25,6 +29,8 @@ export class ConstructionStore {
   speed = 3;
   elapsedHours = 0;
   private timer = 0;
+  private clockAnchor = 0;
+  private resourceCache = new ResourceCache();
   private saveTimer = 0;
   private listeners = new Set<() => void>();
   private readonly key: string;
@@ -49,14 +55,17 @@ export class ConstructionStore {
       if (raw) {
         this.state = restoreConstruction(raw, context);
         const saved = JSON.parse(raw);
-        if (Number.isInteger(saved.elapsedHours) && saved.elapsedHours >= 0 && saved.elapsedHours < 6)
+        if (Number.isFinite(saved.elapsedHours) && saved.elapsedHours >= 0 && saved.elapsedHours < 6)
           this.elapsedHours = saved.elapsedHours;
         if ([1, 2, 3, 4, 5].includes(saved.speed)) this.speed = saved.speed;
       }
     } catch {
       /* The atlas and a new construction session remain usable if a save is corrupt. */
     }
-    this.state = ensureScenarioIndustry(this.state, context, factoryTargets);
+    this.state = initializeResources(
+      ensureScenarioIndustry(this.state, context, factoryTargets),
+      context,
+    );
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.pause();
     });
@@ -79,7 +88,10 @@ export class ConstructionStore {
     this.pause();
     clearTimeout(this.saveTimer);
     if (!resume) {
-      this.state = ensureScenarioIndustry(createConstructionState(), this.context, this.factoryTargets);
+      this.state = initializeResources(
+        ensureScenarioIndustry(createConstructionState(), this.context, this.factoryTargets),
+        this.context,
+      );
       this.elapsedHours = 0;
       this.speed = 3;
     }
@@ -126,12 +138,40 @@ export class ConstructionStore {
       return { ok: false, reason: '자국 프로빈스에서만 테스트할 수 있습니다.' };
     return this.apply(damageProvinceInfrastructure(this.state, this.context, id, 1));
   }
+  get resourceGame() {
+    return this.resourceCache.read(this.state, this.context);
+  }
+  setTradeLaw(law: TradeLaw) {
+    if (!this.nationId) return;
+    const result = setTradeLaw(this.nationId, law, this.resourceGame);
+    if (result.ok) {
+      this.state = { ...this.state, resources: result.state };
+      this.changed();
+    }
+  }
+  adjustTrade(exporterId: string, type: ResourceType, units: number) {
+    if (!this.nationId) return { ok: false, reason: '국가 선택 필요' };
+    const result = adjustTradeDeal(this.nationId, exporterId, type, units, this.resourceGame);
+    if (result.ok) {
+      this.state = { ...this.state, resources: result.state };
+      this.changed();
+    }
+    return result;
+  }
+  private advanceTick() {
+    if (this.state.resources) {
+      const result = processResourceTick(this.resourceGame);
+      this.state = { ...this.state, resources: result.state };
+    }
+    this.state = processConstructionTick(this.state, this.context, this.allocation / 100);
+  }
   tick() {
     if (!this.nationId) return;
-    this.state = processConstructionTick(this.state, this.context, this.allocation / 100);
+    this.advanceTick();
     this.changed();
   }
   setSpeed(speed: number) {
+    if (this.running) this.updateClock();
     if (Number.isInteger(speed) && speed >= 1 && speed <= 5) {
       this.speed = speed;
       this.emit();
@@ -144,25 +184,39 @@ export class ConstructionStore {
     }
     if (!this.nationId) return;
     this.running = true;
+    this.clockAnchor = performance.now();
     this.timer = window.setInterval(() => {
       if (document.hidden) {
         this.pause();
         return;
       }
-      const hours = [0, 1, 3, 6, 24, 48][this.speed];
-      this.elapsedHours += hours;
-      while (this.elapsedHours >= 6) {
-        this.state = processConstructionTick(this.state, this.context, this.allocation / 100);
-        this.elapsedHours -= 6;
-      }
+      this.updateClock();
       this.changed();
-    }, 1000);
+    }, 250);
     this.emit();
   }
+  get displayHours() {
+    const fraction = this.running
+      ? ((performance.now() - this.clockAnchor) / 1000) * [0, 1, 3, 6, 24, 48][this.speed]
+      : 0;
+    return this.state.tick * 6 + this.elapsedHours + fraction;
+  }
+  private updateClock() {
+    const now = performance.now();
+    this.elapsedHours += (Math.max(0, now - this.clockAnchor) / 1000) * [0, 1, 3, 6, 24, 48][this.speed];
+    this.clockAnchor = now;
+    while (this.elapsedHours >= 6) {
+      this.advanceTick();
+      this.elapsedHours -= 6;
+    }
+  }
   pause() {
+    const wasRunning = this.running;
+    if (this.running) this.updateClock();
     clearInterval(this.timer);
     this.running = false;
-    this.emit();
+    if (wasRunning) this.changed();
+    else this.emit();
   }
   private changed() {
     this.emit();

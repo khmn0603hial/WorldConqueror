@@ -1,3 +1,5 @@
+import { ResourceOverlay } from './render/resource-overlay';
+import { bindClockDisplay } from './ui/clock-display';
 import { STARTING_INDUSTRY } from './data/nation-industry';
 import { bindScrollRails } from './ui/scroll-rails';
 import { bindButtonFeedback } from './ui/button-feedback';
@@ -28,6 +30,7 @@ export class AtlasApp {
   readonly ctx: UiContext;
   readonly map: WorldMap;
   readonly constructionOverlay: ConstructionOverlay;
+  readonly resourceOverlay: ResourceOverlay;
   private toastTimer = 0;
   constructor(world: World, profiles: ConstructionProfiles) {
     const index = worldIndex(world);
@@ -39,6 +42,8 @@ export class AtlasApp {
       provinceId: null,
       lens: 'political',
       constructionMap: false,
+      resourceMap: false,
+      resourceType: 'STEEL',
       cities: true,
       labels: true,
       terrain: true,
@@ -70,6 +75,8 @@ export class AtlasApp {
     mountShell();
     this.map = new WorldMap($('#world-map'), world);
     this.constructionOverlay = new ConstructionOverlay(this.ctx, this.map);
+    this.resourceOverlay = new ResourceOverlay(this.ctx, this.map);
+    bindClockDisplay(this.ctx.construction);
     document.addEventListener('contextmenu', (event) => {
       if ((event.target as Element).closest('#app')) {
         event.preventDefault();
@@ -110,6 +117,8 @@ export class AtlasApp {
       'aria-pressed',
       String(ui.tab === 'construction' && playing(this.ctx)),
     );
+    $<HTMLButtonElement>('#open-resources').disabled = !playing(this.ctx);
+    $('#open-resources').setAttribute('aria-pressed', String(ui.tab === 'resources'));
     $<HTMLButtonElement>('#open-construction').disabled = !playing(this.ctx);
     renderFinder(this.ctx);
     this.map.update({
@@ -144,6 +153,7 @@ export class AtlasApp {
     ui.provinceId = null;
     ui.tab = 'states';
     ui.constructionMap = false;
+    ui.resourceMap = false;
     $<HTMLInputElement>('#territory-search').value = '';
     $<HTMLDetailsElement>('#territory-finder').open = false;
     clearTimeout(this.toastTimer);
@@ -163,6 +173,7 @@ export class AtlasApp {
     const ui = this.ctx.ui;
     ui.game = createGame();
     ui.constructionMap = false;
+    ui.resourceMap = false;
     ui.search = '';
     ui.stateId = null;
     ui.provinceId = null;
@@ -173,8 +184,10 @@ export class AtlasApp {
     $('#tooltip').hidden = true;
     this.ctx.ui.tab = tab;
     this.ctx.ui.constructionMap = tab === 'construction';
+    this.ctx.ui.resourceMap = tab === 'resources';
     if (tab !== 'construction') this.ctx.construction.setPlacement(null);
     this.constructionOverlay.invalidate();
+    this.resourceOverlay.invalidate();
     this.ctx.ui.search = '';
     renderSidebar(this.ctx);
     renderDossier(this.ctx);
@@ -188,9 +201,11 @@ export class AtlasApp {
   }
   basicMap() {
     this.ctx.ui.constructionMap = false;
+    this.ctx.ui.resourceMap = false;
     this.ctx.construction.setPlacement(null);
     this.constructionOverlay.hover(null);
     this.constructionOverlay.invalidate();
+    this.resourceOverlay.invalidate();
     $('#tooltip').hidden = true;
     this.setLens('political');
   }

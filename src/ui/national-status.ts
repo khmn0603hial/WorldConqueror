@@ -26,6 +26,15 @@ export function refreshNationalStatus(ctx: UiContext) {
   const population = urbanPopulation(ctx.world.cities, nationId);
   const metrics = [
     [
+      'currency',
+      icon('currency'),
+      Math.floor(ctx.construction.state.resources?.nations[nationId]?.treasury ?? 0).toLocaleString(
+        'ko-KR',
+      ),
+      '화폐',
+      '국고',
+    ],
+    [
       'civilian',
       buildingIcon('CIVILIAN_COMPLEX'),
       nation.buildingCounts.CIVILIAN_COMPLEX,

@@ -1,3 +1,4 @@
+import { tradeCivilianIC } from '../engine/resources';
 import { scrollRail } from './scroll-rails';
 import { icon } from './icons';
 import { provinceCard } from './province-card';
@@ -34,12 +35,18 @@ export function refreshConstructionPanel(ctx: UiContext) {
     nationId = store.nationId!,
     effects = nationalEffects(store.state, nationId);
   $('#available-factories').textContent =
-    `⚙ ${store.state.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0}`;
+    `⚙ ${Math.max(0, (store.state.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0) - tradeCivilianIC(store.state.resources, nationId))}`;
   $('#construction-summary').innerHTML =
     `<dl class="construction-stats"><div><dt>⚙ 민간공장</dt><dd>${store.state.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0}개</dd></div><div><dt>▣ 철강</dt><dd>${effects.steel.toFixed(0)}</dd></div></dl>`;
   const selected = ctx.ui.provinceId ? store.context.profiles.get(ctx.ui.provinceId) : null;
   const inspector = $('#construction-inspector');
-  const key = JSON.stringify([ctx.ui.provinceId, store.state.nextId, store.placement, store.nationId]);
+  const key = JSON.stringify([
+    ctx.ui.provinceId,
+    store.state.nextId,
+    store.placement,
+    store.nationId,
+    store.state.resources?.nations[nationId]?.law,
+  ]);
   if (inspector.dataset.key !== key) {
     inspector.dataset.key = key;
     inspector.innerHTML = selected

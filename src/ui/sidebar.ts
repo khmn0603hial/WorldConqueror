@@ -1,3 +1,4 @@
+import { resourcesDossier, refreshResourcesDossier } from './resources-dossier';
 import type { UiContext } from './context';
 import { playing } from './context';
 import { flag } from './nation';
@@ -20,7 +21,7 @@ export function renderSidebar(ctx: UiContext) {
     value="${escape(ui.search)}"></label>`;
   $('#left-tools').innerHTML = playing(ctx)
     ? `
-    <div class="binder-heading">${ui.tab === 'construction' ? '건설' : '지역 정보'}</div>`
+    <div class="binder-heading">${ui.tab === 'construction' ? '건설' : ui.tab === 'resources' ? '자원 · 무역' : '지역 정보'}</div>`
     : `${search}
     <div class="list-caption"><span>플레이 가능한 국가</span><label class="region-filter">
       <select id="region" aria-label="대륙별 국가 필터">
@@ -36,6 +37,11 @@ export function renderList(ctx: UiContext) {
   const { ui, index } = ctx,
     query = ui.search.trim().toLocaleLowerCase();
   const list = $('#territory-list');
+  if (playing(ctx) && ui.tab === 'resources') {
+    if (!$('#resources-panel')) list.innerHTML = resourcesDossier();
+    refreshResourcesDossier(ctx);
+    return;
+  }
   if (playing(ctx) && ui.tab === 'construction') {
     if (!$('#construction-panel')) list.innerHTML = constructionPanel();
     refreshConstructionPanel(ctx);

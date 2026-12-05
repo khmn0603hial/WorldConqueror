@@ -1,4 +1,12 @@
 const icons: Record<string, string> = {
+  resources: '<path d="m12 3 9 5v9l-9 5-9-5V8Zm-9 5 9 5 9-5M12 13v9"/>',
+  currency: '<circle cx="12" cy="12" r="9"/><path d="M15 7H9v5h6v5H9m3-12v14"/>',
+  steel: '<path d="m3 8 13-4 5 4-13 4Zm0 0v9l5 4 13-4V8M8 12v9"/>',
+  oil: '<path d="M12 2C10 7 5 11 5 15a7 7 0 0 0 14 0c0-4-5-8-7-13Z"/>',
+  rare_metals: '<path d="m12 2 9 8-9 12-9-12Zm-9 8h18M12 2l-4 8 4 12 4-12Z"/>',
+  rations: '<path d="M12 22V3m0 6L6 5v5l6 4 6-4V5Zm0 9-6-4v5l6 3 6-3v-5"/>',
+  lever: '<path d="M3 20h18M12 20V9m0 0 6-5"/><circle cx="19" cy="3" r="2"/>',
+
   speed: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
   compass: '<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/><circle cx="12" cy="12" r="2"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',

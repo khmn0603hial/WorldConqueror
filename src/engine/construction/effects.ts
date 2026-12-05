@@ -1,3 +1,5 @@
+import { TRADE_LAWS } from '../../data/resources.ts';
+import { tradeCivilianIC } from '../resources.ts';
 import type { ConstructionContext, ConstructionState } from '../../types/construction.ts';
 import { CONSTRUCTION_BALANCE as B } from '../../data/buildings.ts';
 import { constructionIC, nationState, provinceState } from './state.ts';
@@ -6,6 +8,10 @@ export function nationalEffects(state: ConstructionState, nationId: string) {
   const nation = nationState(state, nationId);
   return {
     constructionIC: constructionIC(state, nationId),
+    tradeFactories: tradeCivilianIC(state.resources, nationId),
+    productionEfficiencyGrowthBonus: state.resources?.nations[nationId]
+      ? TRADE_LAWS[state.resources.nations[nationId].law].production
+      : 0,
     militaryLines: nation.buildingCounts.MILITARY_ARSENAL,
     syntheticPlants: nation.buildingCounts.SYNTHETIC_PLANT,
     steel: nation.steel,

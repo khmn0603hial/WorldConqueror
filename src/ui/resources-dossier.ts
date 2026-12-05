@@ -1,0 +1,72 @@
+import type { UiContext } from './context';
+import { RESOURCE_TYPES, RESOURCE_VISUALS, TRADE_LAWS } from '../data/resources';
+import type { TradeLaw } from '../types/resources';
+import {
+  calculateNationalResources,
+  currencyIncome,
+  effectiveTradeDeals,
+  tradeCivilianIC,
+} from '../engine/resources';
+import { resourceMarket } from './resource-market';
+import { icon } from './icons';
+export function resourcesDossier() {
+  return `<section id="resources-panel" class="resources-dossier"><h2>${icon('resources')} 자원 · 무역</h2><div id="resource-ledger"></div><div id="resource-treasury"></div><section><h3>${icon('lever')} 무역 법안</h3><div id="resource-laws"></div></section><section><h3>${icon('globe')} 해외 수입</h3><div id="resource-market"></div></section></section>`;
+}
+export function refreshResourcesDossier(ctx: UiContext) {
+  if (ctx.ui.tab !== 'resources' || !ctx.construction.nationId) return;
+  const root = document.querySelector('#resources-panel');
+  if (!root) return;
+  const game = ctx.construction.resourceGame,
+    id = ctx.construction.nationId;
+  const nation = game.resources.nations[id],
+    ledger = calculateNationalResources(id, game);
+  const signed = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}`;
+  root.querySelector('#resource-ledger')!.innerHTML =
+    `<div class="ledger-head"><span>/일</span><span>채굴</span><span>보너스</span><span>수출</span><span>수입</span><span>소모</span><span>순수지</span></div>${RESOURCE_TYPES.map(
+      (type) => {
+        const row = ledger[type],
+          v = RESOURCE_VISUALS[type];
+        const stock = type === 'OIL' || type === 'RATIONS' ? nation.stockpile[type] : null;
+        const days = row.net < 0 && stock !== null ? `${(stock / -row.net).toFixed(1)}일` : '충족';
+        const fill =
+          stock === null ? 0 : Math.min(100, (stock / Math.max(1, row.consumption * 30)) * 100);
+        return `<div class="ledger-row" data-resource="${type}"><span class="resource-symbol" data-hint="${v.name}" style="color:${v.color}">${icon(type.toLowerCase())}</span><span>${row.base.toFixed(0)}</span><span>${signed(row.bonus)}</span><span>−${row.exports.toFixed(0)}</span><span>+${row.imports.toFixed(0)}</span><span>−${row.consumption.toFixed(0)}</span><b class="${row.net < 0 ? 'negative' : 'positive'}">${signed(row.net)}</b></div>${stock === null ? '' : `<div class="stockpile ${!stock && row.net < 0 ? 'depleted' : ''}"><span>${v.name} ${stock.toFixed(0)} · ${!stock && row.net < 0 ? '고갈' : days}</span><meter min="0" max="100" value="${fill}" aria-label="${v.name} 비축 잔여량"></meter></div>`}`;
+      },
+    ).join('')}`;
+  const deals = effectiveTradeDeals(game),
+    payments = deals.reduce(
+      (sum, d) =>
+        sum +
+        (d.exporterId === id ? 1 : d.importerId === id ? -1 : 0) * d.paidCurrencyPerDay * d.efficiency,
+      0,
+    );
+  root.querySelector('#resource-treasury')!.innerHTML =
+    `<div class="resource-wallet">${icon('currency')}<b>${Math.floor(nation.treasury)}</b><span>${signed(currencyIncome(id, game) + payments)}/일</span></div><p>⚙ 무역 ${tradeCivilianIC(game.resources, id)} · ⚓ 수송선 ${nation.convoys}</p>`;
+  const laws = root.querySelector<HTMLElement>('#resource-laws')!;
+  if (laws.dataset.law !== nation.law) {
+    laws.dataset.law = nation.law;
+    laws.innerHTML = (Object.keys(TRADE_LAWS) as TradeLaw[])
+      .map((law) => {
+        const l = TRADE_LAWS[law];
+        return `<button data-trade-law="${law}" aria-pressed="${nation.law === law}"><b>${l.name}</b><span>수출 ${l.exportShare * 100}%</span><small>건설 +${l.construction * 100}% · 생산 +${l.production * 100}%</small></button>`;
+      })
+      .join('');
+  }
+  const market = root.querySelector<HTMLElement>('#resource-market')!;
+  const key = JSON.stringify([
+    ctx.ui.resourceType,
+    game.resources.deals,
+    Object.entries(game.resources.nations).map(([id, n]) => [
+      id,
+      n.law,
+      n.convoys,
+      n.seaEfficiency,
+      n.atWarWith,
+    ]),
+    game.construction.nextId,
+  ]);
+  if (market.dataset.key !== key) {
+    market.dataset.key = key;
+    market.innerHTML = resourceMarket(ctx);
+  }
+}

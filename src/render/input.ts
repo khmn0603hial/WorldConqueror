@@ -14,6 +14,7 @@ export function bindMapInput(
   },
 ) {
   const pointers = new Map<number, Coordinate>();
+  let selection: { id: number; x: number; y: number; moved: boolean } | null = null;
   let drag: { x: number; y: number; tx: number; ty: number; distance: number } | null = null;
   let pinch = 0,
     pendingHover = false,
@@ -44,7 +45,15 @@ export function bindMapInput(
   canvas.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.button !== 0) return;
+      if (e.pointerType === 'mouse' && e.button === 0) {
+        canvas.setPointerCapture(e.pointerId);
+        selection = { id: e.pointerId, x: e.offsetX, y: e.offsetY, moved: false };
+        hover = null;
+        callbacks.leave();
+        return;
+      }
+      if (e.pointerType === 'mouse' ? e.button !== 1 : e.button !== 0) return;
+      e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
       hover = null;
@@ -61,6 +70,10 @@ export function bindMapInput(
   canvas.addEventListener(
     'pointermove',
     (e) => {
+      if (selection?.id === e.pointerId) {
+        selection.moved ||= Math.hypot(e.offsetX - selection.x, e.offsetY - selection.y) >= 6;
+        return;
+      }
       if (pointers.has(e.pointerId)) pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()],
@@ -93,7 +106,21 @@ export function bindMapInput(
     },
     options,
   );
+  canvas.addEventListener(
+    'auxclick',
+    (e) => {
+      if (e.button === 1) e.preventDefault();
+    },
+    options,
+  );
   const release = (e: PointerEvent) => {
+    if (selection?.id === e.pointerId) {
+      if (e.type === 'pointerup' && e.button === 0 && !selection.moved)
+        callbacks.pick(e.offsetX, e.offsetY, e.shiftKey);
+      selection = null;
+      return;
+    }
+    if (!pointers.has(e.pointerId)) return;
     if (e.type === 'pointerup' && e.button === 0 && drag && drag.distance < 6)
       callbacks.pick(e.offsetX, e.offsetY, e.shiftKey);
     pointers.delete(e.pointerId);

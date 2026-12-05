@@ -1,3 +1,5 @@
+import type { TradeLaw } from '../types/resources';
+import { refreshResourcesDossier } from './resources-dossier';
 import { bindTimeTelegraph } from './time-telegraph';
 import { renderFinder } from './finder';
 import { constructionClick } from './sound';
@@ -21,6 +23,11 @@ export function bindActions(app: AtlasApp) {
   document.addEventListener('change', (event) => {
     const target = event.target as HTMLSelectElement;
     if (target.id === 'time-speed') store.setSpeed(Number(target.value));
+    if (target.id === 'resource-type') {
+      ctx.ui.resourceType = target.value as typeof ctx.ui.resourceType;
+      refreshResourcesDossier(ctx);
+      app.resourceOverlay.invalidate();
+    }
     if (target.id === 'region') {
       ctx.ui.region = target.value;
       renderList(ctx);
@@ -30,6 +37,11 @@ export function bindActions(app: AtlasApp) {
     const button = (event.target as Element).closest<HTMLButtonElement>('button');
     if (!button || button.disabled) return;
     const data = button.dataset;
+    if (data.tradeLaw) store.setTradeLaw(data.tradeLaw as TradeLaw);
+    if (data.tradeExporter && data.tradeUnits) {
+      const result = store.adjustTrade(data.tradeExporter, ctx.ui.resourceType, Number(data.tradeUnits));
+      if (!result.ok) app.toast(result.reason!);
+    }
     if (data.demolish && data.targetProvince) {
       const result = store.demolish(data.targetProvince, data.demolish);
       if (result.ok) constructionClick();
@@ -82,11 +94,14 @@ export function bindActions(app: AtlasApp) {
     if (data.queueCancel) store.cancel(data.queueCancel);
     switch (button.id) {
       case 'close-left-panel':
-        if (ctx.ui.tab === 'construction') app.closeConstruction();
+        if (ctx.ui.tab === 'construction' || ctx.ui.tab === 'resources') app.closeConstruction();
         else app.clearState();
         break;
       case 'close-construction':
         app.closeConstruction();
+        break;
+      case 'open-resources':
+        app.setTab('resources');
         break;
       case 'open-construction':
         app.setTab('construction');

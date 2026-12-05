@@ -1,3 +1,5 @@
+import { tradeCivilianIC } from '../engine/resources';
+import { TRADE_LAWS } from '../data/resources';
 import { provinceState } from '../engine/construction/state';
 import {
   assignedFactories,
@@ -16,8 +18,10 @@ export function constructionQueue(ctx: UiContext) {
     nation = store.nationId!;
   const assigned = assignedFactories(store.state, store.context, store.allocation / 100);
   const jobs = store.state.queue.filter((job) => job.nationId === nation);
+  const trade = tradeCivilianIC(store.state.resources, nation);
   return (
-    jobs
+    `<div class="trade-factory-allocation" aria-label="무역에 사용 중인 민간공장">${icon('globe')}<span>무역에 사용 중인 민간공장</span><output class="assigned-factory-count">${trade}</output><button data-tab="resources" aria-label="무역 계약 보기">↗</button></div>` +
+    (jobs
       .map((job, i) => {
         const building = BUILDING_CATALOG[job.buildingType];
         const percent = Math.floor((job.investedIC / job.totalCostIC) * 100);
@@ -29,7 +33,10 @@ export function constructionQueue(ctx: UiContext) {
         const speed = jobSpeed(store.state, store.context, job.id, factories);
         const infrastructure = provinceState(store.state, store.context, job.provinceId).infrastructure;
         const bonus = infrastructureSpeedBonus(infrastructure, job.buildingType);
-        const hint = `건설 속도\n민간공장 ${factories}/15 · 투입률 ${((factories / 15) * 100).toFixed(0)}%\n기반시설 Lv.${infrastructure} · +${bonus}%${job.buildingType === 'INFRASTRUCTURE' ? ' (기반시설 공사에는 미적용)' : ''}\n속도 보너스 합계 +${bonus}%\n기초 ${(factories * 1.25).toFixed(2)} × ${(1 + bonus / 100).toFixed(2)} = ${speed.toFixed(2)} IC/6시간`;
+        const law = store.state.resources?.nations[nation]?.law;
+        const tradeBonus = law ? TRADE_LAWS[law].construction : 0;
+        const totalMultiplier = (1 + bonus / 100) * (1 + tradeBonus);
+        const hint = `건설 속도\n민간공장 ${factories}/15 · 투입률 ${((factories / 15) * 100).toFixed(0)}%\n기반시설 Lv.${infrastructure} · +${bonus}%${job.buildingType === 'INFRASTRUCTURE' ? ' (기반시설 공사에는 미적용)' : ''}\n무역 법안 · +${tradeBonus * 100}%\n속도 보너스 합계 +${((totalMultiplier - 1) * 100).toFixed(1)}%\n기초 ${(factories * 1.25).toFixed(2)} × ${totalMultiplier.toFixed(3)} = ${speed.toFixed(2)} IC/6시간`;
         return `<article class="construction-job queue-strip ${demolition ? 'job-demolition' : ''}" data-operation="${job.operation ?? 'build'}" data-job="${job.id}">
       <span class="queue-building" style="color:${BUILDING_VISUALS[job.buildingType].color}" title="${building.name}">${buildingIcon(job.buildingType)}</span>
       <div class="queue-body"><button class="queue-location" data-province-focus="${job.provinceId}">${escape(ctx.index.provinces.get(job.provinceId)!.name)}</button>
@@ -40,6 +47,6 @@ export function constructionQueue(ctx: UiContext) {
       </div><div class="queue-actions"><button data-queue-down="${job.id}" aria-label="대기열 아래로" title="클릭해서 내릴 수 있음" ${i === jobs.length - 1 ? 'disabled' : ''}>↓</button><button data-queue-up="${job.id}" aria-label="대기열 위로" ${i === 0 ? 'disabled' : ''}>↑</button><button data-queue-cancel="${job.id}" aria-label="${demolition ? '철거' : '건설'} 취소 · 투입 IC 50% 환불" title="취소 · 투입 IC 50% 환불">×</button></div>
     </article>`;
       })
-      .join('') || '<p class="queue-empty">대기 중인 건설이 없습니다.</p>'
+      .join('') || '<p class="queue-empty">대기 중인 건설이 없습니다.</p>')
   );
 }

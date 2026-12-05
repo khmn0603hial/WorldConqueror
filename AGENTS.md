@@ -10,6 +10,14 @@
 - Read `ARCHITECTURE.md` and `DATA_SOURCES.md` before changing game data. Province construction now has a separate six-hour clock and economy outputs; combat, surrender, 3D and the general simulation clock remain deferred. Read CONSTRUCTION.md for the active rules.
 - Country/capital counts and named city exceptions live in data/layout_rules.json and scripts/scenario_layout.py. Provinces can be 2/3/4/6/10. Sparse African/Soviet interiors merge within the same owner/core; capital and land-frontier states are protected. Preserve actual city coordinates, capital names and core links. Use actual counts in the UI.
 
+## Default workflow: fast local changes
+
+- The user explicitly prefers fast local changes, relevant checks only, and deployment later. This supersedes earlier automatic publication preferences. Do not push or deploy unless the user explicitly requests publication again.
+- For text, CSS and small UI changes, inspect only relevant files, check formatting of changed files, build the local application when executable code changes, and verify the affected screen when needed. Do not run unrelated full browser suites, geography validators or frame benchmarks.
+- For game calculations and persistence, run the affected engine/save tests and the local build. For geography/data edits, run the applicable spatial and migration checks. Run frame benchmarks only for rendering, camera, input-performance or cache changes, or a reported performance regression.
+- Documentation-only changes need a focused diff review, not an application build or test suite. Reuse passing checks unless subsequent changes affect what they verified.
+- When publication is explicitly requested, run the publication checks above and verify deployment. Until then, keep changes local and clearly report what was checked.
+
 ## Small, independent changes
 
 - Authored runtime files under `src/` must be readable and at most 300 lines; shared types in `src/types/` at most 150. Do not compress code to satisfy the limit. Split by responsibility. Generated map JSON is exempt and must not be pasted into AI context.
@@ -18,7 +26,7 @@
 - Use the existing TypeScript/Vite/Canvas application. Do not migrate to React, Zustand or Three.js merely because an example mentions them.
 - The latest user explicitly authorized river subdivisions, small-island simplification and historical strategic states. `scripts/upgrade_geography.py` upgrades the previous map once; do not rerun recursively. Preserve country geometry, cities and core ownership. Historical region masks are approximations. Refresh reviewed map/profile hashes deliberately after authorized changes.
 - Do not rasterize the full map on pointer movement or construction ticks. Worker tiles, camera transforms and selection overlays have separate invalidation paths. Dispose stale ImageBitmaps and bound caches.
-- Run `npm run check:architecture`, `npm run check:format`, `npm test`, and the appropriate build. Rendering/input changes also need browser checks and the frame-interval benchmark; report p95/max and long frames, not just average FPS.
+- Choose checks according to the fast local workflow above. Keep architecture and formatting constraints on changed files. When a frame benchmark is relevant, report p95/max and long frames, not just average FPS.
 
 - Current UI uses a separate left construction rail and left binder; only province/city search is bottom-right. Never restore the old states/cities/construction tab strip or right dossier. Charts must use actual proportions and visible colors, with zero/tiny items outside; supply hubs use separate crate markers and keep the existing shared-slot accounting. Support X demolition and Shift maximum reservation. No double-click zoom.
 - River repairs use scripts/repair_river_boundaries.py once on the reviewed pre-repair input. Run the read-only scripts/audit_river_boundaries.py after geographic changes. Preserve old IDs and validate migration against the explicit previous map fingerprint.

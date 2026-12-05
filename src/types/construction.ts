@@ -1,3 +1,4 @@
+import type { ResourceState, ResourceProvince } from './resources';
 export type UrbanTier = 'RURAL' | 'TOWN' | 'METROPOLIS';
 export type SlotBuildingType =
   | 'CIVILIAN_COMPLEX'
@@ -72,6 +73,7 @@ export interface ConstructionEvent {
   text: string;
 }
 export interface ConstructionState {
+  resources?: ResourceState;
   factoryEconomyVersion?: 1;
   industrialSetupVersion?: 1 | 2;
   version: 1;
@@ -83,6 +85,10 @@ export interface ConstructionState {
   events: ConstructionEvent[];
 }
 export interface ConstructionContext {
+  resourceGeography?: {
+    provinces: Readonly<Record<string, ResourceProvince>>;
+    landBorders: Readonly<Record<string, string[]>>;
+  };
   provinceAliases?: Readonly<Record<string, string>>;
   profiles: ReadonlyMap<string, ProvinceProfile>;
 }

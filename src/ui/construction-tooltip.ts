@@ -1,3 +1,4 @@
+import { TRADE_LAWS } from '../data/resources';
 import { infrastructureSpeedBonus } from '../engine/construction/factory-economy';
 import type { UiContext } from './context';
 import { BUILDING_CATALOG, SLOT_BUILDINGS } from '../data/buildings';
@@ -9,6 +10,10 @@ export function constructionTooltip(ctx: UiContext, id: string, interactive = fa
   const store = ctx.construction,
     profile = store.context.profiles.get(id)!;
   const province = provinceState(store.state, store.context, id);
+  const law = store.state.resources?.nations[profile.ownerId]?.law;
+  const tradeBonus = law ? TRADE_LAWS[law].construction : 0;
+  const infraBonus = infrastructureSpeedBonus(province.infrastructure, 'CIVILIAN_COMPLEX');
+  const totalBonus = ((1 + infraBonus / 100) * (1 + tradeBonus) - 1) * 100;
   const hubCount = province.factorySlots.filter((f) => f.type === 'SUPPLY_DEPOT').length;
   const hubPending = store.state.queue.filter(
     (j) => j.provinceId === id && j.buildingType === 'SUPPLY_DEPOT' && j.operation !== 'demolish',
@@ -85,5 +90,5 @@ export function constructionTooltip(ctx: UiContext, id: string, interactive = fa
        `<span class="${s.count ? '' : 'zero-share'}" title="${BUILDING_CATALOG[s.id].name}: ${((s.count / Math.max(1, cap)) * 100).toFixed(0)}%" aria-label="${BUILDING_CATALOG[s.id].name} ${s.count}">${buildingIcon(s.id)}${s.count ? `${s.count} · ` : ''}${((s.count / Math.max(1, cap)) * 100).toFixed(0)}%</span>`,
    )
    .join('')}</div>
- <div class="pie-meta"><span title="기반시설">▱ ${province.infrastructure}/5</span>${jobs.length ? `<span class="reserved-count" title="예약">◷ ${jobs.length}</span>` : ''}<span tabindex="0" data-hint-icon="speed" data-hint="건설 속도 보너스&#10;기반시설 Lv.${province.infrastructure} · +${infrastructureSpeedBonus(province.infrastructure, 'CIVILIAN_COMPLEX')}%&#10;기반시설 공사 +0%" aria-label="건설 속도 보너스">◷ +${infrastructureSpeedBonus(province.infrastructure, 'CIVILIAN_COMPLEX')}%</span><span title="최대 슬롯">▦ ${cap}</span>${hubCount ? `<span title="보급중심지 · 별도 슬롯">▣ ${hubCount}</span>` : ''}</div>`;
+ <div class="pie-meta"><span title="기반시설">▱ ${province.infrastructure}/5</span>${jobs.length ? `<span class="reserved-count" title="예약">◷ ${jobs.length}</span>` : ''}<span tabindex="0" data-hint-icon="speed" data-hint="건설 속도 보너스&#10;기반시설 Lv.${province.infrastructure} · +${infraBonus}%&#10;무역 법안 +${tradeBonus * 100}%&#10;속도 보너스 합계 +${totalBonus.toFixed(1)}%&#10;기반시설 공사에는 기반시설 보너스 미적용" aria-label="건설 속도 보너스">◷ +${totalBonus.toFixed(1)}%</span><span title="최대 슬롯">▦ ${cap}</span>${hubCount ? `<span title="보급중심지 · 별도 슬롯">▣ ${hubCount}</span>` : ''}</div>`;
 }

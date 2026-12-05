@@ -22,7 +22,7 @@ const stats = (values) => {
 async function drag() {
   const box = await page.locator('#world-map').boundingBox();
   await page.mouse.move(box.x + 800, box.y + 400);
-  await page.mouse.down();
+  await page.mouse.down({ button: 'middle' });
   const intervals = await page.evaluate(async () => {
     const canvas = document.querySelector('#world-map');
     const r = canvas.getBoundingClientRect();
@@ -43,7 +43,7 @@ async function drag() {
     }
     return samples;
   });
-  await page.mouse.up();
+  await page.mouse.up({ button: 'middle' });
   await page.waitForTimeout(500);
   return stats(intervals);
 }
@@ -73,7 +73,12 @@ try {
   await page.waitForTimeout(1000);
   const selectedAndBuilding = await drag();
   await page.locator('#toggle-clock').click();
-  const result = { germany, ocean, selectedAndBuilding, errors, viewport: [1600, 1000], deviceDpr: 2 };
+  await page.locator('#open-resources').click();
+  await page.locator('[data-time-speed="5"]').click();
+  await page.locator('#toggle-clock').click();
+  const resourcesAndClock = await drag();
+  await page.locator('#toggle-clock').click();
+  const result = { germany, ocean, selectedAndBuilding, resourcesAndClock, errors, viewport: [1600, 1000], deviceDpr: 2 };
   fs.mkdirSync('test-results', { recursive: true });
   fs.writeFileSync(
     `test-results/interaction-${process.argv[2] ?? 'current'}.json`,

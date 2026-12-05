@@ -50,13 +50,13 @@ test('Camera crosses many seams and clamps poles, including resize and zoom duri
   assert.ok(c.ty + 180 * c.k >= c.height - 1e-7);
 });
 
-test('Zoom stops at 6000 percent for map controls and direct focus', () => {
+test('Zoom stops at 10000 percent for map controls and direct focus', () => {
   const camera = new Camera();
   camera.resize(1600, 1000);
   camera.zoom(100000);
-  assert.equal(camera.k / camera.baseScale, 60);
+  assert.equal(camera.k / camera.baseScale, 100);
   camera.resize(390, 844);
-  assert.equal(camera.k / camera.baseScale, 60);
+  assert.equal(camera.k / camera.baseScale, 100);
   camera.focusPoint([0, 0], 10000);
-  assert.equal(camera.k / camera.baseScale, 60);
+  assert.equal(camera.k / camera.baseScale, 100);
 });

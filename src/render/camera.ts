@@ -2,7 +2,7 @@ import { MAP_WIDTH, normalizeX, getShortestDeltaX } from '../utils/mapWrap.ts';
 import type { Coordinate } from '../types';
 import { project, type CameraFrame } from './types.ts';
 
-export const MAX_ZOOM = 60;
+export const MAX_ZOOM = 100;
 
 export class Camera implements CameraFrame {
   width = 1;

@@ -1,0 +1,239 @@
+import type {
+  ResourceGameState,
+  ResourceAmounts,
+  ResourceLedgerRow,
+  ResourceState,
+  ResourceType,
+  TradeLaw,
+  TradeResult,
+} from '../types/resources';
+import { RESOURCE_TYPES, TRADE_LAWS, TRADE_PRICE, emptyResources } from '../data/resources.ts';
+import { routedDeals, tradeRoute } from './resource-routes.ts';
+export function domesticResources(nationId: string, game: ResourceGameState) {
+  const base = emptyResources(),
+    bonus = emptyResources();
+  for (const p of Object.values(game.provinces)) {
+    if (p.controllerId !== nationId) continue;
+    const factories = game.construction.provinces[p.id]?.factorySlots ?? [];
+    const smelters = factories.filter((f) => f.type === 'HEAVY_SMELTER').length;
+    for (const type of RESOURCE_TYPES) base[type] += p.base[type];
+    for (const type of ['STEEL', 'RARE_METALS'] as const) bonus[type] += p.base[type] * smelters * 0.5;
+    bonus.OIL += factories.filter((f) => f.type === 'SYNTHETIC_PLANT').length * 8;
+  }
+  return { base, bonus };
+}
+export function exportCapacity(nationId: string, type: ResourceType, game: ResourceGameState) {
+  const nation = game.resources.nations[nationId];
+  if (!nation) return 0;
+  const { base, bonus } = domesticResources(nationId, game);
+  return (base[type] + bonus[type]) * TRADE_LAWS[nation.law].exportShare;
+}
+export function allDomesticResources(
+  game: ResourceGameState,
+): Record<string, { base: ResourceAmounts; bonus: ResourceAmounts }> {
+  if (game.production) return game.production;
+  const production: Record<string, ReturnType<typeof domesticResources>> = {};
+  for (const p of Object.values(game.provinces)) {
+    const totals = (production[p.controllerId] ??= { base: emptyResources(), bonus: emptyResources() });
+    const factories = game.construction.provinces[p.id]?.factorySlots ?? [];
+    const smelters = factories.filter((f) => f.type === 'HEAVY_SMELTER').length;
+    for (const type of RESOURCE_TYPES) totals.base[type] += p.base[type];
+    for (const type of ['STEEL', 'RARE_METALS'] as const)
+      totals.bonus[type] += p.base[type] * smelters * 0.5;
+    totals.bonus.OIL += factories.filter((f) => f.type === 'SYNTHETIC_PLANT').length * 8;
+  }
+  return production;
+}
+export function effectiveTradeDeals(game: ResourceGameState, production = allDomesticResources(game)) {
+  const remaining = new Map<string, number>(),
+    money = new Map<string, number>(),
+    factories = new Map<string, number>();
+  return routedDeals(game).map((deal) => {
+    const key = `${deal.exporterId}:${deal.resourceType}`;
+    const domestic = production[deal.exporterId];
+    const law = game.resources.nations[deal.exporterId]?.law;
+    const capacity =
+      remaining.get(key) ??
+      (domestic && law
+        ? (domestic.base[deal.resourceType] + domestic.bonus[deal.resourceType]) *
+          TRADE_LAWS[law].exportShare
+        : 0);
+    const delivered = Math.min(deal.units, capacity);
+    remaining.set(key, Math.max(0, capacity - deal.units));
+    const availableMoney =
+      money.get(deal.importerId) ??
+      game.resources.nations[deal.importerId].treasury + currencyIncome(deal.importerId, game) / 4;
+    const availableFactories =
+      factories.get(deal.importerId) ??
+      game.construction.nations[deal.importerId]?.buildingCounts.CIVILIAN_COMPLEX ??
+      0;
+    const factoryRatio = Math.min(1, availableFactories / deal.paidCivilianIC);
+    factories.set(deal.importerId, Math.max(0, availableFactories - deal.paidCivilianIC));
+    const requested =
+      (deal.paidCurrencyPerDay * deal.efficiency * delivered * factoryRatio) / deal.units / 4;
+    const paid = Math.min(availableMoney, requested);
+    money.set(deal.importerId, availableMoney - paid);
+    return {
+      ...deal,
+      efficiency:
+        ((deal.efficiency * delivered * factoryRatio) / deal.units) * (requested ? paid / requested : 1),
+    };
+  });
+}
+export function prepareResourceEconomy(game: ResourceGameState) {
+  const production = allDomesticResources(game);
+  return { production, deals: effectiveTradeDeals(game, production) };
+}
+export function calculateNationalResources(
+  nationId: string,
+  game: ResourceGameState,
+  economy = prepareResourceEconomy(game),
+) {
+  const nation = game.resources.nations[nationId];
+  const { base, bonus } = economy.production[nationId] ?? {
+    base: emptyResources(),
+    bonus: emptyResources(),
+  };
+  const deals = economy.deals;
+  return Object.fromEntries(
+    RESOURCE_TYPES.map((type) => {
+      const exports = (base[type] + bonus[type]) * (nation ? TRADE_LAWS[nation.law].exportShare : 0);
+      const imports = deals
+        .filter((d) => d.importerId === nationId && d.resourceType === type)
+        .reduce((sum, d) => sum + d.units * d.efficiency, 0);
+      const consumption = nation?.consumption[type] ?? 0;
+      const net = base[type] + bonus[type] - exports + imports - consumption;
+      return [
+        type,
+        { base: base[type], bonus: bonus[type], exports, imports, consumption, net, shortage: net < 0 },
+      ];
+    }),
+  ) as Record<ResourceType, ResourceLedgerRow>;
+}
+export function processResourceTick(game: ResourceGameState) {
+  const nations = { ...game.resources.nations },
+    economy = prepareResourceEconomy(game),
+    deals = economy.deals;
+  const depleted: { nationId: string; resourceType: 'OIL' | 'RATIONS' }[] = [];
+  for (const [id, nation] of Object.entries(nations)) {
+    const ledger = calculateNationalResources(id, game, economy),
+      stockpile = { ...nation.stockpile };
+    for (const type of ['OIL', 'RATIONS'] as const) {
+      stockpile[type] = Math.max(0, Math.min(1e9, stockpile[type] + ledger[type].net / 4));
+      if (stockpile[type] === 0 && ledger[type].net < 0)
+        depleted.push({ nationId: id, resourceType: type });
+    }
+    const payments = deals.reduce(
+      (sum, d) =>
+        sum +
+        ((d.exporterId === id ? 1 : d.importerId === id ? -1 : 0) *
+          d.paidCurrencyPerDay *
+          d.efficiency) /
+          4,
+      0,
+    );
+    const treasury = Math.max(
+      0,
+      Math.min(1e9, nation.treasury + currencyIncome(id, game) / 4 + payments),
+    );
+    nations[id] = { ...nation, stockpile, treasury };
+  }
+  return { state: { ...game.resources, nations, deals }, depleted };
+}
+export function setTradeLaw(nationId: string, law: TradeLaw, game: ResourceGameState): TradeResult {
+  const nation = game.resources.nations[nationId];
+  if (!nation || !Object.hasOwn(TRADE_LAWS, law))
+    return { state: game.resources, ok: false, reason: '무역 법안 오류' };
+  return {
+    state: { ...game.resources, nations: { ...game.resources.nations, [nationId]: { ...nation, law } } },
+    ok: true,
+  };
+}
+export function adjustTradeDeal(
+  importerId: string,
+  exporterId: string,
+  resourceType: ResourceType,
+  units: number,
+  game: ResourceGameState,
+): TradeResult {
+  const fail = (reason: string): TradeResult => ({ state: game.resources, ok: false, reason });
+  if (!RESOURCE_TYPES.includes(resourceType) || !Number.isInteger(units) || units < 0 || units % 8 !== 0)
+    return fail('수입량은 8단위씩 조절합니다.');
+  const old = game.resources.deals.find(
+    (d) => d.importerId === importerId && d.exporterId === exporterId && d.resourceType === resourceType,
+  );
+  const others = game.resources.deals.filter((d) => d !== old);
+  if (!units) return { state: { ...game.resources, deals: others }, ok: true };
+  if (old && units < old.units)
+    return {
+      state: {
+        ...game.resources,
+        deals: game.resources.deals.map((d) =>
+          d === old
+            ? {
+                ...d,
+                units,
+                paidCivilianIC: (units / 8) * TRADE_PRICE.civilianFactories,
+                paidCurrencyPerDay: (units / 8) * TRADE_PRICE.currencyPerDay,
+              }
+            : d,
+        ),
+      },
+      ok: true,
+    };
+  const route = tradeRoute(game, importerId, exporterId);
+  if (!route.efficiency) return fail(route.reason || '수입로 차단');
+  const committed = others
+    .filter((d) => d.exporterId === exporterId && d.resourceType === resourceType)
+    .reduce((sum, d) => sum + d.units, 0);
+  if (units + committed > exportCapacity(exporterId, resourceType, game))
+    return fail('수출 잔여량 부족');
+  const paid = others
+    .filter((d) => d.importerId === importerId)
+    .reduce((sum, d) => sum + d.paidCivilianIC, 0);
+  const available = game.construction.nations[importerId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0;
+  if (paid + (units / 8) * TRADE_PRICE.civilianFactories > available) return fail('민간공장 부족');
+  if (
+    game.resources.nations[importerId].treasury + currencyIncome(importerId, game) / 4 <
+    ((units / 8) * TRADE_PRICE.currencyPerDay) / 4
+  )
+    return fail('화폐 부족');
+  if (route.routeType === 'SEA') {
+    const shipping = others
+      .filter(
+        (d) =>
+          d.importerId === importerId && tradeRoute(game, importerId, d.exporterId).routeType === 'SEA',
+      )
+      .reduce((sum, d) => sum + d.units / 8, 0);
+    if (shipping + units / 8 > game.resources.nations[importerId].convoys) return fail('수송선 부족');
+  }
+  const deal = {
+    id: old?.id ?? `trade-${game.resources.nextId}`,
+    importerId,
+    exporterId,
+    resourceType,
+    units,
+    paidCivilianIC: (units / 8) * TRADE_PRICE.civilianFactories,
+    paidCurrencyPerDay: (units / 8) * TRADE_PRICE.currencyPerDay,
+    ...route,
+  };
+  return {
+    state: {
+      ...game.resources,
+      nextId: game.resources.nextId + (old ? 0 : 1),
+      deals: old ? game.resources.deals.map((d) => (d === old ? deal : d)) : [...others, deal],
+    },
+    ok: true,
+  };
+}
+export function tradeCivilianIC(resources: ResourceState | undefined, nationId: string) {
+  return (
+    resources?.deals
+      .filter((d) => d.importerId === nationId)
+      .reduce((sum, d) => sum + d.paidCivilianIC, 0) ?? 0
+  );
+}
+
+export function currencyIncome(nationId: string, game: ResourceGameState) {
+  return (game.construction.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0) * 0.5;
+}

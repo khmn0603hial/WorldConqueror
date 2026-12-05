@@ -1,3 +1,4 @@
+import type { ResourceType } from '../types/resources';
 import type { GameState, Lens, World } from '../types';
 import type { WorldIndex } from '../engine/world-index';
 import type { ConstructionStore } from '../store/construction-store';
@@ -10,12 +11,14 @@ export interface UiState {
   provinceId: string | null;
   lens: Lens;
   constructionMap: boolean;
+  resourceMap: boolean;
+  resourceType: ResourceType;
   cities: boolean;
   labels: boolean;
   terrain: boolean;
   search: string;
   region: string;
-  tab: 'states' | 'cities' | 'construction';
+  tab: 'states' | 'cities' | 'construction' | 'resources';
 }
 export interface UiContext {
   world: World;

@@ -1,0 +1,148 @@
+import type { UiContext } from '../ui/context';
+import type { WorldMap } from './world-map';
+import type { CameraFrame } from './types';
+import { MAP_WIDTH, getShortestDeltaX } from '../utils/mapWrap';
+import { RESOURCE_VISUALS } from '../data/resources';
+import { effectiveTradeDeals } from '../engine/resources';
+export class ResourceOverlay {
+  readonly canvas = document.createElement('canvas');
+  private key = '';
+  private hits: { id: string; x: number; y: number }[] = [];
+  constructor(
+    private ctx: UiContext,
+    private map: WorldMap,
+  ) {
+    this.canvas.id = 'resource-map';
+    this.canvas.setAttribute('aria-hidden', 'true');
+    document.querySelector('#construction-map')!.after(this.canvas);
+    const draw = map.onViewport,
+      hit = map.markerHit;
+    map.onViewport = (camera) => {
+      draw(camera);
+      this.draw(camera);
+    };
+    map.markerHit = (x, y) => {
+      const marker = this.hits.find((p) => Math.hypot(x - p.x, y - p.y) < 10);
+      if (!marker) return hit(x, y);
+      const province = ctx.index.provinces.get(marker.id)!;
+      return { province, state: ctx.index.states.get(province.stateId)!, cityId: province.cityId };
+    };
+    ctx.construction.subscribe(() => this.invalidate());
+  }
+  invalidate() {
+    this.key = '';
+    this.map.requestDraw();
+  }
+  private draw(camera: CameraFrame) {
+    const { ui, construction, world } = this.ctx;
+    this.canvas.hidden = !construction.nationId;
+    if (this.canvas.hidden) {
+      this.hits = [];
+      return;
+    }
+    const key = JSON.stringify([
+      camera,
+      ui.resourceMap,
+      ui.resourceType,
+      construction.state.tick,
+      construction.state.nextId,
+    ]);
+    if (key === this.key) return;
+    this.key = key;
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    this.canvas.width = Math.round(camera.width * dpr);
+    this.canvas.height = Math.round(camera.height * dpr);
+    const g = this.canvas.getContext('2d')!;
+    g.scale(dpr, dpr);
+    this.hits = [];
+    const cells = new Set<string>(),
+      zoom = camera.k / camera.baseScale;
+    const type = ui.resourceType,
+      visual = RESOURCE_VISUALS[type];
+    for (const province of world.provinces) {
+      const port = construction.state.provinces[province.id]?.works.NAVAL_PORT ?? 0;
+      const resource = construction.context.resourceGeography?.provinces[province.id];
+      const base = resource?.base[type] ?? 0;
+      const factories = construction.state.provinces[province.id]?.factorySlots ?? [];
+      const amount =
+        base *
+          (1 +
+            (type === 'STEEL' || type === 'RARE_METALS'
+              ? factories.filter((f) => f.type === 'HEAVY_SMELTER').length * 0.5
+              : 0)) +
+        (type === 'OIL' ? factories.filter((f) => f.type === 'SYNTHETIC_PLANT').length * 8 : 0);
+      if (!port && (!ui.resourceMap || !amount)) continue;
+      for (const offset of [-MAP_WIDTH, 0, MAP_WIDTH]) {
+        const x = (province.center[0] + 180 + offset) * camera.k + camera.tx;
+        const y = (90 - province.center[1]) * camera.k + camera.ty;
+        if (x < -30 || y < -20 || x > camera.width + 30 || y > camera.height + 20) continue;
+        if (port) {
+          const r = zoom < 2 ? 6 : 9;
+          g.fillStyle = '#142f3b';
+          g.strokeStyle = '#e6d2a4';
+          g.lineWidth = 1.3;
+          g.beginPath();
+          g.arc(x + 12, y - 12, r, 0, Math.PI * 2);
+          g.fill();
+          g.stroke();
+          g.fillStyle = '#f2e1b7';
+          g.font = `bold ${r * 1.7}px sans-serif`;
+          g.textAlign = 'center';
+          g.fillText('⚓', x + 12, y - 12 + r * 0.55);
+          this.hits.push({ id: province.id, x: x + 12, y: y - 12 });
+        }
+        if (!ui.resourceMap || !amount) continue;
+        const cell = `${Math.floor(x / 38)}:${Math.floor(y / 24)}`;
+        if (zoom < 10 && cells.has(cell)) continue;
+        cells.add(cell);
+        g.font = 'bold 11px sans-serif';
+        g.textAlign = 'center';
+        const label = `${visual.symbol} ${amount.toFixed(0)}`,
+          width = g.measureText(label).width + 8;
+        g.fillStyle = '#16251fee';
+        g.fillRect(x - width / 2, y - 8, width, 17);
+        g.fillStyle = visual.color;
+        g.fillText(label, x, y + 4);
+      }
+    }
+    if (!ui.resourceMap) return;
+    g.lineWidth = 1.7;
+    g.setLineDash([6, 5]);
+    for (const deal of effectiveTradeDeals(construction.resourceGame)) {
+      if (deal.importerId !== construction.nationId) continue;
+      const point = (nation: string) => {
+        if (deal.routeType === 'SEA') {
+          const port = world.provinces.find(
+            (p) =>
+              p.controllerId === nation &&
+              (construction.state.provinces[p.id]?.works.NAVAL_PORT ?? 0) > 0,
+          );
+          if (port) return port.center;
+        }
+        return this.ctx.index.countries.get(nation)?.capital;
+      };
+      const origin = point(deal.exporterId),
+        target = point(deal.importerId);
+      if (!origin || !target) continue;
+      const endX = origin[0] + getShortestDeltaX(origin[0], target[0]);
+      g.strokeStyle = deal.efficiency > 0 ? '#d6bd76' : '#bf624d';
+      for (const offset of [-MAP_WIDTH, 0, MAP_WIDTH]) {
+        const x = (origin[0] + 180 + offset) * camera.k + camera.tx,
+          y = (90 - origin[1]) * camera.k + camera.ty;
+        const ex = (endX + 180 + offset) * camera.k + camera.tx,
+          ey = (90 - target[1]) * camera.k + camera.ty;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(ex, ey);
+        g.stroke();
+        const angle = Math.atan2(ey - y, ex - x);
+        g.beginPath();
+        g.moveTo(ex - Math.cos(angle - 0.5) * 9, ey - Math.sin(angle - 0.5) * 9);
+        g.lineTo(ex, ey);
+        g.lineTo(ex - Math.cos(angle + 0.5) * 9, ey - Math.sin(angle + 0.5) * 9);
+        g.stroke();
+      }
+    }
+    g.setLineDash([]);
+  }
+}

@@ -16,6 +16,8 @@ TypeScript + Vite + Canvas 2D의 로컬 브라우저 게임이다. React/Zustand
 | 건설 상태 타입 / 건물 수치 | `src/types/construction.ts`, `src/data/buildings.ts` |
 | 슬롯·건설 조건 | `src/engine/construction/rules.ts` |
 | 대기열 / 틱 / 철거 | `src/engine/construction/queue.ts`, `tick.ts`, `damage.ts` |
+| 자원·무역 순수 계산 / 초기 배치 / 복원 | `src/engine/resources.ts`, `resource-routes.ts`, `resource-setup.ts`, `resource-persistence.ts` |
+| 자원 UI / 지도 / 계산 캐시 | `src/ui/resources-dossier.ts`, `resource-market.ts`, `src/render/resource-overlay.ts`, `src/store/resource-cache.ts` |
 | 외부 연동 출력 / 저장 검증 | `src/engine/construction/effects.ts`, `persistence.ts` |
 | UI 구독·타이머·저장 연결 | `src/store/construction-store.ts` |
 | 지도 카메라·입력·클릭 판정 | `src/render/camera.ts`, `input.ts`, `picker.ts` |
@@ -106,3 +108,5 @@ ui/scroll-rails.ts는 native scrollTop에 연결된 접근 가능한 커스텀 �
 0.7.1은 같은 육지 위의 월경지 구획을 정리한다. 기존 프로빈스 ID·도시 좌표·국제 국경은 고정하고, 주 소속은 새 연결 관계를 따라 재구성한다. 자연 도서는 연결성 검사에서 별도 육지로 취급한다. 작은 프로빈스의 면적 확장은 강 네트워크가 나눈 같은 쪽 면으로 제한한다. 검토 기준은 data/topology-review.json, 관련 일회성 도구는 scripts/repair_map_topology.py다.
 
 0.8의 소도시는 public/minor-cities.json을 src/engine/settlements.ts에서 원본 정치 지도에 합친다. 원본 주요 도시와 국제 국경을 재생성하지 않는다. 클릭 판정과 렌더러는 city-visibility.ts의 같은 확대 기준을 사용한다. 인구 합계는 country ownership 기준이며 소도시권에 농촌 인구를 포함한다. 국가별 산업 수치는 data/nation-industry.ts, 초기 배치는 engine/construction/initial-industry.ts, 통합된 지도 ID의 저장 승계는 map-migration.ts에 분리했다.
+
+자원·화폐·무역의 단위와 연결 입력은 [RESOURCES.md](RESOURCES.md)에 정리한다. 자원 진행은 ConstructionState.resources에 저장되며 월드 지오메트리와 분리한다.

@@ -1,0 +1,60 @@
+import type { ConstructionState } from './construction';
+export type ResourceType = 'STEEL' | 'OIL' | 'RARE_METALS' | 'RATIONS';
+export type TradeLaw = 'FREE_TRADE' | 'LIMITED_EXPORTS' | 'CLOSED_ECONOMY';
+export type ResourceAmounts = Record<ResourceType, number>;
+export interface TradeDeal {
+  id: string;
+  importerId: string;
+  exporterId: string;
+  resourceType: ResourceType;
+  units: number;
+  paidCivilianIC: number;
+  paidCurrencyPerDay: number;
+  routeType: 'LAND' | 'SEA';
+  efficiency: number;
+}
+export interface ResourceNation {
+  law: TradeLaw;
+  treasury: number;
+  stockpile: { OIL: number; RATIONS: number };
+  consumption: ResourceAmounts;
+  convoys: number;
+  seaEfficiency: number;
+  transitAllies: string[];
+  atWarWith: string[];
+}
+export interface ResourceProvince {
+  id: string;
+  controllerId: string;
+  coastal: boolean;
+  neighborIds: string[];
+  base: ResourceAmounts;
+}
+export interface ResourceState {
+  version: 1;
+  nextId: number;
+  nations: Record<string, ResourceNation>;
+  deals: TradeDeal[];
+}
+export interface ResourceGameState {
+  production?: Record<string, { base: ResourceAmounts; bonus: ResourceAmounts }>;
+  ports?: ReadonlySet<string>;
+  resources: ResourceState;
+  construction: ConstructionState;
+  provinces: Readonly<Record<string, ResourceProvince>>;
+  landBorders: Readonly<Record<string, string[]>>;
+}
+export interface ResourceLedgerRow {
+  base: number;
+  bonus: number;
+  exports: number;
+  imports: number;
+  consumption: number;
+  net: number;
+  shortage: boolean;
+}
+export interface TradeResult {
+  state: ResourceState;
+  ok: boolean;
+  reason?: string;
+}

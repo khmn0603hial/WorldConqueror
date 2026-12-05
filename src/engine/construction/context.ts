@@ -1,3 +1,4 @@
+import { createResourceGeography } from '../resource-setup.ts';
 import { NORTH_ITALY_REGIONS } from '../../data/nation-industry.ts';
 import { INDUSTRIAL_CITIES } from '../../data/initial-industry.ts';
 import type { World } from '../../types.ts';
@@ -42,5 +43,7 @@ export function createConstructionContext(
       urbanTier: !city ? 'RURAL' : city.populationMinimum ? 'METROPOLIS' : 'TOWN',
     });
   }
-  return { profiles, provinceAliases: coastal.provinceAliases };
+  const context: ConstructionContext = { profiles, provinceAliases: coastal.provinceAliases };
+  context.resourceGeography = createResourceGeography(world, context);
+  return context;
 }
