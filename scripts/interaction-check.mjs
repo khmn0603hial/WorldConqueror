@@ -78,7 +78,10 @@ try {
   await page.locator('#toggle-clock').click();
   const resourcesAndClock = await drag();
   await page.locator('#toggle-clock').click();
-  const result = { germany, ocean, selectedAndBuilding, resourcesAndClock, errors, viewport: [1600, 1000], deviceDpr: 2 };
+  await page.locator('#open-construction').click();
+  await page.locator('[data-build=SHIPYARD]').click();
+  const planning = await drag();
+  const result = { germany, ocean, selectedAndBuilding, resourcesAndClock, planning, errors, viewport: [1600, 1000], deviceDpr: 2 };
   fs.mkdirSync('test-results', { recursive: true });
   fs.writeFileSync(
     `test-results/interaction-${process.argv[2] ?? 'current'}.json`,

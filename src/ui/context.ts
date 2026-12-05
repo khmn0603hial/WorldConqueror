@@ -12,13 +12,23 @@ export interface UiState {
   lens: Lens;
   constructionMap: boolean;
   resourceMap: boolean;
+  civicMap?: boolean;
   resourceType: ResourceType;
   cities: boolean;
   labels: boolean;
   terrain: boolean;
   search: string;
   region: string;
-  tab: 'states' | 'cities' | 'construction' | 'resources' | 'economy' | 'nation' | 'production';
+  tab:
+    | 'states'
+    | 'cities'
+    | 'construction'
+    | 'resources'
+    | 'economy'
+    | 'nation'
+    | 'production'
+    | 'warehouse'
+    | 'politics';
 }
 export interface UiContext {
   world: World;

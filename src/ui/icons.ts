@@ -1,4 +1,6 @@
 const icons: Record<string, string> = {
+  anchor:
+    '<circle cx="12" cy="5" r="2"/><path d="M12 7v14M4 13v2a8 6 0 0 0 16 0v-2M2 15l2-2 2 2m12 0 2-2 2 2M8 9h8"/>',
   resources: '<path d="m12 3 9 5v9l-9 5-9-5V8Zm-9 5 9 5 9-5M12 13v9"/>',
   currency: '<circle cx="12" cy="12" r="9"/><path d="M15 7H9v5h6v5H9m3-12v14"/>',
   steel: '<path d="m3 8 13-4 5 4-13 4Zm0 0v9l5 4 13-4V8M8 12v9"/>',

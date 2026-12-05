@@ -1,3 +1,4 @@
+import { drawPlanning } from './planning-overlay';
 import type { ConstructionJob } from '../types/construction';
 import { supplyPosition, drawSupply, type Marker } from './supply-marker';
 import type { UiContext } from '../ui/context';
@@ -57,7 +58,7 @@ export class ConstructionOverlay {
     const hasHubs = Object.values(construction.state.provinces).some((p) =>
       p.factorySlots.some((f) => f.type === 'SUPPLY_DEPOT'),
     );
-    this.canvas.hidden = !construction.nationId || (!ui.constructionMap && !hasHubs);
+    this.canvas.hidden = !construction.nationId || (!ui.constructionMap && !hasHubs && !ui.civicMap);
     if (this.canvas.hidden || !camera) {
       this.hits = [];
       return;
@@ -68,6 +69,9 @@ export class ConstructionOverlay {
       ui.constructionMap,
       construction.nationId,
       this.hovered,
+      construction.placement,
+      ui.civicMap,
+      ui.tab,
     ]);
     if (this.cacheKey === key) return;
     this.cacheKey = key;
@@ -76,6 +80,7 @@ export class ConstructionOverlay {
     this.canvas.height = Math.round(camera.height * dpr);
     const ctx = this.canvas.getContext('2d')!;
     ctx.scale(dpr, dpr);
+    drawPlanning(ctx, camera, this.context);
     const jobsByProvince = new Map<string, ConstructionJob[]>();
     for (const job of construction.state.queue) {
       const list = jobsByProvince.get(job.provinceId) ?? [];
@@ -125,7 +130,16 @@ export class ConstructionOverlay {
         const origin = { id: province.id, x, y, radius: ui.constructionMap ? radius : 0 };
         if (hubCount || (ui.constructionMap && hubPending))
           hubs.push({ origin, pending: hubCount === 0 });
-        if (!ui.constructionMap) continue;
+        if (
+          !ui.constructionMap ||
+          (!factories.length &&
+            !queued.has(province.id) &&
+            !Object.values(state.works).some(Boolean) &&
+            state.infrastructure <=
+              (profile.initialInfrastructure ??
+                (profile.urbanTier === 'METROPOLIS' ? 3 : profile.urbanTier === 'TOWN' ? 2 : 1)))
+        )
+          continue;
         ctx.beginPath();
         ctx.arc(x, y, radius, 0, Math.PI * 2);
         ctx.fillStyle = '#25352bee';

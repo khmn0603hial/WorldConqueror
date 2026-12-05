@@ -1,3 +1,4 @@
+import { correctNorthSakhalin } from './engine/sakhalin';
 import { withMinorCities } from './engine/settlements';
 import type { City } from './types/world';
 import './style.css';
@@ -17,7 +18,7 @@ async function boot() {
     load<ConstructionProfiles>('construction-profiles.json'),
     load<City[]>('minor-cities.json'),
   ]);
-  new AtlasApp(withMinorCities(world, minor), profiles);
+  new AtlasApp(correctNorthSakhalin(withMinorCities(world, minor)), profiles);
 }
 boot().catch((error) => {
   console.error(error);

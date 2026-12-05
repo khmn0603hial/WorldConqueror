@@ -1,7 +1,22 @@
+import { initialEconomy, processEconomyTick, economyAllocation } from '../src/engine/economy.ts';
+import { proposeBill, parliamentAction, processPoliticsTick } from '../src/engine/politics.ts';
+import {
+  addProductionLine,
+  emptyProduction,
+  processProductionTick,
+  productionPlan,
+} from '../src/engine/production.ts';
 import { restoreConstruction } from '../src/engine/construction/persistence.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { adjustTradeDeal, calculateNationalResources, effectiveTradeDeals, processResourceTick, setTradeLaw, tradeCivilianIC } from '../src/engine/resources.ts';
+import {
+  adjustTradeDeal,
+  calculateNationalResources,
+  effectiveTradeDeals,
+  processResourceTick,
+  setTradeLaw,
+  tradeCivilianIC,
+} from '../src/engine/resources.ts';
 import { newResourceNation, initializeResources } from '../src/engine/resource-setup.ts';
 import { restoreResources } from '../src/engine/resource-persistence.ts';
 import { assignedFactories, jobSpeed } from '../src/engine/construction/factory-economy.ts';
@@ -11,19 +26,60 @@ import { emptyResources } from '../src/data/resources.ts';
 import type { ResourceGameState } from '../src/types/resources.ts';
 import type { ConstructionContext } from '../src/types/construction.ts';
 import { formatGameDate } from '../src/ui/clock-display.ts';
-const context: ConstructionContext = { profiles: new Map(['A', 'B', 'C'].map((id) => [id, {
-  id, ownerId: id, name: id, urbanTier: 'METROPOLIS', isCoastal: id !== 'C', neighborIds: [] }])) };
+const context: ConstructionContext = {
+  profiles: new Map(
+    ['A', 'B', 'C'].map((id) => [
+      id,
+      {
+        id,
+        ownerId: id,
+        name: id,
+        urbanTier: 'METROPOLIS',
+        isCoastal: id !== 'C',
+        neighborIds: [],
+      },
+    ]),
+  ),
+};
 function fixture(): ResourceGameState {
   const construction = createConstructionState();
   construction.factoryEconomyVersion = 1;
   for (const id of ['A', 'B', 'C']) {
-    construction.provinces[id] = { ...provinceState(construction, context, id), works: { ...provinceState(construction, context, id).works, NAVAL_PORT: id === 'C' ? 0 : 1 } };
-    construction.nations[id] = { creditIC: 0, steel: 0, unemployment: 20, buildingCounts: { ...EMPTY_COUNTS(), CIVILIAN_COMPLEX: 5 } };
+    construction.provinces[id] = {
+      ...provinceState(construction, context, id),
+      works: { ...provinceState(construction, context, id).works, NAVAL_PORT: id === 'C' ? 0 : 1 },
+    };
+    construction.nations[id] = {
+      creditIC: 0,
+      steel: 0,
+      unemployment: 20,
+      buildingCounts: { ...EMPTY_COUNTS(), CIVILIAN_COMPLEX: 5 },
+    };
   }
-  const resources = { version: 1 as const, nextId: 1, deals: [], nations: Object.fromEntries(['A', 'B', 'C'].map((id) => [id, newResourceNation()])) };
+  const resources = {
+    version: 1 as const,
+    nextId: 1,
+    deals: [],
+    nations: Object.fromEntries(['A', 'B', 'C'].map((id) => [id, newResourceNation()])),
+  };
   construction.resources = resources;
-  return { construction, resources, landBorders: { A: ['B'], B: ['A', 'C'], C: ['B'] }, provinces: Object.fromEntries(['A', 'B', 'C'].map((id) => [id, {
-    id, controllerId: id, coastal: id !== 'C', neighborIds: [], base: { ...emptyResources(), STEEL: 80, OIL: 16, RATIONS: 40 } }])) };
+  return {
+    construction,
+    resources,
+    landBorders: { A: ['B'], B: ['A', 'C'], C: ['B'] },
+    provinces: Object.fromEntries(
+      ['A', 'B', 'C'].map((id) => [
+        id,
+        {
+          id,
+          controllerId: id,
+          coastal: id !== 'C',
+          neighborIds: [],
+          base: { ...emptyResources(), STEEL: 80, OIL: 16, RATIONS: 40 },
+        },
+      ]),
+    ),
+  };
 }
 function adopt(game: ResourceGameState, resources: ResourceGameState['resources']) {
   return { ...game, resources, construction: { ...game.construction, resources } };
@@ -35,10 +91,14 @@ test('Resource ledger uses controlled provinces, additive smelters, synthetic oi
     { id: 's', type: 'SYNTHETIC_PLANT', completedAt: 0, costIC: 100 },
   ];
   game.resources.nations.A.consumption.STEEL = 100;
-  const before = JSON.stringify(game), ledger = calculateNationalResources('A', game);
-  assert.equal(ledger.STEEL.base, 80); assert.equal(ledger.STEEL.bonus, 40);
-  assert.equal(ledger.STEEL.exports, 30); assert.equal(ledger.STEEL.net, -10);
-  assert.equal(ledger.OIL.bonus, 8); assert.equal(ledger.STEEL.shortage, true);
+  const before = JSON.stringify(game),
+    ledger = calculateNationalResources('A', game);
+  assert.equal(ledger.STEEL.base, 80);
+  assert.equal(ledger.STEEL.bonus, 40);
+  assert.equal(ledger.STEEL.exports, 30);
+  assert.equal(ledger.STEEL.net, -10);
+  assert.equal(ledger.OIL.bonus, 8);
+  assert.equal(ledger.STEEL.shortage, true);
   assert.equal(JSON.stringify(game), before);
   const closed = adopt(game, setTradeLaw('A', 'CLOSED_ECONOMY', game).state);
   assert.equal(calculateNationalResources('A', closed).STEEL.net, 20);
@@ -48,10 +108,20 @@ test('Resource ledger uses controlled provinces, additive smelters, synthetic oi
 test('Eight imports lease two factories and pay currency; cancellation frees construction immediately', () => {
   let game = fixture();
   const deal = adjustTradeDeal('A', 'B', 'STEEL', 8, game);
-  assert.ok(deal.ok); game = adopt(game, deal.state);
+  assert.ok(deal.ok);
+  game = adopt(game, deal.state);
   assert.equal(game.resources.deals[0].paidCivilianIC, 2);
   assert.equal(game.resources.deals[0].paidCurrencyPerDay, 4);
-  game.construction.queue = [{ id: 'j', nationId: 'A', provinceId: 'A', buildingType: 'FORTIFICATIONS', totalCostIC: 100, investedIC: 0 }];
+  game.construction.queue = [
+    {
+      id: 'j',
+      nationId: 'A',
+      provinceId: 'A',
+      buildingType: 'FORTIFICATIONS',
+      totalCostIC: 100,
+      investedIC: 0,
+    },
+  ];
   assert.equal(assignedFactories(game.construction, context).get('j'), 3);
   assert.equal(jobSpeed(game.construction, context, 'j', 3), 3 * 1.25 * 1.45 * 1.05);
   const next = processResourceTick(game);
@@ -73,7 +143,8 @@ test('Trade validates shared capacity, factory budget, unit multiples and transi
   assert.equal(effectiveTradeDeals(game)[0].efficiency, 0);
 });
 test('Sea imports require ports and convoys, scale blockade losses and stop on depleted currency', () => {
-  let game = fixture(); game.landBorders = {};
+  let game = fixture();
+  game.landBorders = {};
   game = adopt(game, adjustTradeDeal('A', 'B', 'STEEL', 8, game).state);
   assert.equal(game.resources.deals[0].routeType, 'SEA');
   game.resources.nations.A.seaEfficiency = 0.25;
@@ -89,16 +160,21 @@ test('Sea imports require ports and convoys, scale blockade losses and stop on d
   assert.equal(calculateNationalResources('A', game).STEEL.imports, 0);
 });
 test('Resource ticks clamp stockpiles and expose oil/rations depletion without mutating inputs', () => {
-  const game = fixture(); game.resources.nations.A.consumption.OIL = 1000;
+  const game = fixture();
+  game.resources.nations.A.consumption.OIL = 1000;
   game.resources.nations.A.consumption.RATIONS = 1000;
-  const before = JSON.stringify(game), next = processResourceTick(game);
+  const before = JSON.stringify(game),
+    next = processResourceTick(game);
   assert.equal(next.state.nations.A.stockpile.OIL, 0);
   assert.equal(next.state.nations.A.stockpile.RATIONS, 0);
-  assert.equal(next.depleted.length, 2); assert.equal(JSON.stringify(game), before);
+  assert.equal(next.depleted.length, 2);
+  assert.equal(JSON.stringify(game), before);
 });
 test('Resource save restoration recomputes contract prices and sanitizes untrusted values', () => {
-  const game = fixture(), saved = adjustTradeDeal('A', 'B', 'STEEL', 8, game).state;
-  saved.deals[0].paidCivilianIC = 0; saved.deals[0].paidCurrencyPerDay = 0;
+  const game = fixture(),
+    saved = adjustTradeDeal('A', 'B', 'STEEL', 8, game).state;
+  saved.deals[0].paidCivilianIC = 0;
+  saved.deals[0].paidCurrencyPerDay = 0;
   saved.nations.A.treasury = 123.5;
   const restored = restoreResources(saved, fixture().resources);
   assert.equal(restored.nations.A.treasury, 123.5);
@@ -120,8 +196,50 @@ test('Restoring an existing resource save preserves a deliberately demolished po
   const game = fixture();
   game.construction.provinces.A.works.NAVAL_PORT = 0;
   const restored = restoreConstruction(JSON.stringify(game.construction), {
-    ...context, resourceGeography: { provinces: game.provinces, landBorders: game.landBorders },
+    ...context,
+    resourceGeography: { provinces: game.provinces, landBorders: game.landBorders },
   });
   assert.equal(restored.provinces.A.works.NAVAL_PORT, 0);
   assert.equal(restored.provinces.B.works.NAVAL_PORT, 1);
+});
+
+test('Convoy production uses a coastal shipyard pool separate from military factories', () => {
+  const game = fixture();
+  game.construction.provinces.A.factorySlots = [
+    { id: 'yard', type: 'SHIPYARD', costIC: 180, completedAt: 0 },
+    { id: 'arsenal', type: 'MILITARY_ARSENAL', costIC: 100, completedAt: 0 },
+  ];
+  let production = addProductionLine(emptyProduction(), 'A', 'CONVOY', 'STANDARD');
+  production = addProductionLine(production, 'A', 'INFANTRY_EQ', 'STANDARD');
+  for (const line of production.lines) {
+    line.assignedFactories = 2;
+    line.efficiency = 1;
+  }
+  production.lines[0].progressIC = 7;
+  const plan = productionPlan('A', game, production);
+  assert.deepEqual(
+    plan.lines.map((x) => x.line.assignedFactories),
+    [1, 1],
+  );
+  assert.equal(processProductionTick(game, production).convoys.A, 1);
+  game.provinces.A.controllerId = 'B';
+  assert.equal(productionPlan('A', game, production).lines[0].line.assignedFactories, 0);
+});
+
+test('Fiscal crash freezes construction and bills wait for majority votes', () => {
+  const game = fixture();
+  let state = {
+    ...game.construction,
+    economy: { A: { ...initialEconomy('A'), inflation: 99.9, policies: ['DEFICIT_BONDS' as const] } },
+  };
+  const crashed = processEconomyTick(state, 'A');
+  assert.equal(crashed.economy?.A.crashTicks, 120);
+  assert.equal(crashed.economy?.A.inflation, 40);
+  assert.ok(economyAllocation(crashed, context, 'A').frozen > 0);
+  let voted = proposeBill(state, 'A', { category: 'trade', law: 'FREE_TRADE' });
+  voted = parliamentAction(voted, 'A', 'coalition0');
+  voted = parliamentAction(voted, 'A', 'lobby');
+  for (let i = 0; i < 27; i++) voted = processPoliticsTick(voted, 'A');
+  assert.equal(voted.resources?.nations.A.law, 'LIMITED_EXPORTS');
+  assert.equal(processPoliticsTick(voted, 'A').resources?.nations.A.law, 'FREE_TRADE');
 });

@@ -1,8 +1,10 @@
+import { processEconomyTick } from '../engine/economy';
+import { processPoliticsTick, proposeBill } from '../engine/politics';
 import { clampProductionFactories, emptyProduction, processProductionTick } from '../engine/production';
 import type { ProductionState } from '../types/production';
 import { ResourceCache } from './resource-cache';
 import { initializeResources } from '../engine/resource-setup';
-import { processResourceTick, setTradeLaw, adjustTradeDeal } from '../engine/resources';
+import { processResourceTick, adjustTradeDeal } from '../engine/resources';
 import type { TradeLaw, ResourceType } from '../types/resources';
 import { ensureScenarioIndustry } from '../engine/construction/initial-industry';
 import { enqueueDemolition } from '../engine/construction/demolition-queue';
@@ -145,11 +147,8 @@ export class ConstructionStore {
   }
   setTradeLaw(law: TradeLaw) {
     if (!this.nationId) return;
-    const result = setTradeLaw(this.nationId, law, this.resourceGame);
-    if (result.ok) {
-      this.state = { ...this.state, resources: result.state };
-      this.changed();
-    }
+    const id = this.nationId;
+    this.editGovernment((state) => proposeBill(state, id, { category: 'trade', law }));
   }
   adjustTrade(exporterId: string, type: ResourceType, units: number) {
     if (!this.nationId) return { ok: false, reason: '국가 선택 필요' };
@@ -160,6 +159,13 @@ export class ConstructionStore {
     }
     return result;
   }
+  editGovernment(edit: (state: ConstructionState) => ConstructionState) {
+    const next = edit(this.state);
+    if (next !== this.state) {
+      this.state = next;
+      this.changed();
+    }
+  }
   editProduction(edit: (state: ProductionState) => ProductionState) {
     this.state = { ...this.state, production: edit(this.state.production ?? emptyProduction()) };
     this.changed();
@@ -169,9 +175,16 @@ export class ConstructionStore {
       const game = this.resourceGame;
       const production = processProductionTick(game, this.state.production ?? emptyProduction());
       const result = processResourceTick(game, production.consumption);
+      for (const [id, count] of Object.entries(production.convoys)) {
+        const nation = result.state.nations[id];
+        if (nation && count)
+          result.state.nations[id] = { ...nation, convoys: Math.min(1e6, nation.convoys + count) };
+      }
       this.state = { ...this.state, resources: result.state, production: production.state };
     }
     this.state = processConstructionTick(this.state, this.context, this.allocation / 100);
+    if (this.nationId)
+      this.state = processPoliticsTick(processEconomyTick(this.state, this.nationId), this.nationId);
   }
   tick() {
     if (!this.nationId) return;

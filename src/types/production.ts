@@ -5,6 +5,7 @@ export const EQUIPMENT = [
   'ARMOR',
   'FIGHTER',
   'BOMBER',
+  'CONVOY',
 ] as const;
 export const QUALITIES = ['CHEAP', 'STANDARD', 'ELITE'] as const;
 export type EquipmentType = (typeof EQUIPMENT)[number];

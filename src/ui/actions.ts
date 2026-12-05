@@ -1,3 +1,9 @@
+import { bindActionConfirmation } from './confirm-action';
+import { economyLaws } from '../engine/economy';
+import { TRADE_LAWS } from '../data/resources';
+import { proposeBill, parliamentAction } from '../engine/politics';
+import { toggleFiscalPolicy } from '../engine/economy';
+import type { EconomyLaw, FiscalPolicy } from '../types/economy';
 import {
   addProductionLine,
   adjustLineFactories,
@@ -20,6 +26,7 @@ export function bindActions(app: AtlasApp) {
   const { ctx } = app,
     store = ctx.construction;
   bindTimeTelegraph(store);
+  const confirm = bindActionConfirmation(store);
   window.addEventListener(
     'keydown',
     (event) => {
@@ -72,6 +79,24 @@ export function bindActions(app: AtlasApp) {
     const button = (event.target as Element).closest<HTMLButtonElement>('button');
     if (!button || button.disabled) return;
     const data = button.dataset;
+    if (store.nationId) {
+      const id = store.nationId;
+      if (data.economyLaw) {
+        const law = data.economyLaw as EconomyLaw;
+        confirm('법안을 상정하시겠습니까?', economyLaws[law].name, true, () =>
+          store.editGovernment((s) => proposeBill(s, id, { category: 'economy', law })),
+        );
+      }
+      if (data.fiscalPolicy)
+        store.editGovernment((s) => toggleFiscalPolicy(s, id, data.fiscalPolicy as FiscalPolicy));
+      if (data.parliament) store.editGovernment((s) => parliamentAction(s, id, data.parliament!));
+      if (data.pickEquipment) {
+        const form = document.querySelector<HTMLFormElement>('#production-add')!;
+        const tier = String(new FormData(form).get('quality')) as QualityTier;
+        store.editProduction((s) => addProductionLine(s, id, data.pickEquipment as EquipmentType, tier));
+        button.closest('details')?.removeAttribute('open');
+      }
+    }
     if ('productionMap' in data) {
       ctx.ui.resourceMap = !ctx.ui.resourceMap;
       app.resourceOverlay.invalidate();
@@ -88,11 +113,16 @@ export function bindActions(app: AtlasApp) {
           nation,
           id,
           data.op === 'plus' ? 1 : -1,
-          plan.factories.length - plan.used,
+          state.lines.find((l) => l.id === id)?.equipmentType === 'CONVOY'
+            ? plan.yards.length - plan.usedYards
+            : plan.factories.length - plan.used,
         );
       });
     }
-    if (data.tradeLaw) store.setTradeLaw(data.tradeLaw as TradeLaw);
+    if (data.tradeLaw) {
+      const law = data.tradeLaw as TradeLaw;
+      confirm('법안을 상정하시겠습니까?', TRADE_LAWS[law].name, true, () => store.setTradeLaw(law));
+    }
     if (data.resourcePick) {
       ctx.ui.resourceType = data.resourcePick as typeof ctx.ui.resourceType;
       refreshResourcesDossier(ctx);
@@ -107,9 +137,12 @@ export function bindActions(app: AtlasApp) {
       if (!result.ok) app.toast(result.reason!);
     }
     if (data.demolish && data.targetProvince) {
-      const result = store.demolish(data.targetProvince, data.demolish);
-      if (result.ok) constructionClick();
-      else app.toast(result.reason!);
+      const { targetProvince, demolish } = data;
+      confirm('건물을 철거하시겠습니까?', button.getAttribute('aria-label') ?? '', false, () => {
+        const result = store.demolish(targetProvince, demolish);
+        if (result.ok) constructionClick();
+        else app.toast(result.reason!);
+      });
       return;
     }
     if (data.timeSpeed) store.setSpeed(Number(data.timeSpeed));
@@ -158,7 +191,17 @@ export function bindActions(app: AtlasApp) {
     if (data.queueCancel) store.cancel(data.queueCancel);
     switch (button.id) {
       case 'close-left-panel':
-        if (['construction', 'resources', 'economy', 'nation', 'production'].includes(ctx.ui.tab))
+        if (
+          [
+            'construction',
+            'resources',
+            'economy',
+            'nation',
+            'production',
+            'warehouse',
+            'politics',
+          ].includes(ctx.ui.tab)
+        )
           app.closeConstruction();
         else app.clearState();
         break;

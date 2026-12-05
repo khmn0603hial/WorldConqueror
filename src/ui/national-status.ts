@@ -27,6 +27,13 @@ export function refreshNationalStatus(ctx: UiContext) {
   const population = urbanPopulation(ctx.world.cities, nationId);
   const metrics = [
     [
+      'convoys',
+      icon('anchor'),
+      ctx.construction.state.resources?.nations[nationId]?.convoys ?? 0,
+      '수송선',
+      '해상 무역에 사용 가능한 전체 수송선',
+    ],
+    [
       'currency',
       icon('currency'),
       Math.floor(ctx.construction.state.resources?.nations[nationId]?.treasury ?? 0).toLocaleString(

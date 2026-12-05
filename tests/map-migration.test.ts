@@ -55,6 +55,7 @@ test('Retired map IDs preserve factories and retarget pending demolition after c
       POWER_STATION: 2,
       SUPPLY_DEPOT: 1,
       FARM: 0,
+      SHIPYARD: 0,
       HEAVY_SMELTER: 0,
       SYNTHETIC_PLANT: 0,
     },

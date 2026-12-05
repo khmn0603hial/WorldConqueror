@@ -1,3 +1,4 @@
+import { initialEconomy } from './economy.ts';
 import { CITY_POPULATIONS } from './city-population.ts';
 import { getMaxAllowedSlots } from './construction/rules.ts';
 import { nationState } from './construction/state.ts';
@@ -59,7 +60,14 @@ export function createResourceGeography(world: World, context: ConstructionConte
           insideRing(p.center, outer) && !holes.some((ring) => insideRing(p.center, ring)),
       );
     });
-    const farmland = cornBelt || (p.ownerId !== 'USA' && nearRiver && Math.abs(lat) < 62 && n % 3 === 0);
+    const colonialFarmland =
+      p.ownerId === 'JPN' &&
+      (inBox([124, 34, 131, 43]) || inBox([120, 21.8, 122.2, 25.4])) &&
+      n % 5 !== 0;
+    const farmland =
+      colonialFarmland ||
+      cornBelt ||
+      (p.ownerId !== 'USA' && nearRiver && Math.abs(lat) < 62 && n % 3 === 0);
     provinces[p.id] = {
       id: p.id,
       location: p.center,
@@ -176,6 +184,8 @@ export function initializeResources(
     ...state,
     provinces,
     nations: constructionNations,
+    economy:
+      state.economy ?? Object.fromEntries(Object.keys(nations).map((id) => [id, initialEconomy(id)])),
     nextId,
     resources: { ...resources, nations, farmsInitialized: true },
   };

@@ -1,3 +1,4 @@
+import { restoreGovernment } from '../government-save.ts';
 import { restoreProduction } from '../production-save.ts';
 import { initializeResources } from '../resource-setup.ts';
 import { restoreResources } from '../resource-persistence.ts';
@@ -107,6 +108,13 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
   const jobs = new Set<string>();
   for (const job of data.queue) {
     if (
+      typeof job?.provinceId === 'string' &&
+      job.provinceId.startsWith('JPN-state-0237-') &&
+      job.nationId === 'JPN' &&
+      context.profiles.get(job.provinceId)?.ownerId === 'SOV'
+    )
+      continue;
+    if (
       (job.factoryLimit !== undefined && !integer(job.factoryLimit, 0, 15)) ||
       (job.operation !== undefined && !['build', 'demolish'].includes(job.operation)) ||
       (job.operation === 'demolish' &&
@@ -139,6 +147,7 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     .map((e) => ({ ...e, text: e.text.slice(0, 400) }));
   for (const event of state.events) state.nextId = Math.max(state.nextId, event.id + 1);
   if (data.production) state.production = restoreProduction(data.production, nations);
+  restoreGovernment(data, state, nations);
   if (!context.resourceGeography) return state;
   const initialized = initializeResources(
     {

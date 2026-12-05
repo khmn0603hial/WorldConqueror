@@ -1,0 +1,122 @@
+import type { EconomyLaw, EconomyState, FiscalPolicy } from '../types/economy';
+import type { ConstructionContext, ConstructionState, BuildingType } from '../types/construction';
+export const economyLaws = {
+  DEPRESSION: { name: '대공황 침체', goods: 0.45, military: 0 },
+  CIVILIAN: { name: '민수 중심 경제', goods: 0.3, military: 0 },
+  PARTIAL_MOB: { name: '부분 동원령', goods: 0.2, military: 0.1 },
+  WAR_ECONOMY: { name: '전시 경제', goods: 0.15, military: 0.2 },
+  TOTAL_MOB: { name: '총동원령', goods: 0.1, military: 0.3 },
+};
+export const fiscalPolicies = {
+  PUBLIC_WORKS: '공공 토목 사업',
+  DEFICIT_BONDS: '전시 국채',
+  AUSTERITY: '긴축 재정',
+};
+export const initialEconomy = (id: string): EconomyState => ({
+  law: ['SOV', 'ITA', 'JPN'].includes(id) ? 'CIVILIAN' : 'DEPRESSION',
+  policies: [],
+  inflation: 0,
+  crashTicks: 0,
+});
+export function economyAllocation(state: ConstructionState, context: ConstructionContext, id: string) {
+  const economy = state.economy?.[id];
+  const total = context.resourceGeography
+    ? Object.values(state.provinces).reduce(
+        (n, p) =>
+          n +
+          (context.resourceGeography?.provinces[p.id]?.controllerId === id
+            ? p.factorySlots.filter((f) => f.type === 'CIVILIAN_COMPLEX').length
+            : 0),
+        0,
+      )
+    : (state.nations[id]?.buildingCounts.CIVILIAN_COMPLEX ?? 0);
+  const goods = Math.ceil(total * (economy ? economyLaws[economy.law].goods : 0));
+  const rent =
+    state.resources?.deals.reduce((sum, d) => sum + (d.importerId === id ? d.paidCivilianIC : 0), 0) ??
+    0;
+  const trade = Math.min(total - goods, rent);
+  const remainder = Math.max(0, total - goods - rent);
+  const works = economy?.policies.includes('PUBLIC_WORKS') ? Math.ceil(remainder * 0.2) : 0;
+  const frozen = economy?.crashTicks ? Math.ceil((remainder - works) / 2) : 0;
+  return { total, goods, trade, works, frozen, available: remainder - works - frozen };
+}
+export function economySpeed(state: ConstructionState, id: string, type?: BuildingType) {
+  const e = state.economy?.[id];
+  if (!e) return 1;
+  const military =
+    type &&
+    [
+      'MILITARY_ARSENAL',
+      'FORTIFICATIONS',
+      'AIRBASE',
+      'FLAK_BATTERY',
+      'RADAR_TOWER',
+      'NAVAL_PORT',
+    ].includes(type);
+  return (
+    1 +
+    (e.law === 'DEPRESSION' ? -0.25 : military ? economyLaws[e.law].military : 0) +
+    (e.policies.includes('DEFICIT_BONDS') ? 0.2 : 0) -
+    (e.policies.includes('AUSTERITY') ? 0.15 : 0)
+  );
+}
+export function economyLock(state: ConstructionState, id: string, law: EconomyLaw) {
+  const unemployment = state.nations[id]?.unemployment ?? 20;
+  const war = !!state.resources?.nations[id]?.atWarWith.length;
+  if (law === 'CIVILIAN' && state.economy?.[id]?.law === 'DEPRESSION' && unemployment >= 15)
+    return '실업률 15% 미만 필요';
+  if (law === 'PARTIAL_MOB' && !war && unemployment >= 15) return '실업률 15% 미만 또는 전쟁 필요';
+  if (law === 'WAR_ECONOMY' && !war && !['SOV', 'ITA', 'JPN'].includes(id)) return '전쟁 상태 필요';
+  if (law === 'TOTAL_MOB' && !war) return '전쟁 상태 필요';
+  return '';
+}
+export function setEconomyLaw(state: ConstructionState, id: string, law: EconomyLaw): ConstructionState {
+  if (!Object.hasOwn(economyLaws, law) || economyLock(state, id, law)) return state;
+  return {
+    ...state,
+    economy: { ...state.economy, [id]: { ...(state.economy?.[id] ?? initialEconomy(id)), law } },
+  };
+}
+export function toggleFiscalPolicy(
+  state: ConstructionState,
+  id: string,
+  policy: FiscalPolicy,
+): ConstructionState {
+  if (!Object.hasOwn(fiscalPolicies, policy)) return state;
+  const e = state.economy?.[id] ?? initialEconomy(id);
+  const policies = e.policies.includes(policy)
+    ? e.policies.filter((p) => p !== policy)
+    : [...e.policies, policy];
+  return { ...state, economy: { ...state.economy, [id]: { ...e, policies } } };
+}
+export function fiscalEffects(e: EconomyState) {
+  return {
+    inflation:
+      (e.policies.includes('DEFICIT_BONDS') ? 0.25 : 0) - (e.policies.includes('AUSTERITY') ? 0.4 : 0),
+    unemployment:
+      (e.law === 'DEPRESSION' ? 0.02 : 0) +
+      (0.3 - economyLaws[e.law].goods) * 0.05 -
+      (e.policies.includes('PUBLIC_WORKS') ? 0.18 : 0),
+  };
+}
+export function processEconomyTick(state: ConstructionState, id: string): ConstructionState {
+  const e = state.economy?.[id] ?? initialEconomy(id),
+    nation = state.nations[id];
+  if (!nation) return state;
+  const delta = fiscalEffects(e),
+    unemployment = Math.max(0, Math.min(40, nation.unemployment + delta.unemployment));
+  let inflation = Math.max(0, e.inflation + delta.inflation),
+    crashTicks = Math.max(0, e.crashTicks - 1);
+  let policies = e.policies;
+  if (inflation >= 100) {
+    inflation = 40;
+    crashTicks = 120;
+    policies = policies.filter((p) => p !== 'DEFICIT_BONDS');
+  }
+  const law = e.law === 'DEPRESSION' && unemployment <= 12 ? 'CIVILIAN' : e.law;
+  return {
+    ...state,
+    economy: { ...state.economy, [id]: { law, inflation, crashTicks, policies } },
+    nations: { ...state.nations, [id]: { ...nation, unemployment } },
+  };
+}

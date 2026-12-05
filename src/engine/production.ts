@@ -1,3 +1,4 @@
+import { economySpeed } from './economy.ts';
 import {
   EQUIPMENT,
   QUALITIES,
@@ -15,6 +16,7 @@ export const equipment = {
   SUPPORT_EQ: { name: '지원 장비', cost: 3, needs: [1, 0, 1] },
   ARMOR: { name: '장갑 장비', cost: 10, needs: [2, 1, 1] },
   FIGHTER: { name: '전투기', cost: 12, needs: [0, 1, 2] },
+  CONVOY: { name: '수송선', cost: 8, needs: [2, 0, 0] },
   BOMBER: { name: '폭격기', cost: 18, needs: [0, 2, 2] },
 };
 export const qualityFactors = {
@@ -24,13 +26,14 @@ export const qualityFactors = {
 };
 const inputs = ['STEEL', 'OIL', 'RARE_METALS'] as const;
 export const emptyProduction = (): ProductionState => ({ nextId: 1, lines: [], equipmentStockpile: {} });
-export function factoryOutputs(game: ResourceGameState, nation: string) {
+export function factoryOutputs(game: ResourceGameState, nation: string, naval = false) {
   const outputs: number[] = [];
   for (const p of Object.values(game.provinces)) {
     if (p.controllerId !== nation) continue;
     const factories = game.construction.provinces[p.id]?.factorySlots ?? [];
     const rate = factories.some((f) => f.type === 'POWER_STATION') ? 1.2 : 1;
-    for (const f of factories) if (f.type === 'MILITARY_ARSENAL') outputs.push(rate);
+    for (const f of factories)
+      if (f.type === (naval ? 'SHIPYARD' : 'MILITARY_ARSENAL')) outputs.push(rate);
   }
   return outputs.sort((a, b) => b - a);
 }
@@ -42,13 +45,19 @@ export function productionPlan(nation: string, game: ResourceGameState, state: P
   );
   const demand = emptyResources(),
     consumed = emptyResources();
-  let used = 0;
+  const yards = factoryOutputs(game, nation, true);
+  let used = 0,
+    usedYards = 0;
   const lines = state.lines
     .filter((l) => l.nationId === nation)
     .map((line) => {
-      const assignedFactories = Math.min(line.assignedFactories, factories.length - used);
-      const output = factories.slice(used, used + assignedFactories).reduce((a, b) => a + b, 0);
-      used += assignedFactories;
+      const naval = line.equipmentType === 'CONVOY';
+      const pool = naval ? yards : factories,
+        start = naval ? usedYards : used;
+      const assignedFactories = Math.min(line.assignedFactories, pool.length - start);
+      const output = pool.slice(start, start + assignedFactories).reduce((a, b) => a + b, 0);
+      if (naval) usedYards += assignedFactories;
+      else used += assignedFactories;
       const requested = equipment[line.equipmentType].needs.map((n) => n * assignedFactories);
       const coverage = Math.min(1, ...requested.map((n, i) => (n ? supply[i] / n : 1)));
       inputs.forEach((r, i) => {
@@ -61,10 +70,16 @@ export function productionPlan(nation: string, game: ResourceGameState, state: P
         line: { ...line, assignedFactories },
         coverage,
         cost,
-        daily: (output * 5 * line.efficiency * (0.25 + 0.75 * coverage)) / cost,
+        daily:
+          (output *
+            5 *
+            (game.construction.economy?.[nation]?.policies.includes('DEFICIT_BONDS') ? 1.2 : 1) *
+            line.efficiency *
+            (0.25 + 0.75 * coverage)) /
+          cost,
       };
     });
-  return { lines, factories, used, demand, consumed, ledger };
+  return { lines, factories, yards, usedYards, used, demand, consumed, ledger };
 }
 export function calculateResourceBalance(
   nation: string,
@@ -85,6 +100,7 @@ export function calculateResourceBalance(
 export function processProductionTick(game: ResourceGameState, state: ProductionState) {
   const stock = { ...state.equipmentStockpile },
     consumption: Record<string, ResourceAmounts> = {};
+  const convoys: Record<string, number> = {};
   const updates = new Map<number, ProductionLine>();
   for (const nation of new Set(state.lines.map((l) => l.nationId))) {
     const plan = productionPlan(nation, game, state);
@@ -96,6 +112,7 @@ export function processProductionTick(game: ResourceGameState, state: Production
       const completed = Math.floor(progress / cost);
       const key = `${line.equipmentType}:${line.quality}` as const;
       warehouse[key] = (warehouse[key] ?? 0) + completed;
+      if (line.equipmentType === 'CONVOY') convoys[nation] = (convoys[nation] ?? 0) + completed;
       updates.set(line.id, {
         ...line,
         progressIC: progress - completed * cost,
@@ -113,6 +130,7 @@ export function processProductionTick(game: ResourceGameState, state: Production
       equipmentStockpile: stock,
     },
     consumption,
+    convoys,
   };
 }
 export function addProductionLine(
@@ -192,9 +210,11 @@ export function clampProductionFactories(
   const remaining = new Map<string, number>();
   let changed = false;
   const lines = state.lines.map((line) => {
-    const available = remaining.get(line.nationId) ?? factoryOutputs(game, line.nationId).length;
+    const naval = line.equipmentType === 'CONVOY';
+    const key = line.nationId + (naval ? ':naval' : ':land');
+    const available = remaining.get(key) ?? factoryOutputs(game, line.nationId, naval).length;
     const assignedFactories = Math.min(available, line.assignedFactories);
-    remaining.set(line.nationId, available - assignedFactories);
+    remaining.set(key, available - assignedFactories);
     if (assignedFactories === line.assignedFactories) return line;
     changed = true;
     return { ...line, assignedFactories };

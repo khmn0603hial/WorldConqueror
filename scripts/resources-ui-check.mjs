@@ -21,7 +21,22 @@ try {
   await page.locator('#open-resources').click();
   assert.equal(await page.locator('#resources-panel').isVisible(), true);
   assert.equal(await page.locator('#resource-map').isVisible(), true);
+  await page.keyboard.press('Space');
   await page.locator('[data-trade-law=FREE_TRADE]').click();
+  await page.locator('.action-confirmation').waitFor({state:'visible'});
+  assert.match(await page.locator('#toggle-clock').getAttribute('aria-label'), /재생/);
+  await page.keyboard.press('Backspace');
+  assert.match(await page.locator('#toggle-clock').getAttribute('aria-label'), /정지/);
+  await page.locator('[data-trade-law=FREE_TRADE]').click();
+  await page.keyboard.press('Enter');
+  assert.match(await page.locator('#toggle-clock').getAttribute('aria-label'), /정지/);
+  await page.keyboard.press('Space');
+
+  assert.equal(await page.locator('[data-trade-law=FREE_TRADE]').getAttribute('aria-pressed'), 'false');
+  await page.locator('[data-tab=politics]').click();
+  await page.locator('[data-parliament=decree]').click();
+  await page.locator('#open-resources').click();
+
   assert.equal(await page.locator('[data-trade-law=FREE_TRADE]').getAttribute('aria-pressed'), 'true');
   await page.locator('[data-exporter=USA] [data-trade-units="8"]').click();
   await page.waitForTimeout(500);
@@ -35,9 +50,37 @@ try {
   await page.locator('#territory-search').fill('베를린');
   await page.locator('#finder-results [data-city=berlin]').click();
   await page.locator('[data-quick-build=FORTIFICATIONS]').first().click();
+  const demolish = page.locator('#construction-inspector [data-demolish]:enabled').first();
+  await page.keyboard.press('Space');
+  await demolish.click();
+  await page.locator('.action-confirmation').waitFor({state:'visible'});
+  assert.match(await page.locator('#toggle-clock').getAttribute('aria-label'), /정지/);
+  await page.keyboard.press('Backspace');
+  assert.equal(await page.locator('[data-operation=demolish]').count(), 0);
+  await demolish.click();
+  await page.keyboard.press('Enter');
+  const demolition = page.locator('[data-operation=demolish]');
+  assert.equal(await demolition.count(), 1);
+  await page.keyboard.press('Space');
+  await demolition.locator('[data-queue-cancel]').click();
   await page.locator('.construction-speed').hover();
   await page.waitForTimeout(300);
   assert.match(await page.locator('#icon-hint').innerText(), /무역 법안 · \+15%/);
+  await page.locator('[data-time-speed="3"]').click();
+  await page.keyboard.press('Space');
+  await page.locator('.construction-speed').hover();
+  await page.locator('#icon-hint').waitFor({ state:'visible' });
+  const stableHint = await page.evaluate(async () => {
+    const node = document.querySelector('.construction-speed');
+    const end = performance.now() + 1300;
+    while (performance.now() < end) {
+      await new Promise(r => requestAnimationFrame(r));
+      if (!node.isConnected || document.querySelector('#icon-hint').hidden) return false;
+    }
+    return true;
+  });
+  assert.ok(stableHint);
+  await page.keyboard.press('Space');
   await page.locator('[data-time-speed="5"]').click();
   await page.locator('#toggle-clock').click();
   const readings = await page.evaluate(async () => {
@@ -83,11 +126,13 @@ try {
   await page.locator('[data-tab=economy]').click();
   assert.match(await page.locator('#office-dossier').innerText(), /민간 세입/);
   await page.locator('[data-tab=production]').click();
-  await page.locator('#production-add button').click();
+  await page.locator('.equipment-picker summary').click();
+  await page.locator('[data-pick-equipment=INFANTRY_EQ]').click();
+  assert.equal(await page.locator('#production-lines .striped-progress b').innerText(), '0%');
   for (let i = 0; i < 3; i++) await page.locator('[data-op=plus]').click();
   await page.locator('[data-time-speed="5"]').click();
   assert.equal(await page.locator('#production-lines output').innerText(), '3');
-  await page.locator('#production-add select').first().focus();
+  await page.locator('[data-retool]').first().focus();
   await page.keyboard.press('Space');
   assert.match(await page.locator('#toggle-clock').getAttribute('aria-label'), /정지/);
   await page.waitForTimeout(4200);
@@ -99,6 +144,15 @@ try {
   await page.locator('#resume').click();
   await page.locator('[data-tab=production]').click();
   assert.equal(await page.locator('[data-retool]').count(), 1);
+  await page.locator('[data-tab=warehouse]').click();
+  assert.match(await page.locator('#office-dossier').innerText(), /보병 장비/);
+  await page.locator('#open-territories').click();
+  await page.locator('#change-scenario').click();
+  await page.locator('[data-country=SOV]').click();
+  await page.locator('#start-country').click();
+  await page.locator('#open-territories').click();
+  await page.locator('#territory-search').fill('북사할린');
+  await page.locator('[data-state=JPN-state-0237]').click();
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ result: 'PASS', coastalNations: coastalNations.size, secondsReadings: readings, checks: 'trade/currency/factory allocation/laws/ports/save restore/right click/seconds/middle drag' }));
 } finally { await browser.close(); }

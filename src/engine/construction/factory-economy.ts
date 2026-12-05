@@ -1,5 +1,5 @@
+import { economyAllocation, economySpeed } from '../economy.ts';
 import { TRADE_LAWS } from '../../data/resources.ts';
-import { tradeCivilianIC } from '../resources.ts';
 import { seedFactories, industrialProfiles } from './initial-industry.ts';
 import type { ConstructionContext, ConstructionState } from '../../types/construction.ts';
 import { provinceState, nationState } from './state.ts';
@@ -38,11 +38,8 @@ export function assignedFactories(
     const remaining =
       available.get(job.nationId) ??
       Math.floor(
-        Math.max(
-          0,
-          nationState(state, job.nationId).buildingCounts.CIVILIAN_COMPLEX -
-            tradeCivilianIC(state.resources, job.nationId),
-        ) * Math.max(0, Math.min(1, allocation)),
+        Math.max(0, economyAllocation(state, context, job.nationId).available) *
+          Math.max(0, Math.min(1, allocation)),
       );
     const assigned = Math.min(15, remaining);
     result.set(job.id, assigned);
@@ -66,5 +63,10 @@ export function jobSpeed(
   // Five IC per factory per day; four six-hour ticks. Infrastructure does not speed itself up.
   const infrastructure = 1 + infrastructureSpeedBonus(province.infrastructure, job.buildingType) / 100;
   const law = state.resources?.nations[job.nationId]?.law;
-  return ((factories * 5) / 4) * infrastructure * (1 + (law ? TRADE_LAWS[law].construction : 0));
+  return (
+    ((factories * 5) / 4) *
+    infrastructure *
+    (1 + (law ? TRADE_LAWS[law].construction : 0)) *
+    economySpeed(state, job.nationId, job.buildingType)
+  );
 }

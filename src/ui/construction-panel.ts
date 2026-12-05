@@ -1,4 +1,4 @@
-import { tradeCivilianIC } from '../engine/resources';
+import { economyAllocation } from '../engine/economy';
 import { scrollRail } from './scroll-rails';
 import { icon } from './icons';
 import { provinceCard } from './province-card';
@@ -35,7 +35,7 @@ export function refreshConstructionPanel(ctx: UiContext) {
     nationId = store.nationId!,
     effects = nationalEffects(store.state, nationId);
   $('#available-factories').textContent =
-    `⚙ ${Math.max(0, (store.state.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0) - tradeCivilianIC(store.state.resources, nationId))}`;
+    `⚙ ${economyAllocation(store.state, store.context, nationId).available}`;
   $('#construction-summary').innerHTML =
     `<dl class="construction-stats"><div><dt>⚙ 민간공장</dt><dd>${store.state.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0}개</dd></div><div><dt>▣ 철강</dt><dd>${effects.steel.toFixed(0)}</dd></div></dl>`;
   const selected = ctx.ui.provinceId ? store.context.profiles.get(ctx.ui.provinceId) : null;
@@ -76,5 +76,34 @@ export function refreshConstructionPanel(ctx: UiContext) {
       )
       .join('');
   }
-  $('#construction-queue').innerHTML = constructionQueue(ctx);
+  const queue = $('#construction-queue');
+  const template = document.createElement('template');
+  template.innerHTML = constructionQueue(ctx);
+  syncQueue(queue, template.content);
+}
+
+function syncQueue(current: ParentNode, incoming: ParentNode) {
+  const existing = Array.from(current.childNodes);
+  const next = Array.from(incoming.childNodes);
+  if (
+    existing.length !== next.length ||
+    existing.some(
+      (node, i) =>
+        node.nodeName !== next[i].nodeName ||
+        (node instanceof HTMLElement && node.dataset.job !== (next[i] as HTMLElement).dataset?.job),
+    )
+  ) {
+    current.replaceChildren(...next);
+    return;
+  }
+  existing.forEach((node, i) => {
+    const update = next[i];
+    if (node instanceof Element && update instanceof Element) {
+      for (const old of Array.from(node.attributes))
+        if (!update.hasAttribute(old.name) && old.name !== 'data-hint') node.removeAttribute(old.name);
+      for (const attr of Array.from(update.attributes))
+        if (node.getAttribute(attr.name) !== attr.value) node.setAttribute(attr.name, attr.value);
+      syncQueue(node, update);
+    } else if (node.nodeValue !== update.nodeValue) node.nodeValue = update.nodeValue;
+  });
 }

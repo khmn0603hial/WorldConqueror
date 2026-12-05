@@ -52,12 +52,14 @@ export function refreshResourcesDossier(ctx: UiContext) {
   root.querySelector('#resource-treasury')!.innerHTML =
     `<div class="resource-wallet">${icon('currency')}<b>${Math.floor(nation.treasury)}</b><span>${signed(currencyIncome(id, game) + payments)}/일</span></div><p>⚙ 무역 ${tradeCivilianIC(game.resources, id)} · ⚓ 수송선 ${nation.convoys}</p>`;
   const laws = root.querySelector<HTMLElement>('#resource-laws')!;
-  if (laws.dataset.law !== nation.law) {
-    laws.dataset.law = nation.law;
+  const bill = game.construction.politics?.[id]?.bill;
+  const lawKey = JSON.stringify([nation.law, bill?.category, bill?.law]);
+  if (laws.dataset.law !== lawKey) {
+    laws.dataset.law = lawKey;
     laws.innerHTML = (Object.keys(TRADE_LAWS) as TradeLaw[])
       .map((law) => {
         const l = TRADE_LAWS[law];
-        return `<button data-trade-law="${law}" aria-pressed="${nation.law === law}"><b>${l.name}</b><span>수출 ${l.exportShare * 100}%</span><small>건설 +${l.construction * 100}% · 생산 +${l.production * 100}%</small></button>`;
+        return `<button data-trade-law="${law}" ${bill || law === nation.law ? 'disabled' : ''} aria-pressed="${nation.law === law}"><b>${l.name}</b>${bill?.category === 'trade' && bill.law === law ? '<small>의회 심의 중</small>' : ''}<span>수출 ${l.exportShare * 100}%</span><small>건설 +${l.construction * 100}% · 생산 +${l.production * 100}%</small></button>`;
       })
       .join('');
   }

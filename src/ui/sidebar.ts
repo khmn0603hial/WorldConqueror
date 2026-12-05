@@ -38,7 +38,7 @@ export function renderList(ctx: UiContext) {
   const { ui, index } = ctx,
     query = ui.search.trim().toLocaleLowerCase();
   const list = $('#territory-list');
-  if (playing(ctx) && ['economy', 'nation', 'production'].includes(ui.tab)) {
+  if (playing(ctx) && ['economy', 'nation', 'production', 'warehouse', 'politics'].includes(ui.tab)) {
     if (list.dataset.office !== ui.tab || !$('#office-dossier'))
       list.innerHTML = '<section id="office-dossier" class="resources-dossier"></section>';
     list.dataset.office = ui.tab;

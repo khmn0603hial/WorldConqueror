@@ -1,0 +1,58 @@
+import type { ConstructionStore } from '../store/construction-store';
+export function bindActionConfirmation(store: ConstructionStore) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'action-confirmation';
+  dialog.setAttribute('aria-labelledby', 'action-confirmation-title');
+  dialog.innerHTML = `<h2 id="action-confirmation-title"></h2><p></p>
+    <form method="dialog"><button value="no" autofocus>취소 <kbd>Backspace</kbd></button><button value="yes">확인 <kbd>Enter</kbd></button></form>`;
+  document.body.append(dialog);
+  let pending:
+    | { apply: () => void; resume: boolean; pause: boolean; session: number; nation: string | null }
+    | undefined;
+  const settle = (yes: boolean) => {
+    if (!pending) return;
+    const action = pending;
+    pending = undefined;
+    dialog.close();
+    if (action.session !== store.session || action.nation !== store.nationId) return;
+    try {
+      if (yes) action.apply();
+    } finally {
+      if (action.resume && !store.running && !document.hidden) store.toggle();
+    }
+  };
+  dialog.querySelector('form')!.addEventListener('submit', (event) => {
+    event.preventDefault();
+    settle(event.submitter instanceof HTMLButtonElement && event.submitter.value === 'yes');
+  });
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    settle(false);
+  });
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (!dialog.open) return;
+      const key = event.key;
+      if (key !== 'Enter' && key !== 'Backspace' && !(pending?.pause && event.code === 'Space')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat && key !== ' ') settle(key === 'Enter');
+    },
+    true,
+  );
+  return (title: string, detail: string, pause: boolean, apply: () => void) => {
+    if (dialog.open) return;
+    pending = {
+      apply,
+      pause,
+      resume: pause && store.running,
+      session: store.session,
+      nation: store.nationId,
+    };
+    if (pending.resume) store.pause();
+    dialog.querySelector('h2')!.textContent = title;
+    dialog.querySelector('p')!.textContent = detail;
+    dialog.showModal();
+  };
+}

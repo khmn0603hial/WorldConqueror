@@ -1,0 +1,92 @@
+.shared-panel-scroll {
+  flex: 1;
+  min-height: 0;
+}
+.shared-panel-scroll #left-content {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+}
+.shared-panel-scroll .scroll-list,
+.shared-panel-scroll #dossier {
+  overflow: visible;
+  max-height: none;
+}
+.shared-panel-scroll:has(#construction-panel) > .scroll-rail {
+  display: none;
+}
+.shared-panel-scroll:has(#construction-panel) #left-content {
+  overflow: hidden;
+}
+.equipment-picker summary {
+  cursor: pointer;
+  background: #5a6242;
+  color: #fff3d4;
+  padding: 10px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.equipment-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 8px 0;
+}
+.equipment-cards > * {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid #9d8254;
+  text-align: left;
+}
+.equipment-cards strong {
+  font-size: 26px;
+}
+.economy-bar {
+  display: flex;
+  height: 15px;
+  margin: 8px 0;
+}
+.economy-bar i {
+  background-image: repeating-linear-gradient(45deg, transparent 0 4px, #fff2 4px 6px);
+}
+.hemicycle {
+  width: 100%;
+  height: auto;
+}
+
+.action-confirmation {
+  width: min(390px, 90vw);
+  border: 2px solid #a89060;
+  background: #ede0bd;
+  color: #2d261c;
+  padding: 22px;
+  border-radius: 6px;
+  box-shadow: 0 16px 50px #0008;
+}
+.action-confirmation::backdrop {
+  background: #111a16a8;
+}
+.action-confirmation h2 {
+  font-size: 20px;
+}
+.action-confirmation p {
+  margin: 12px 0 22px;
+}
+.action-confirmation form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.action-confirmation button {
+  padding: 8px 12px;
+  border: 1px solid #847253;
+  color: #2d261c;
+}
+.action-confirmation button[value='yes'] {
+  background: #465738;
+  color: #fff2d2;
+}
+.action-confirmation kbd {
+  font-size: 10px;
+}

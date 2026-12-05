@@ -3,6 +3,7 @@ export type UrbanTier = 'RURAL' | 'TOWN' | 'METROPOLIS';
 export type SlotBuildingType =
   | 'CIVILIAN_COMPLEX'
   | 'MILITARY_ARSENAL'
+  | 'SHIPYARD'
   | 'FARM'
   | 'HEAVY_SMELTER'
   | 'SYNTHETIC_PLANT'
@@ -74,6 +75,8 @@ export interface ConstructionEvent {
   text: string;
 }
 export interface ConstructionState {
+  economy?: Record<string, import('./economy').EconomyState>;
+  politics?: Record<string, import('./politics').PoliticsState>;
   production?: import('./production').ProductionState;
   resources?: ResourceState;
   factoryEconomyVersion?: 1;

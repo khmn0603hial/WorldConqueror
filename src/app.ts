@@ -154,6 +154,7 @@ export class AtlasApp {
     ui.tab = 'states';
     ui.constructionMap = false;
     ui.resourceMap = false;
+    ui.civicMap = false;
     $<HTMLInputElement>('#territory-search').value = '';
     $<HTMLDetailsElement>('#territory-finder').open = false;
     clearTimeout(this.toastTimer);
@@ -174,6 +175,7 @@ export class AtlasApp {
     ui.game = createGame();
     ui.constructionMap = false;
     ui.resourceMap = false;
+    ui.civicMap = false;
     ui.search = '';
     ui.stateId = null;
     ui.provinceId = null;
@@ -185,6 +187,7 @@ export class AtlasApp {
     this.ctx.ui.tab = tab;
     this.ctx.ui.constructionMap = tab === 'construction';
     this.ctx.ui.resourceMap = tab === 'resources';
+    this.ctx.ui.civicMap = tab === 'economy' || tab === 'politics';
     if (tab !== 'construction') this.ctx.construction.setPlacement(null);
     this.constructionOverlay.invalidate();
     this.resourceOverlay.invalidate();
@@ -202,6 +205,7 @@ export class AtlasApp {
   basicMap() {
     this.ctx.ui.constructionMap = false;
     this.ctx.ui.resourceMap = false;
+    this.ctx.ui.civicMap = false;
     this.ctx.construction.setPlacement(null);
     this.constructionOverlay.hover(null);
     this.constructionOverlay.invalidate();

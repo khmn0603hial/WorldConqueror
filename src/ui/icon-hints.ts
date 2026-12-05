@@ -6,7 +6,15 @@ export function bindIconHints() {
   hint.setAttribute('role', 'tooltip');
   document.body.append(hint);
   let timer = 0;
+  const observer = new MutationObserver(() => {
+    if (active?.isConnected && !hint.hidden)
+      hint.lastElementChild!.textContent = active.dataset.hint ?? '';
+    else if (!active?.isConnected) hide();
+  });
+  let active: HTMLElement | null = null;
   const hide = () => {
+    observer.disconnect();
+    active = null;
     clearTimeout(timer);
     hint.hidden = true;
   };
@@ -15,7 +23,9 @@ export function bindIconHints() {
       '[data-hint],button[title],.pie-meta [title],.factory-slot[title],.pie-small-legend [title]',
     );
     if (!item) return;
+    if (item === active) return;
     hide();
+    active = item;
     const text = item.dataset.hint ?? item.title;
     if (!text) return;
     item.dataset.hint = text;
@@ -26,7 +36,14 @@ export function bindIconHints() {
       symbol.className = 'hint-icon';
       symbol.innerHTML = item.querySelector('svg')?.outerHTML ?? icon(item.dataset.hintIcon ?? 'help');
       const description = document.createElement('span');
-      description.textContent = text;
+      description.textContent = item.dataset.hint ?? text;
+      if (!item.isConnected) {
+        hide();
+        return;
+      }
+      observer.observe(item, { attributes: true, attributeFilter: ['data-hint'] });
+      const queue = item.closest('#construction-queue');
+      if (queue) observer.observe(queue, { childList: true, subtree: true });
       hint.append(symbol, description);
       hint.hidden = false;
       const r = item.getBoundingClientRect();
@@ -35,7 +52,9 @@ export function bindIconHints() {
     }, 180);
   };
   document.addEventListener('pointerover', (e) => show(e.target as Element));
-  document.addEventListener('pointerout', hide);
+  document.addEventListener('pointerout', (e) => {
+    if (active && !active.contains(e.relatedTarget as Node | null)) hide();
+  });
   document.addEventListener('focusin', (e) => show(e.target as Element));
   document.addEventListener('focusout', hide);
   document.addEventListener('pointerdown', hide);
