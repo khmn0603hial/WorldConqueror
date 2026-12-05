@@ -59,7 +59,8 @@ export function refreshTopAlerts(ctx: UiContext) {
     politics?.bill?.category !== 'economy'
   )
     conditions.set('economy', '현재 경제법과 변경 조건을 확인');
-  if (politics?.aiProposal) conditions.set('party', '의회 심의에 올리거나 반려');
+  if (politics?.bill?.sponsor !== undefined)
+    conditions.set('party', '의회에서 정당별 찬반과 남은 심의 기간 확인');
   const ignored = politics?.ignoredAlerts ?? [];
   if (ignored.some((entry) => !entry.resolved && !conditions.has(entry.kind))) {
     queueMicrotask(() => {

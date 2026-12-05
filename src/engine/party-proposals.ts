@@ -6,12 +6,7 @@ import { chamber, scenarioRuling } from './parliament.ts';
 
 const partyLaw: TradeLaw[] = ['CLOSED_ECONOMY', 'FREE_TRADE', 'LIMITED_EXPORTS', 'CLOSED_ECONOMY'];
 
-export function nextPartyProposal(
-  state: ConstructionState,
-  id: string,
-  politics: PoliticsState,
-  canPropose: boolean,
-) {
+export function nextPartyProposal(state: ConstructionState, id: string, politics: PoliticsState) {
   if (politics.parliamentAbolished) return undefined;
   if (
     politics.aiProposal &&
@@ -19,7 +14,7 @@ export function nextPartyProposal(
     politics.aiProposal.law !== state.resources?.nations[id]?.law
   )
     return politics.aiProposal;
-  if (!canPropose || !state.tick || state.tick % 360 !== 0) return;
+  if (!state.tick || state.tick % 360 !== 0) return;
   const current = state.resources?.nations[id]?.law;
   if (!current) return;
   const ruling = politics.rulingBloc ?? scenarioRuling[id] ?? 1;

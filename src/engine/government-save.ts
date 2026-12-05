@@ -56,6 +56,7 @@ export function restoreGovernment(
         ? {
             ...b,
             lobby: Math.min(15, b.lobby),
+            sponsor: Number.isInteger(b.sponsor) && valid(b.sponsor!, 3) ? b.sponsor : undefined,
             civicSupport: Array.isArray(b.civicSupport)
               ? [...new Set(b.civicSupport.filter((i) => Number.isInteger(i) && valid(i, 3)))]
               : undefined,

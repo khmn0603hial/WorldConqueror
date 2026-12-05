@@ -68,15 +68,11 @@ export function parliamentDossier(ctx: UiContext, id: string) {
             : bill.law === 'CONSCRIPTION'
               ? '징병제 확대'
               : `${parties[bill.party ?? 0]} 불법화`;
-  const proposal = p.aiProposal;
-  const review = proposal
-    ? `<section id="party-proposals"><h3>정당 발의 처리</h3><p>${parties[proposal.sponsor]} · ${TRADE_LAWS[proposal.law].name}</p>
-    <button data-parliament="party-review" ${bill || treasury < billPrice(state, id, { category: 'trade', law: proposal.law }) ? 'disabled' : ''}>심의 회부 · ¤${billPrice(state, id, { category: 'trade', law: proposal.law }).toFixed(1)}</button>
-    <button data-parliament="party-dismiss">반려</button></section>`
-    : '';
+  const sponsored = bill?.sponsor !== undefined;
+  const source = sponsored ? `${parties[bill!.sponsor!]} 발의 · ` : '';
   return `<h3 data-parliament-view>의석 100석</h3><svg class="hemicycle" viewBox="0 0 276 146" role="img" aria-label="의회 100석">${chart}</svg>
-    ${review}<p>정기·조기 총선까지 ${Math.max(0, Math.ceil((c.nextElection - state.tick) / 4))}일</p>
-    <p>${bill ? `<span tabindex="0" data-hint="${voteHint(p, bill, war)}">${pending}</span> · 통과 ¤${cost.toFixed(1)} · ${(bill.ticks / 4).toFixed(1)}일 · 찬성 ${total}/51석` : (p.result ?? '심의 중인 법안 없음')}</p>
+    <p>정기·조기 총선까지 ${Math.max(0, Math.ceil((c.nextElection - state.tick) / 4))}일</p>
+    <p ${sponsored ? 'id="party-proposals"' : ''}>${bill ? `${source}<span tabindex="0" data-hint="${voteHint(p, bill, war)}">${pending}</span> · 통과 ¤${cost.toFixed(1)} · ${(bill.ticks / 4).toFixed(1)}일 · 찬성 ${total}/51석` : (p.result ?? '심의 중인 법안 없음')}</p>
     ${
       bill
         ? `<progress max="28" value="${28 - bill.ticks}"></progress><div class="parliament-actions"><button data-parliament="lobby" data-hint="정치력 ${LOBBY_COST} · 화폐 ${lobbyFee.toFixed(1)} · 남은 무소속 의원 중 최대 3석 확보" ${p.power < LOBBY_COST || treasury < lobbyFee || lobbying >= c.independentSeats ? 'disabled' : ''}>무소속 로비 +${Math.min(3, c.independentSeats - lobbying)}석 · 정치력 ${LOBBY_COST} · ¤${lobbyFee.toFixed(1)}</button>

@@ -115,19 +115,27 @@ test('Lobbying charges cash and power and a successful law charges once at enact
   assert.equal(state.resources!.nations.GER.law, 'FREE_TRADE');
   assert.equal(state.resources!.nations.GER.feeTotals?.legislation, 300);
 });
-test('An AI party puts a bill on the agenda, with a separate review decision', () => {
-  const initial = setup();
-  let state = {
-    ...initial,
+
+test('An AI bill enters the chamber and uses the same votes and enactment as a player bill', () => {
+  const state = {
+    ...setup(),
     tick: 360,
     resources: { version: 1 as const, nextId: 1, deals: [], nations: { GER: newResourceNation() } },
   };
-  const offered = processPoliticsTick(state, 'GER');
-  assert.ok(offered.politics!.GER.aiProposal);
+  let offered = processPoliticsTick(state, 'GER');
+  const aiBill = offered.politics!.GER.bill;
+  assert.equal(aiBill?.category, 'trade');
+  assert.equal(aiBill?.ticks, 28);
+  assert.ok(aiBill?.sponsor !== undefined);
+  assert.equal(offered.politics!.GER.aiProposal, undefined);
+  if (aiBill?.category !== 'trade') throw new Error('Expected trade bill');
+  const player = proposeBill(state, 'GER', { category: 'trade', law: aiBill.law });
+  const expected = evaluateBillVotes(player.politics!.GER, false);
+  assert.deepEqual(evaluateBillVotes(offered.politics!.GER, false), expected);
+  for (let i = 1; i <= 28; i++)
+    offered = processPoliticsTick({ ...offered, tick: state.tick + i }, 'GER');
   assert.equal(offered.politics!.GER.bill, undefined);
-  const reviewed = parliamentAction(offered, 'GER', 'party-review');
-  assert.equal(reviewed.politics!.GER.aiProposal, undefined);
-  assert.equal(reviewed.politics!.GER.bill?.law, offered.politics!.GER.aiProposal!.law);
+  assert.equal(offered.politics!.GER.result, expected.total >= 51 ? '법안 통과' : '법안 부결');
 });
 
 test('Treasury and shortages can move opposition votes toward a public-interest tax increase', () => {

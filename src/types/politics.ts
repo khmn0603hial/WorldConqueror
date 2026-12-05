@@ -12,6 +12,7 @@ export type BillProposal = BillTarget & { party?: number };
 export type Bill = BillProposal & {
   ticks: number;
   lobby: number;
+  sponsor?: number;
   civicSupport?: number[];
   concessions?: ConcessionType[];
 };

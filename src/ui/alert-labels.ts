@@ -4,5 +4,5 @@ export const alertLabels = {
   naval: '가동 중인 함선 생산 없음',
   resources: '자원 부족',
   economy: '경제 동원법 검토',
-  party: '정당 발의 검토',
+  party: '정당 발의 심의 중',
 };

@@ -57,11 +57,12 @@ const put = (s: ConstructionState, id: string, p: PoliticsState): ConstructionSt
   politics: { ...s.politics, [id]: p },
 });
 const war = (s: ConstructionState, id: string) => !!s.resources?.nations[id]?.atWarWith.length;
-export function proposeBill(s: ConstructionState, id: string, target: BillProposal) {
+export function proposeBill(s: ConstructionState, id: string, target: BillProposal, sponsor?: number) {
   const p = s.politics?.[id] ?? initialPolitics(id);
   if (p.bill) return s;
   const treasury = s.resources?.nations[id]?.treasury;
-  if (treasury !== undefined && treasury + 1e-9 < billPrice(s, id, target)) return s;
+  if (sponsor === undefined && treasury !== undefined && treasury + 1e-9 < billPrice(s, id, target))
+    return s;
   if (
     target.category === 'economy' &&
     (!Object.hasOwn(economyLaws, target.law) || economyLock(s, id, target.law))
@@ -100,10 +101,12 @@ export function proposeBill(s: ConstructionState, id: string, target: BillPropos
         ? { ...c, nextElection: Math.min(c.nextElection, s.tick + 28) }
         : c,
     result: undefined,
+    aiProposal: sponsor === undefined ? p.aiProposal : undefined,
     bill: {
       ...target,
       ticks: 28,
       lobby: 0,
+      sponsor,
       civicSupport: target.category === 'tax' ? taxPreferences(s, id, target.law) : undefined,
     },
   };
@@ -165,12 +168,6 @@ function finish(s: ConstructionState, id: string, p: PoliticsState, approved: bo
 export function parliamentAction(s: ConstructionState, id: string, action: string) {
   const p = s.politics?.[id] ?? initialPolitics(id);
   if (p.parliamentAbolished) return s;
-  if (p.aiProposal && action === 'party-dismiss') return put(s, id, { ...p, aiProposal: undefined });
-  if (p.aiProposal && action === 'party-review') {
-    const next = proposeBill(s, id, { category: 'trade', law: p.aiProposal.law });
-    if (next === s) return s;
-    return put(next, id, { ...next.politics![id], aiProposal: undefined });
-  }
   if (
     action === 'lobby' &&
     p.bill &&
@@ -267,12 +264,18 @@ export function processPoliticsTick(s: ConstructionState, id: string) {
   next = expireEvents(updateRelations(next, s.tick), s.tick);
   if (!p.parliamentAbolished && s.tick >= chamber(p).nextElection)
     next = announce({ ...next, parliament: election(next, s.tick) }, 'election', s.tick);
-  next = { ...next, aiProposal: nextPartyProposal(s, id, next, !p.bill) };
+  next = { ...next, aiProposal: nextPartyProposal(s, id, next) };
   if (next.ignoredAlerts?.some((a) => a.resolved && s.tick - a.tick >= EVENT_LIFETIME))
     next.ignoredAlerts = next.ignoredAlerts.filter(
       (a) => !a.resolved || s.tick - a.tick < EVENT_LIFETIME,
     );
-  if (!p.bill) return put(s, id, next);
+  if (!p.bill) {
+    const updated = put(s, id, next);
+    const proposal = next.aiProposal;
+    return proposal
+      ? proposeBill(updated, id, { category: 'trade', law: proposal.law }, proposal.sponsor)
+      : updated;
+  }
   if (p.bill.ticks <= 1) return finish(s, id, next, calculateBillSupport(next, war(s, id)) >= 51);
   return put(s, id, { ...next, bill: { ...next.bill!, ticks: p.bill.ticks - 1 } });
 }
