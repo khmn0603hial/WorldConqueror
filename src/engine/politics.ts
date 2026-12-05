@@ -6,6 +6,7 @@ import { TRADE_LAWS } from '../data/resources.ts';
 export const parties = ['공산·사회주의', '자유·사민주의', '보수·왕당파', '파시스트'];
 export const seats = [15, 35, 35, 15];
 export function initialPopularity(id: string): number[] {
+  if (id === 'SOV') return [100, 0, 0, 0];
   const source = historicalSupport[id] ?? seats;
   const sum = source.reduce((a, b) => a + b, 0);
   return source.map((n) => (100 * n) / sum);

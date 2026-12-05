@@ -14,6 +14,7 @@ export interface PoliticsState {
   popularity?: number[];
   rulingBloc?: number;
   fascistOrigin?: string;
+  origins?: string[];
   regional?: Record<string, { popularity: number[]; risk: number; lastAction?: number }>;
   bill?: Bill;
   result?: string;

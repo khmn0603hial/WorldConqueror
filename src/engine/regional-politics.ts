@@ -8,7 +8,7 @@ export const UPRISING_MIN_FACTORIES = 5;
 export const REGIONAL_ACTION_COST = { march: 10, uprising: 15 };
 const normalize = (values: number[]) => {
   const total = values.reduce((sum, value) => sum + value, 0);
-  return values.map((v) => (total ? (v * 100) / total : 25));
+  return values.map((v) => (total ? (v / total) * 100 : 25));
 };
 export function rulingBloc(state: ConstructionState, nation: string) {
   const scenario: Record<string, number> = { SOV: 0, ITA: 3, USA: 2, FRA: 2, JPN: 1, GBR: 1, GER: 1 };
@@ -32,6 +32,27 @@ export function regionalProfile(state: ConstructionState, region: State) {
       ),
     );
   return { popularity, risk: saved?.risk ?? 10, factories, lastAction: saved?.lastAction };
+}
+export function ideologyOrigins(state: ConstructionState, nation: string, regions: readonly State[]) {
+  const own = regions.filter((r) => r.ownerId === nation && r.controllerId === nation);
+  if (!own.length) return [];
+  const p = state.politics?.[nation];
+  const ruling = rulingBloc(state, nation);
+  const capital = own.find((r) => r.isCapital) ?? own[0];
+  const industrial = own
+    .map((r) => ({ region: r, count: stateIndustry(state, r.provinceIds) }))
+    .sort((a, b) => b.count - a.count || a.region.id.localeCompare(b.region.id));
+  const defaults = [
+    industrial[0].region,
+    ruling === 1 ? capital : industrial.at(-1)!.region,
+    capital,
+    ruling === 3 ? capital : (industrial[1]?.region ?? capital),
+  ];
+  return defaults.map((fallback, i) => {
+    if (i === 1 && ruling === 1) return capital;
+    const saved = i === 3 ? (p?.fascistOrigin ?? p?.origins?.[i]) : p?.origins?.[i];
+    return own.find((r) => r.id === saved) ?? fallback;
+  });
 }
 function distance(a: State, b: State) {
   const [x, y] = a.center,
@@ -60,24 +81,24 @@ export function processRegionalPolitics(
   if (!own.length) return state;
   const politics = state.politics?.[nation] ?? initialPolitics(nation);
   const ruling = rulingBloc(state, nation);
-  const capital = own.find((region) => region.isCapital);
-  const origin =
-    own.find((region) => region.id === politics.fascistOrigin) ?? (ruling === 3 ? capital : undefined);
+  const origins = ideologyOrigins(state, nation, regions);
+  const influence = (index: number, region: State, radius: number) =>
+    origins[index] ? 1 / (1 + distance(origins[index], region) / radius) ** 2 : 0;
   const regional: NonNullable<typeof politics.regional> = {};
   for (const region of own) {
     const profile = regionalProfile(state, region);
     const target = Math.min(95, 10 + profile.factories * 2.2);
     const risk = profile.risk + (target - profile.risk) * 0.025;
-    const democratOrigin = ruling === 1 && capital ? 0.1 / (1 + distance(capital, region) / 900) : 0;
+    const democratOrigin = 0.1 * influence(1, region, 900);
     const growth = [
-      0.018 * profile.factories + Math.max(0, risk - 10) * 0.009,
+      0.018 * profile.factories + Math.max(0, risk - 10) * 0.009 + 0.08 * influence(0, region, 600),
       (0.16 / (1 + profile.factories * 0.45)) * Math.max(0, 1 - risk / 75) + democratOrigin,
-      region.isCapital && ruling === 2 ? 0.08 : 0.015,
-      origin ? 1.35 / (1 + distance(origin, region) / 350) ** 2 : 0.005,
+      0.015 + 0.08 * influence(2, region, 700),
+      1.35 * influence(3, region, 350),
     ];
     if (region.isCapital) growth[ruling] += 0.09;
     const popularity = normalize(
-      profile.popularity.map((v, i) => (v + 0.002) * Math.exp(growth[i] / 25)),
+      profile.popularity.map((v, i) => (v + (nation === 'SOV' ? 0 : 0.002)) * Math.exp(growth[i] / 25)),
     );
     regional[region.id] = { popularity, risk, lastAction: profile.lastAction };
   }
@@ -85,7 +106,13 @@ export function processRegionalPolitics(
     ...state,
     politics: {
       ...state.politics,
-      [nation]: { ...politics, rulingBloc: ruling, regional, popularity: aggregate(regional) },
+      [nation]: {
+        ...politics,
+        origins: origins.map((r) => r.id),
+        rulingBloc: ruling,
+        regional,
+        popularity: aggregate(regional),
+      },
     },
   };
 }
@@ -137,6 +164,9 @@ export function applyRegionalAction(
       ...state.politics,
       [nation]: {
         ...p,
+        origins: ideologyOrigins(state, nation, regions).map((r, i) =>
+          i === 3 && action === 'march' ? region.id : r.id,
+        ),
         regional,
         popularity: aggregate(regional),
         power: p.power - REGIONAL_ACTION_COST[action],

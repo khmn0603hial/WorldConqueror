@@ -1,4 +1,4 @@
-import { correctNorthSakhalin } from './engine/sakhalin';
+import { correctNorthSakhalin, type SakhalinBorders } from './engine/sakhalin';
 import { withMinorCities } from './engine/settlements';
 import type { City } from './types/world';
 import './style.css';
@@ -13,12 +13,13 @@ async function load<T>(name: string): Promise<T> {
   return response.json();
 }
 async function boot() {
-  const [world, profiles, minor] = await Promise.all([
+  const [world, profiles, minor, borders] = await Promise.all([
     load<World>('world.json'),
     load<ConstructionProfiles>('construction-profiles.json'),
     load<City[]>('minor-cities.json'),
+    load<SakhalinBorders>('sakhalin-borders.json'),
   ]);
-  new AtlasApp(correctNorthSakhalin(withMinorCities(world, minor)), profiles);
+  new AtlasApp(correctNorthSakhalin(withMinorCities(world, minor), borders), profiles);
 }
 boot().catch((error) => {
   console.error(error);

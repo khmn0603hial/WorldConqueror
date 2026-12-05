@@ -1,5 +1,6 @@
-import type { World } from '../types/world';
-export function correctNorthSakhalin(world: World) {
+import type { Geometry, World } from '../types/world';
+export type SakhalinBorders = Record<'SOV' | 'JPN', Geometry>;
+export function correctNorthSakhalin(world: World, borders: SakhalinBorders) {
   const north = world.states.find((s) => s.id === 'JPN-state-0237');
   if (!north || north.ownerId !== 'JPN') return world;
   Object.assign(north, {
@@ -21,12 +22,7 @@ export function correctNorthSakhalin(world: World) {
     country.coreStateIds = world.states
       .filter((s) => s.coreCountryIds.includes(country.id))
       .map((s) => s.id);
-    country.geometry = {
-      type: 'MultiPolygon',
-      coordinates: owned.flatMap((s) =>
-        s.geometry.type === 'Polygon' ? [s.geometry.coordinates] : s.geometry.coordinates,
-      ),
-    };
+    country.geometry = borders[country.id as keyof SakhalinBorders];
   }
   return world;
 }

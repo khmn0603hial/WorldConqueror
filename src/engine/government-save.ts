@@ -58,7 +58,20 @@ export function restoreGovernment(
       ),
     );
     (state.politics ??= {})[id] = {
-      regional: Object.keys(regional).length ? regional : undefined,
+      origins:
+        Array.isArray(p.origins) && p.origins.length === 4
+          ? p.origins.map((origin) => (owned.has(origin) ? origin : ''))
+          : undefined,
+      regional: Object.keys(regional).length
+        ? id === 'SOV' && !Array.isArray(p.origins)
+          ? Object.fromEntries(
+              Object.entries(regional).map(([key, value]) => [
+                key,
+                { ...value, popularity: [100, 0, 0, 0] },
+              ]),
+            )
+          : regional
+        : undefined,
       rulingBloc:
         typeof p.rulingBloc === 'number' && Number.isInteger(p.rulingBloc) && valid(p.rulingBloc, 3)
           ? p.rulingBloc
@@ -73,12 +86,14 @@ export function restoreGovernment(
       result: p.result === '법안 통과' || p.result === '법안 부결' ? p.result : undefined,
       supportVersion: 1,
       popularity:
-        p.supportVersion === 1 &&
-        Array.isArray(p.popularity) &&
-        p.popularity.length === 4 &&
-        p.popularity.every((x) => valid(x, 100))
-          ? p.popularity
-          : initialPopularity(id),
+        id === 'SOV' && !Array.isArray(p.origins)
+          ? initialPopularity(id)
+          : p.supportVersion === 1 &&
+              Array.isArray(p.popularity) &&
+              p.popularity.length === 4 &&
+              p.popularity.every((x) => valid(x, 100))
+            ? p.popularity
+            : initialPopularity(id),
     };
   }
 }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createConstructionState } from '../src/engine/construction/state.ts';
 import {
   applyRegionalAction,
+  ideologyOrigins,
   processRegionalPolitics,
   regionalProfile,
 } from '../src/engine/regional-politics.ts';
@@ -69,4 +70,16 @@ test('Regional actions require industry for uprisings and march influence declin
   assert.ok(delta(capital) > delta(distant));
   for (const r of regions)
     assert.ok(Math.abs(regionalProfile(after, r).popularity.reduce((a, b) => a + b, 0) - 100) < 1e-8);
+});
+
+test('Soviet states start fully communist and each ideology has a single origin', () => {
+  const state = fixture();
+  const soviet = regions.map((r) => ({ ...r, ownerId: 'SOV', controllerId: 'SOV' }));
+  assert.equal(ideologyOrigins(state, 'SOV', soviet).length, 4);
+  const after = processRegionalPolitics(state, 'SOV', soviet);
+  for (const region of soviet) {
+    assert.deepEqual(regionalProfile(state, region).popularity, [100, 0, 0, 0]);
+    assert.deepEqual(regionalProfile(after, region).popularity, [100, 0, 0, 0]);
+  }
+  assert.equal(ideologyOrigins(state, 'GER', regions)[1].id, capital.id);
 });
