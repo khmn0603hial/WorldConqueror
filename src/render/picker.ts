@@ -1,3 +1,4 @@
+import { isCityVisible } from './city-visibility';
 import { normalizeX } from '../utils/mapWrap';
 import type { Province, State, World } from '../types';
 import type { Camera } from './camera';
@@ -50,6 +51,7 @@ export class MapPicker {
       let nearest = null,
         distance = 9;
       for (const city of this.world.cities) {
+        if (!isCityVisible(city, camera.k / camera.baseScale)) continue;
         const [cx, cy] = camera.screenPoint(city.mapCoordinate);
         const d = Math.hypot(cx - x, cy - y);
         if (d < distance) {

@@ -11,7 +11,7 @@ export function renderSidebar(ctx: UiContext) {
   const country = index.countries.get(ui.game.playerCountryId ?? ui.candidate)!;
   $('#left-heading').innerHTML = playing(ctx)
     ? `
-    <div class="panel-heading"><span class="eyebrow">YOUR NATION</span><button class="text-button" id="change-country">국가 변경</button></div>
+    <div class="panel-heading"><span class="eyebrow">YOUR NATION</span><div class="panel-heading-actions"><button class="text-button" id="change-country">국가 변경</button><button id="close-left-panel" class="icon-button small" aria-label="왼쪽 패널 닫기">${icon('close')}</button></div></div>
     <div class="player-name">${flag(country)}<div><h1>${country.name}</h1><span class="muted">플레이어 국가</span></div></div>`
     : `
     <h1>국가 선택</h1>`;

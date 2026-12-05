@@ -1,3 +1,4 @@
+import { migrateProvinceAliases } from './map-migration.ts';
 import type {
   ConstructionContext,
   ConstructionState,
@@ -16,7 +17,7 @@ const integer = (n: unknown, low: number, high: number): n is number =>
 /** Reject incompatible saves; recompute cached totals instead of trusting saved aggregates. */
 export function restoreConstruction(raw: string, context: ConstructionContext): ConstructionState {
   if (raw.length > 2_000_000) throw new Error('건설 저장 데이터가 너무 큽니다.');
-  const data = JSON.parse(raw) as ConstructionState;
+  const data = migrateProvinceAliases(JSON.parse(raw) as ConstructionState, context);
   if (
     data.version !== 1 ||
     !integer(data.tick, 0, 10_000_000) ||
@@ -34,7 +35,8 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     tick: data.tick,
     nextId: data.nextId,
   };
-  if (data.industrialSetupVersion === 1) state.industrialSetupVersion = 1;
+  if (data.industrialSetupVersion === 1 || data.industrialSetupVersion === 2)
+    state.industrialSetupVersion = data.industrialSetupVersion;
   if (data.factoryEconomyVersion === 1) state.factoryEconomyVersion = 1;
   const nations = new Set([...context.profiles.values()].map((p) => p.ownerId));
   for (const [id, nation] of Object.entries(data.nations)) {

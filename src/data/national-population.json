@@ -1,0 +1,1260 @@
+{
+  "GER": {
+    "population": 66440000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "GER",
+        "population": 66440000,
+        "minorCities": 49
+      }
+    ]
+  },
+  "GBR": {
+    "population": 117118200,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "GBR",
+        "population": 45960000,
+        "minorCities": 32
+      },
+      {
+        "core": "CORE_hong-kong",
+        "population": 823000,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_tonga",
+        "population": 28430,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_fiji",
+        "population": 180500,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_mesopotamia--gb",
+        "population": 3729000,
+        "minorCities": 10
+      },
+      {
+        "core": "CORE_dominion-of-newfoundland",
+        "population": 290000,
+        "minorCities": 5
+      },
+      {
+        "core": "CORE_saint-vincent-and-the-grenadines",
+        "population": 47640,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_saint-lucia",
+        "population": 58410,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_saint-kitts-and-nevis",
+        "population": 39650,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_anguilla",
+        "population": 4400,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_montserrat",
+        "population": 12460,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_grenada",
+        "population": 68470,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_dominica",
+        "population": 40690,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_barbados",
+        "population": 169400,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_antigua-and-barbuda",
+        "population": 33650,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_british-somaliland",
+        "population": 496500,
+        "minorCities": 3
+      },
+      {
+        "core": "CORE_uganda",
+        "population": 3475000,
+        "minorCities": 3
+      },
+      {
+        "core": "CORE_kenya",
+        "population": 3077000,
+        "minorCities": 4
+      },
+      {
+        "core": "CORE_brunei",
+        "population": 29450,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_trinidad",
+        "population": 412900,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_gambia--the",
+        "population": 234000,
+        "minorCities": 3
+      },
+      {
+        "core": "CORE_sudan",
+        "population": 7567000,
+        "minorCities": 15
+      },
+      {
+        "core": "CORE_mandatory-palestine--gb",
+        "population": 1398500,
+        "minorCities": 5
+      },
+      {
+        "core": "CORE_nigeria",
+        "population": 19220000,
+        "minorCities": 7
+      },
+      {
+        "core": "CORE_malaysia",
+        "population": 4966500,
+        "minorCities": 8
+      },
+      {
+        "core": "CORE_ghana",
+        "population": 3080000,
+        "minorCities": 4
+      },
+      {
+        "core": "CORE_belize",
+        "population": 50460,
+        "minorCities": 3
+      },
+      {
+        "core": "CORE_lesotho",
+        "population": 630200,
+        "minorCities": 5
+      },
+      {
+        "core": "CORE_swaziland",
+        "population": 140800,
+        "minorCities": 3
+      },
+      {
+        "core": "CORE_botswana",
+        "population": 216800,
+        "minorCities": 5
+      },
+      {
+        "core": "CORE_zimbabwe",
+        "population": 2363000,
+        "minorCities": 4
+      },
+      {
+        "core": "CORE_malawi",
+        "population": 1601000,
+        "minorCities": 4
+      },
+      {
+        "core": "CORE_zambia",
+        "population": 1293000,
+        "minorCities": 8
+      },
+      {
+        "core": "CORE_tanzania--united-republic-of",
+        "population": 5138000,
+        "minorCities": 10
+      },
+      {
+        "core": "CORE_guyana",
+        "population": 350200,
+        "minorCities": 2
+      },
+      {
+        "core": "CORE_ceylon",
+        "population": 5748000,
+        "minorCities": 2
+      },
+      {
+        "core": "CORE_sierra-leone",
+        "population": 1697000,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_jamaica",
+        "population": 1010000,
+        "minorCities": 2
+      },
+      {
+        "core": "CORE_trucial-oman",
+        "population": 59500,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_qatar",
+        "population": 20260,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_bahamas",
+        "population": 59420,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_turks-and-caicos-islands",
+        "population": 5710,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_aden-protectorate",
+        "population": 947000,
+        "minorCities": 5
+      },
+      {
+        "core": "CYP",
+        "population": 345300,
+        "minorCities": 1
+      }
+    ]
+  },
+  "FRA": {
+    "population": 116490847,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "FRA",
+        "population": 41660000,
+        "minorCities": 37
+      },
+      {
+        "core": "CORE_wallis-and-futuna-islands",
+        "population": 6337,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_syria--france",
+        "population": 3412100,
+        "minorCities": 11
+      },
+      {
+        "core": "CORE_saint-barthelemy",
+        "population": 2500,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_saint-martin",
+        "population": 3000,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_guadeloupe",
+        "population": 180800,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_martinique",
+        "population": 191000,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_french-indo-china",
+        "population": 16312852,
+        "minorCities": 6
+      },
+      {
+        "core": "CORE_french-equatorial-africa",
+        "population": 3397600,
+        "minorCities": 16
+      },
+      {
+        "core": "CORE_french-west-africa",
+        "population": 19392000,
+        "minorCities": 32
+      },
+      {
+        "core": "CORE_cochin-china",
+        "population": 2103174,
+        "minorCities": 3
+      },
+      {
+        "core": "CORE_annam",
+        "population": 6893974,
+        "minorCities": 5
+      },
+      {
+        "core": "CORE_french-somaliland",
+        "population": 52890,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_french-cameroons",
+        "population": 2926000,
+        "minorCities": 4
+      },
+      {
+        "core": "CORE_french-guiana",
+        "population": 21870,
+        "minorCities": 2
+      },
+      {
+        "core": "CORE_togo",
+        "population": 1166000,
+        "minorCities": 3
+      },
+      {
+        "core": "CORE_morocco",
+        "population": 5790750,
+        "minorCities": 3
+      },
+      {
+        "core": "CORE_algeria",
+        "population": 6876000,
+        "minorCities": 14
+      },
+      {
+        "core": "CORE_tunisia",
+        "population": 2556000,
+        "minorCities": 3
+      },
+      {
+        "core": "CORE_madagascar--france",
+        "population": 3546000,
+        "minorCities": 3
+      }
+    ]
+  },
+  "SOV": {
+    "population": 158400000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "SOV",
+        "population": 158400000,
+        "minorCities": 272
+      }
+    ]
+  },
+  "USA": {
+    "population": 138273180,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "USA",
+        "population": 125100000,
+        "minorCities": 357
+      },
+      {
+        "core": "CORE_american-samoa",
+        "population": 10080,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_united-states-virgin-islands",
+        "population": 22100,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_puerto-rico",
+        "population": 1561000,
+        "minorCities": 2
+      },
+      {
+        "core": "CORE_philippines",
+        "population": 11580000,
+        "minorCities": 8
+      }
+    ]
+  },
+  "JPN": {
+    "population": 89747000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "JPN",
+        "population": 63860000,
+        "minorCities": 40
+      },
+      {
+        "core": "KOR",
+        "population": 21297000,
+        "minorCities": 10
+      },
+      {
+        "core": "TWN",
+        "population": 4590000,
+        "minorCities": 2
+      }
+    ]
+  },
+  "CHN": {
+    "population": 478700000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "CHN",
+        "population": 478700000,
+        "minorCities": 132
+      }
+    ]
+  },
+  "AUS": {
+    "population": 6684000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "AUS",
+        "population": 6684000,
+        "minorCities": 4
+      }
+    ]
+  },
+  "HUN": {
+    "population": 8635000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "HUN",
+        "population": 8635000,
+        "minorCities": 7
+      }
+    ]
+  },
+  "ROM": {
+    "population": 16004000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "ROM",
+        "population": 16004000,
+        "minorCities": 6
+      }
+    ]
+  },
+  "YUG": {
+    "population": 13700000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "YUG",
+        "population": 13700000,
+        "minorCities": 7
+      }
+    ]
+  },
+  "BUL": {
+    "population": 6034000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "BUL",
+        "population": 6034000,
+        "minorCities": 5
+      }
+    ]
+  },
+  "GRE": {
+    "population": 6253000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "GRE",
+        "population": 6253000,
+        "minorCities": 7
+      }
+    ]
+  },
+  "ALB": {
+    "population": 1016000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "ALB",
+        "population": 1016000,
+        "minorCities": 5
+      }
+    ]
+  },
+  "TUR": {
+    "population": 14930000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "TUR",
+        "population": 14930000,
+        "minorCities": 10
+      }
+    ]
+  },
+  "SPR": {
+    "population": 24504490,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "SPR",
+        "population": 23510000,
+        "minorCities": 3
+      },
+      {
+        "core": "CORE_rio-de-oro",
+        "population": 6337,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_spanish-sahara",
+        "population": 3903,
+        "minorCities": 3
+      },
+      {
+        "core": "CORE_spanish-guinea",
+        "population": 157000,
+        "minorCities": 2
+      },
+      {
+        "core": "CORE_spanish-morocco",
+        "population": 827250,
+        "minorCities": 3
+      }
+    ]
+  },
+  "POR": {
+    "population": 16214000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "POR",
+        "population": 6804000,
+        "minorCities": 6
+      },
+      {
+        "core": "CORE_guinea-bissau",
+        "population": 467000,
+        "minorCities": 3
+      },
+      {
+        "core": "CORE_mozambique",
+        "population": 5301000,
+        "minorCities": 6
+      },
+      {
+        "core": "CORE_angola",
+        "population": 3642000,
+        "minorCities": 11
+      }
+    ]
+  },
+  "BEL": {
+    "population": 22580000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "BEL",
+        "population": 8071000,
+        "minorCities": 5
+      },
+      {
+        "core": "CORE_burundi",
+        "population": 1970000,
+        "minorCities": 4
+      },
+      {
+        "core": "CORE_rwanda--belgium",
+        "population": 1919000,
+        "minorCities": 2
+      },
+      {
+        "core": "CORE_zaire--belgium",
+        "population": 10620000,
+        "minorCities": 22
+      }
+    ]
+  },
+  "HOL": {
+    "population": 61538200,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "HOL",
+        "population": 7875000,
+        "minorCities": 2
+      },
+      {
+        "core": "CORE_netherlands-antilles",
+        "population": 80000,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_dutch-east-indies",
+        "population": 53400000,
+        "minorCities": 14
+      },
+      {
+        "core": "CORE_suriname",
+        "population": 183200,
+        "minorCities": 3
+      }
+    ]
+  },
+  "SWI": {
+    "population": 4042000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "SWI",
+        "population": 4042000,
+        "minorCities": 7
+      }
+    ]
+  },
+  "DEN": {
+    "population": 3563020,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "DEN",
+        "population": 3543000,
+        "minorCities": 2
+      },
+      {
+        "core": "GRL",
+        "population": 20020,
+        "minorCities": 3
+      }
+    ]
+  },
+  "NOR": {
+    "population": 2808000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "NOR",
+        "population": 2808000,
+        "minorCities": 4
+      }
+    ]
+  },
+  "SWE": {
+    "population": 6141000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "SWE",
+        "population": 6141000,
+        "minorCities": 4
+      }
+    ]
+  },
+  "FIN": {
+    "population": 3451000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "FIN",
+        "population": 3451000,
+        "minorCities": 1
+      }
+    ]
+  },
+  "EST": {
+    "population": 915700,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "EST",
+        "population": 915700,
+        "minorCities": 2
+      }
+    ]
+  },
+  "LAT": {
+    "population": 1625000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "LAT",
+        "population": 1625000,
+        "minorCities": 2
+      }
+    ]
+  },
+  "LIT": {
+    "population": 2143000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "LIT",
+        "population": 2143000,
+        "minorCities": 1
+      }
+    ]
+  },
+  "IRE": {
+    "population": 2907000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "IRE",
+        "population": 2907000,
+        "minorCities": 6
+      }
+    ]
+  },
+  "ICE": {
+    "population": 124900,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "ICE",
+        "population": 124900,
+        "minorCities": 2
+      }
+    ]
+  },
+  "LUX": {
+    "population": 260100,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "LUX",
+        "population": 260100,
+        "minorCities": 1
+      }
+    ]
+  },
+  "DZG": {
+    "population": 408000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "DZG",
+        "population": 408000,
+        "minorCities": 1
+      }
+    ]
+  },
+  "SAR": {
+    "population": 790000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "SAR",
+        "population": 790000,
+        "minorCities": 1
+      }
+    ]
+  },
+  "CAN": {
+    "population": 10450000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "CAN",
+        "population": 10450000,
+        "minorCities": 16
+      }
+    ]
+  },
+  "AST": {
+    "population": 7977000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "AST",
+        "population": 6474000,
+        "minorCities": 9
+      },
+      {
+        "core": "CORE_papua-new-guinea",
+        "population": 1503000,
+        "minorCities": 4
+      }
+    ]
+  },
+  "NZL": {
+    "population": 1542589,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "NZL",
+        "population": 1492000,
+        "minorCities": 7
+      },
+      {
+        "core": "CORE_samoa",
+        "population": 45960,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_niue",
+        "population": 4629,
+        "minorCities": 1
+      }
+    ]
+  },
+  "SAF": {
+    "population": 9155800,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "SAF",
+        "population": 8881000,
+        "minorCities": 8
+      },
+      {
+        "core": "NAM",
+        "population": 274800,
+        "minorCities": 4
+      }
+    ]
+  },
+  "RAJ": {
+    "population": 357970000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "RAJ",
+        "population": 357970000,
+        "minorCities": 13
+      }
+    ]
+  },
+  "EGY": {
+    "population": 15290000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "EGY",
+        "population": 15290000,
+        "minorCities": 6
+      }
+    ]
+  },
+  "ETH": {
+    "population": 13650000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "ETH",
+        "population": 13650000,
+        "minorCities": 5
+      }
+    ]
+  },
+  "LIB": {
+    "population": 787400,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "LIB",
+        "population": 787400,
+        "minorCities": 4
+      }
+    ]
+  },
+  "PER": {
+    "population": 13320000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "PER",
+        "population": 13320000,
+        "minorCities": 7
+      }
+    ]
+  },
+  "AFG": {
+    "population": 6395000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "AFG",
+        "population": 6395000,
+        "minorCities": 5
+      }
+    ]
+  },
+  "NEP": {
+    "population": 6899000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "NEP",
+        "population": 6899000,
+        "minorCities": 5
+      }
+    ]
+  },
+  "BHU": {
+    "population": 158900,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "BHU",
+        "population": 158900,
+        "minorCities": 1
+      }
+    ]
+  },
+  "SIA": {
+    "population": 12680000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "SIA",
+        "population": 12680000,
+        "minorCities": 8
+      }
+    ]
+  },
+  "MON": {
+    "population": 746000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "MON",
+        "population": 746000,
+        "minorCities": 5
+      }
+    ]
+  },
+  "TIB": {
+    "population": 2500000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "TIB",
+        "population": 2500000,
+        "minorCities": 2
+      }
+    ]
+  },
+  "SAU": {
+    "population": 2854000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "SAU",
+        "population": 2854000,
+        "minorCities": 5
+      }
+    ]
+  },
+  "YEM": {
+    "population": 2841000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "YEM",
+        "population": 2841000,
+        "minorCities": 2
+      }
+    ]
+  },
+  "OMA": {
+    "population": 447400,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "OMA",
+        "population": 447400,
+        "minorCities": 1
+      }
+    ]
+  },
+  "MEX": {
+    "population": 17370000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "MEX",
+        "population": 17370000,
+        "minorCities": 9
+      }
+    ]
+  },
+  "BRA": {
+    "population": 33890000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "BRA",
+        "population": 33890000,
+        "minorCities": 17
+      }
+    ]
+  },
+  "ARG": {
+    "population": 11900000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "ARG",
+        "population": 11900000,
+        "minorCities": 11
+      }
+    ]
+  },
+  "CHL": {
+    "population": 4309500,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "CHL",
+        "population": 4309000,
+        "minorCities": 6
+      },
+      {
+        "core": "CORE_rapa-nui",
+        "population": 500,
+        "minorCities": 1
+      }
+    ]
+  },
+  "PRU": {
+    "population": 5536000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "PRU",
+        "population": 5536000,
+        "minorCities": 11
+      }
+    ]
+  },
+  "BOL": {
+    "population": 2625000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "BOL",
+        "population": 2625000,
+        "minorCities": 9
+      }
+    ]
+  },
+  "PAR": {
+    "population": 894200,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "PAR",
+        "population": 894200,
+        "minorCities": 6
+      }
+    ]
+  },
+  "URU": {
+    "population": 1720000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "URU",
+        "population": 1720000,
+        "minorCities": 6
+      }
+    ]
+  },
+  "COL": {
+    "population": 8144000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "COL",
+        "population": 8144000,
+        "minorCities": 8
+      }
+    ]
+  },
+  "VEN": {
+    "population": 3562000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "VEN",
+        "population": 3562000,
+        "minorCities": 7
+      }
+    ]
+  },
+  "ECU": {
+    "population": 2043000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "ECU",
+        "population": 2043000,
+        "minorCities": 6
+      }
+    ]
+  },
+  "CUB": {
+    "population": 3919000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "CUB",
+        "population": 3919000,
+        "minorCities": 6
+      }
+    ]
+  },
+  "HAI": {
+    "population": 2448000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "HAI",
+        "population": 2448000,
+        "minorCities": 2
+      }
+    ]
+  },
+  "DOM": {
+    "population": 1289000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "DOM",
+        "population": 1289000,
+        "minorCities": 7
+      }
+    ]
+  },
+  "GUA": {
+    "population": 1919000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "GUA",
+        "population": 1919000,
+        "minorCities": 5
+      }
+    ]
+  },
+  "HON": {
+    "population": 962900,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "HON",
+        "population": 962900,
+        "minorCities": 5
+      }
+    ]
+  },
+  "ELS": {
+    "population": 1446000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "ELS",
+        "population": 1446000,
+        "minorCities": 2
+      }
+    ]
+  },
+  "NIC": {
+    "population": 815200,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "NIC",
+        "population": 815200,
+        "minorCities": 2
+      }
+    ]
+  },
+  "COS": {
+    "population": 550500,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "COS",
+        "population": 550500,
+        "minorCities": 3
+      }
+    ]
+  },
+  "PAN": {
+    "population": 515900,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "PAN",
+        "population": 515900,
+        "minorCities": 3
+      }
+    ]
+  },
+  "ITA": {
+    "population": 44272000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "CORE_dodecanese-islands",
+        "population": 130000,
+        "minorCities": 2
+      },
+      {
+        "core": "CORE_italian-somaliland",
+        "population": 1489500,
+        "minorCities": 6
+      },
+      {
+        "core": "CORE_eritrea",
+        "population": 875500,
+        "minorCities": 1
+      },
+      {
+        "core": "CORE_libya--it",
+        "population": 1007000,
+        "minorCities": 8
+      },
+      {
+        "core": "ITA",
+        "population": 40770000,
+        "minorCities": 27
+      }
+    ]
+  },
+  "POL": {
+    "population": 28170000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "POL",
+        "population": 28170000,
+        "minorCities": 21
+      }
+    ]
+  },
+  "CZE": {
+    "population": 11440000,
+    "year": 1930,
+    "territories": [
+      {
+        "core": "CZE",
+        "population": 11440000,
+        "minorCities": 11
+      }
+    ]
+  }
+}

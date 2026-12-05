@@ -1,3 +1,4 @@
+import { STARTING_INDUSTRY } from '../../data/nation-industry.ts';
 import { BUILDING_CATALOG } from '../../data/buildings.ts';
 import type {
   ConstructionContext,
@@ -9,12 +10,15 @@ import { nationState, provinceState } from './state.ts';
 import { getMaxAllowedSlots } from './rules.ts';
 
 export function industrialProfiles(context: ConstructionContext, nation: string) {
-  const all = [...context.profiles.values()].filter((p) => p.ownerId === nation);
+  const owned = [...context.profiles.values()].filter((p) => p.ownerId === nation);
+  const homeland = owned.filter((p) => p.homeland !== false);
+  const all = homeland.length ? homeland : owned;
   const weighted = all.filter((p) => (p.industryWeight ?? 0) > 0);
   const ranked = (weighted.length ? weighted : all).sort(
     (a, b) =>
       (b.industryWeight ?? 0) - (a.industryWeight ?? 0) ||
-      Number(b.urbanTier === 'METROPOLIS') - Number(a.urbanTier === 'METROPOLIS'),
+      Number(b.urbanTier === 'METROPOLIS') - Number(a.urbanTier === 'METROPOLIS') ||
+      Number(b.urbanTier === 'TOWN') - Number(a.urbanTier === 'TOWN'),
   );
   const weight = (p: ProvinceProfile) => (weighted.length ? (p.industryWeight ?? 1) : 1);
   const rounds = Math.max(1, ...ranked.map(weight));
@@ -61,6 +65,7 @@ export function seedFactories(
             type,
             costIC: BUILDING_CATALOG[type].costIC,
             completedAt: next.tick,
+            origin: 'scenario',
           },
         ],
       };
@@ -80,68 +85,68 @@ export function ensureScenarioIndustry(
   context: ConstructionContext,
   targets: Record<string, number>,
 ) {
-  if (state.industrialSetupVersion === 1) return state;
-  let next = state;
-  for (const [nation, target] of Object.entries(targets)) {
-    const profiles = industrialProfiles(context, nation);
-    // Relocate only pre-simulation civilian seeds; completed player projects and pending jobs stay intact.
-    if (profiles.some((p) => (p.industryWeight ?? 0) > 0)) {
-      const outside = [...context.profiles.values()].some(
-        (p) =>
-          p.ownerId === nation &&
-          !p.industryWeight &&
-          next.provinces[p.id]?.factorySlots.some(
-            (f) => f.type === 'CIVILIAN_COMPLEX' && f.completedAt === 0,
+  if (state.industrialSetupVersion === 2) return state;
+  let next: ConstructionState = {
+    ...state,
+    factoryEconomyVersion: 1,
+    provinces: { ...state.provinces },
+    nations: { ...state.nations },
+  };
+  const protectedTargets = new Set(
+    state.queue.filter((j) => j.operation === 'demolish').map((j) => j.targetId),
+  );
+  for (const profile of context.profiles.values()) {
+    const province = next.provinces[profile.id];
+    if (province) {
+      const retained = province.factorySlots.filter(
+        (f) =>
+          !(
+            (f.origin === 'scenario' || f.completedAt === 0) &&
+            ['CIVILIAN_COMPLEX', 'MILITARY_ARSENAL'].includes(f.type) &&
+            !protectedTargets.has(f.id)
           ),
       );
-      if (outside) {
-        next = { ...next, provinces: { ...next.provinces }, nations: { ...next.nations } };
-        let moved = 0;
-        for (const p of context.profiles.values()) {
-          if (p.ownerId !== nation || !next.provinces[p.id]) continue;
-          const province = next.provinces[p.id];
-          const retained = province.factorySlots.filter(
-            (f) =>
-              f.type !== 'CIVILIAN_COMPLEX' ||
-              f.completedAt !== 0 ||
-              next.queue.some((j) => j.targetId === f.id),
-          );
-          moved += province.factorySlots.length - retained.length;
-          next.provinces[p.id] = { ...province, factorySlots: retained };
-        }
-        const owner = nationState(next, nation);
-        next.nations[nation] = {
-          ...owner,
-          buildingCounts: {
-            ...owner.buildingCounts,
-            CIVILIAN_COMPLEX: owner.buildingCounts.CIVILIAN_COMPLEX - moved,
-          },
-        };
-        next = seedFactories(next, context, nation, 'CIVILIAN_COMPLEX', moved, profiles, true);
-      }
+      const owner = nationState(next, profile.ownerId),
+        counts = { ...owner.buildingCounts };
+      for (const f of province.factorySlots) if (!retained.includes(f)) counts[f.type]--;
+      next.nations[profile.ownerId] = { ...owner, buildingCounts: counts };
+      next.provinces[profile.id] = { ...province, factorySlots: retained };
     }
-    const civilian = nationState(next, nation).buildingCounts.CIVILIAN_COMPLEX;
-    next = seedFactories(
-      next,
-      context,
-      nation,
-      'CIVILIAN_COMPLEX',
-      Math.max(0, Math.max(5, target) - civilian),
-      profiles,
-      true,
-    );
-    if (profiles.some((p) => (p.industryWeight ?? 0) > 0)) {
-      const military = nationState(next, nation).buildingCounts.MILITARY_ARSENAL;
+    if (profile.initialInfrastructure)
+      next.provinces[profile.id] = {
+        ...provinceState(next, context, profile.id),
+        infrastructure: profile.initialInfrastructure,
+      };
+  }
+  for (const [nation, civilian] of Object.entries(targets)) {
+    const profiles = industrialProfiles(context, nation);
+    for (const [type, target] of [
+      ['CIVILIAN_COMPLEX', civilian],
+      ['MILITARY_ARSENAL', STARTING_INDUSTRY[nation]?.military ?? 0],
+    ] as const) {
+      const protectedCount = [...context.profiles.values()]
+        .filter((p) => p.ownerId === nation)
+        .reduce(
+          (sum, p) =>
+            sum +
+            (next.provinces[p.id]?.factorySlots.filter(
+              (f) =>
+                f.type === type &&
+                protectedTargets.has(f.id) &&
+                (f.origin === 'scenario' || f.completedAt === 0),
+            ).length ?? 0),
+          0,
+        );
       next = seedFactories(
         next,
         context,
         nation,
-        'MILITARY_ARSENAL',
-        Math.max(0, 8 - military),
+        type,
+        Math.max(0, target - protectedCount),
         profiles,
         true,
       );
     }
   }
-  return { ...next, industrialSetupVersion: 1 as const };
+  return { ...next, industrialSetupVersion: 2 as const };
 }

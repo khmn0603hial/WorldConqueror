@@ -1,3 +1,5 @@
+import { withMinorCities } from './engine/settlements';
+import type { City } from './types/world';
 import './style.css';
 import { AtlasApp } from './app';
 import type { World } from './types';
@@ -10,11 +12,12 @@ async function load<T>(name: string): Promise<T> {
   return response.json();
 }
 async function boot() {
-  const [world, profiles] = await Promise.all([
+  const [world, profiles, minor] = await Promise.all([
     load<World>('world.json'),
     load<ConstructionProfiles>('construction-profiles.json'),
+    load<City[]>('minor-cities.json'),
   ]);
-  new AtlasApp(world, profiles);
+  new AtlasApp(withMinorCities(world, minor), profiles);
 }
 boot().catch((error) => {
   console.error(error);

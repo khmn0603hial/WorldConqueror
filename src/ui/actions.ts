@@ -81,6 +81,10 @@ export function bindActions(app: AtlasApp) {
     if (data.queueDown) store.move(data.queueDown, 1);
     if (data.queueCancel) store.cancel(data.queueCancel);
     switch (button.id) {
+      case 'close-left-panel':
+        if (ctx.ui.tab === 'construction') app.closeConstruction();
+        else app.clearState();
+        break;
       case 'close-construction':
         app.closeConstruction();
         break;

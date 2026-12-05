@@ -54,7 +54,7 @@ export function mountShell(world: World, index: WorldIndex) {
       <div id="news-ticker" class="news-ticker" role="log" aria-live="polite" hidden></div>
       <div id="toast" role="status" hidden></div>
     </main>
-    <footer class="statusbar"><span class="version">IRON & INK <b>0.7.1</b></span><span>${number(playable.length)} 국가 <i>·</i> ${number(world.states.length)} 주 <i>·</i> ${number(world.provinces.length)} 프로빈스 <i>·</i> ${world.cities.length} 도시</span><span class="controls-hint">드래그 이동 <i>·</i> 휠 확대 <i>·</i> 클릭 선택</span><button id="sources">지도 자료 안내 ${icon('book')}</button></footer>
+    <footer class="statusbar"><span class="version">IRON & INK <b>0.8</b></span><span>${number(playable.length)} 국가 <i>·</i> ${number(world.states.length)} 주 <i>·</i> ${number(world.provinces.length)} 프로빈스 <i>·</i> ${world.cities.length} 도시</span><span class="controls-hint">드래그 이동 <i>·</i> 휠 확대 <i>·</i> 클릭 선택</span><button id="sources">지도 자료 안내 ${icon('book')}</button></footer>
     ${helpDialog()}
     <div class="sr-only" aria-live="polite" id="selection-announcement"></div>`;
 }

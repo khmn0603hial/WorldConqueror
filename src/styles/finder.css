@@ -189,10 +189,20 @@ dialog h3 svg {
 .national-metric-icon {
   display: inline-flex;
   align-items: center;
-  cursor: help;
+  cursor: default;
   border-radius: 3px;
 }
 .national-metric-icon:focus-visible {
   outline: 2px solid #e6cb81;
   outline-offset: 3px;
+}
+.panel-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#close-left-panel {
+  color: #493822;
+  border: 1px solid #9a8058;
+  background: #e7d5af;
 }

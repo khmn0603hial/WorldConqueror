@@ -17,7 +17,11 @@ coastal_ids = [p['id'] for p in world['provinces']
 result = {'schemaVersion': 1, 'worldSha256': hashlib.sha256(source).hexdigest(),
           'basis': 'Exterior coastline of the existing world geometry; no new geographic subdivision',
           'coastalProvinceIds': coastal_ids}
-if world['metadata'].get('topologyRepair'):
+if world['metadata'].get('odessaSimplification'):
+    result['previousWorldSha256'] = world['metadata']['odessaSimplification']['inputSha256']
+    result['previousWorldSha256s'] = [result['previousWorldSha256'],world['metadata']['topologyRepair']['inputSha256']]
+    result['provinceAliases'] = world['metadata']['odessaSimplification']['provinceAliases']
+elif world['metadata'].get('topologyRepair'):
     result['previousWorldSha256'] = world['metadata']['topologyRepair']['inputSha256']
 elif world['metadata'].get('connectedRiverRepair'):
     result['previousWorldSha256'] = world['metadata']['connectedRiverRepair']['inputSha256']

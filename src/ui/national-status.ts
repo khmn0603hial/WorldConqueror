@@ -45,8 +45,8 @@ export function refreshNationalStatus(ctx: UiContext) {
       population.known
         ? `${population.approximate ? '약 ' : ''}${(population.population / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}만`
         : '—',
-      '도시 인구',
-      `게임에 구현된 도시 인구 합계 · ${population.known}/${population.total}개 도시 · 대략치 ${population.approximate}개 포함 · ${population.known ? population.earliest + '–' + population.latest + '년 자료' : '당시 자료 미확인'} · 전국 인구가 아님`,
+      '총인구',
+      `1930년 기준 소유 영토 전체 · 식민지 포함 · 기존 도시와 소도시권(주변 농촌 포함)의 합계 · 별도 선택 국가는 제외`,
     ],
     [
       'unemployment',

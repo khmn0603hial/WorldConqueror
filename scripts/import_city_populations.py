@@ -18,6 +18,6 @@ result.update(read('data/city-population-overrides.json'))
 for city_id, estimate in read('data/city-population-estimates.json').items():
     result.setdefault(city_id, estimate)
 assert set(result) == {city['id'] for city in world['cities']}
-(ROOT / 'src/data/city-populations.json').write_text(
+(ROOT / 'data/city-populations-reviewed.json').write_text(
     json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 print(f"Population records: {len(result)}; approximate: {sum(bool(r.get('approximate')) for r in result.values())}")

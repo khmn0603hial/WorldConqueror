@@ -1,3 +1,4 @@
+import { STARTING_INDUSTRY } from './data/nation-industry';
 import { bindScrollRails } from './ui/scroll-rails';
 import { bindButtonFeedback } from './ui/button-feedback';
 import { bindIconHints } from './ui/icon-hints';
@@ -54,13 +55,14 @@ export class AtlasApp {
     const construction = new ConstructionStore(
       createConstructionContext(world, profiles),
       profiles.worldSha256,
-      profiles.previousWorldSha256,
+      profiles.previousWorldSha256s ?? profiles.previousWorldSha256,
       Object.fromEntries(
         world.countries
           .filter((c) => c.playable)
           .map((c) => [
             c.id,
-            c.category === 'major' ? 24 : c.category === 'nordic' ? 8 : c.category === 'china' ? 12 : 5,
+            STARTING_INDUSTRY[c.id]?.civilian ??
+              (c.category === 'nordic' ? 8 : c.category === 'china' ? 12 : 5),
           ]),
       ),
     );

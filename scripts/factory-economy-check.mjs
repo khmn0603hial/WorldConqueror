@@ -18,7 +18,7 @@ try {
   assert.ok((await page.locator('[data-job]').count()) >= 2);
   assert.deepEqual(await page.locator('.assigned-factory-count').allTextContents(), [
     '15',
-    '9',
+    '10',
     ...Array((await page.locator('[data-job]').count()) - 2).fill('0'),
   ]);
   assert.equal(await page.locator('[data-factory-limit], #ic-allocation').count(), 0);
@@ -30,7 +30,7 @@ try {
   assert.ok((await page.locator('[data-job]').count()) >= 2);
   assert.deepEqual(errors, []);
   console.log(
-    'PASS: actual initial factories, 15/9/0 parallel allocation, automatic allocation, parallel progress, close/reopen.',
+    'PASS: actual initial factories, 15/10/0 parallel allocation, automatic allocation, parallel progress, close/reopen.',
   );
 } finally {
   await browser.close();

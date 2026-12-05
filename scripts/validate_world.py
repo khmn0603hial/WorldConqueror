@@ -57,3 +57,14 @@ for s in w['states']:
         if tag!=s['ownerId']:
             assert state_geoms[s['id']].boundary.intersection(g.boundary).length<1e-7,(s['id'],tag)
 print(f"PASS: {len(states)} states tile country land; {len(provinces)} valid provinces; {len(w['cities'])} cities on core land; {len(checks)} historical checks; capitals and terrain valid.")
+
+minor_path=root/'public/minor-cities.json'
+if minor_path.exists():
+    minor=json.loads(minor_path.read_text(encoding='utf-8'));ids={c['id'] for c in w['cities']};occupied={c['provinceId'] for c in w['cities']}
+    for city in minor:
+        assert city['id'] not in ids and city['provinceId'] not in occupied,city['id']
+        ids.add(city['id']);occupied.add(city['provinceId'])
+        p=provinces[city['provinceId']];assert p['ownerId']==city['ownerId'] and p['stateId']==city['stateId'],city['id']
+        assert geoms[p['id']].covers(Point(city['mapCoordinate'])),city['id']
+        assert Point(city['coordinate']).distance(Point(city['mapCoordinate']))<.2,city['id']
+    print(f'PASS: {len(minor)} additional minor settlement anchors remain on owned land.')

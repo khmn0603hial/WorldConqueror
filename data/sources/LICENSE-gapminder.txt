@@ -1,0 +1,6 @@
+Based on free data from Gapminder.org, CC-BY.
+Source: https://www.gapminder.org/data/
+Population documentation: https://www.gapminder.org/data/documentation/gd003/
+License and attribution: https://www.gapminder.org/free-material/
+Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/
+Changes: 1930-only extraction, historical game ownership mapping and modelled settlement catchment allocation.

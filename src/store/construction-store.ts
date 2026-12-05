@@ -1,5 +1,4 @@
 import { ensureScenarioIndustry } from '../engine/construction/initial-industry';
-import { initializeFactoryEconomy } from '../engine/construction/factory-economy';
 import { enqueueDemolition } from '../engine/construction/demolition-queue';
 import { enqueueMaxBuild } from '../engine/construction/queue';
 import type {
@@ -33,17 +32,20 @@ export class ConstructionStore {
   constructor(
     readonly context: ConstructionContext,
     fingerprint: string,
-    previousFingerprint?: string,
+    previousFingerprint?: string | string[],
     factoryTargets: Record<string, number> = {},
   ) {
     this.factoryTargets = factoryTargets;
     this.key = `iron-and-ink:construction:v1:${fingerprint}`;
     try {
-      const raw =
-        localStorage.getItem(this.key) ??
-        (previousFingerprint
-          ? localStorage.getItem(`iron-and-ink:construction:v1:${previousFingerprint}`)
-          : null);
+      const previous = Array.isArray(previousFingerprint)
+        ? previousFingerprint
+        : previousFingerprint
+          ? [previousFingerprint]
+          : [];
+      const raw = [this.key, ...previous.map((hash) => `iron-and-ink:construction:v1:${hash}`)]
+        .map((key) => localStorage.getItem(key))
+        .find((value) => value !== null);
       if (raw) {
         this.state = restoreConstruction(raw, context);
         const saved = JSON.parse(raw);
@@ -54,11 +56,7 @@ export class ConstructionStore {
     } catch {
       /* The atlas and a new construction session remain usable if a save is corrupt. */
     }
-    this.state = ensureScenarioIndustry(
-      initializeFactoryEconomy(this.state, context, factoryTargets),
-      context,
-      factoryTargets,
-    );
+    this.state = ensureScenarioIndustry(this.state, context, factoryTargets);
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.pause();
     });
@@ -81,12 +79,7 @@ export class ConstructionStore {
     this.pause();
     clearTimeout(this.saveTimer);
     if (!resume) {
-      this.state = initializeFactoryEconomy(
-        createConstructionState(),
-        this.context,
-        this.factoryTargets,
-      );
-      this.state = ensureScenarioIndustry(this.state, this.context, this.factoryTargets);
+      this.state = ensureScenarioIndustry(createConstructionState(), this.context, this.factoryTargets);
       this.elapsedHours = 0;
       this.speed = 3;
     }

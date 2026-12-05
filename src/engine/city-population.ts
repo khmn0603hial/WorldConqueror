@@ -9,7 +9,19 @@ export interface CityPopulation {
   note?: string;
   approximate?: boolean;
 }
-export const CITY_POPULATIONS = observations as Record<string, CityPopulation>;
+const packed = observations as unknown as {
+  sources: [string, string, string, string, boolean][];
+  records: Record<string, [number, number, number]>;
+};
+export const CITY_POPULATIONS: Record<string, CityPopulation> = Object.fromEntries(
+  Object.entries(packed.records).map(([id, [population, year, index]]) => {
+    const [sourceName, sourceId, sourceUrl, note, approximate] = packed.sources[index];
+    return [
+      id,
+      { population, year, sourceName, sourceId, sourceUrl, note: note || undefined, approximate },
+    ];
+  }),
+);
 export function urbanPopulation(cities: City[], nation: string) {
   const own = cities.filter((city) => city.ownerId === nation);
   const known = own.flatMap((city) => (CITY_POPULATIONS[city.id] ? [CITY_POPULATIONS[city.id]] : []));

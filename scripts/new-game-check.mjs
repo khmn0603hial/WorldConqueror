@@ -78,7 +78,7 @@ try {
   await page.locator('[data-build=MILITARY_ARSENAL]').click({ modifiers: ['Shift'] });
   assert.deepEqual(await page.locator('.assigned-factory-count').allTextContents(), [
     '15',
-    '9',
+    '10',
     ...Array((await page.locator('[data-job]').count()) - 2).fill('0'),
   ]);
   assert.equal(await page.locator('input[type=number], #ic-allocation').count(), 0);

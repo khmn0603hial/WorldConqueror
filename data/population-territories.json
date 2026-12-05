@@ -1,0 +1,558 @@
+{
+  "units": {
+    "GER": [
+      "deu"
+    ],
+    "GBR": [
+      "gbr"
+    ],
+    "FRA": [
+      "fra"
+    ],
+    "SOV": [
+      "rus",
+      "ukr",
+      "blr",
+      "arm",
+      "aze",
+      "geo",
+      "kaz",
+      "kgz",
+      "tjk",
+      "tkm",
+      "uzb"
+    ],
+    "USA": [
+      "usa"
+    ],
+    "JPN": [
+      "jpn"
+    ],
+    "CHN": [
+      "chn"
+    ],
+    "ITA": [
+      "ita"
+    ],
+    "POL": [
+      "pol"
+    ],
+    "AUS": [
+      "aut"
+    ],
+    "CZE": [
+      "cze",
+      "svk"
+    ],
+    "HUN": [
+      "hun"
+    ],
+    "ROM": [
+      "rou",
+      "mda"
+    ],
+    "YUG": [
+      "srb",
+      "hrv",
+      "bih",
+      "svn",
+      "mne",
+      "mkd"
+    ],
+    "BUL": [
+      "bgr"
+    ],
+    "GRE": [
+      "grc"
+    ],
+    "ALB": [
+      "alb"
+    ],
+    "TUR": [
+      "tur"
+    ],
+    "SPR": [
+      "esp"
+    ],
+    "POR": [
+      "prt"
+    ],
+    "BEL": [
+      "bel"
+    ],
+    "HOL": [
+      "nld"
+    ],
+    "SWI": [
+      "che"
+    ],
+    "DEN": [
+      "dnk"
+    ],
+    "NOR": [
+      "nor"
+    ],
+    "SWE": [
+      "swe"
+    ],
+    "FIN": [
+      "fin"
+    ],
+    "EST": [
+      "est"
+    ],
+    "LAT": [
+      "lva"
+    ],
+    "LIT": [
+      "ltu"
+    ],
+    "IRE": [
+      "irl"
+    ],
+    "ICE": [
+      "isl"
+    ],
+    "LUX": [
+      "lux"
+    ],
+    "DZG": [
+      "scenario-danzig"
+    ],
+    "SAR": [
+      "scenario-saar"
+    ],
+    "CAN": [
+      "can"
+    ],
+    "AST": [
+      "aus"
+    ],
+    "NZL": [
+      "nzl"
+    ],
+    "SAF": [
+      "zaf"
+    ],
+    "RAJ": [
+      "ind",
+      "pak",
+      "bgd",
+      "mmr"
+    ],
+    "EGY": [
+      "egy"
+    ],
+    "ETH": [
+      "eth"
+    ],
+    "LIB": [
+      "lbr"
+    ],
+    "PER": [
+      "irn"
+    ],
+    "AFG": [
+      "afg"
+    ],
+    "NEP": [
+      "npl"
+    ],
+    "BHU": [
+      "btn"
+    ],
+    "SIA": [
+      "tha"
+    ],
+    "MON": [
+      "mng"
+    ],
+    "TIB": [
+      "scenario-tibet"
+    ],
+    "SAU": [
+      "sau"
+    ],
+    "YEM": [
+      "yem@0.75"
+    ],
+    "OMA": [
+      "omn"
+    ],
+    "MEX": [
+      "mex"
+    ],
+    "BRA": [
+      "bra"
+    ],
+    "ARG": [
+      "arg"
+    ],
+    "CHL": [
+      "chl"
+    ],
+    "PRU": [
+      "per"
+    ],
+    "BOL": [
+      "bol"
+    ],
+    "PAR": [
+      "pry"
+    ],
+    "URU": [
+      "ury"
+    ],
+    "COL": [
+      "col"
+    ],
+    "VEN": [
+      "ven"
+    ],
+    "ECU": [
+      "ecu"
+    ],
+    "CUB": [
+      "cub"
+    ],
+    "HAI": [
+      "hti"
+    ],
+    "DOM": [
+      "dom"
+    ],
+    "GUA": [
+      "gtm"
+    ],
+    "HON": [
+      "hnd"
+    ],
+    "ELS": [
+      "slv"
+    ],
+    "NIC": [
+      "nic"
+    ],
+    "COS": [
+      "cri"
+    ],
+    "PAN": [
+      "pan"
+    ],
+    "CORE_dodecanese-islands": [
+      "scenario-dodecanese"
+    ],
+    "CORE_hong-kong": [
+      "hkg"
+    ],
+    "CORE_rapa-nui": [
+      "scenario-rapanui"
+    ],
+    "CORE_samoa": [
+      "wsm"
+    ],
+    "CORE_wallis-and-futuna-islands": [
+      "wlf"
+    ],
+    "CORE_tonga": [
+      "ton"
+    ],
+    "CORE_niue": [
+      "niu"
+    ],
+    "CORE_fiji": [
+      "fji"
+    ],
+    "CORE_american-samoa": [
+      "asm"
+    ],
+    "CORE_mesopotamia--gb": [
+      "irq"
+    ],
+    "CORE_syria--france": [
+      "syr",
+      "lbn"
+    ],
+    "CORE_dominion-of-newfoundland": [
+      "scenario-newfoundland"
+    ],
+    "CORE_saint-barthelemy": [
+      "scenario-stbart"
+    ],
+    "CORE_saint-martin": [
+      "scenario-stmartin"
+    ],
+    "CORE_netherlands-antilles": [
+      "scenario-antilles"
+    ],
+    "CORE_guadeloupe": [
+      "glp"
+    ],
+    "CORE_united-states-virgin-islands": [
+      "vir"
+    ],
+    "CORE_saint-vincent-and-the-grenadines": [
+      "vct"
+    ],
+    "CORE_saint-lucia": [
+      "lca"
+    ],
+    "CORE_saint-kitts-and-nevis": [
+      "kna"
+    ],
+    "CORE_anguilla": [
+      "aia"
+    ],
+    "CORE_montserrat": [
+      "msr"
+    ],
+    "CORE_martinique": [
+      "mtq"
+    ],
+    "CORE_grenada": [
+      "grd"
+    ],
+    "CORE_dominica": [
+      "dma"
+    ],
+    "CORE_barbados": [
+      "brb"
+    ],
+    "CORE_antigua-and-barbuda": [
+      "atg"
+    ],
+    "CORE_french-indo-china": [
+      "vnm",
+      "lao",
+      "khm"
+    ],
+    "CORE_rio-de-oro": [
+      "esh"
+    ],
+    "CORE_spanish-sahara": [
+      "esh"
+    ],
+    "CORE_french-equatorial-africa": [
+      "tcd",
+      "caf",
+      "cog",
+      "gab"
+    ],
+    "CORE_french-west-africa": [
+      "sen",
+      "mli",
+      "mrt",
+      "ner",
+      "bfa",
+      "civ",
+      "ben",
+      "gin"
+    ],
+    "CORE_british-somaliland": [
+      "som@0.25"
+    ],
+    "CORE_italian-somaliland": [
+      "som@0.75"
+    ],
+    "CORE_cochin-china": [
+      "vnm"
+    ],
+    "CORE_annam": [
+      "vnm"
+    ],
+    "CORE_dutch-east-indies": [
+      "idn"
+    ],
+    "CORE_uganda": [
+      "uga"
+    ],
+    "CORE_kenya": [
+      "ken"
+    ],
+    "CORE_brunei": [
+      "brn"
+    ],
+    "CORE_trinidad": [
+      "tto"
+    ],
+    "CORE_guinea-bissau": [
+      "gnb"
+    ],
+    "CORE_french-somaliland": [
+      "dji"
+    ],
+    "CORE_gambia--the": [
+      "gmb"
+    ],
+    "CORE_eritrea": [
+      "eri"
+    ],
+    "CORE_sudan": [
+      "sdn",
+      "ssd"
+    ],
+    "CORE_mandatory-palestine--gb": [
+      "isr",
+      "pse",
+      "jor"
+    ],
+    "CORE_libya--it": [
+      "lby"
+    ],
+    "CORE_french-cameroons": [
+      "cmr"
+    ],
+    "CORE_nigeria": [
+      "nga"
+    ],
+    "CORE_papua-new-guinea": [
+      "png"
+    ],
+    "CORE_spanish-guinea": [
+      "gnq"
+    ],
+    "CORE_french-guiana": [
+      "guf"
+    ],
+    "CORE_suriname": [
+      "sur"
+    ],
+    "CORE_malaysia": [
+      "mys",
+      "sgp"
+    ],
+    "CORE_togo": [
+      "tgo"
+    ],
+    "CORE_ghana": [
+      "gha"
+    ],
+    "CORE_belize": [
+      "blz"
+    ],
+    "CORE_morocco": [
+      "mar@0.875"
+    ],
+    "CORE_algeria": [
+      "dza"
+    ],
+    "CORE_tunisia": [
+      "tun"
+    ],
+    "CORE_lesotho": [
+      "lso"
+    ],
+    "CORE_swaziland": [
+      "swz"
+    ],
+    "CORE_botswana": [
+      "bwa"
+    ],
+    "CORE_zimbabwe": [
+      "zwe"
+    ],
+    "CORE_madagascar--france": [
+      "mdg"
+    ],
+    "CORE_mozambique": [
+      "moz"
+    ],
+    "CORE_malawi": [
+      "mwi"
+    ],
+    "CORE_zambia": [
+      "zmb"
+    ],
+    "CORE_angola": [
+      "ago"
+    ],
+    "CORE_burundi": [
+      "bdi"
+    ],
+    "CORE_rwanda--belgium": [
+      "rwa"
+    ],
+    "CORE_tanzania--united-republic-of": [
+      "tza"
+    ],
+    "CORE_zaire--belgium": [
+      "cod"
+    ],
+    "CORE_guyana": [
+      "guy"
+    ],
+    "CORE_ceylon": [
+      "lka"
+    ],
+    "CORE_sierra-leone": [
+      "sle"
+    ],
+    "CORE_jamaica": [
+      "jam"
+    ],
+    "CORE_puerto-rico": [
+      "pri"
+    ],
+    "CORE_philippines": [
+      "phl"
+    ],
+    "CORE_trucial-oman": [
+      "are"
+    ],
+    "CORE_qatar": [
+      "qat"
+    ],
+    "CORE_spanish-morocco": [
+      "mar@0.125"
+    ],
+    "CORE_bahamas": [
+      "bhs"
+    ],
+    "CORE_turks-and-caicos-islands": [
+      "tca"
+    ],
+    "CORE_aden-protectorate": [
+      "yem@0.25"
+    ],
+    "KOR": [
+      "kor",
+      "prk"
+    ],
+    "TWN": [
+      "twn"
+    ],
+    "GRL": [
+      "grl"
+    ],
+    "CYP": [
+      "cyp"
+    ],
+    "NAM": [
+      "nam"
+    ]
+  },
+  "custom": {
+    "twn": 4590000,
+    "scenario-danzig": 408000,
+    "scenario-saar": 790000,
+    "scenario-tibet": 2500000,
+    "scenario-dodecanese": 130000,
+    "scenario-rapanui": 500,
+    "scenario-newfoundland": 290000,
+    "scenario-stbart": 2500,
+    "scenario-stmartin": 3000,
+    "scenario-antilles": 80000
+  },
+  "adjustments": {
+    "CHN": -2500000
+  },
+  "notes": "1930 historical estimates mapped to game ownership. Shared national references are apportioned between territory groups; minor dependencies use rounded scenario references. Not a claim of exact 1930 census boundaries.",
+  "overrides": {
+    "SOV": {
+      "population": 158400000,
+      "year": 1930,
+      "source": "https://americandeception.com/ad/wp-content/uploads/2021/04/Handbook_Of_The_Soviet_Union-American_Russian_Chamber_Of_Commerce-1935-636pgs-SOV-POL_ECO.sml_.pdf",
+      "basis": "1930-01-01 USSR estimate; replaces summing modern successor entities"
+    }
+  }
+}

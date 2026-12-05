@@ -23,6 +23,7 @@ export interface Factory {
   type: SlotBuildingType;
   costIC: number;
   completedAt: number;
+  origin?: 'scenario';
 }
 export interface ProvinceConstruction {
   id: string;
@@ -38,6 +39,8 @@ export interface ProvinceProfile {
   ownerId: string;
   urbanTier: UrbanTier;
   industryWeight?: number;
+  homeland?: boolean;
+  initialInfrastructure?: number;
   isCoastal: boolean;
   neighborIds: string[];
 }
@@ -70,7 +73,7 @@ export interface ConstructionEvent {
 }
 export interface ConstructionState {
   factoryEconomyVersion?: 1;
-  industrialSetupVersion?: 1;
+  industrialSetupVersion?: 1 | 2;
   version: 1;
   tick: number;
   nextId: number;
@@ -80,6 +83,7 @@ export interface ConstructionState {
   events: ConstructionEvent[];
 }
 export interface ConstructionContext {
+  provinceAliases?: Readonly<Record<string, string>>;
   profiles: ReadonlyMap<string, ProvinceProfile>;
 }
 export interface ConstructionResult {

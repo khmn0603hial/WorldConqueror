@@ -1,3 +1,4 @@
+import { NORTH_ITALY_REGIONS } from '../../data/nation-industry.ts';
 import { INDUSTRIAL_CITIES } from '../../data/initial-industry.ts';
 import type { World } from '../../types.ts';
 import type { ConstructionContext, ProvinceProfile } from '../../types/construction.ts';
@@ -6,6 +7,8 @@ export interface ConstructionProfiles {
   schemaVersion: 1;
   worldSha256: string;
   previousWorldSha256?: string;
+  previousWorldSha256s?: string[];
+  provinceAliases?: Record<string, string>;
   coastalProvinceIds: string[];
 }
 export function createConstructionContext(
@@ -14,18 +17,30 @@ export function createConstructionContext(
 ): ConstructionContext {
   const coast = new Set(coastal.coastalProvinceIds);
   const cities = new Map(world.cities.map((city) => [city.id, city]));
+  const states = new Map(world.states.map((s) => [s.id, s]));
   const profiles = new Map<string, ProvinceProfile>();
   for (const p of world.provinces) {
     const city = p.cityId ? cities.get(p.cityId) : null;
+    const state = states.get(p.stateId)!;
+    const northernItaly =
+      p.ownerId === 'ITA' && NORTH_ITALY_REGIONS.includes(state.historicalRegion ?? '');
     profiles.set(p.id, {
       id: p.id,
       name: p.name,
       ownerId: p.ownerId,
       neighborIds: p.neighborIds,
       isCoastal: coast.has(p.id),
-      industryWeight: p.cityId ? (INDUSTRIAL_CITIES[p.ownerId]?.[p.cityId] ?? 0) : 0,
+      homeland: state.coreCountryIds.includes(p.ownerId),
+      initialInfrastructure: northernItaly ? 5 : undefined,
+      industryWeight: northernItaly
+        ? city
+          ? 5
+          : 1
+        : p.cityId
+          ? (INDUSTRIAL_CITIES[p.ownerId]?.[p.cityId] ?? 0)
+          : 0,
       urbanTier: !city ? 'RURAL' : city.populationMinimum ? 'METROPOLIS' : 'TOWN',
     });
   }
-  return { profiles };
+  return { profiles, provinceAliases: coastal.provinceAliases };
 }

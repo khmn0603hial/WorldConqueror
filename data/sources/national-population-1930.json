@@ -1,0 +1,1155 @@
+{
+  "source": "https://raw.githubusercontent.com/open-numbers/ddf--gapminder--gapminder_world/master/ddf--datapoints--population_total--by--geo--time.csv",
+  "basis": "Gapminder historical national population, 1930; territory mapping is a scenario approximation",
+  "year": 1930,
+  "records": [
+    {
+      "geo": "afg",
+      "population_total": "6395000",
+      "time": "1930"
+    },
+    {
+      "geo": "alb",
+      "population_total": "1016000",
+      "time": "1930"
+    },
+    {
+      "geo": "dza",
+      "population_total": "6876000",
+      "time": "1930"
+    },
+    {
+      "geo": "asm",
+      "population_total": "10080",
+      "time": "1930"
+    },
+    {
+      "geo": "and",
+      "population_total": "5309",
+      "time": "1930"
+    },
+    {
+      "geo": "ago",
+      "population_total": "3642000",
+      "time": "1930"
+    },
+    {
+      "geo": "aia",
+      "population_total": "4400",
+      "time": "1930"
+    },
+    {
+      "geo": "atg",
+      "population_total": "33650",
+      "time": "1930"
+    },
+    {
+      "geo": "arg",
+      "population_total": "11900000",
+      "time": "1930"
+    },
+    {
+      "geo": "arm",
+      "population_total": "1123000",
+      "time": "1930"
+    },
+    {
+      "geo": "abw",
+      "population_total": "34290",
+      "time": "1930"
+    },
+    {
+      "geo": "aus",
+      "population_total": "6474000",
+      "time": "1930"
+    },
+    {
+      "geo": "aut",
+      "population_total": "6684000",
+      "time": "1930"
+    },
+    {
+      "geo": "aze",
+      "population_total": "2399000",
+      "time": "1930"
+    },
+    {
+      "geo": "bhs",
+      "population_total": "59420",
+      "time": "1930"
+    },
+    {
+      "geo": "bhr",
+      "population_total": "95900",
+      "time": "1930"
+    },
+    {
+      "geo": "bgd",
+      "population_total": "34360000",
+      "time": "1930"
+    },
+    {
+      "geo": "brb",
+      "population_total": "169400",
+      "time": "1930"
+    },
+    {
+      "geo": "blr",
+      "population_total": "6476000",
+      "time": "1930"
+    },
+    {
+      "geo": "bel",
+      "population_total": "8071000",
+      "time": "1930"
+    },
+    {
+      "geo": "blz",
+      "population_total": "50460",
+      "time": "1930"
+    },
+    {
+      "geo": "ben",
+      "population_total": "1862000",
+      "time": "1930"
+    },
+    {
+      "geo": "bmu",
+      "population_total": "27100",
+      "time": "1930"
+    },
+    {
+      "geo": "btn",
+      "population_total": "158900",
+      "time": "1930"
+    },
+    {
+      "geo": "bol",
+      "population_total": "2625000",
+      "time": "1930"
+    },
+    {
+      "geo": "bih",
+      "population_total": "2223000",
+      "time": "1930"
+    },
+    {
+      "geo": "bwa",
+      "population_total": "216800",
+      "time": "1930"
+    },
+    {
+      "geo": "bra",
+      "population_total": "33890000",
+      "time": "1930"
+    },
+    {
+      "geo": "vgb",
+      "population_total": "5613",
+      "time": "1930"
+    },
+    {
+      "geo": "brn",
+      "population_total": "29450",
+      "time": "1930"
+    },
+    {
+      "geo": "bgr",
+      "population_total": "6034000",
+      "time": "1930"
+    },
+    {
+      "geo": "bfa",
+      "population_total": "3702000",
+      "time": "1930"
+    },
+    {
+      "geo": "bdi",
+      "population_total": "1970000",
+      "time": "1930"
+    },
+    {
+      "geo": "khm",
+      "population_total": "3654000",
+      "time": "1930"
+    },
+    {
+      "geo": "cmr",
+      "population_total": "2926000",
+      "time": "1930"
+    },
+    {
+      "geo": "can",
+      "population_total": "10450000",
+      "time": "1930"
+    },
+    {
+      "geo": "cpv",
+      "population_total": "148300",
+      "time": "1930"
+    },
+    {
+      "geo": "cym",
+      "population_total": "5866",
+      "time": "1930"
+    },
+    {
+      "geo": "caf",
+      "population_total": "816600",
+      "time": "1930"
+    },
+    {
+      "geo": "tcd",
+      "population_total": "1484000",
+      "time": "1930"
+    },
+    {
+      "geo": "chanisl",
+      "population_total": "89760",
+      "time": "1930"
+    },
+    {
+      "geo": "chl",
+      "population_total": "4309000",
+      "time": "1930"
+    },
+    {
+      "geo": "chn",
+      "population_total": "481200000",
+      "time": "1930"
+    },
+    {
+      "geo": "col",
+      "population_total": "8144000",
+      "time": "1930"
+    },
+    {
+      "geo": "com",
+      "population_total": "132800",
+      "time": "1930"
+    },
+    {
+      "geo": "cod",
+      "population_total": "10620000",
+      "time": "1930"
+    },
+    {
+      "geo": "cog",
+      "population_total": "695600",
+      "time": "1930"
+    },
+    {
+      "geo": "cok",
+      "population_total": "10730",
+      "time": "1930"
+    },
+    {
+      "geo": "cri",
+      "population_total": "550500",
+      "time": "1930"
+    },
+    {
+      "geo": "civ",
+      "population_total": "2279000",
+      "time": "1930"
+    },
+    {
+      "geo": "hrv",
+      "population_total": "3232000",
+      "time": "1930"
+    },
+    {
+      "geo": "cub",
+      "population_total": "3919000",
+      "time": "1930"
+    },
+    {
+      "geo": "cyp",
+      "population_total": "345300",
+      "time": "1930"
+    },
+    {
+      "geo": "cze",
+      "population_total": "8259000",
+      "time": "1930"
+    },
+    {
+      "geo": "dnk",
+      "population_total": "3543000",
+      "time": "1930"
+    },
+    {
+      "geo": "dji",
+      "population_total": "52890",
+      "time": "1930"
+    },
+    {
+      "geo": "dma",
+      "population_total": "40690",
+      "time": "1930"
+    },
+    {
+      "geo": "dom",
+      "population_total": "1289000",
+      "time": "1930"
+    },
+    {
+      "geo": "ecu",
+      "population_total": "2043000",
+      "time": "1930"
+    },
+    {
+      "geo": "egy",
+      "population_total": "15290000",
+      "time": "1930"
+    },
+    {
+      "geo": "slv",
+      "population_total": "1446000",
+      "time": "1930"
+    },
+    {
+      "geo": "gnq",
+      "population_total": "157000",
+      "time": "1930"
+    },
+    {
+      "geo": "eri",
+      "population_total": "875500",
+      "time": "1930"
+    },
+    {
+      "geo": "est",
+      "population_total": "915700",
+      "time": "1930"
+    },
+    {
+      "geo": "eth",
+      "population_total": "13650000",
+      "time": "1930"
+    },
+    {
+      "geo": "fro",
+      "population_total": "27780",
+      "time": "1930"
+    },
+    {
+      "geo": "flk",
+      "population_total": "1227",
+      "time": "1930"
+    },
+    {
+      "geo": "fji",
+      "population_total": "180500",
+      "time": "1930"
+    },
+    {
+      "geo": "fin",
+      "population_total": "3451000",
+      "time": "1930"
+    },
+    {
+      "geo": "fra",
+      "population_total": "41660000",
+      "time": "1930"
+    },
+    {
+      "geo": "guf",
+      "population_total": "21870",
+      "time": "1930"
+    },
+    {
+      "geo": "pyf",
+      "population_total": "38810",
+      "time": "1930"
+    },
+    {
+      "geo": "gab",
+      "population_total": "401400",
+      "time": "1930"
+    },
+    {
+      "geo": "gmb",
+      "population_total": "234000",
+      "time": "1930"
+    },
+    {
+      "geo": "geo",
+      "population_total": "2930000",
+      "time": "1930"
+    },
+    {
+      "geo": "deu",
+      "population_total": "66440000",
+      "time": "1930"
+    },
+    {
+      "geo": "gha",
+      "population_total": "3080000",
+      "time": "1930"
+    },
+    {
+      "geo": "gib",
+      "population_total": "18310",
+      "time": "1930"
+    },
+    {
+      "geo": "grc",
+      "population_total": "6253000",
+      "time": "1930"
+    },
+    {
+      "geo": "grl",
+      "population_total": "20020",
+      "time": "1930"
+    },
+    {
+      "geo": "grd",
+      "population_total": "68470",
+      "time": "1930"
+    },
+    {
+      "geo": "glp",
+      "population_total": "180800",
+      "time": "1930"
+    },
+    {
+      "geo": "gum",
+      "population_total": "19440",
+      "time": "1930"
+    },
+    {
+      "geo": "gtm",
+      "population_total": "1919000",
+      "time": "1930"
+    },
+    {
+      "geo": "gin",
+      "population_total": "2589000",
+      "time": "1930"
+    },
+    {
+      "geo": "gnb",
+      "population_total": "467000",
+      "time": "1930"
+    },
+    {
+      "geo": "guy",
+      "population_total": "350200",
+      "time": "1930"
+    },
+    {
+      "geo": "hti",
+      "population_total": "2448000",
+      "time": "1930"
+    },
+    {
+      "geo": "hos",
+      "population_total": "911",
+      "time": "1930"
+    },
+    {
+      "geo": "hnd",
+      "population_total": "962900",
+      "time": "1930"
+    },
+    {
+      "geo": "hkg",
+      "population_total": "823000",
+      "time": "1930"
+    },
+    {
+      "geo": "hun",
+      "population_total": "8635000",
+      "time": "1930"
+    },
+    {
+      "geo": "isl",
+      "population_total": "124900",
+      "time": "1930"
+    },
+    {
+      "geo": "ind",
+      "population_total": "285500000",
+      "time": "1930"
+    },
+    {
+      "geo": "idn",
+      "population_total": "53400000",
+      "time": "1930"
+    },
+    {
+      "geo": "irn",
+      "population_total": "13320000",
+      "time": "1930"
+    },
+    {
+      "geo": "irq",
+      "population_total": "3729000",
+      "time": "1930"
+    },
+    {
+      "geo": "irl",
+      "population_total": "2907000",
+      "time": "1930"
+    },
+    {
+      "geo": "gbm",
+      "population_total": "48560",
+      "time": "1930"
+    },
+    {
+      "geo": "isr",
+      "population_total": "564900",
+      "time": "1930"
+    },
+    {
+      "geo": "ita",
+      "population_total": "40770000",
+      "time": "1930"
+    },
+    {
+      "geo": "jam",
+      "population_total": "1010000",
+      "time": "1930"
+    },
+    {
+      "geo": "jpn",
+      "population_total": "63860000",
+      "time": "1930"
+    },
+    {
+      "geo": "jor",
+      "population_total": "376700",
+      "time": "1930"
+    },
+    {
+      "geo": "kaz",
+      "population_total": "5564000",
+      "time": "1930"
+    },
+    {
+      "geo": "ken",
+      "population_total": "3077000",
+      "time": "1930"
+    },
+    {
+      "geo": "kir",
+      "population_total": "31000",
+      "time": "1930"
+    },
+    {
+      "geo": "prk",
+      "population_total": "7367000",
+      "time": "1930"
+    },
+    {
+      "geo": "kor",
+      "population_total": "13930000",
+      "time": "1930"
+    },
+    {
+      "geo": "kwt",
+      "population_total": "120700",
+      "time": "1930"
+    },
+    {
+      "geo": "kgz",
+      "population_total": "1447000",
+      "time": "1930"
+    },
+    {
+      "geo": "lao",
+      "population_total": "1506000",
+      "time": "1930"
+    },
+    {
+      "geo": "lva",
+      "population_total": "1625000",
+      "time": "1930"
+    },
+    {
+      "geo": "lbn",
+      "population_total": "868100",
+      "time": "1930"
+    },
+    {
+      "geo": "lso",
+      "population_total": "630200",
+      "time": "1930"
+    },
+    {
+      "geo": "lbr",
+      "population_total": "787400",
+      "time": "1930"
+    },
+    {
+      "geo": "lby",
+      "population_total": "1007000",
+      "time": "1930"
+    },
+    {
+      "geo": "lie",
+      "population_total": "12020",
+      "time": "1930"
+    },
+    {
+      "geo": "ltu",
+      "population_total": "2143000",
+      "time": "1930"
+    },
+    {
+      "geo": "lux",
+      "population_total": "260100",
+      "time": "1930"
+    },
+    {
+      "geo": "mac",
+      "population_total": "157400",
+      "time": "1930"
+    },
+    {
+      "geo": "mkd",
+      "population_total": "1045000",
+      "time": "1930"
+    },
+    {
+      "geo": "mdg",
+      "population_total": "3546000",
+      "time": "1930"
+    },
+    {
+      "geo": "mwi",
+      "population_total": "1601000",
+      "time": "1930"
+    },
+    {
+      "geo": "mys",
+      "population_total": "4389000",
+      "time": "1930"
+    },
+    {
+      "geo": "mdv",
+      "population_total": "72570",
+      "time": "1930"
+    },
+    {
+      "geo": "mli",
+      "population_total": "3914000",
+      "time": "1930"
+    },
+    {
+      "geo": "mlt",
+      "population_total": "274300",
+      "time": "1930"
+    },
+    {
+      "geo": "mhl",
+      "population_total": "11450",
+      "time": "1930"
+    },
+    {
+      "geo": "mtq",
+      "population_total": "191000",
+      "time": "1930"
+    },
+    {
+      "geo": "mrt",
+      "population_total": "604000",
+      "time": "1930"
+    },
+    {
+      "geo": "mus",
+      "population_total": "391300",
+      "time": "1930"
+    },
+    {
+      "geo": "myt",
+      "population_total": "13620",
+      "time": "1930"
+    },
+    {
+      "geo": "mex",
+      "population_total": "17370000",
+      "time": "1930"
+    },
+    {
+      "geo": "fsm",
+      "population_total": "28510",
+      "time": "1930"
+    },
+    {
+      "geo": "mda",
+      "population_total": "1944000",
+      "time": "1930"
+    },
+    {
+      "geo": "mco",
+      "population_total": "17380",
+      "time": "1930"
+    },
+    {
+      "geo": "mng",
+      "population_total": "746000",
+      "time": "1930"
+    },
+    {
+      "geo": "mne",
+      "population_total": "331000",
+      "time": "1930"
+    },
+    {
+      "geo": "msr",
+      "population_total": "12460",
+      "time": "1930"
+    },
+    {
+      "geo": "mar",
+      "population_total": "6618000",
+      "time": "1930"
+    },
+    {
+      "geo": "moz",
+      "population_total": "5301000",
+      "time": "1930"
+    },
+    {
+      "geo": "mmr",
+      "population_total": "14750000",
+      "time": "1930"
+    },
+    {
+      "geo": "nam",
+      "population_total": "274800",
+      "time": "1930"
+    },
+    {
+      "geo": "nru",
+      "population_total": "2715",
+      "time": "1930"
+    },
+    {
+      "geo": "npl",
+      "population_total": "6899000",
+      "time": "1930"
+    },
+    {
+      "geo": "nld",
+      "population_total": "7875000",
+      "time": "1930"
+    },
+    {
+      "geo": "ncl",
+      "population_total": "57680",
+      "time": "1930"
+    },
+    {
+      "geo": "nzl",
+      "population_total": "1492000",
+      "time": "1930"
+    },
+    {
+      "geo": "nic",
+      "population_total": "815200",
+      "time": "1930"
+    },
+    {
+      "geo": "ner",
+      "population_total": "2286000",
+      "time": "1930"
+    },
+    {
+      "geo": "nga",
+      "population_total": "19220000",
+      "time": "1930"
+    },
+    {
+      "geo": "niu",
+      "population_total": "4629",
+      "time": "1930"
+    },
+    {
+      "geo": "mnp",
+      "population_total": "6237",
+      "time": "1930"
+    },
+    {
+      "geo": "nor",
+      "population_total": "2808000",
+      "time": "1930"
+    },
+    {
+      "geo": "omn",
+      "population_total": "447400",
+      "time": "1930"
+    },
+    {
+      "geo": "pak",
+      "population_total": "23360000",
+      "time": "1930"
+    },
+    {
+      "geo": "plw",
+      "population_total": "6725",
+      "time": "1930"
+    },
+    {
+      "geo": "pan",
+      "population_total": "515900",
+      "time": "1930"
+    },
+    {
+      "geo": "png",
+      "population_total": "1503000",
+      "time": "1930"
+    },
+    {
+      "geo": "pry",
+      "population_total": "894200",
+      "time": "1930"
+    },
+    {
+      "geo": "per",
+      "population_total": "5536000",
+      "time": "1930"
+    },
+    {
+      "geo": "phl",
+      "population_total": "11580000",
+      "time": "1930"
+    },
+    {
+      "geo": "pol",
+      "population_total": "28170000",
+      "time": "1930"
+    },
+    {
+      "geo": "prt",
+      "population_total": "6804000",
+      "time": "1930"
+    },
+    {
+      "geo": "pri",
+      "population_total": "1561000",
+      "time": "1930"
+    },
+    {
+      "geo": "qat",
+      "population_total": "20260",
+      "time": "1930"
+    },
+    {
+      "geo": "reu",
+      "population_total": "210600",
+      "time": "1930"
+    },
+    {
+      "geo": "rou",
+      "population_total": "14060000",
+      "time": "1930"
+    },
+    {
+      "geo": "rus",
+      "population_total": "85370000",
+      "time": "1930"
+    },
+    {
+      "geo": "rwa",
+      "population_total": "1919000",
+      "time": "1930"
+    },
+    {
+      "geo": "shn",
+      "population_total": "4136",
+      "time": "1930"
+    },
+    {
+      "geo": "kna",
+      "population_total": "39650",
+      "time": "1930"
+    },
+    {
+      "geo": "lca",
+      "population_total": "58410",
+      "time": "1930"
+    },
+    {
+      "geo": "vct",
+      "population_total": "47640",
+      "time": "1930"
+    },
+    {
+      "geo": "spm",
+      "population_total": "3956",
+      "time": "1930"
+    },
+    {
+      "geo": "wsm",
+      "population_total": "45960",
+      "time": "1930"
+    },
+    {
+      "geo": "smr",
+      "population_total": "11210",
+      "time": "1930"
+    },
+    {
+      "geo": "stp",
+      "population_total": "52050",
+      "time": "1930"
+    },
+    {
+      "geo": "sau",
+      "population_total": "2854000",
+      "time": "1930"
+    },
+    {
+      "geo": "sen",
+      "population_total": "2156000",
+      "time": "1930"
+    },
+    {
+      "geo": "srb",
+      "population_total": "5633000",
+      "time": "1930"
+    },
+    {
+      "geo": "syc",
+      "population_total": "26790",
+      "time": "1930"
+    },
+    {
+      "geo": "sle",
+      "population_total": "1697000",
+      "time": "1930"
+    },
+    {
+      "geo": "sgp",
+      "population_total": "577500",
+      "time": "1930"
+    },
+    {
+      "geo": "svk",
+      "population_total": "3181000",
+      "time": "1930"
+    },
+    {
+      "geo": "svn",
+      "population_total": "1236000",
+      "time": "1930"
+    },
+    {
+      "geo": "slb",
+      "population_total": "78640",
+      "time": "1930"
+    },
+    {
+      "geo": "som",
+      "population_total": "1986000",
+      "time": "1930"
+    },
+    {
+      "geo": "zaf",
+      "population_total": "8881000",
+      "time": "1930"
+    },
+    {
+      "geo": "esp",
+      "population_total": "23510000",
+      "time": "1930"
+    },
+    {
+      "geo": "lka",
+      "population_total": "5748000",
+      "time": "1930"
+    },
+    {
+      "geo": "sdn",
+      "population_total": "5217000",
+      "time": "1930"
+    },
+    {
+      "geo": "sur",
+      "population_total": "183200",
+      "time": "1930"
+    },
+    {
+      "geo": "swz",
+      "population_total": "140800",
+      "time": "1930"
+    },
+    {
+      "geo": "swe",
+      "population_total": "6141000",
+      "time": "1930"
+    },
+    {
+      "geo": "che",
+      "population_total": "4042000",
+      "time": "1930"
+    },
+    {
+      "geo": "syr",
+      "population_total": "2544000",
+      "time": "1930"
+    },
+    {
+      "geo": "tjk",
+      "population_total": "1267000",
+      "time": "1930"
+    },
+    {
+      "geo": "tza",
+      "population_total": "5138000",
+      "time": "1930"
+    },
+    {
+      "geo": "tha",
+      "population_total": "12680000",
+      "time": "1930"
+    },
+    {
+      "geo": "tls",
+      "population_total": "448000",
+      "time": "1930"
+    },
+    {
+      "geo": "tgo",
+      "population_total": "1166000",
+      "time": "1930"
+    },
+    {
+      "geo": "tkl",
+      "population_total": "880",
+      "time": "1930"
+    },
+    {
+      "geo": "ton",
+      "population_total": "28430",
+      "time": "1930"
+    },
+    {
+      "geo": "tto",
+      "population_total": "412900",
+      "time": "1930"
+    },
+    {
+      "geo": "tun",
+      "population_total": "2556000",
+      "time": "1930"
+    },
+    {
+      "geo": "tur",
+      "population_total": "14930000",
+      "time": "1930"
+    },
+    {
+      "geo": "tkm",
+      "population_total": "1006000",
+      "time": "1930"
+    },
+    {
+      "geo": "tca",
+      "population_total": "5710",
+      "time": "1930"
+    },
+    {
+      "geo": "tuv",
+      "population_total": "4612",
+      "time": "1930"
+    },
+    {
+      "geo": "uga",
+      "population_total": "3475000",
+      "time": "1930"
+    },
+    {
+      "geo": "ukr",
+      "population_total": "30950000",
+      "time": "1930"
+    },
+    {
+      "geo": "are",
+      "population_total": "59500",
+      "time": "1930"
+    },
+    {
+      "geo": "gbr",
+      "population_total": "45960000",
+      "time": "1930"
+    },
+    {
+      "geo": "usa",
+      "population_total": "125100000",
+      "time": "1930"
+    },
+    {
+      "geo": "ury",
+      "population_total": "1720000",
+      "time": "1930"
+    },
+    {
+      "geo": "uzb",
+      "population_total": "5756000",
+      "time": "1930"
+    },
+    {
+      "geo": "wlf",
+      "population_total": "6337",
+      "time": "1930"
+    },
+    {
+      "geo": "vut",
+      "population_total": "43580",
+      "time": "1930"
+    },
+    {
+      "geo": "ven",
+      "population_total": "3562000",
+      "time": "1930"
+    },
+    {
+      "geo": "pse",
+      "population_total": "456900",
+      "time": "1930"
+    },
+    {
+      "geo": "esh",
+      "population_total": "10240",
+      "time": "1930"
+    },
+    {
+      "geo": "vnm",
+      "population_total": "20150000",
+      "time": "1930"
+    },
+    {
+      "geo": "vir",
+      "population_total": "22100",
+      "time": "1930"
+    },
+    {
+      "geo": "yem",
+      "population_total": "3788000",
+      "time": "1930"
+    },
+    {
+      "geo": "zmb",
+      "population_total": "1293000",
+      "time": "1930"
+    },
+    {
+      "geo": "zwe",
+      "population_total": "2363000",
+      "time": "1930"
+    },
+    {
+      "geo": "ssd",
+      "population_total": "2350000",
+      "time": "1930"
+    }
+  ],
+  "retrieved": "2026-12-05",
+  "csvSha256": "a9939daae1fa439e04608cadc3fc94e6785a723fefeffd2ed53e8ce8dee7a554",
+  "attribution": "Based on free data from Gapminder.org, CC-BY; historical border/ownership allocations are scenario approximations."
+}

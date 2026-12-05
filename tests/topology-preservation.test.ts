@@ -24,7 +24,8 @@ const fields = (rows: Record<string, unknown>[], keys: string[]) =>
     .map((row) => Object.fromEntries(keys.map((k) => [k, row[k]])))
     .sort((a, b) => String(a.id).localeCompare(String(b.id), 'en'));
 test('Topology repair retains all saved province identities, city positions and country borders', () => {
-  const original = world.provinces.filter((p) => !/-[EB]\d+$/.test(p.id));
+  const retired = world.metadata.odessaSimplification?.retiredProvinces ?? [];
+  const original = [...world.provinces, ...retired].filter((p) => !/-[EB]\d+$/.test(p.id));
   assert.equal(original.length, review.preservedProvinces);
   assert.equal(
     digest(fields(original, ['id', 'ownerId', 'controllerId', 'cityId', 'isCapital', 'name'])),
@@ -36,8 +37,12 @@ test('Topology repair retains all saved province identities, city positions and 
   );
   assert.equal(digest(fields(world.countries, ['id', 'geometry'])), review.countryBordersSha256);
   const profiles = JSON.parse(fs.readFileSync('public/construction-profiles.json', 'utf8'));
-  assert.equal(profiles.previousWorldSha256, review.inputWorldSha256);
+  assert.ok(
+    [profiles.previousWorldSha256, ...(profiles.previousWorldSha256s ?? [])].includes(
+      review.inputWorldSha256,
+    ),
+  );
   assert.equal(world.states.length, review.states);
-  assert.equal(world.provinces.length, review.provinces);
+  assert.equal(world.provinces.length + retired.length, review.provinces);
   assert.ok(world.metadata.topologyRepair.enlargedProvinces.every((p) => p.after > p.before));
 });

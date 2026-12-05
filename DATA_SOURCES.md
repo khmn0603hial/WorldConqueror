@@ -95,3 +95,16 @@
 작은 프로빈스는 주변 면적 중앙값의 12%, 최대 0.02제곱도 수준을 목표로 인접 프로빈스의 일부 면적을 받아 249개를 넓혔다. 세계 어디나 같은 제곱킬로미터 목표를 적용한 것은 아니다. 강과 경계를 노딩해 만든 같은 쪽 면만 사용할 수 있고, 빌려주는 프로빈스도 강을 가로지르거나 분리되지 않아야 한다. 도시 앵커·국경·코어를 침범하는 변경은 거부한다. 강·해안·인접 지형 제약으로 안전하게 넓힐 수 없는 구역은 유지한다. 강줄기 원자료는 바꾸지 않았다.
 
 일회성 scripts/repair_map_topology.py는 입력 해시 f947570a99d044b0b2bfb1f12301cac5197b66db1610080ebd788a1497a00ac3만 받는다. 원본은 Git 커밋 08a7d0e1d193c537e4c85cd04248a75dcc14dc34의 public/world.json에서 복원할 수 있다. 현재 결과 위에 다시 실행하지 않는다. scripts/audit_map_topology.py 및 scripts/audit_river_boundaries.py의 읽기 전용 검사에서 육지 월경지와 강 분할 누락 모두 0건이다. public/construction-profiles.json은 직전 지도 해시를 보관해 기존 공장·대기열·시간 저장을 복원한다.
+
+## 0.8 국가 총인구와 소도시권
+
+사용자 요청에 따라 추가 소도시 1,700곳의 인구를 개별 실측치로 조사하지 않고 1930년 국가/지역 총인구에 맞춰 배분했다. 본토와 식민지를 모두 포함하며 영국령 인도·캐나다·호주 등 별도 선택 국가는 별도 소유국으로 계산한다. 기존 주요 도시 352곳은 유지하고 주변 농촌을 포함한 소도시권이 나머지를 분담한다. 런타임 합계는 각 소유국의 기준 총인구와 1명 단위로 일치한다. 이것이 개별 소도시의 실제 도시 인구를 뜻하지 않는다.
+
+- [Gapminder 국가 인구](https://www.gapminder.org/data/documentation/gd003/) 및 [공개 1930 자료](https://github.com/open-numbers/ddf--gapminder--gapminder_world/blob/master/ddf--datapoints--population_total--by--geo--time.csv)를 기본 참고로 사용한다. 1930년 행 229개와 원 CSV 해시는 data/sources/national-population-1930.json에 보존했다. Based on free data from [Gapminder.org](https://www.gapminder.org/data/), CC-BY.
+- 소련은 현대 후계국 합산의 과소 추정 대신 [Handbook of the Soviet Union 1935](https://americandeception.com/ad/wp-content/uploads/2021/04/Handbook_Of_The_Soviet_Union-American_Russian_Chamber_Of_Commerce-1935-636pgs-SOV-POL_ECO.sml_.pdf)의 1930년 1월 1일 추정 1억 5,840만 명을 사용한다.
+- data/population-territories.json은 당시 제국·지역 코어를 참고 자료의 국가 코드에 연결한다. 역사적 국경과 현대 통계 경계가 일치하지 않는 곳, 모로코·소말리아 등의 분할 지배, 일부 작은 속령은 시나리오 근사 배분이다. 따라서 정밀한 1930 국경별 인구 GIS가 아니라 당시 총인구를 참고한 게임 모델이다.
+- 소도시 이름과 위치는 기존 Natural Earth places 자료를 우선한다. 자료가 없는 영역은 지역거점으로 표시한다. 기존 도시·국제 국경은 바꾸지 않고 public/minor-cities.json을 런타임 지도에 합친다. 소도시는 1200% 확대부터 표시하며, 수도 별은 계속 표시한다.
+
+재생성 순서는 scripts/import_city_populations.py로 기존 352개 도시 참고값(data/city-populations-reviewed.json)을 만든 다음 scripts/build_minor_cities.py를 실행하는 것이다. public/minor-cities.json, data/city-population-detail.json, src/data/national-population.json 및 중복 출처 문자열을 압축한 src/data/city-populations.json이 생성된다.
+
+오데사 국경은 같은 주 안의 인접 구획을 강을 넘지 않는 경우에만 통합했다. 오데사 주 18→8, 루마니아 4주 9→5이며 총 5,183개 프로빈스다. 국제 국경·주 경계·기존 도시 위치는 유지했다. scripts/simplify_odessa.py는 0.7.1 입력 해시만 받는 일회성 도구다. 기존 ID 14개의 승계표는 world.metadata.odessaSimplification과 지도 프로필에 남긴다.

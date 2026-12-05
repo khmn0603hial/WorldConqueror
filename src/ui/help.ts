@@ -8,7 +8,7 @@ export const helpDialog =
       <h3>${icon('globe')} 역사 자료와 시나리오 설정</h3>
       <p>국경은 <a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noreferrer">André Ourednik의 Historical Basemaps</a> 1930년 자료를 바탕으로 소련·중국·식민지 소속과 아일랜드 분리 등을 보정했습니다. 자르·하타이와 일부 국경은 근사치이며 정밀 고증이 남아 있습니다.</p>
       <p><strong>주 경계는 게임용 전략 구획</strong>입니다. 실제 1930년 행정구역을 재현한 경계가 아닙니다. 코어는 본토 및 지역별 귀속을 별도로 정한 초기 설정이며, 식민지는 본국 코어에서 구분했습니다.</p>
-      <p>강대국 6개국은 도시를 최소 15개, 북유럽 4개국은 수도 주에 6개·나머지 본토 주에 1개씩 배치했습니다. 일반 국가는 수도 주에만 3개, 중국은 성도급 도시를 배치합니다. 이 도시들은 인구 100만 제한의 예외이며, 확인되지 않은 인구 수치는 표시하지 않습니다.</p>
+      <p>강대국 6개국은 도시를 최소 15개, 북유럽 4개국은 수도 주에 6개·나머지 본토 주에 1개씩 배치했습니다. 기존 주요 도시에 소도시권을 추가했고, 소도시는 1200% 이상 확대할 때 표시됩니다. 소도시권 인구에는 주변 농촌을 포함해 1930년 소유 영토 전체(식민지 포함)의 기준 인구에 맞춰 배분했습니다. 개별 소도시의 실제 인구조사 수치를 뜻하지 않습니다.</p><p>Based on free data from <a href="https://www.gapminder.org/data/" target="_blank" rel="noreferrer">Gapminder.org</a>, CC-BY. 역사적 경계와 작은 속령의 배분은 시나리오 근사치입니다.</p>
       <p>강은 기본 지도에서 확대 시 표시하고 산맥은 지형 모드에서 표시합니다. 강줄기 분할과 프로빈스 경계에 맞춘 산악 분포는 Natural Earth 위치 자료를 바탕으로 합니다. 산맥 범위와 중국의 황허·양쯔 유역 전략권 경계는 근사치입니다. 아프리카(북아프리카 제외)와 소련 카자흐·시베리아·북극해의 내륙 주는 통합하고 2개 프로빈스로 줄이며, 수도·육상 국경 주는 유지합니다.</p>
       <p class="muted">지도 원본 및 파생 지도 데이터: GPL-3.0. 세부 보정 내역과 한계는 저장소의 <a href="https://github.com/khmn0603hial/WorldConqueror/blob/main/DATA_SOURCES.md" target="_blank" rel="noreferrer">DATA_SOURCES.md</a>에서 확인할 수 있습니다.</p>
     </dialog>`;

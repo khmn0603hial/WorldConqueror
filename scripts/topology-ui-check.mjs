@@ -65,7 +65,7 @@ try {
   assert.equal(await restored.locator('#game-date').innerText(), date);
   await restored.locator('#open-construction').click();
   assert.equal(await restored.locator('[data-job]').count(), 1);
-  assert.equal(await restored.locator('[data-metric=civilian] b').innerText(), '24');
+  assert.equal(await restored.locator('[data-metric=civilian] b').innerText(), '25');
   await migrated.close();
   console.log(
     'PASS: pointer drag reaches 1 and 5, lever points to 75deg and advances 48h, only icons show hints, finder closes/reopens, previous-map clock/factories/queue restore.',

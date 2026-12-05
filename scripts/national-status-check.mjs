@@ -12,11 +12,11 @@ try {
   await page.locator('[data-country=USA]').click();
   assert.equal(await page.locator('#nation-medallion').getAttribute('data-nation'), 'USA');
   await page.locator('#start-country').click();
-  assert.equal(await page.locator('[data-metric=civilian] b').innerText(), '24');
-  assert.equal(await page.locator('[data-metric=military] b').innerText(), '8');
+  assert.equal(await page.locator('[data-metric=civilian] b').innerText(), '100');
+  assert.equal(await page.locator('[data-metric=military] b').innerText(), '5');
   assert.match(
     await page.locator('[data-metric=population] .national-metric-icon').getAttribute('data-hint'),
-    /게임에 구현된 도시/,
+    /소유 영토 전체/,
   );
   await page.locator('[data-time-speed="5"]').click();
   assert.equal(await page.locator('#time-speed').inputValue(), '5');

@@ -1,3 +1,4 @@
+import { isCityVisible } from './city-visibility';
 import { drawCityMarker } from './city-marker';
 import type { Scene } from './scene';
 import type { Coordinate } from '../types';
@@ -58,10 +59,13 @@ export function drawLabels(scene: Scene, zoom: number) {
     ctx.fillText(country.name, x, y);
   }
   if (zoom > 6 && scene.view.lens !== 'political') {
+    const visibleCityStates = new Set(
+      scene.world.cities.filter((c) => isCityVisible(c, zoom)).map((c) => c.stateId),
+    );
     ctx.font = '12px "Malgun Gothic",sans-serif';
     ctx.fillStyle = '#17291fc4';
     for (const s of scene.world.states) {
-      if (!scene.visible(s.bounds) || s.cityIds.length) continue;
+      if (!scene.visible(s.bounds) || visibleCityStates.has(s.id)) continue;
       const [x, y] = scene.screenPoint(s.center);
       if ((s.bounds[2] - s.bounds[0]) * scene.k > 55) ctx.fillText(s.name, x, y);
     }
@@ -73,12 +77,16 @@ export function drawCities(scene: Scene, zoom: number) {
   ctx.textAlign = 'left';
   const occupied: number[][] = [];
   const cities = [...scene.world.cities].sort(
-    (a, b) => Number(b.ownerId === scene.view.countryId) - Number(a.ownerId === scene.view.countryId),
+    (a, b) =>
+      Number(b.capital ?? false) - Number(a.capital ?? false) ||
+      Number(a.role === 'minor') - Number(b.role === 'minor') ||
+      Number(b.ownerId === scene.view.countryId) - Number(a.ownerId === scene.view.countryId),
   );
   for (const city of cities) {
+    if (!isCityVisible(city, zoom)) continue;
     const [x, y] = scene.screenPoint(city.mapCoordinate);
     if (x < 0 || y < 0 || x > scene.width || y > scene.height) continue;
-    drawCityMarker(ctx, x, y, !!city.capital, zoom);
+    drawCityMarker(ctx, x, y, !!city.capital, city.role === 'minor' && !city.capital ? 0 : zoom);
     if (
       zoom < 2.8 &&
       !city.capital &&
@@ -88,7 +96,7 @@ export function drawCities(scene: Scene, zoom: number) {
     )
       continue;
     if (!scene.view.labels) continue;
-    ctx.font = '12px "Malgun Gothic",sans-serif';
+    ctx.font = `${city.role === 'minor' ? 10 : 12}px "Malgun Gothic",sans-serif`;
     const w = ctx.measureText(city.name).width + 9;
     const rect = [x + 5, y - 8, x + w + 8, y + 8];
     if (occupied.some((r) => r[0] < rect[2] && r[2] > rect[0] && r[1] < rect[3] && r[3] > rect[1]))
