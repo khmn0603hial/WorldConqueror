@@ -1,3 +1,4 @@
+import { bindTimeTelegraph } from './time-telegraph';
 import { renderFinder } from './finder';
 import { constructionClick } from './sound';
 import type { AtlasApp } from '../app';
@@ -7,6 +8,7 @@ import { renderList } from './sidebar';
 export function bindActions(app: AtlasApp) {
   const { ctx } = app,
     store = ctx.construction;
+  bindTimeTelegraph(store);
   document.addEventListener('input', (event) => {
     const target = event.target as HTMLInputElement;
     if (target.id === 'time-speed') store.setSpeed(Number(target.value));
@@ -84,6 +86,10 @@ export function bindActions(app: AtlasApp) {
         break;
       case 'open-construction':
         app.setTab('construction');
+        break;
+      case 'close-finder':
+        document.querySelector<HTMLDetailsElement>('#territory-finder')!.open = false;
+        document.querySelector<HTMLElement>('#territory-finder summary')!.focus();
         break;
       case 'open-territories':
         document.querySelector<HTMLDetailsElement>('#territory-finder')!.open = true;

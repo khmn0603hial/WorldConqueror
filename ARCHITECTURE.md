@@ -38,7 +38,7 @@ TypeScript + Vite + Canvas 2D의 로컬 브라우저 게임이다. React/Zustand
 
 ## 지도 불변 조건
 
-1. 각 주는 `provinceDensity.count`에 따라 서로 다른 프로빈스 정확히 2·3·4·6·10개 중 하나의 개수를 가진다. UI는 `provinceIds.length`로 실제 개수를 표시한다.
+1. 각 주는 `provinceDensity.count`에 기록된 실제 개수의 서로 다른 프로빈스를 가지며 최소 2개다. 초기 2·3·4·6·10개 규칙 이후 강 분할·월경지 보정으로 실제 개수가 달라질 수 있다. UI는 `provinceIds.length`로 실제 개수를 표시한다.
 2. 프로빈스는 정확히 하나의 주에 속하며, 주 영역을 빠짐없이 채운다. 양의 면적으로 겹치지 않는다.
 3. 모든 ID 참조는 존재한다. 소유국과 통제국을 별도 필드로 유지한다.
 4. 코어는 `coreCountryIds`로 별도 관리한다. 소유권 변경이 코어를 자동 변경해서는 안 된다.
@@ -102,3 +102,5 @@ ConstructionJob의 선택적 operation='build'|'demolish'와 targetId로 기존 
 ui/scroll-rails.ts는 native scrollTop에 연결된 접근 가능한 커스텀 손잡이를 제공하며 DOM 교체 시 연결을 해제한다. ui/button-feedback.ts와 construction-book.css가 버튼의 일시적 눌림과 지속 선택 상태를 구분한다. 지리 데이터와 지도 타일 무효화에는 영향을 주지 않는다.
 
 0.6: factory-economy.ts가 실제 민간공장 배치·틱별 공장 배정·작업 속도를 담당한다. 새 경제 모드는 factoryEconomyVersion=1이며 고정 국가 IC가 없다. 이전 headless 상태는 호환 경로로만 유지하고 브라우저 저장은 한 번 실제 공장 모드로 승계한다. 배정은 틱 시작 스냅샷이며 같은 공장을 중복 사용하지 않는다.
+
+0.7.1은 같은 육지 위의 월경지 구획을 정리한다. 기존 프로빈스 ID·도시 좌표·국제 국경은 고정하고, 주 소속은 새 연결 관계를 따라 재구성한다. 자연 도서는 연결성 검사에서 별도 육지로 취급한다. 작은 프로빈스의 면적 확장은 강 네트워크가 나눈 같은 쪽 면으로 제한한다. 검토 기준은 data/topology-review.json, 관련 일회성 도구는 scripts/repair_map_topology.py다.

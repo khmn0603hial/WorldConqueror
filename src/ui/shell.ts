@@ -16,7 +16,7 @@ export function mountShell(world: World, index: WorldIndex) {
     </header>
     <main class="workspace">
       <nav class="feature-tabs left-feature-rail" aria-label="왼쪽 기능 아이콘"><button id="open-territories" aria-label="영토 탐색">${icon('globe')}</button><button id="open-construction" aria-label="건설 모드" aria-pressed="false" disabled>${icon('city')}</button><button id="change-scenario" aria-label="국가 변경" title="국가 변경">${icon('flag')}</button></nav>
-      <details id="territory-finder" hidden><summary aria-label="주·도시 검색">${icon('search')}<span>주 · 도시</span></summary><label><input id="territory-search" type="search" aria-label="주·도시 검색어" placeholder="주 · 도시 검색"></label><div id="finder-results"></div></details>
+      <details id="territory-finder" hidden><summary aria-label="주·도시 검색">${icon('search')}<span>주 · 도시</span></summary><button id="close-finder" class="finder-close" aria-label="검색창 닫기" title="검색창 닫기">${icon('close')}</button><label><input id="territory-search" type="search" aria-label="주·도시 검색어" placeholder="주 · 도시 검색"></label><div id="finder-results"></div></details>
       <canvas id="world-map" aria-label="1930년 세계지도. 드래그로 이동, 휠로 확대. 국가 및 주는 목록에서도 선택할 수 있습니다." tabindex="0"></canvas>
       <div class="atlas-caption"><span class="eyebrow">THE WORLD, 1930</span><span id="map-caption">국가의 경계 위에, 당신의 이야기를.</span></div>
       <aside class="left-panel panel" aria-label="국가 및 영토 탐색">
@@ -54,7 +54,7 @@ export function mountShell(world: World, index: WorldIndex) {
       <div id="news-ticker" class="news-ticker" role="log" aria-live="polite" hidden></div>
       <div id="toast" role="status" hidden></div>
     </main>
-    <footer class="statusbar"><span class="version">IRON & INK <b>0.7</b></span><span>${number(playable.length)} 국가 <i>·</i> ${number(world.states.length)} 주 <i>·</i> ${number(world.provinces.length)} 프로빈스 <i>·</i> ${world.cities.length} 도시</span><span class="controls-hint">드래그 이동 <i>·</i> 휠 확대 <i>·</i> 클릭 선택</span><button id="sources">지도 자료 안내 ${icon('book')}</button></footer>
+    <footer class="statusbar"><span class="version">IRON & INK <b>0.7.1</b></span><span>${number(playable.length)} 국가 <i>·</i> ${number(world.states.length)} 주 <i>·</i> ${number(world.provinces.length)} 프로빈스 <i>·</i> ${world.cities.length} 도시</span><span class="controls-hint">드래그 이동 <i>·</i> 휠 확대 <i>·</i> 클릭 선택</span><button id="sources">지도 자료 안내 ${icon('book')}</button></footer>
     ${helpDialog()}
     <div class="sr-only" aria-live="polite" id="selection-announcement"></div>`;
 }

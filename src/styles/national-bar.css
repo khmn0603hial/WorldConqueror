@@ -74,6 +74,8 @@
   flex-shrink: 0;
 }
 .time-telegraph {
+  touch-action: none;
+  cursor: ew-resize;
   position: relative;
   width: 158px;
   height: 72px;
@@ -170,6 +172,7 @@
   margin: 0;
   cursor: ew-resize;
   opacity: 0.01;
+  pointer-events: none;
   z-index: 2;
 }
 .time-telegraph:focus-within {

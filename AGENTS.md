@@ -24,3 +24,5 @@
 - River repairs use scripts/repair_river_boundaries.py once on the reviewed pre-repair input. Run the read-only scripts/audit_river_boundaries.py after geographic changes. Preserve old IDs and validate migration against the explicit previous map fingerprint.
 
 - Manual demolition is queued in the shared construction progress list (operation=demolish, targetId); remove the object and apply salvage only on completion. Keep older build saves compatible. Do not count demolition reservations as construction slots. Keep the draggable grey scroll rails and construction close button functional; closing the drawer must preserve jobs.
+
+- The user authorized the 0.7.1 mainland-exclave repair and enlarging tiny provinces strictly on the same side of rivers. scripts/repair_map_topology.py accepts only its reviewed 0.7 input hash; never rerun recursively. Keep all original province IDs, city coordinates, owner/core identities and country borders. Verify data/topology-review.json, scripts/audit_map_topology.py and scripts/audit_river_boundaries.py after geographic edits. State counts now reflect actual repair results, not the original layout targets.

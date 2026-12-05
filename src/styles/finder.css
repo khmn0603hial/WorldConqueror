@@ -166,3 +166,33 @@ dialog h3 svg {
     top: 105px;
   }
 }
+
+#territory-finder[open] summary {
+  padding-right: 28px;
+}
+.finder-close {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: #4c3922;
+  border: 1px solid #9a8058;
+  border-radius: 3px;
+  background: #ddc9a2;
+}
+#territory-finder:not([open]) .finder-close {
+  display: none;
+}
+.national-metric-icon {
+  display: inline-flex;
+  align-items: center;
+  cursor: help;
+  border-radius: 3px;
+}
+.national-metric-icon:focus-visible {
+  outline: 2px solid #e6cb81;
+  outline-offset: 3px;
+}

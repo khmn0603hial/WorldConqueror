@@ -1,0 +1,10 @@
+{
+  "inputWorldSha256": "f947570a99d044b0b2bfb1f12301cac5197b66db1610080ebd788a1497a00ac3",
+  "worldSha256": "4d2f8cb2a4edde14089b5f254069b1a6946db3839c23da7f5a5f3225fe6f6aa9",
+  "preservedProvinces": 5158,
+  "provinceIdentitySha256": "df4a4c2a1d9e77034113d6452ee6e5b92be867bdd3ac044ad0f5b671b79c848c",
+  "cityIdentitySha256": "08fa5e65a0d827d075a5f0df3312bf67c3093c7224a94dfce1c2cd70624bf186",
+  "states": 753,
+  "provinces": 5197,
+  "countryBordersSha256": "4b097ae40b98fd5be9f9b46c99a0880e0baa61b0445f51fda60a58069a91bc32"
+}

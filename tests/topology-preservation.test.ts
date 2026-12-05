@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+const world = JSON.parse(fs.readFileSync('public/world.json', 'utf8'));
+const review = JSON.parse(fs.readFileSync('data/topology-review.json', 'utf8'));
+function stable(x: unknown): unknown {
+  return Array.isArray(x)
+    ? x.map(stable)
+    : x && typeof x === 'object'
+      ? Object.fromEntries(
+          Object.keys(x)
+            .sort()
+            .map((k) => [k, stable((x as Record<string, unknown>)[k])]),
+        )
+      : x;
+}
+const digest = (x: unknown) =>
+  createHash('sha256')
+    .update(JSON.stringify(stable(x)))
+    .digest('hex');
+const fields = (rows: Record<string, unknown>[], keys: string[]) =>
+  rows
+    .map((row) => Object.fromEntries(keys.map((k) => [k, row[k]])))
+    .sort((a, b) => String(a.id).localeCompare(String(b.id), 'en'));
+test('Topology repair retains all saved province identities, city positions and country borders', () => {
+  const original = world.provinces.filter((p) => !/-[EB]\d+$/.test(p.id));
+  assert.equal(original.length, review.preservedProvinces);
+  assert.equal(
+    digest(fields(original, ['id', 'ownerId', 'controllerId', 'cityId', 'isCapital', 'name'])),
+    review.provinceIdentitySha256,
+  );
+  assert.equal(
+    digest(fields(world.cities, ['id', 'name', 'ownerId', 'coordinate', 'mapCoordinate', 'provinceId'])),
+    review.cityIdentitySha256,
+  );
+  assert.equal(digest(fields(world.countries, ['id', 'geometry'])), review.countryBordersSha256);
+  const profiles = JSON.parse(fs.readFileSync('public/construction-profiles.json', 'utf8'));
+  assert.equal(profiles.previousWorldSha256, review.inputWorldSha256);
+  assert.equal(world.states.length, review.states);
+  assert.equal(world.provinces.length, review.provinces);
+  assert.ok(world.metadata.topologyRepair.enlargedProvinces.every((p) => p.after > p.before));
+});

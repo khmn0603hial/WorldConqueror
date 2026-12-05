@@ -1,3 +1,4 @@
+import { TELEGRAPH_STEP_ANGLE } from './time-telegraph';
 import { refreshNationalStatus } from './national-status';
 import type { UiContext } from './context';
 import { BUILDING_CATALOG } from '../data/buildings';
@@ -19,14 +20,14 @@ export function refreshConstructionHud(ctx: UiContext) {
     .forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.timeSpeed) === store.speed)));
   document
     .querySelector<HTMLElement>('.time-telegraph')!
-    .style.setProperty('--lever-angle', `${(store.speed - 3) * 25}deg`);
+    .style.setProperty('--lever-angle', `${(store.speed - 3) * TELEGRAPH_STEP_ANGLE}deg`);
   const speedInput = $<HTMLInputElement>('#time-speed');
   speedInput.disabled = !store.nationId;
   speedInput.setAttribute(
     'aria-valuetext',
     `${store.speed}단계 · ${[0, 1, 3, 6, 24, 48][store.speed]}시간/초`,
   );
-  $<HTMLSelectElement>('#time-speed').value = String(store.speed);
+  $<HTMLInputElement>('#time-speed').value = String(store.speed);
   const date = new Date(
     Date.UTC(1930, 0, 1) + (store.nationId ? store.state.tick * 6 + store.elapsedHours : 0) * 3600_000,
   );

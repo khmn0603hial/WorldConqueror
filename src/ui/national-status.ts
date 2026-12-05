@@ -58,10 +58,14 @@ export function refreshNationalStatus(ctx: UiContext) {
     ['steel', buildingIcon('HEAVY_SMELTER'), Math.floor(nation.steel), '철강', '철강 비축량'],
     ['states', icon('layers'), country.ownedStateIds.length, '주', '보유 주'],
   ];
-  document.querySelector('#national-status')!.innerHTML = metrics
+  const root = document.querySelector<HTMLElement>('#national-status')!;
+  const key = JSON.stringify([nationId, metrics]);
+  if (root.dataset.key === key) return;
+  root.dataset.key = key;
+  root.innerHTML = metrics
     .map(
       ([id, svg, value, label, title]) =>
-        `<div class="national-metric" data-metric="${id}" title="${label} · ${title}" aria-label="${label} ${value}">${svg}<b>${value}</b></div>`,
+        `<div class="national-metric" data-metric="${id}" aria-label="${label} ${value}"><span class="national-metric-icon" tabindex="0" role="img" aria-label="${label}" data-hint="${label} · ${title}">${svg}</span><b>${value}</b></div>`,
     )
     .join('');
 }

@@ -15,7 +15,7 @@ try {
   assert.equal(await page.locator('[data-metric=civilian] b').innerText(), '24');
   assert.equal(await page.locator('[data-metric=military] b').innerText(), '8');
   assert.match(
-    await page.locator('[data-metric=population]').getAttribute('title'),
+    await page.locator('[data-metric=population] .national-metric-icon').getAttribute('data-hint'),
     /게임에 구현된 도시/,
   );
   await page.locator('[data-time-speed="5"]').click();
