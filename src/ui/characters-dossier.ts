@@ -1,4 +1,11 @@
-import { characters, ideologyEffects, roleEffects, roleIcons, roleLabels } from '../data/characters';
+import {
+  characters,
+  ideologyEffects,
+  personIdeologyGrowth,
+  roleEffects,
+  roleIcons,
+  roleLabels,
+} from '../data/characters';
 import { appointPerson } from '../engine/characters';
 import { stateIndustry } from '../engine/economy';
 import type { State } from '../types/world';
@@ -33,7 +40,7 @@ export function characterDossier(ctx: UiContext, id: string) {
       <button data-character-view="appointment" aria-pressed="${appointment}" aria-controls="character-view">${icon('person')} 임명</button>
     </nav>
     ${appointment && !selected ? '<p>인물을 고른 뒤 지도에서 배치할 주를 선택하세요.</p>' : ''}
-    ${selected ? `<p role="status"><b>${selected.name}</b> · 지도에서 ${selected.role === 'spy' ? '' : '자국 '}주를 선택하세요. <button data-person-cancel>취소</button></p>` : ''}
+    ${selected ? `<p role="status"><b>${selected.name}</b> · 지도에서 보라색 빗금이 표시된 주를 선택하세요. <button data-person-cancel>취소</button></p>` : ''}
     <section id="character-view" aria-label="${appointment ? '인물 임명' : '인물 명부'}">${roster
       .map((person) => {
         const assignment = assignments.find((entry) => entry.id === person.id);
@@ -43,11 +50,16 @@ export function characterDossier(ctx: UiContext, id: string) {
           region && person.role === 'spy'
             ? ` · 시설 ${stateIndustry(state, region.provinceIds)}개 · 소요 ${(state.politics?.[region.controllerId]?.regional?.[region.id]?.risk ?? 10).toFixed(1)}%`
             : '';
-        const hint = `${roleEffects[person.role]}\n${ideologyEffects[person.ideology]}`;
+        const ideology = `${ideologyEffects[person.ideology]} +${personIdeologyGrowth(person.role).toFixed(2)}`;
+        const hint = `${roleEffects[person.role]}\n${ideology}\n${region ? `${region.name}에 배치됨` : '배치하면 적용'}`;
+        const expanded = ctx.ui.personEffects === person.id;
+        const effectId = `character-effect-${person.id}`;
         return `<article class="character-card">${portrait(person.appearance, person.role)}
       <div><header tabindex="0" data-hint="${escape(hint)}">${icon(roleIcons[person.role])}<b>${person.name}</b></header>
       <small>${roleLabels[person.role]} · ${ideologyLabels[person.ideology]}</small>
       <p>${region ? escape(region.name) + intel : '미배치'}</p>
+      <button data-person-effects="${person.id}" aria-label="${person.name} 효과 보기" aria-expanded="${expanded}" aria-controls="${effectId}" data-hint="${escape(hint)}">${icon('help')} 효과 보기</button>
+      <div id="${effectId}" class="character-effects" ${expanded ? '' : 'hidden'}><p>${roleEffects[person.role]}</p><p>${ideology}</p><small>${region ? escape(region.name) + '에 배치됨' : '배치하면 적용'}</small></div>
       ${
         appointment
           ? `<button data-person-place="${person.id}" aria-pressed="${selected?.id === person.id}">${region ? '재배치' : '배치할 주 선택'}</button>`
@@ -65,6 +77,12 @@ export function handleCharacterButton(app: AtlasApp, data: DOMStringMap) {
   if (data.characterView === 'roster' || data.characterView === 'appointment') {
     ui.characterView = data.characterView;
     ui.personPlacement = undefined;
+    app.render();
+    return true;
+  }
+  if (data.personEffects !== undefined) {
+    const person = Number(data.personEffects);
+    ui.personEffects = ui.personEffects === person ? undefined : person;
     app.render();
     return true;
   }
@@ -88,8 +106,10 @@ export function placeSelectedPerson(app: AtlasApp, region: State) {
     app.toast('이 인물은 해당 주에 배치할 수 없습니다.');
     return true;
   }
+  const person = characters(id).find((entry) => entry.id === ui.personPlacement)!;
   ui.personPlacement = undefined;
   construction.editGovernment(() => next);
+  app.toast(`${person.name} · ${region.name}에 배치했습니다.`);
   app.updateMap();
   return true;
 }

@@ -11,6 +11,7 @@ export const ALERT_KINDS = [
   'resources',
   'economy',
   'party',
+  'appointment',
 ] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 export type IgnoredAlert = { kind: AlertKind; tick: number; resolved?: true };

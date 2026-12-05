@@ -38,11 +38,13 @@ export function characters(nation: string) {
   }));
 }
 
+export const personIdeologyGrowth = (role: PersonRole) => (role === 'agitator' ? 0.3 : 0.07);
+
 export const roleEffects: Record<PersonRole, string> = {
   cabinet: '정치력 +0.08/일',
-  military: '배치 주의 소요 위험 목표 −12%p',
+  military: '배치 주의 소요 위험 목표 −12%p · 전국 실업률 100% 미만에서 적용',
   agitator: '배치 주에서 본인 이념 선전 강화',
-  minister: '자원 산출 +10% · 물가 −0.08%p/일',
+  minister: '국가 자원 산출 +10% · 인플레이션 −0.08%p/일',
   spy: '배치 주의 산업 시설 수와 소요 위험 열람',
 };
 export const ideologyEffects = [

@@ -17,6 +17,7 @@ export interface UiState {
   readEvent?: number;
   personPlacement?: number;
   characterView?: 'roster' | 'appointment';
+  personEffects?: number;
   resourceType: ResourceType;
   cities: boolean;
   labels: boolean;

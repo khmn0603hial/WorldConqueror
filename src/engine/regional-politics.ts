@@ -1,3 +1,4 @@
+import { personIdeologyGrowth } from '../data/characters.ts';
 import { assignedPeople } from './characters.ts';
 import { TAX_POLICIES } from './tax-policy.ts';
 import { chargeFee, feeCost } from './treasury.ts';
@@ -133,7 +134,7 @@ export function processRegionalPolitics(
     growth[0] += stress;
     growth[3] += stress;
     if (region.isCapital) growth[ruling] += 0.09;
-    for (const person of local) growth[person.ideology] += person.role === 'agitator' ? 0.3 : 0.07;
+    for (const person of local) growth[person.ideology] += personIdeologyGrowth(person.role);
     growth[ruling] *= legitimacyGrowth(politics.legitimacy);
     for (let i = 0; i < growth.length; i++) if (growth[i] > 0) growth[i] *= 0.1;
     const popularity = normalize(

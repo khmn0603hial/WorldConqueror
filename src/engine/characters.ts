@@ -13,13 +13,16 @@ export function assignedPeople(state: ConstructionState, id: string) {
     return placement?.stateId ? [{ ...person, stateId: placement.stateId }] : [];
   });
 }
+export function canPlaceInState(nation: string, region: State) {
+  return region.ownerId === nation && region.controllerId === nation;
+}
+
 export function appointPerson(state: ConstructionState, id: string, personId: number, region?: State) {
   const politics = state.politics?.[id] ?? initialPolitics(id);
   const person = characters(id).find((x) => x.id === personId);
   if (!politics || !person || politics.appointments?.some((x) => x.id === personId && x.dead))
     return state;
-  if (region && person.role !== 'spy' && (region.controllerId !== id || region.ownerId !== id))
-    return state;
+  if (region && !canPlaceInState(id, region)) return state;
   const remaining = (politics.appointments ?? []).filter((x) => x.id !== personId);
   const appointments = region ? [...remaining, { id: personId, stateId: region.id }] : remaining;
   return { ...state, politics: { ...state.politics, [id]: { ...politics, appointments } } };
@@ -39,7 +42,8 @@ export function restoreAppointments(
     seen.add(p.id);
     if (entry.dead === true) return [{ id: p.id, dead: true as const }];
     const region = regions.find((r) => r.id === entry.stateId);
-    return region && (p.role === 'spy' || (region.ownerId === id && region.controllerId === id))
+    // Older saves can contain a spy who was already stationed abroad.
+    return region && (canPlaceInState(id, region) || p.role === 'spy')
       ? [{ id: p.id, stateId: region.id }]
       : [];
   });

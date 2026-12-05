@@ -75,6 +75,7 @@ export class ConstructionOverlay {
       construction.placement,
       ui.civicMap,
       ui.tab,
+      ui.personPlacement,
       ui.tab === 'characters'
         ? construction.state.politics?.[construction.nationId!]?.appointments
         : undefined,

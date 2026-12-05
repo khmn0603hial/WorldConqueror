@@ -52,3 +52,13 @@
   width: 17px;
   height: 17px;
 }
+.character-card button[data-person-effects] svg {
+  width: 15px;
+  height: 15px;
+  vertical-align: middle;
+}
+.character-effects {
+  border-left: 2px solid #9465a9;
+  padding: 3px 0 3px 8px;
+  margin-block: 6px;
+}

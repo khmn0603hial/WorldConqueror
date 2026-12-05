@@ -1,3 +1,5 @@
+import { characters } from '../data/characters';
+import { canPlaceInState } from '../engine/characters';
 import { RESOURCE_TYPES, RESOURCE_VISUALS } from '../data/resources';
 import { emptyProduction, productionPlan } from '../engine/production';
 import { maintenancePerDay } from '../engine/treasury';
@@ -17,6 +19,7 @@ const destinations: Record<AlertKind, [UiState['tab'], string]> = {
   resources: ['resources', '#resource-ledger'],
   economy: ['economy', '#economy-laws'],
   party: ['politics', '#party-proposals'],
+  appointment: ['characters', '#character-view'],
 };
 const symbols: Record<AlertKind, string> = {
   construction: icon('city'),
@@ -25,6 +28,7 @@ const symbols: Record<AlertKind, string> = {
   resources: icon('resources'),
   economy: icon('currency'),
   party: icon('book'),
+  appointment: icon('person'),
 };
 
 export function refreshTopAlerts(ctx: UiContext) {
@@ -61,6 +65,12 @@ export function refreshTopAlerts(ctx: UiContext) {
     conditions.set('economy', '현재 경제법과 변경 조건을 확인');
   if (politics?.bill?.sponsor !== undefined)
     conditions.set('party', '의회에서 정당별 찬반과 남은 심의 기간 확인');
+  const unassigned = characters(id).filter(
+    (person) =>
+      !politics?.appointments?.some((entry) => entry.id === person.id && (entry.dead || entry.stateId)),
+  ).length;
+  if (unassigned && ctx.world.states.some((region) => canPlaceInState(id, region)))
+    conditions.set('appointment', `미배치 인물 ${unassigned}명 · 임명 탭 열기`);
   const ignored = politics?.ignoredAlerts ?? [];
   if (ignored.some((entry) => !entry.resolved && !conditions.has(entry.kind))) {
     queueMicrotask(() => {
@@ -103,6 +113,7 @@ export function bindTopAlerts(app: AtlasApp) {
       .topAlert as AlertKind | undefined;
     if (!kind) return;
     const [tab, selector] = destinations[kind];
+    if (kind === 'appointment') app.ctx.ui.characterView = 'appointment';
     app.setTab(tab);
     const target = document.querySelector<HTMLElement>(selector);
     if (!target) return;

@@ -18,11 +18,15 @@ test('Characters can be appointed in a fresh game, reassigned, and dismissed', (
   assert.equal(appointPerson(fresh, 'GER', 0, foreign), fresh);
   const appointed = appointPerson(fresh, 'GER', 0, home);
   assert.equal(assignedPeople(appointed, 'GER')[0]?.stateId, 'berlin');
-  const spy = appointPerson(appointed, 'GER', 4, foreign);
-  assert.equal(assignedPeople(spy, 'GER').find((person) => person.role === 'spy')?.stateId, 'paris');
+  assert.equal(appointPerson(appointed, 'GER', 4, foreign), appointed);
+  const spy = appointPerson(appointed, 'GER', 4, home);
+  assert.equal(assignedPeople(spy, 'GER').find((person) => person.role === 'spy')?.stateId, 'berlin');
+  assert.deepEqual(restoreAppointments([{ id: 4, stateId: 'paris' }], 'GER', [home, foreign]), [
+    { id: 4, stateId: 'paris' },
+  ]);
   const removed = appointPerson(spy, 'GER', 0);
   assert.deepEqual(restoreAppointments(removed.politics?.GER.appointments, 'GER', [home, foreign]), [
-    { id: 4, stateId: 'paris' },
+    { id: 4, stateId: 'berlin' },
   ]);
 });
 

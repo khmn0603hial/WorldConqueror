@@ -1,3 +1,4 @@
+import { drawAppointmentPreview } from './appointment-preview';
 import { assignedPeople } from '../engine/characters';
 import { roleLabels } from '../data/characters';
 import type { UiContext } from '../ui/context';
@@ -7,6 +8,7 @@ const marks = ['◇', '✦', '◉', '¤', '△'];
 export function drawCharacterMarkers(g: CanvasRenderingContext2D, camera: CameraFrame, ctx: UiContext) {
   const id = ctx.construction.nationId;
   if (!id) return;
+  drawAppointmentPreview(g, camera, ctx, id);
   const count = new Map<string, number>();
   g.save();
   g.textAlign = 'center';
