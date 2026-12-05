@@ -1,4 +1,5 @@
 import { GAME_HOURS_PER_SECOND } from '../data/time-rates';
+import { refreshTopAlerts } from './top-alerts';
 import { refreshNewspaper } from './political-events';
 import { refreshOffice } from './office-dossiers';
 import { refreshResourcesDossier } from './resources-dossier';
@@ -19,6 +20,7 @@ let lastNation: string | null = null;
 export function refreshConstructionHud(ctx: UiContext) {
   const store = ctx.construction;
   refreshNationalStatus(ctx);
+  refreshTopAlerts(ctx);
   refreshResourcesDossier(ctx);
   refreshOffice(ctx);
   refreshNewspaper(ctx);

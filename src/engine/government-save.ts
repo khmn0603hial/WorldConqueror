@@ -1,3 +1,4 @@
+import { ALERT_KINDS, EVENT_LIFETIME } from '../types/political-events.ts';
 import { MAX_POLITICAL_POWER } from './parliament.ts';
 import { eventState } from './coalitions.ts';
 import { CONCESSIONS } from './parliament.ts';
@@ -105,7 +106,8 @@ export function restoreGovernment(
               Number.isSafeInteger(e.id) &&
               e.id > 0 &&
               valid(e.created, state.tick) &&
-              valid(e.expires, state.tick + 120) &&
+              valid(e.expires, state.tick + EVENT_LIFETIME) &&
+              state.tick - e.created < EVENT_LIFETIME &&
               ['accepted', 'rejected', 'withdrawn', 'election'].includes(e.kind) &&
               (e.kind === 'election' || (Number.isInteger(e.party) && valid(e.party!, 3))) &&
               (!e.status ||
@@ -165,6 +167,31 @@ export function restoreGovernment(
       power: p.power,
       parliamentAbolished: p.parliamentAbolished === true,
       legitimacy: p.legitimacy,
+      ignoredAlerts: Array.isArray(p.ignoredAlerts)
+        ? p.ignoredAlerts.slice(-80).flatMap((a) =>
+            a &&
+            ALERT_KINDS.includes(a.kind) &&
+            valid(a.tick, state.tick) &&
+            (a.resolved !== true || state.tick - a.tick < EVENT_LIFETIME)
+              ? [
+                  {
+                    kind: a.kind,
+                    tick: a.tick,
+                    resolved: a.resolved === true ? (true as const) : undefined,
+                  },
+                ]
+              : [],
+          )
+        : undefined,
+      aiProposal:
+        p.aiProposal &&
+        Object.hasOwn(TRADE_LAWS, p.aiProposal.law) &&
+        Number.isInteger(p.aiProposal.sponsor) &&
+        valid(p.aiProposal.sponsor, 3) &&
+        valid(p.aiProposal.created, state.tick) &&
+        state.tick - p.aiProposal.created < EVENT_LIFETIME
+          ? { law: p.aiProposal.law, sponsor: p.aiProposal.sponsor, created: p.aiProposal.created }
+          : undefined,
       coalition: p.coalition.filter((x) => Number.isInteger(x) && valid(x, 3)),
       militancy: p.militancy,
       bill,

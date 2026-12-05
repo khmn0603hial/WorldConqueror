@@ -1,11 +1,11 @@
+import { handleBillAction } from './bill-actions';
+import { bindTopAlerts } from './top-alerts';
 import { handleNewspaperAction } from './political-events';
 import { applyRegionalAction } from '../engine/regional-politics';
 import { bindActionConfirmation } from './confirm-action';
-import { economyLaws } from '../engine/economy';
-import { TRADE_LAWS } from '../data/resources';
-import { proposeBill, parliamentAction } from '../engine/politics';
+import { parliamentAction } from '../engine/politics';
 import { toggleFiscalPolicy } from '../engine/economy';
-import type { EconomyLaw, FiscalPolicy } from '../types/economy';
+import type { FiscalPolicy } from '../types/economy';
 import {
   addProductionLine,
   adjustLineFactories,
@@ -15,7 +15,6 @@ import {
   retoolLine,
 } from '../engine/production';
 import type { EquipmentType, QualityTier } from '../types/production';
-import type { TradeLaw } from '../types/resources';
 import { refreshResourcesDossier } from './resources-dossier';
 import { bindTimeTelegraph } from './time-telegraph';
 import { renderFinder } from './finder';
@@ -28,6 +27,7 @@ export function bindActions(app: AtlasApp) {
   const { ctx } = app,
     store = ctx.construction;
   bindTimeTelegraph(store);
+  bindTopAlerts(app);
   const confirm = bindActionConfirmation(store);
   window.addEventListener(
     'keydown',
@@ -88,27 +88,7 @@ export function bindActions(app: AtlasApp) {
     }
     if (store.nationId) {
       const id = store.nationId;
-      if (data.specialBill === 'ENABLING_ACT') {
-        confirm('법안을 상정하시겠습니까?', '전권위임법', true, () =>
-          store.editGovernment((s) => proposeBill(s, id, { category: 'enabling', law: 'ENABLING_ACT' })),
-        );
-      }
-      if (data.specialBill === 'CONSCRIPTION' || data.specialBill === 'BAN_PARTY') {
-        const law = data.specialBill,
-          party = law === 'BAN_PARTY' ? Number(data.party) : undefined;
-        confirm(
-          '법안을 상정하시겠습니까?',
-          law === 'CONSCRIPTION' ? '징병제 확대' : '정당 불법화',
-          true,
-          () => store.editGovernment((s) => proposeBill(s, id, { category: 'security', law, party })),
-        );
-      }
-      if (data.economyLaw) {
-        const law = data.economyLaw as EconomyLaw;
-        confirm('법안을 상정하시겠습니까?', economyLaws[law].name, true, () =>
-          store.editGovernment((s) => proposeBill(s, id, { category: 'economy', law })),
-        );
-      }
+      if (handleBillAction(store, id, data, confirm)) return;
       if (data.fiscalPolicy)
         store.editGovernment((s) => toggleFiscalPolicy(s, id, data.fiscalPolicy as FiscalPolicy));
       if (data.regionalAction === 'march' || data.regionalAction === 'uprising') {
@@ -154,10 +134,6 @@ export function bindActions(app: AtlasApp) {
         );
       });
       if (!updated) app.toast('공장 추가 배정에 화폐 10이 필요합니다.');
-    }
-    if (data.tradeLaw) {
-      const law = data.tradeLaw as TradeLaw;
-      confirm('법안을 상정하시겠습니까?', TRADE_LAWS[law].name, true, () => store.setTradeLaw(law));
     }
     if (data.resourcePick) {
       ctx.ui.resourceType = data.resourcePick as typeof ctx.ui.resourceType;

@@ -12,6 +12,7 @@ const identity = [
   'data-economy-law',
   'data-parliament',
   'data-metric',
+  'data-top-alert',
   'data-resource',
 ];
 function syncChildren(root: ParentNode, incoming: ParentNode) {

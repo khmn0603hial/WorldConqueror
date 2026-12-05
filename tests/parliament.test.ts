@@ -1,3 +1,4 @@
+import { newResourceNation } from '../src/engine/resource-setup.ts';
 import {
   coalitionLock,
   decideEvent,
@@ -79,7 +80,50 @@ test('Coalition negotiations require a campaign or bill; refusals and notices pe
   const eventId = eventState(state.politics!.GER).history[0].id;
   const no = decideEvent(state.politics!.GER, eventId, 'no');
   assert.equal(no.legitimacy, 75);
-  state = processPoliticsTick({ ...state, tick: ELECTION_TICKS + 120 }, 'GER');
-  assert.equal(eventState(state.politics!.GER).history[0].status, 'yes');
+  state = processPoliticsTick({ ...state, tick: ELECTION_TICKS + 240 }, 'GER');
+  assert.equal(eventState(state.politics!.GER).history.length, 0);
   assert.equal(state.politics!.GER.legitimacy, 78);
+});
+
+test('Lobbying charges cash and power and a successful law charges once at enactment', () => {
+  const initial = setup();
+  initial.politics.GER.power = 500;
+  const treasury = { ...newResourceNation(), treasury: 299 };
+  const initialState = {
+    ...initial,
+    resources: { version: 1 as const, nextId: 1, deals: [], nations: { GER: treasury } },
+  };
+  assert.equal(proposeBill(initialState, 'GER', { category: 'trade', law: 'FREE_TRADE' }), initialState);
+  treasury.treasury = 599;
+  let state = proposeBill(initialState, 'GER', { category: 'trade', law: 'FREE_TRADE' });
+  assert.equal(state.resources!.nations.GER.treasury, 599);
+  state = parliamentAction(state, 'GER', 'lobby');
+  assert.equal(state.resources!.nations.GER.treasury, 299);
+  assert.equal(state.politics!.GER.power, 200);
+  assert.equal(parliamentAction(state, 'GER', 'decree'), state);
+  state = {
+    ...state,
+    resources: {
+      ...state.resources!,
+      nations: { GER: { ...state.resources!.nations.GER, treasury: 300 } },
+    },
+  };
+  state = parliamentAction(state, 'GER', 'decree');
+  assert.equal(state.resources!.nations.GER.treasury, 0);
+  assert.equal(state.resources!.nations.GER.law, 'FREE_TRADE');
+  assert.equal(state.resources!.nations.GER.feeTotals?.legislation, 300);
+});
+test('An AI party puts a bill on the agenda, with a separate review decision', () => {
+  const initial = setup();
+  let state = {
+    ...initial,
+    tick: 360,
+    resources: { version: 1 as const, nextId: 1, deals: [], nations: { GER: newResourceNation() } },
+  };
+  const offered = processPoliticsTick(state, 'GER');
+  assert.ok(offered.politics!.GER.aiProposal);
+  assert.equal(offered.politics!.GER.bill, undefined);
+  const reviewed = parliamentAction(offered, 'GER', 'party-review');
+  assert.equal(reviewed.politics!.GER.aiProposal, undefined);
+  assert.equal(reviewed.politics!.GER.bill?.law, offered.politics!.GER.aiProposal!.law);
 });

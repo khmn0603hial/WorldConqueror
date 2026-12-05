@@ -40,6 +40,10 @@ export function cashFlow(ctx: UiContext, id: string) {
     line: '생산라인 개설·전환',
     assignment: '공장 추가 배정',
     maintenance: '생산라인 유지',
+    lobby: '무소속 로비',
+    legislation: '법안 통과',
+    politicalAction: '정치 협상',
+    fiscalPolicy: '재정 정책',
   };
   for (const kind of Object.keys(fees) as (keyof typeof fees)[]) {
     const paid = totals?.[kind] ?? 0;

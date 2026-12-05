@@ -36,7 +36,7 @@ export function refreshNationalStatus(ctx: UiContext) {
       icon('target'),
       (ctx.construction.state.politics?.[nationId]?.power ?? 20).toFixed(1),
       '정치력',
-      '하루 +1 · 최대 500',
+      '하루 +0.1 · 최대 1,000',
     ],
 
     [
@@ -85,7 +85,6 @@ export function refreshNationalStatus(ctx: UiContext) {
       '실업률',
       '건설·철거에 따라 변동',
     ],
-    ['steel', buildingIcon('HEAVY_SMELTER'), Math.floor(nation.steel), '철강', '철강 비축량'],
     ['states', icon('layers'), country.ownedStateIds.length, '주', '보유 주'],
   ];
   const root = document.querySelector<HTMLElement>('#national-status')!;

@@ -8,6 +8,7 @@ export function mountShell() {
     <header class="topbar">
       <a href="#" class="wordmark" aria-label="IRON & INK 전체 세계지도"><span class="sr-only">IRON & INK</span></a>
       <button id="nation-medallion" aria-label="선택 국가 국기"></button><div id="national-status" aria-label="국가 현황"></div>
+      <div id="top-alerts" aria-label="작전 알림" hidden></div>
       <div class="date-box"><b id="game-date">1930 · 01 · 01</b></div>
       ${timeTelegraph()}
     </header>

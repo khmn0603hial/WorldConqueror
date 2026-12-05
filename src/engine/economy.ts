@@ -1,3 +1,4 @@
+import { chargeFee } from './treasury.ts';
 import { concessionActive } from './parliament.ts';
 import type { EconomyLaw, EconomyState, FiscalPolicy } from '../types/economy';
 import type { ConstructionContext, ConstructionState, BuildingType } from '../types/construction';
@@ -14,7 +15,7 @@ export const fiscalPolicies = {
   AUSTERITY: '긴축 재정',
 };
 export const initialEconomy = (id: string): EconomyState => ({
-  law: ['SOV', 'ITA', 'JPN'].includes(id) ? 'CIVILIAN' : 'DEPRESSION',
+  law: ['USA', 'GBR', 'FRA', 'GER', 'ITA', 'JPN'].includes(id) ? 'DEPRESSION' : 'CIVILIAN',
   policies: [],
   inflation: 0,
   crashTicks: 0,
@@ -94,7 +95,8 @@ export function toggleFiscalPolicy(
   const policies = e.policies.includes(policy)
     ? e.policies.filter((p) => p !== policy)
     : [...e.policies, policy];
-  return { ...state, economy: { ...state.economy, [id]: { ...e, policies } } };
+  const paid = e.policies.includes(policy) ? state : chargeFee(state, id, 'fiscalPolicy', 1);
+  return paid ? { ...paid, economy: { ...paid.economy, [id]: { ...e, policies } } } : state;
 }
 export function fiscalEffects(e: EconomyState) {
   const inflation =
@@ -122,7 +124,7 @@ export function processEconomyTick(state: ConstructionState, id: string): Constr
     crashTicks = 120;
     policies = policies.filter((p) => p !== 'DEFICIT_BONDS');
   }
-  const law = e.law === 'DEPRESSION' && unemployment <= 12 ? 'CIVILIAN' : e.law;
+  const law = e.law;
   return {
     ...state,
     economy: { ...state.economy, [id]: { law, inflation, crashTicks, policies } },

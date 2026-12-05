@@ -1,5 +1,8 @@
-import { decideEvent, eventState } from '../engine/coalitions';
-import { initialPolitics, parties } from '../engine/politics';
+import { alertLabels } from './alert-labels';
+import { eventState } from '../engine/coalitions';
+import { initialPolitics, parties, resolveGovernmentEvent } from '../engine/politics';
+import { fees } from '../engine/treasury';
+import { EVENT_LIFETIME } from '../types/political-events';
 import type { PoliticalEvent } from '../types/political-events';
 import type { UiContext } from './context';
 import { escape, icon } from './icons';
@@ -27,11 +30,20 @@ function details(event: PoliticalEvent) {
   if (event.kind === 'withdrawn') return [`${name}이(가) 연정에서 이탈했다.`, '효과 · 7일 뒤 조기 총선'];
   return [
     '총선 결과에 따라 의석이 재편됐다. 새 의회와의 협력을 알리는 대국민 성명을 발표할 수 있다.',
-    '예 · 정치력 최대 5 소모, 정당성 +3. 아니오 · 현 상태 유지. 만료 시 예.',
+    `예 · ¤${fees.politicalAction}, 정치력 최대 5 · 정당성 +3. 만료 시 국고가 충분하면 자동 승인.`,
   ];
 }
 export function historyPanel(ctx: UiContext, id: string) {
-  const entries = eventState(ctx.construction.state.politics?.[id] ?? initialPolitics(id)).history;
+  const politics = ctx.construction.state.politics?.[id] ?? initialPolitics(id);
+  const entries = eventState(politics).history;
+  const ignored = (politics.ignoredAlerts ?? [])
+    .filter((alert) => ctx.construction.state.tick - alert.tick < EVENT_LIFETIME)
+    .reverse()
+    .map(
+      ({ kind, tick, resolved }) =>
+        `<p>${alertLabels[kind]} · ${Math.floor(tick / 4) + 1}일차 · ${resolved ? '해결' : '무시'}</p>`,
+    )
+    .join('');
   return `<h2>${icon('book')} 이벤트 기록</h2>${
     entries.length
       ? [...entries]
@@ -41,8 +53,10 @@ export function historyPanel(ctx: UiContext, id: string) {
               `<p><button data-read-event="${e.id}">${headlines[e.kind]}</button> · ${Math.floor(e.created / 4) + 1}일차${e.status ? '' : ' · 미처리'}</p>`,
           )
           .join('')
-      : '<p>기록된 이벤트 없음</p>'
-  }`;
+      : ignored
+        ? ''
+        : '<p>기록된 이벤트 없음</p>'
+  }${ignored ? '<h3>무시한 알림</h3>' + ignored : ''}`;
 }
 export function refreshNewspaper(ctx: UiContext) {
   const root = document.querySelector<HTMLElement>('#political-newspaper'),
@@ -58,10 +72,11 @@ export function refreshNewspaper(ctx: UiContext) {
   const [body, effect] = details(event);
   const remaining = Math.max(0, Math.ceil((event.expires - ctx.construction.state.tick) / 4));
   const status = event.status === 'yes' ? '예' : event.status === 'no' ? '아니오' : '확인';
+  const treasury = id ? (ctx.construction.state.resources?.nations[id]?.treasury ?? Infinity) : 0;
   const controls = event.status
     ? `<button data-event-close>닫기</button>`
     : event.kind === 'election'
-      ? `<button data-event-answer="yes">예</button><button data-event-answer="no">아니오</button>`
+      ? `<button data-event-answer="yes" ${treasury < fees.politicalAction ? 'disabled' : ''}>예 · ¤${fees.politicalAction}</button><button data-event-answer="no">아니오</button>`
       : `<button data-event-answer="acknowledged">${event.kind === 'rejected' ? '아, 젠장!' : event.kind === 'accepted' ? '좋아!' : '알겠다'}</button>`;
   updateMarkup(
     root,
@@ -88,12 +103,7 @@ export function handleNewspaperAction(ctx: UiContext, button: HTMLButtonElement)
     const nation = store.nationId,
       event = Number(button.closest<HTMLElement>('[data-current-event]')?.dataset.currentEvent);
     ctx.ui.readEvent = undefined;
-    store.editGovernment((s) => {
-      const p = s.politics?.[nation];
-      if (!p) return s;
-      const next = decideEvent(p, event, answer);
-      return next === p ? s : { ...s, politics: { ...s.politics, [nation]: next } };
-    });
+    store.editGovernment((s) => resolveGovernmentEvent(s, nation, event, answer));
   }
   return handled;
 }

@@ -1,3 +1,4 @@
+import { billCost } from '../engine/parliament';
 import { updateMarkup } from './update-markup';
 import { convoyUsage } from '../engine/resource-routes';
 import { maintenancePerDay } from '../engine/treasury';
@@ -61,13 +62,19 @@ export function refreshResourcesDossier(ctx: UiContext) {
   );
   const laws = root.querySelector<HTMLElement>('#resource-laws')!;
   const bill = game.construction.politics?.[id]?.bill;
-  const lawKey = JSON.stringify([nation.law, bill?.category, bill?.law]);
+  const lawKey = JSON.stringify([
+    nation.law,
+    bill?.category,
+    bill?.law,
+    Math.min(900, Math.floor(nation.treasury / 300) * 300),
+  ]);
   if (laws.dataset.law !== lawKey) {
     laws.dataset.law = lawKey;
     laws.innerHTML = (Object.keys(TRADE_LAWS) as TradeLaw[])
       .map((law) => {
         const l = TRADE_LAWS[law];
-        return `<button data-hint="심의 7일 · 과반 51석 · 산출량의 ${l.exportShare * 100}% 수출" data-trade-law="${law}" ${bill || law === nation.law ? 'disabled' : ''} aria-pressed="${nation.law === law}"><b>${l.name}</b>${bill?.category === 'trade' && bill.law === law ? '<small>의회 심의 중</small>' : ''}<span>수출 ${l.exportShare * 100}%</span><small>건설 +${l.construction * 100}% · 생산 +${l.production * 100}%</small></button>`;
+        const cost = billCost({ category: 'trade', law });
+        return `<button data-hint="심의 7일 · 과반 51석 · 산출량의 ${l.exportShare * 100}% 수출" data-trade-law="${law}" ${bill || law === nation.law || nation.treasury < cost ? 'disabled' : ''} aria-pressed="${nation.law === law}"><b>${l.name}${law === nation.law ? '' : ` · ¤${cost}`}</b>${bill?.category === 'trade' && bill.law === law ? '<small>의회 심의 중</small>' : ''}<span>수출 ${l.exportShare * 100}%</span><small>건설 +${l.construction * 100}% · 생산 +${l.production * 100}%</small></button>`;
       })
       .join('');
   }

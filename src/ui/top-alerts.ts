@@ -1,0 +1,139 @@
+import { RESOURCE_TYPES, RESOURCE_VISUALS } from '../data/resources';
+import { emptyProduction, productionPlan } from '../engine/production';
+import { maintenancePerDay } from '../engine/treasury';
+import { initialPolitics } from '../engine/politics';
+import type { AlertKind } from '../types/political-events';
+import type { AtlasApp } from '../app';
+import { alertLabels } from './alert-labels';
+import { buildingIcon } from './building-visuals';
+import type { UiContext, UiState } from './context';
+import { escape, icon } from './icons';
+import { updateMarkup } from './update-markup';
+
+const destinations: Record<AlertKind, [UiState['tab'], string]> = {
+  construction: ['construction', '.construction-catalog-box'],
+  production: ['production', '.equipment-picker'],
+  naval: ['production', '[data-pick-equipment="CONVOY"]'],
+  resources: ['resources', '#resource-ledger'],
+  economy: ['economy', '#economy-laws'],
+  party: ['politics', '#party-proposals'],
+};
+const symbols: Record<AlertKind, string> = {
+  construction: icon('city'),
+  production: buildingIcon('MILITARY_ARSENAL'),
+  naval: icon('anchor'),
+  resources: icon('resources'),
+  economy: icon('currency'),
+  party: icon('book'),
+};
+
+export function refreshTopAlerts(ctx: UiContext) {
+  const root = document.querySelector<HTMLElement>('#top-alerts')!;
+  const store = ctx.construction;
+  const id = store.nationId;
+  if (!id) {
+    root.hidden = true;
+    return;
+  }
+  const state = store.state;
+  const game = store.resourceGame;
+  const nation = game.resources.nations[id];
+  if (!nation) {
+    root.hidden = true;
+    return;
+  }
+  const politics = state.politics?.[id];
+  const plan = productionPlan(id, game, state.production ?? emptyProduction());
+  const funded = nation.treasury + 1e-9 >= maintenancePerDay(state, id) / 4;
+  const active = funded ? plan.lines.filter(({ daily }) => daily > 0) : [];
+  const shortages = RESOURCE_TYPES.filter((key) => plan.ledger[key].net < (plan.demand[key] ?? 0));
+  const conditions = new Map<AlertKind, string>();
+  if (!state.queue.some((job) => job.nationId === id && job.operation !== 'demolish'))
+    conditions.set('construction', '');
+  if (!active.some(({ line }) => line.equipmentType !== 'CONVOY')) conditions.set('production', '');
+  if (!active.some(({ line }) => line.equipmentType === 'CONVOY')) conditions.set('naval', '');
+  if (shortages.length)
+    conditions.set('resources', shortages.map((key) => RESOURCE_VISUALS[key].name).join(' · '));
+  if (
+    (!state.economy?.[id] || state.economy[id].law === 'DEPRESSION') &&
+    politics?.bill?.category !== 'economy'
+  )
+    conditions.set('economy', '현재 경제법과 변경 조건을 확인');
+  if (politics?.aiProposal) conditions.set('party', '의회 심의에 올리거나 반려');
+  const ignored = politics?.ignoredAlerts ?? [];
+  if (ignored.some((entry) => !entry.resolved && !conditions.has(entry.kind))) {
+    queueMicrotask(() => {
+      if (store.state !== state || store.nationId !== id) return;
+      store.editGovernment((current) => ({
+        ...current,
+        politics: {
+          ...current.politics,
+          [id]: {
+            ...politics!,
+            ignoredAlerts: ignored.map((entry) =>
+              !entry.resolved && !conditions.has(entry.kind)
+                ? { ...entry, resolved: true as const }
+                : entry,
+            ),
+          },
+        },
+      }));
+    });
+  }
+  const visible = [...conditions].filter(
+    ([kind]) => !ignored.some((entry) => entry.kind === kind && !entry.resolved),
+  );
+  root.hidden = visible.length === 0;
+  updateMarkup(
+    root,
+    visible
+      .map(
+        ([kind, detail]) =>
+          `<button data-top-alert="${kind}" aria-label="${alertLabels[kind]}" data-hint="${escape([alertLabels[kind], detail, '우클릭 · 이벤트 기록으로 이동'].filter(Boolean).join('\n'))}">${symbols[kind]}<b aria-hidden="true">!</b></button>`,
+      )
+      .join(''),
+  );
+}
+
+export function bindTopAlerts(app: AtlasApp) {
+  const root = document.querySelector<HTMLElement>('#top-alerts')!;
+  root.addEventListener('click', (event) => {
+    const kind = (event.target as Element).closest<HTMLButtonElement>('[data-top-alert]')?.dataset
+      .topAlert as AlertKind | undefined;
+    if (!kind) return;
+    const [tab, selector] = destinations[kind];
+    app.setTab(tab);
+    const target = document.querySelector<HTMLElement>(selector);
+    if (!target) return;
+    target.scrollIntoView({ block: 'nearest' });
+    for (const highlighted of document.querySelectorAll('.alert-destination'))
+      highlighted.classList.remove('alert-destination');
+    requestAnimationFrame(() => {
+      target.classList.add('alert-destination');
+      window.setTimeout(() => target.classList.remove('alert-destination'), 3400);
+    });
+  });
+  root.addEventListener('contextmenu', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-top-alert]');
+    const id = app.ctx.construction.nationId;
+    if (!button || !id) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const kind = button.dataset.topAlert as AlertKind;
+    app.ctx.construction.editGovernment((state) => {
+      const p = state.politics?.[id] ?? initialPolitics(id);
+      const ignored = p.ignoredAlerts ?? [];
+      if (ignored.some((entry) => entry.kind === kind && !entry.resolved)) return state;
+      return {
+        ...state,
+        politics: {
+          ...state.politics,
+          [id]: {
+            ...p,
+            ignoredAlerts: [...ignored.slice(-79), { kind, tick: state.tick }],
+          },
+        },
+      };
+    });
+  });
+}

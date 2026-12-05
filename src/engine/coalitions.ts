@@ -1,3 +1,4 @@
+import { EVENT_LIFETIME } from '../types/political-events.ts';
 import type { PoliticalEvent, PoliticalEvents } from '../types/political-events';
 import type { PoliticsState, Bill } from '../types/politics';
 import { chamber, scenarioRuling } from './parliament.ts';
@@ -73,7 +74,14 @@ export function announce(
   refusal?: PoliticalEvent['refusal'],
 ): PoliticsState {
   const events = eventState(p);
-  const record = { id: events.nextId, kind, party, refusal, created: tick, expires: tick + 120 };
+  const record = {
+    id: events.nextId,
+    kind,
+    party,
+    refusal,
+    created: tick,
+    expires: tick + EVENT_LIFETIME,
+  };
   return {
     ...p,
     events: { ...events, nextId: events.nextId + 1, history: [...events.history.slice(-79), record] },
@@ -155,11 +163,14 @@ export function decideEvent(p: PoliticsState, id: number, answer: 'yes' | 'no' |
   };
 }
 export function expireEvents(p: PoliticsState, tick: number) {
-  return eventState(p).history.reduce(
+  const next = eventState(p).history.reduce(
     (next, e) =>
       !e.status && e.expires <= tick
         ? decideEvent(next, e.id, e.kind === 'election' ? 'yes' : 'acknowledged')
         : next,
     p,
   );
+  const events = eventState(next);
+  const history = events.history.filter((e) => tick - e.created < EVENT_LIFETIME);
+  return history.length === events.history.length ? next : { ...next, events: { ...events, history } };
 }

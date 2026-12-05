@@ -1,3 +1,4 @@
+import { chargeFee, fees } from './treasury.ts';
 import type { ConstructionState } from '../types/construction';
 import type { State } from '../types/world';
 import { initialPolitics, initialPopularity } from './politics.ts';
@@ -159,6 +160,8 @@ export function regionalActionLock(
   if (profile.lastAction !== undefined && state.tick - profile.lastAction < 28)
     return '이 주에서 7일 후 다시 실행 가능';
   if (p.power < REGIONAL_ACTION_COST[action]) return '정치력 부족';
+  if ((state.resources?.nations[nation]?.treasury ?? Infinity) < fees.politicalAction)
+    return '국고 부족';
   return '';
 }
 export function applyRegionalAction(
@@ -172,6 +175,8 @@ export function applyRegionalAction(
     return state;
   const p = state.politics?.[nation] ?? initialPolitics(nation);
   const profile = regionalProfile(state, region);
+  const paid = chargeFee(state, nation, 'politicalAction', 1);
+  if (!paid) return state;
   const bloc = action === 'uprising' ? 0 : 3;
   const regional = Object.fromEntries(
     regions
@@ -186,9 +191,9 @@ export function applyRegionalAction(
     lastAction: state.tick,
   };
   return {
-    ...state,
+    ...paid,
     politics: {
-      ...state.politics,
+      ...paid.politics,
       [nation]: {
         ...p,
         regional,

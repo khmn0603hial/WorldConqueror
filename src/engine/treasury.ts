@@ -1,7 +1,17 @@
 import { concessionActive } from './parliament.ts';
 import type { ConstructionState } from '../types/construction';
 import type { ProductionState } from '../types/production';
-export const fees = { construction: 40, trade: 10, line: 20, assignment: 10, maintenance: 2 };
+export const fees = {
+  construction: 40,
+  trade: 10,
+  line: 20,
+  assignment: 10,
+  maintenance: 2,
+  lobby: 300,
+  legislation: 300,
+  politicalAction: 300,
+  fiscalPolicy: 300,
+};
 export type FeeType = keyof typeof fees;
 export function chargeFee(state: ConstructionState, id: string, kind: FeeType, units: number) {
   const resources = state.resources,
