@@ -96,6 +96,10 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
   const jobs = new Set<string>();
   for (const job of data.queue) {
     if (
+      (job.operation !== undefined && !['build', 'demolish'].includes(job.operation)) ||
+      (job.operation === 'demolish' &&
+        (typeof job.targetId !== 'string' ||
+          !(/^factory-job-\d+$/.test(job.targetId) || job.targetId === job.buildingType))) ||
       !/^job-\d+$/.test(job.id) ||
       jobs.has(job.id) ||
       factoryIds.has(`factory-${job.id}`) ||

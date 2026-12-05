@@ -10,6 +10,10 @@ export function provinceCard(ctx: UiContext, id: string) {
   const store = ctx.construction,
     profile = store.context.profiles.get(id)!;
   const province = provinceState(store.state, store.context, id);
+  const demolishing = (target: string) =>
+    store.state.queue.some(
+      (j) => j.operation === 'demolish' && j.provinceId === id && j.targetId === target,
+    );
   const own = profile.ownerId === store.nationId;
   const selected = store.placement ? BUILDING_CATALOG[store.placement] : null;
   const allowed = selected
@@ -23,17 +27,17 @@ export function provinceCard(ctx: UiContext, id: string) {
           ? province.infrastructure
           : province.works[building.id as keyof typeof province.works];
       const queued = store.state.queue.filter(
-        (j) => j.provinceId === id && j.buildingType === building.id,
+        (j) => j.provinceId === id && j.buildingType === building.id && j.operation !== 'demolish',
       ).length;
       const can = canConstruct(store.state, store.context, store.nationId!, id, building.id);
-      return `<span class="work-cell"><button data-quick-build="${building.id}" data-target-province="${id}" title="${building.name} ${level}/${building.maxLevel}" aria-label="${building.name} 증설" ${!own || !can.ok ? 'disabled' : ''}>${buildingIcon(building.id)}<span>${level}${queued ? `<em class="reserved-count">+${queued}</em>` : ''}</span></button>${own && level > (building.id === 'INFRASTRUCTURE' ? 1 : 0) ? `<button class="demolish-x" data-demolish="${building.id}" data-target-province="${id}" title="${building.name} 철거" aria-label="${building.name} 철거">×</button>` : ''}</span>`;
+      return `<span class="work-cell"><button data-quick-build="${building.id}" data-target-province="${id}" title="${building.name} ${level}/${building.maxLevel}" aria-label="${building.name} 증설" ${!own || !can.ok ? 'disabled' : ''}>${buildingIcon(building.id)}<span>${level}${queued ? `<em class="reserved-count">+${queued}</em>` : ''}</span></button>${own && level > (building.id === 'INFRASTRUCTURE' ? 1 : 0) ? `<button class="demolish-x ${demolishing(building.id) ? 'demolition-pending' : ''}" ${demolishing(building.id) ? 'disabled' : ''} data-demolish="${building.id}" data-target-province="${id}" title="${building.name} 철거" aria-label="${building.name} 철거">×</button>` : ''}</span>`;
     }).join('')}</div>
     ${selected ? `<button class="primary full selected-blueprint" data-place-here="${id}" aria-label="${selected.name} 예약" ${allowed?.ok ? '' : 'disabled'}>${buildingIcon(selected.id)} ＋</button>${allowed?.reason ? `<p class="construction-warning">${escape(allowed.reason)}</p>` : ''}` : ''}
     <div class="hub-inventory">${province.factorySlots
       .filter((f) => f.type === 'SUPPLY_DEPOT')
       .map(
         (f) =>
-          `<span class="hub-cell">${buildingIcon('SUPPLY_DEPOT')}${own ? `<button class="demolish-x" data-demolish="${f.id}" data-target-province="${id}" title="보급중심지 철거" aria-label="보급중심지 철거">×</button>` : ''}</span>`,
+          `<span class="hub-cell">${buildingIcon('SUPPLY_DEPOT')}${own ? `<button class="demolish-x ${demolishing(f.id) ? 'demolition-pending' : ''}" ${demolishing(f.id) ? 'disabled' : ''} data-demolish="${f.id}" data-target-province="${id}" title="보급중심지 철거" aria-label="보급중심지 철거">×</button>` : ''}</span>`,
       )
       .join('')}</div>
     <details class="province-more"><summary>···</summary><button class="damage-test" data-damage="${id}" ${!own || province.infrastructure <= 1 ? 'disabled' : ''}>테스트: 기반시설 −1</button><button class="secondary full" data-open-construction>건설</button></details>

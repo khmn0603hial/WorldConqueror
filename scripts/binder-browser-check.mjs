@@ -88,6 +88,9 @@ try {
   fs.mkdirSync('test-results', { recursive: true });
   await page.screenshot({ path: 'test-results/12-left-binder.png' });
   await page.locator('#construction-inspector .factory-slot.occupied .demolish-x').first().click();
+  assert.equal(await page.locator('#construction-inspector .factory-slot.occupied').count(), 2);
+  assert.equal(await page.locator('[data-operation=demolish]').count(), 1);
+  for (let i = 0; i < 5; i++) await page.locator('#tick-once').click();
   assert.equal(await page.locator('#construction-inspector .factory-slot.occupied').count(), 1);
   await page.locator('[data-build=CIVILIAN_COMPLEX]').click({ modifiers: ['Shift'] });
   assert.equal(await page.locator('[data-job]').count(), 4);
@@ -97,8 +100,10 @@ try {
   assert.equal(await page.locator('[data-job]').count(), 5);
   for (let i = 0; i < 22; i++) await page.locator('#tick-once').click();
   await page.locator('[aria-label="지상 요새선 철거"]').click();
+  for (let i = 0; i < 5; i++) await page.locator('#tick-once').click();
   assert.match(await page.locator('[data-quick-build=FORTIFICATIONS]').innerText(), /4/);
   await page.locator('.hub-cell .demolish-x').click();
+  for (let i = 0; i < 5; i++) await page.locator('#tick-once').click();
   await page.waitForFunction(
     () => JSON.parse(document.querySelector('#construction-map').dataset.hubs ?? '[]').length === 0,
   );

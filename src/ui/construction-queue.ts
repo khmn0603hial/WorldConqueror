@@ -2,7 +2,7 @@ import type { UiContext } from './context';
 import { BUILDING_CATALOG } from '../data/buildings';
 import { buildingIcon, BUILDING_VISUALS } from './building-visuals';
 import { estimatedTicks } from '../engine/construction/tick';
-import { canConstruct } from '../engine/construction/rules';
+import { canProgressJob } from '../engine/construction/demolition-queue';
 import { escape } from './icons';
 
 export function constructionQueue(ctx: UiContext) {
@@ -14,24 +14,18 @@ export function constructionQueue(ctx: UiContext) {
       .map((job, i) => {
         const building = BUILDING_CATALOG[job.buildingType];
         const percent = Math.floor((job.investedIC / job.totalCostIC) * 100);
-        const allowed = canConstruct(
-          store.state,
-          store.context,
-          nation,
-          job.provinceId,
-          job.buildingType,
-          false,
-        );
+        const demolition = job.operation === 'demolish';
+        const allowed = canProgressJob(store.state, store.context, job);
         const ticks = estimatedTicks(store.state, store.context, job.id, store.allocation / 100);
         const eta = ticks === null ? '조건 충족 후 진행' : `약 ${((ticks * 6) / 24).toFixed(1)}일`;
-        return `<article class="construction-job queue-strip" data-job="${job.id}">
+        return `<article class="construction-job queue-strip ${demolition ? 'job-demolition' : ''}" data-operation="${job.operation ?? 'build'}" data-job="${job.id}">
       <span class="queue-building" style="color:${BUILDING_VISUALS[job.buildingType].color}" title="${building.name}">${buildingIcon(job.buildingType)}</span>
       <div class="queue-body"><button class="queue-location" data-province-focus="${job.provinceId}">${escape(ctx.index.provinces.get(job.provinceId)!.name)}</button>
-        <span class="queue-name">${building.name}</span>
-        <div class="striped-progress" role="progressbar" aria-label="${building.name} 진행률" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${percent}%"></i><b>${percent}%</b></div>
+        <span class="queue-name">${demolition ? '✕ 철거 · ' : ''}${building.name}</span>
+        <div class="striped-progress" role="progressbar" aria-label="${building.name} ${demolition ? '철거 ' : ''}진행률" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${percent}%"></i><b>${percent}%</b></div>
         <small>${eta} · 남은 ${(job.totalCostIC - job.investedIC).toFixed(0)} IC</small>
         ${!allowed.ok ? `<p class="construction-warning">${escape(allowed.reason!)}</p>` : ''}
-      </div><div class="queue-actions"><button data-queue-down="${job.id}" aria-label="대기열 아래로" title="클릭해서 내릴 수 있음" ${i === jobs.length - 1 ? 'disabled' : ''}>↓</button><button data-queue-up="${job.id}" aria-label="대기열 위로" ${i === 0 ? 'disabled' : ''}>↑</button><button data-queue-cancel="${job.id}" aria-label="건설 취소 · 투입 IC 50% 환불" title="취소 · 투입 IC 50% 환불">×</button></div>
+      </div><div class="queue-actions"><button data-queue-down="${job.id}" aria-label="대기열 아래로" title="클릭해서 내릴 수 있음" ${i === jobs.length - 1 ? 'disabled' : ''}>↓</button><button data-queue-up="${job.id}" aria-label="대기열 위로" ${i === 0 ? 'disabled' : ''}>↑</button><button data-queue-cancel="${job.id}" aria-label="${demolition ? '철거' : '건설'} 취소 · 투입 IC 50% 환불" title="취소 · 투입 IC 50% 환불">×</button></div>
     </article>`;
       })
       .join('') || '<p class="queue-empty">대기 중인 건설이 없습니다.</p>'

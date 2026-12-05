@@ -94,3 +94,9 @@ TypeScript + Vite + Canvas 2D의 로컬 브라우저 게임이다. React/Zustand
 `render/supply-marker.ts`: 별도 보급 아이콘 충돌 회피. `engine/construction/demolition.ts`: 수동 철거. `queue.ts`의 enqueueMaxBuild: Shift 최대 예약. UI 없이 검증 가능하다.
 
 `scripts/audit_river_boundaries.py`는 읽기 전용 연결 강 선분 검증이며 누락 시 실패한다. `repair_river_boundaries.py`는 검토된 0.4.1 입력을 한 번 보정한다. 반복 노딩에 따른 ID 충돌을 방지하고 기존 ID는 도시 포함 조각 또는 가장 큰 조각에 유지한다. 모든 기존 ID·도시를 보존한다. 해안 프로필의 previousWorldSha256이 명시한 이전 저장만 검증 후 새 키로 승계하며 임의의 모든 과거 저장을 읽지 않는다.
+
+## 0.5.1 건설 진행 작업
+
+ConstructionJob의 선택적 operation='build'|'demolish'와 targetId로 기존 저장을 유지하며 철거를 지원한다. demolition-queue.ts가 소유권/중복/대상을 검증하고 tick.ts가 진행시킨 뒤 demolition.ts의 실제 제거 함수를 호출한다. rules.ts는 철거를 예약 건설량에서 제외한다. 대상이 먼저 없어지면 cancelBuild로 제거한다.
+
+ui/scroll-rails.ts는 native scrollTop에 연결된 접근 가능한 커스텀 손잡이를 제공하며 DOM 교체 시 연결을 해제한다. ui/button-feedback.ts와 construction-book.css가 버튼의 일시적 눌림과 지속 선택 상태를 구분한다. 지리 데이터와 지도 타일 무효화에는 영향을 주지 않는다.

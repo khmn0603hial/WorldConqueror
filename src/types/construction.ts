@@ -47,6 +47,8 @@ export interface ConstructionNation {
   buildingCounts: Record<SlotBuildingType, number>;
 }
 export interface ConstructionJob {
+  operation?: 'build' | 'demolish';
+  targetId?: string;
   id: string;
   nationId: string;
   provinceId: string;

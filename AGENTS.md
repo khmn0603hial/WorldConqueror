@@ -22,3 +22,5 @@
 
 - Current UI uses a separate left construction rail and left binder; only province/city search is bottom-right. Never restore the old states/cities/construction tab strip or right dossier. Charts must use actual proportions and visible colors, with zero/tiny items outside; supply hubs use separate crate markers and keep the existing shared-slot accounting. Support X demolition and Shift maximum reservation. No double-click zoom.
 - River repairs use scripts/repair_river_boundaries.py once on the reviewed pre-repair input. Run the read-only scripts/audit_river_boundaries.py after geographic changes. Preserve old IDs and validate migration against the explicit previous map fingerprint.
+
+- Manual demolition is queued in the shared construction progress list (operation=demolish, targetId); remove the object and apply salvage only on completion. Keep older build saves compatible. Do not count demolition reservations as construction slots. Keep the draggable grey scroll rails and construction close button functional; closing the drawer must preserve jobs.

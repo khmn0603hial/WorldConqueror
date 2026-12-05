@@ -79,6 +79,9 @@ export function bindActions(app: AtlasApp) {
     if (data.queueDown) store.move(data.queueDown, 1);
     if (data.queueCancel) store.cancel(data.queueCancel);
     switch (button.id) {
+      case 'close-construction':
+        app.closeConstruction();
+        break;
       case 'open-construction':
         app.setTab('construction');
         break;

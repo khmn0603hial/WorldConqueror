@@ -82,8 +82,13 @@ export class ConstructionOverlay {
       list.push(job);
       jobsByProvince.set(job.provinceId, list);
     }
-    const queued = new Set(construction.state.queue.map((job) => job.provinceId));
+    const queued = new Set(
+      construction.state.queue.filter((j) => j.operation !== 'demolish').map((job) => job.provinceId),
+    );
     this.hits = [];
+    const demolitions = new Set(
+      construction.state.queue.filter((j) => j.operation === 'demolish').map((j) => j.provinceId),
+    );
     const hubs: { origin: Marker; pending: boolean }[] = [];
     for (const province of world.provinces) {
       if (province.ownerId !== construction.nationId) continue;
@@ -96,11 +101,16 @@ export class ConstructionOverlay {
           hardCap(profile.urbanTier) -
             hubCount -
             construction.state.queue.filter(
-              (j) => j.provinceId === province.id && j.buildingType === 'SUPPLY_DEPOT',
+              (j) =>
+                j.provinceId === province.id &&
+                j.buildingType === 'SUPPLY_DEPOT' &&
+                j.operation !== 'demolish',
             ).length,
         ),
         factories = state.factorySlots.filter((f) => f.type !== 'SUPPLY_DEPOT');
-      const hubPending = provinceJobs.some((j) => j.buildingType === 'SUPPLY_DEPOT');
+      const hubPending = provinceJobs.some(
+        (j) => j.buildingType === 'SUPPLY_DEPOT' && j.operation !== 'demolish',
+      );
       const span = Math.min(
         province.bounds[2] - province.bounds[0],
         province.bounds[3] - province.bounds[1],
@@ -134,6 +144,7 @@ export class ConstructionOverlay {
         const pending = provinceJobs.filter(
           (j) =>
             j.provinceId === province.id &&
+            j.operation !== 'demolish' &&
             [
               'CIVILIAN_COMPLEX',
               'MILITARY_ARSENAL',
@@ -173,6 +184,11 @@ export class ConstructionOverlay {
           ctx.strokeStyle = '#25342c';
           ctx.lineWidth = 1;
           ctx.stroke();
+        }
+        if (demolitions.has(province.id)) {
+          ctx.fillStyle = '#ba624a';
+          ctx.font = 'bold 12px monospace';
+          ctx.fillText('×', x - radius, y - radius);
         }
         this.hits.push({ id: province.id, x, y, radius });
       }

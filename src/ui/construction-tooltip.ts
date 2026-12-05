@@ -10,12 +10,12 @@ export function constructionTooltip(ctx: UiContext, id: string, interactive = fa
   const province = provinceState(store.state, store.context, id);
   const hubCount = province.factorySlots.filter((f) => f.type === 'SUPPLY_DEPOT').length;
   const hubPending = store.state.queue.filter(
-    (j) => j.provinceId === id && j.buildingType === 'SUPPLY_DEPOT',
+    (j) => j.provinceId === id && j.buildingType === 'SUPPLY_DEPOT' && j.operation !== 'demolish',
   ).length;
   const cap = Math.max(0, hardCap(profile.urbanTier) - hubCount - hubPending),
     allowed = Math.max(0, getMaxAllowedSlots(province, profile.urbanTier) - hubCount - hubPending);
   const factories = province.factorySlots.filter((f) => f.type !== 'SUPPLY_DEPOT');
-  const jobs = store.state.queue.filter((j) => j.provinceId === id);
+  const jobs = store.state.queue.filter((j) => j.provinceId === id && j.operation !== 'demolish');
   const reserved = jobs.filter(
     (j) => BUILDING_CATALOG[j.buildingType].isSlotBuilding && j.buildingType !== 'SUPPLY_DEPOT',
   );
@@ -58,6 +58,10 @@ export function constructionTooltip(ctx: UiContext, id: string, interactive = fa
       return `<g data-pie-category="${section.id}" data-percent="${percent}"><title>${section.label} ${percent.toFixed(0)}%</title>${shape}${percent > 12 ? `<text x="${lx}" y="${ly}" text-anchor="middle">${section.label}<tspan x="${lx}" dy="14">${section.count}</tspan></text>` : ''}</g>`;
     })
     .join('');
+  const demolishing = (target: string) =>
+    store.state.queue.some(
+      (j) => j.operation === 'demolish' && j.provinceId === id && j.targetId === target,
+    );
   const slots = Array.from({ length: cap }, (_, i) => {
     const factory = factories[i],
       reservation = reserved[i - factories.length];
@@ -70,7 +74,7 @@ export function constructionTooltip(ctx: UiContext, id: string, interactive = fa
           ? '잠김'
           : '빈 슬롯';
     const a = -Math.PI / 2 + ((i + 0.5) / Math.max(1, cap)) * Math.PI * 2;
-    return `<span class="factory-slot ${factory ? 'occupied' : reservation ? 'reserved' : locked ? 'locked' : ''}" style="left:${110 + Math.cos(a) * 105}px;top:${110 + Math.sin(a) * 105}px;--slot-color:${factory ? BUILDING_VISUALS[factory.type].color : '#e78b2e'}" aria-label="${name}" title="${name}">${factory ? '▥' : reservation ? '◷' : locked ? '×' : '·'}${interactive && factory && profile.ownerId === store.nationId ? `<button class="demolish-x" data-demolish="${factory.id}" data-target-province="${id}" aria-label="${name} 철거" title="${name} 철거">×</button>` : ''}</span>`;
+    return `<span class="factory-slot ${factory ? 'occupied' : reservation ? 'reserved' : locked ? 'locked' : ''}" style="left:${110 + Math.cos(a) * 105}px;top:${110 + Math.sin(a) * 105}px;--slot-color:${factory ? BUILDING_VISUALS[factory.type].color : '#e78b2e'}" aria-label="${name}" title="${name}">${factory ? '▥' : reservation ? '◷' : locked ? '×' : '·'}${interactive && factory && profile.ownerId === store.nationId ? `<button class="demolish-x ${demolishing(factory.id) ? 'demolition-pending' : ''}" ${demolishing(factory.id) ? 'disabled' : ''} data-demolish="${factory.id}" data-target-province="${id}" aria-label="${name} 철거" title="${name} 철거">×</button>` : ''}</span>`;
   }).join('');
   return `<div class="industry-wheel slot-wheel"><svg viewBox="0 0 220 220" role="img" aria-label="슬롯 점유 비율">${paths}</svg><strong title="사용 / 해금 슬롯">${factories.length}/${allowed}</strong><div class="pie-slots" aria-label="건설 슬롯">${slots}</div></div>
  <div class="pie-small-legend" aria-label="작은 비율 및 0% 항목">${groups

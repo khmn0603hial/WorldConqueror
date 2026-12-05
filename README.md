@@ -146,3 +146,9 @@ npm run build
 - 강 경계를 연결 선분 전체로 다시 검사해 기존 37개 구역에서 48개 프로빈스를 추가했다. 국가·주·도시와 기존 프로빈스 ID를 보존한다. 호환되는 0.4.1 건설 저장은 검증 후 승계한다.
 
 검사: `npm run test:binder`, `npm run test:construction`, `npm run test:browser`, `npm run test:performance`, `npm run map:audit-rivers`.
+
+## 0.5.1 건설창
+
+건물 목록과 하단 진행도를 분리하고 회색 드래그 손잡이 3개를 추가했다. 버튼을 누르면 어두워지고 선택된 건물은 눌림 상태를 유지한다. 우하단 ×로 건설창을 닫아도 대기열은 보존된다.
+
+건물 철거는 같은 진행도 창에 등록되며 시간이 지나 완료되어야 제거된다. 철거 진행률·취소·순서 변경·저장을 지원한다. 검사: `npm run test:construction-book`.

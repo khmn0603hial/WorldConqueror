@@ -5,7 +5,9 @@ import type {
   WorkType,
 } from '../../types/construction.ts';
 import { BUILDING_CATALOG, CONSTRUCTION_BALANCE as B } from '../../data/buildings.ts';
-import { canConstruct } from './rules.ts';
+import { canProgressJob } from './demolition-queue.ts';
+import { demolishBuilding } from './demolition.ts';
+import { cancelBuild } from './queue.ts';
 import { constructionIC, nationState, provinceState, withEvent } from './state.ts';
 
 /** A six-hour tick advances at most one job per nation. Blocked heads keep their progress. */
@@ -17,7 +19,10 @@ export function processConstructionTick(
   let next: ConstructionState = { ...state, tick: state.tick + 1 };
   for (const nationId of new Set(state.queue.map((job) => job.nationId))) {
     const job = next.queue.find((job) => job.nationId === nationId)!;
-    if (!canConstruct(next, context, nationId, job.provinceId, job.buildingType, false).ok) continue;
+    if (!canProgressJob(next, context, job).ok) {
+      if (job.operation === 'demolish') next = cancelBuild(next, nationId, job.id).state;
+      continue;
+    }
     const province = provinceState(next, context, job.provinceId);
     const nation = nationState(next, nationId);
     const budget =
@@ -32,6 +37,11 @@ export function processConstructionTick(
       queue: next.queue.map((j) => (j.id === job.id ? { ...j, investedIC: progress } : j)),
     };
     if (progress < job.totalCostIC) continue;
+    if (job.operation === 'demolish') {
+      next = { ...next, queue: next.queue.filter((j) => j.id !== job.id) };
+      next = demolishBuilding(next, context, nationId, job.provinceId, job.targetId!).state;
+      continue;
+    }
     const building = BUILDING_CATALOG[job.buildingType];
     const updated = {
       ...province,
@@ -81,8 +91,7 @@ export function estimatedTicks(
   if (!target) return null;
   let ticks = 0;
   for (const job of state.queue.filter((job) => job.nationId === target.nationId)) {
-    if (!canConstruct(state, context, job.nationId, job.provinceId, job.buildingType, false).ok)
-      return null;
+    if (!canProgressJob(state, context, job).ok) return null;
     const province = provinceState(state, context, job.provinceId);
     ticks += Math.ceil(
       (job.totalCostIC - job.investedIC) /

@@ -1,3 +1,5 @@
+import { scrollRail } from './scroll-rails';
+import { icon } from './icons';
 import { provinceCard } from './province-card';
 import { constructionQueue } from './construction-queue';
 import { buildingIcon, BUILDING_VISUALS } from './building-visuals';
@@ -8,11 +10,23 @@ import { nationalEffects } from '../engine/construction/effects';
 
 export const constructionPanel = () => `
   <section id="construction-panel" class="construction-dossier">
-    <div class="blueprint-heading"><span class="eyebrow">1. CONSTRUCTION</span><h2>건설 UI</h2><span class="master-stamp">CONSTRUCTION MASTER</span>
-      <p>청사진을 선택한 뒤 자국 프로빈스를 클릭하세요.</p></div>
-    <div id="construction-inspector"></div><details class="construction-totals"><summary>국가 건설 현황</summary><div id="construction-summary"></div></details><label class="ic-allocation">건설 IC 배분 <input id="ic-allocation" type="range" min="0" max="100" step="5" value="100"><output id="allocation-value">100%</output></label><div id="building-catalog"></div>
-    <div class="section-label"><span>건설 대기열</span><span>국가별 순차 건설</span></div>
-    <div id="construction-queue"></div>
+    <header class="construction-book-header">${icon('city')}<b>건설</b></header>
+    <div class="scroll-region construction-document-region">
+      <div id="construction-document" class="rail-viewport">
+        <div id="construction-inspector"></div>
+        <details class="construction-totals"><summary>국가 건설 현황</summary><div id="construction-summary"></div></details>
+        <label class="ic-allocation">건설 IC 배분 <input id="ic-allocation" type="range" min="0" max="100" step="5" value="100"><output id="allocation-value">100%</output></label>
+        <section class="construction-catalog-box" aria-label="건물 목록">
+          <div class="book-section-title">${icon('city')}<span>건물</span></div>
+          <div class="scroll-region catalog-scroll-region"><div id="building-catalog" class="rail-viewport"></div>${scrollRail('building-catalog', '건물 목록 스크롤')}</div>
+        </section>
+      </div>${scrollRail('construction-document', '건설 문서 스크롤')}
+    </div>
+    <section class="construction-queue-box" aria-label="건설 진행도">
+      <div class="book-section-title">${icon('layers')}<span>건설 진행도</span></div>
+      <div class="scroll-region queue-scroll-region"><div id="construction-queue" class="rail-viewport"></div>${scrollRail('construction-queue', '건설 진행도 스크롤')}</div>
+    </section>
+    <footer class="construction-book-footer"><button id="close-construction" class="book-close" aria-label="건설창 닫기" title="건설창 닫기">${icon('close')}</button></footer>
   </section>`;
 
 export function refreshConstructionPanel(ctx: UiContext) {

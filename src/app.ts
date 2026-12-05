@@ -1,3 +1,5 @@
+import { bindScrollRails } from './ui/scroll-rails';
+import { bindButtonFeedback } from './ui/button-feedback';
 import { bindIconHints } from './ui/icon-hints';
 import { renderFinder } from './ui/finder';
 import { constructionClick } from './ui/sound';
@@ -82,6 +84,8 @@ export class AtlasApp {
     bindTooltip(this);
     bindActions(this);
     bindPanelScroll();
+    bindScrollRails();
+    bindButtonFeedback();
     bindIconHints();
     bindMapControls(this);
     construction.subscribe(() => refreshConstructionHud(this.ctx));
@@ -167,6 +171,12 @@ export class AtlasApp {
     renderSidebar(this.ctx);
     renderDossier(this.ctx);
     this.updateMap();
+  }
+  closeConstruction() {
+    this.basicMap();
+    this.ctx.ui.stateId = null;
+    this.ctx.ui.provinceId = null;
+    this.setTab('states');
   }
   basicMap() {
     this.ctx.ui.constructionMap = false;

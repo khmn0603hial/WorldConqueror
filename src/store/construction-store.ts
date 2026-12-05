@@ -1,4 +1,4 @@
-import { demolishBuilding } from '../engine/construction/demolition';
+import { enqueueDemolition } from '../engine/construction/demolition-queue';
 import { enqueueMaxBuild } from '../engine/construction/queue';
 import type {
   BuildingType,
@@ -93,7 +93,7 @@ export class ConstructionStore {
   }
   demolish(provinceId: string, target: string) {
     return this.apply(
-      demolishBuilding(this.state, this.context, this.nationId ?? '', provinceId, target),
+      enqueueDemolition(this.state, this.context, this.nationId ?? '', provinceId, target),
     );
   }
   cancel(id: string) {

@@ -44,7 +44,9 @@ export function canConstruct(
     return { ok: false, reason: '해안 프로빈스가 아닙니다.' };
   if (building.requires === 'deposits' && !province.deposits.length)
     return { ok: false, reason: '자원 매장 정보가 없습니다.' };
-  const queued = reserveQueue ? state.queue.filter((j) => j.provinceId === provinceId) : [];
+  const queued = reserveQueue
+    ? state.queue.filter((j) => j.provinceId === provinceId && j.operation !== 'demolish')
+    : [];
   const reservedLevel = queued.filter((j) => j.buildingType === type).length;
   if (buildingLevel(province, type) + reservedLevel >= building.maxLevel) {
     return { ok: false, reason: `최대 레벨/개수 ${building.maxLevel}에 도달했습니다. (예약 포함)` };
