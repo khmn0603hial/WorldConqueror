@@ -1,0 +1,69 @@
+import type { UiContext } from './context';
+import { emptyProduction, productionPlan, equipment } from '../engine/production';
+import { currencyIncome, effectiveTradeDeals } from '../engine/resources';
+import { TRADE_LAWS, RESOURCE_VISUALS } from '../data/resources';
+import { EQUIPMENT, QUALITIES } from '../types/production';
+import { escape, icon } from './icons';
+const leaders: Record<string, string> = {
+  USA: '허버트 후버',
+  GBR: '램지 맥도널드',
+  FRA: '앙드레 타르디외',
+  GER: '파울 폰 힌덴부르크',
+  ITA: '베니토 무솔리니',
+  JPN: '하마구치 오사치',
+  SOV: '이오시프 스탈린',
+};
+const tiers = { CHEAP: '염가', STANDARD: '표준', ELITE: '정예' };
+export function cashFlow(ctx: UiContext, id: string) {
+  const game = ctx.construction.resourceGame;
+  const lines = [`민간 세입 +${currencyIncome(id, game).toFixed(1)}/일`];
+  for (const deal of effectiveTradeDeals(game)) {
+    if (deal.importerId !== id && deal.exporterId !== id) continue;
+    const outgoing = deal.importerId === id;
+    const partner = ctx.index.countries.get(outgoing ? deal.exporterId : deal.importerId)?.name ?? '';
+    lines.push(
+      `${partner} · ${RESOURCE_VISUALS[deal.resourceType].name} ${outgoing ? '−' : '+'}${(deal.efficiency * deal.paidCurrencyPerDay).toFixed(1)}/일`,
+    );
+  }
+  return lines;
+}
+export function refreshOffice(ctx: UiContext) {
+  const root = document.querySelector<HTMLElement>('#office-dossier');
+  const id = ctx.construction.nationId;
+  if (!root || !id) return;
+  const game = ctx.construction.resourceGame;
+  const nation = game.resources.nations[id];
+  const tab = ctx.ui.tab;
+  if (tab === 'economy') {
+    root.innerHTML = `<h2>${icon('currency')} 경제</h2><p>국고 ${nation.treasury.toFixed(1)}</p><ul>${cashFlow(
+      ctx,
+      id,
+    )
+      .map((x) => `<li>${escape(x)}</li>`)
+      .join('')}</ul>`;
+  } else if (tab === 'nation') {
+    if (root.dataset.law === nation.law) return;
+    root.dataset.law = nation.law;
+    const law = TRADE_LAWS[nation.law];
+    root.innerHTML = `<h2>${icon('flag')} 국가</h2><p>1930년 시작 지도자 · ${leaders[id] ?? '미등록'}</p><p>${icon('lever')} ${law.name} · 건설 +${law.construction * 100}% · 생산 효율 성장 +${law.production * 100}%</p><details><summary>진행 중인 국가중점</summary><p>미구현</p></details>`;
+  } else if (tab === 'production') {
+    const state = game.construction.production ?? emptyProduction();
+    const plan = productionPlan(id, game, state);
+    if (!root.querySelector('form'))
+      root.innerHTML = `<h2>${icon('lever')} 생산</h2><button data-production-map>자원 지도</button><form id="production-add"><select name="equipment" aria-label="병기">${EQUIPMENT.map((k) => `<option value="${k}">${equipment[k].name}</option>`).join('')}</select><select name="quality" aria-label="규격">${QUALITIES.map((k) => `<option value="${k}" ${k === 'STANDARD' ? 'selected' : ''}>${tiers[k]}</option>`).join('')}</select><button>＋ 라인 개설</button></form><div id="production-lines"></div>`;
+    const body = root.querySelector<HTMLElement>('#production-lines')!;
+    const markup = `<p>가용 병기창 ${plan.factories.length - plan.used}/${plan.factories.length} · 발전소 +20% 적용 ${plan.factories.filter((x) => x > 1).length}개</p>
+      <p>${(['STEEL', 'OIL', 'RARE_METALS'] as const)
+        .map((r) => {
+          const n = plan.ledger[r].net - plan.demand[r];
+          return `<span class="${n < 0 ? 'negative' : 'positive'}">${RESOURCE_VISUALS[r].name} ${n >= 0 ? '+' : ''}${n.toFixed(1)}/일</span>`;
+        })
+        .join(' · ')} · 병력 ${(nation.militaryManpower ?? 0).toLocaleString('ko-KR')}명</p>
+      ${plan.lines.map(({ line, daily, coverage }, i) => `<article class="trade-row"><b>${icon('resources')} <select data-retool="${line.id}" aria-label="생산 병기">${EQUIPMENT.map((k) => `<option value="${k}" ${k === line.equipmentType ? 'selected' : ''}>${equipment[k].name}</option>`).join('')}</select></b> · ${tiers[line.quality]}<div class="trade-quantity"><button data-line="${line.id}" data-op="minus" aria-label="공장 빼기" ${line.assignedFactories ? '' : 'disabled'}>−</button><output>${line.assignedFactories}</output><button data-line="${line.id}" data-op="plus" aria-label="공장 추가" ${plan.used < plan.factories.length ? '' : 'disabled'}>+</button><button data-line="${line.id}" data-op="down" aria-label="우선순위 내리기" ${i + 1 < plan.lines.length ? '' : 'disabled'}>↓</button><button data-line="${line.id}" data-op="remove" aria-label="라인 폐쇄">×</button></div><div class="striped-progress"><i style="width:${line.efficiency * 100}%"></i><b>${Math.round(line.efficiency * 100)}%</b></div><p>${daily.toFixed(1)}/일 ${coverage < 1 ? '<span class="negative">자원 부족</span>' : ''}</p></article>`).join('')}
+      <h3>병기 비축고</h3><ul>${EQUIPMENT.map((k) => `<li>${equipment[k].name} · ${QUALITIES.map((t) => `${tiers[t]} ${state.equipmentStockpile[id]?.[`${k}:${t}`] ?? 0}`).join(' / ')}</li>`).join('')}</ul>`;
+    if (body.dataset.rendered !== markup) {
+      body.innerHTML = markup;
+      body.dataset.rendered = markup;
+    }
+  }
+}

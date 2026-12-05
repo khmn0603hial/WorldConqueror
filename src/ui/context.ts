@@ -18,7 +18,7 @@ export interface UiState {
   terrain: boolean;
   search: string;
   region: string;
-  tab: 'states' | 'cities' | 'construction' | 'resources';
+  tab: 'states' | 'cities' | 'construction' | 'resources' | 'economy' | 'nation' | 'production';
 }
 export interface UiContext {
   world: World;

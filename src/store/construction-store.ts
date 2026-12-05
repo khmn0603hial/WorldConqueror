@@ -1,3 +1,5 @@
+import { clampProductionFactories, emptyProduction, processProductionTick } from '../engine/production';
+import type { ProductionState } from '../types/production';
 import { ResourceCache } from './resource-cache';
 import { initializeResources } from '../engine/resource-setup';
 import { processResourceTick, setTradeLaw, adjustTradeDeal } from '../engine/resources';
@@ -158,10 +160,16 @@ export class ConstructionStore {
     }
     return result;
   }
+  editProduction(edit: (state: ProductionState) => ProductionState) {
+    this.state = { ...this.state, production: edit(this.state.production ?? emptyProduction()) };
+    this.changed();
+  }
   private advanceTick() {
     if (this.state.resources) {
-      const result = processResourceTick(this.resourceGame);
-      this.state = { ...this.state, resources: result.state };
+      const game = this.resourceGame;
+      const production = processProductionTick(game, this.state.production ?? emptyProduction());
+      const result = processResourceTick(game, production.consumption);
+      this.state = { ...this.state, resources: result.state, production: production.state };
     }
     this.state = processConstructionTick(this.state, this.context, this.allocation / 100);
   }
@@ -219,6 +227,10 @@ export class ConstructionStore {
     else this.emit();
   }
   private changed() {
+    if (this.state.production && this.state.resources) {
+      const production = clampProductionFactories(this.resourceGame, this.state.production);
+      if (production !== this.state.production) this.state = { ...this.state, production };
+    }
     this.emit();
     clearTimeout(this.saveTimer);
     this.saveTimer = window.setTimeout(() => this.persist(), 400);

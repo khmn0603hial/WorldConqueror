@@ -1,3 +1,12 @@
+import {
+  addProductionLine,
+  adjustLineFactories,
+  moveLineDown,
+  productionPlan,
+  removeProductionLine,
+  retoolLine,
+} from '../engine/production';
+import type { EquipmentType, QualityTier } from '../types/production';
 import type { TradeLaw } from '../types/resources';
 import { refreshResourcesDossier } from './resources-dossier';
 import { bindTimeTelegraph } from './time-telegraph';
@@ -11,6 +20,31 @@ export function bindActions(app: AtlasApp) {
   const { ctx } = app,
     store = ctx.construction;
   bindTimeTelegraph(store);
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.code !== 'Space' && event.key !== ' ') return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat) store.toggle();
+    },
+    true,
+  );
+  document.addEventListener('submit', (event) => {
+    const form = event.target as HTMLFormElement;
+    if (form.id !== 'production-add' || !store.nationId) return;
+    event.preventDefault();
+    const data = new FormData(form),
+      nation = store.nationId;
+    store.editProduction((state) =>
+      addProductionLine(
+        state,
+        nation,
+        data.get('equipment') as EquipmentType,
+        data.get('quality') as QualityTier,
+      ),
+    );
+  });
   document.addEventListener('input', (event) => {
     const target = event.target as HTMLInputElement;
     if (target.id === 'time-speed') store.setSpeed(Number(target.value));
@@ -23,6 +57,12 @@ export function bindActions(app: AtlasApp) {
   document.addEventListener('change', (event) => {
     const target = event.target as HTMLSelectElement;
     if (target.id === 'time-speed') store.setSpeed(Number(target.value));
+    if (target.dataset.retool && store.nationId) {
+      const nation = store.nationId;
+      store.editProduction((state) =>
+        retoolLine(state, nation, Number(target.dataset.retool), target.value as EquipmentType),
+      );
+    }
     if (target.id === 'region') {
       ctx.ui.region = target.value;
       renderList(ctx);
@@ -32,6 +72,26 @@ export function bindActions(app: AtlasApp) {
     const button = (event.target as Element).closest<HTMLButtonElement>('button');
     if (!button || button.disabled) return;
     const data = button.dataset;
+    if ('productionMap' in data) {
+      ctx.ui.resourceMap = !ctx.ui.resourceMap;
+      app.resourceOverlay.invalidate();
+    }
+    if (data.line && store.nationId) {
+      const nation = store.nationId,
+        id = Number(data.line);
+      store.editProduction((state) => {
+        if (data.op === 'remove') return removeProductionLine(state, nation, id);
+        if (data.op === 'down') return moveLineDown(state, nation, id);
+        const plan = productionPlan(nation, store.resourceGame, state);
+        return adjustLineFactories(
+          state,
+          nation,
+          id,
+          data.op === 'plus' ? 1 : -1,
+          plan.factories.length - plan.used,
+        );
+      });
+    }
     if (data.tradeLaw) store.setTradeLaw(data.tradeLaw as TradeLaw);
     if (data.resourcePick) {
       ctx.ui.resourceType = data.resourcePick as typeof ctx.ui.resourceType;
@@ -54,7 +114,7 @@ export function bindActions(app: AtlasApp) {
     }
     if (data.timeSpeed) store.setSpeed(Number(data.timeSpeed));
     if (button.id === 'nation-medallion')
-      app.map.focusCountry(ctx.ui.game.playerCountryId ?? ctx.ui.candidate);
+      if (store.nationId) app.setTab(ctx.ui.tab === 'nation' ? 'states' : 'nation');
     if (data.country) app.selectCountry(data.country);
     if (data.state) {
       app.inspect(data.state, null);
@@ -62,7 +122,7 @@ export function bindActions(app: AtlasApp) {
     }
     if (data.province) app.inspect(ctx.index.provinces.get(data.province)!.stateId, data.province);
     if (data.city) app.focusCity(data.city);
-    if (data.tab) app.setTab(data.tab as UiState['tab']);
+    if (data.tab && store.nationId) app.setTab(data.tab as UiState['tab']);
     if (data.provinceFocus) app.focusProvince(data.provinceFocus);
     if (data.build) {
       ctx.ui.constructionMap = true;
@@ -98,7 +158,8 @@ export function bindActions(app: AtlasApp) {
     if (data.queueCancel) store.cancel(data.queueCancel);
     switch (button.id) {
       case 'close-left-panel':
-        if (ctx.ui.tab === 'construction' || ctx.ui.tab === 'resources') app.closeConstruction();
+        if (['construction', 'resources', 'economy', 'nation', 'production'].includes(ctx.ui.tab))
+          app.closeConstruction();
         else app.clearState();
         break;
       case 'close-construction':

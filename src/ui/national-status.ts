@@ -1,7 +1,8 @@
+import { cashFlow } from './office-dossiers';
 import type { UiContext } from './context';
 import { flag } from './nation';
 import { buildingIcon } from './building-visuals';
-import { icon } from './icons';
+import { escape, icon } from './icons';
 import { nationState } from '../engine/construction/state';
 import { assignedFactories } from '../engine/construction/factory-economy';
 import { urbanPopulation } from '../engine/city-population';
@@ -14,7 +15,7 @@ export function refreshNationalStatus(ctx: UiContext) {
     badge.dataset.nation = nationId;
     badge.innerHTML = flag(country);
     badge.title = country.name;
-    badge.setAttribute('aria-label', country.name + ' 국기 · 국가로 이동');
+    badge.setAttribute('aria-label', country.name + ' 국기 · 국가 탭 열기');
   }
   const ownedJobs = new Set(
     ctx.construction.state.queue.filter((j) => j.nationId === nationId).map((j) => j.id),
@@ -32,7 +33,7 @@ export function refreshNationalStatus(ctx: UiContext) {
         'ko-KR',
       ),
       '화폐',
-      '국고',
+      ctx.construction.state.resources ? cashFlow(ctx, nationId).join('\n') : '국고',
     ],
     [
       'civilian',
@@ -74,7 +75,7 @@ export function refreshNationalStatus(ctx: UiContext) {
   root.innerHTML = metrics
     .map(
       ([id, svg, value, label, title]) =>
-        `<div class="national-metric" data-metric="${id}" aria-label="${label} ${value}"><span class="national-metric-icon" tabindex="0" role="img" aria-label="${label}" data-hint="${label} · ${title}">${svg}</span><b>${value}</b></div>`,
+        `<div class="national-metric" data-metric="${id}" aria-label="${label} ${value}"><span class="national-metric-icon" tabindex="0" role="img" aria-label="${label}" data-hint="${label} · ${escape(String(title))}">${svg}</span><b>${value}</b></div>`,
     )
     .join('');
 }

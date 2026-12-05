@@ -1,3 +1,4 @@
+import { refreshOffice } from './office-dossiers';
 import { resourcesDossier, refreshResourcesDossier } from './resources-dossier';
 import type { UiContext } from './context';
 import { playing } from './context';
@@ -37,6 +38,13 @@ export function renderList(ctx: UiContext) {
   const { ui, index } = ctx,
     query = ui.search.trim().toLocaleLowerCase();
   const list = $('#territory-list');
+  if (playing(ctx) && ['economy', 'nation', 'production'].includes(ui.tab)) {
+    if (list.dataset.office !== ui.tab || !$('#office-dossier'))
+      list.innerHTML = '<section id="office-dossier" class="resources-dossier"></section>';
+    list.dataset.office = ui.tab;
+    refreshOffice(ctx);
+    return;
+  }
   if (playing(ctx) && ui.tab === 'resources') {
     if (!$('#resources-panel')) list.innerHTML = resourcesDossier();
     refreshResourcesDossier(ctx);

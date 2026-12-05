@@ -42,7 +42,7 @@ try {
   await page.locator('#toggle-clock').click();
   const readings = await page.evaluate(async () => {
     const values = [];
-    for (let i = 0; i < 12; i++) { await new Promise((r) => setTimeout(r, 35)); values.push(document.querySelector('#game-date').textContent + document.querySelector('.clock-seconds').textContent); }
+    for (let i = 0; i < 12; i++) { await new Promise((r) => setTimeout(r, 35)); values.push(document.querySelector('#game-date').textContent + ' ' + document.querySelector('.clock-time').textContent); }
     return values;
   });
   assert.ok(new Set(readings).size > 6, JSON.stringify(readings));
@@ -78,6 +78,27 @@ try {
   await page.mouse.move(1100, 500); await page.mouse.down({ button: 'middle' }); await page.mouse.move(1250, 500, { steps: 8 }); await page.mouse.up({ button: 'middle' });
   await page.waitForTimeout(700);
   assert.notEqual(await page.locator('#world-map').evaluate((c) => JSON.parse(c.dataset.camera).tx), before, 'middle drag must pan');
+  await page.locator('#nation-medallion').click();
+  assert.match(await page.locator('#office-dossier').innerText(), /힌덴부르크/);
+  await page.locator('[data-tab=economy]').click();
+  assert.match(await page.locator('#office-dossier').innerText(), /민간 세입/);
+  await page.locator('[data-tab=production]').click();
+  await page.locator('#production-add button').click();
+  for (let i = 0; i < 3; i++) await page.locator('[data-op=plus]').click();
+  await page.locator('[data-time-speed="5"]').click();
+  assert.equal(await page.locator('#production-lines output').innerText(), '3');
+  await page.locator('#production-add select').first().focus();
+  await page.keyboard.press('Space');
+  assert.match(await page.locator('#toggle-clock').getAttribute('aria-label'), /정지/);
+  await page.waitForTimeout(4200);
+  await page.keyboard.press('Space');
+  assert.match(await page.locator('#toggle-clock').getAttribute('aria-label'), /재생/);
+  await page.waitForTimeout(500);
+  assert.ok((await saved()).production.equipmentStockpile.GER['INFANTRY_EQ:STANDARD'] > 0);
+  await page.reload();
+  await page.locator('#resume').click();
+  await page.locator('[data-tab=production]').click();
+  assert.equal(await page.locator('[data-retool]').count(), 1);
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ result: 'PASS', coastalNations: coastalNations.size, secondsReadings: readings, checks: 'trade/currency/factory allocation/laws/ports/save restore/right click/seconds/middle drag' }));
 } finally { await browser.close(); }

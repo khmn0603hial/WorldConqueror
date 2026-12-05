@@ -8,8 +8,13 @@ import { refreshProvinceConstruction } from './province-construction';
 
 export function renderDossier(ctx: UiContext) {
   document.querySelector<HTMLElement>('.left-panel')!.hidden =
-    playing(ctx) && !ctx.ui.stateId && !['construction', 'resources'].includes(ctx.ui.tab);
-  if (playing(ctx) && ['construction', 'resources'].includes(ctx.ui.tab)) {
+    playing(ctx) &&
+    !ctx.ui.stateId &&
+    !['construction', 'resources', 'economy', 'nation', 'production'].includes(ctx.ui.tab);
+  if (
+    playing(ctx) &&
+    ['construction', 'resources', 'economy', 'nation', 'production'].includes(ctx.ui.tab)
+  ) {
     $('#dossier').innerHTML = '';
     $('#dossier').hidden = true;
     return;

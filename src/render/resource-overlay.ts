@@ -1,3 +1,4 @@
+import { activePort } from '../engine/resource-routes';
 import type { UiContext } from '../ui/context';
 import type { WorldMap } from './world-map';
 import type { CameraFrame } from './types';
@@ -113,12 +114,8 @@ export class ResourceOverlay {
       if (deal.importerId !== construction.nationId) continue;
       const point = (nation: string) => {
         if (deal.routeType === 'SEA') {
-          const port = world.provinces.find(
-            (p) =>
-              p.controllerId === nation &&
-              (construction.state.provinces[p.id]?.works.NAVAL_PORT ?? 0) > 0,
-          );
-          if (port) return port.center;
+          const port = activePort(game, nation);
+          return port ? this.ctx.index.provinces.get(port.id)?.center : undefined;
         }
         return this.ctx.index.countries.get(nation)?.capital;
       };

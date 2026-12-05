@@ -1,3 +1,4 @@
+import { restoreProduction } from '../production-save.ts';
 import { initializeResources } from '../resource-setup.ts';
 import { restoreResources } from '../resource-persistence.ts';
 import { migrateProvinceAliases } from './map-migration.ts';
@@ -137,6 +138,7 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     )
     .map((e) => ({ ...e, text: e.text.slice(0, 400) }));
   for (const event of state.events) state.nextId = Math.max(state.nextId, event.id + 1);
+  if (data.production) state.production = restoreProduction(data.production, nations);
   if (!context.resourceGeography) return state;
   const initialized = initializeResources(
     {

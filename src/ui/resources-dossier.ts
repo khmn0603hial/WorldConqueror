@@ -1,3 +1,4 @@
+import { productionPlan } from '../engine/production';
 import type { UiContext } from './context';
 import { RESOURCE_TYPES, RESOURCE_VISUALS, TRADE_LAWS } from '../data/resources';
 import type { TradeLaw } from '../types/resources';
@@ -20,11 +21,19 @@ export function refreshResourcesDossier(ctx: UiContext) {
     id = ctx.construction.nationId;
   const nation = game.resources.nations[id],
     ledger = calculateNationalResources(id, game);
+  const productionUse = game.construction.production?.lines.some((l) => l.nationId === id)
+    ? productionPlan(id, game, game.construction.production).consumed
+    : undefined;
   const signed = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}`;
   root.querySelector('#resource-ledger')!.innerHTML =
     `<div class="ledger-head"><span>/일</span><span>생산</span><span>포함 증산</span><span>수출</span><span>수입</span><span>소모</span><span>순수지</span></div>${RESOURCE_TYPES.map(
       (type) => {
-        const row = ledger[type],
+        const use = productionUse?.[type] ?? 0;
+        const row = {
+            ...ledger[type],
+            net: ledger[type].net - use,
+            consumption: ledger[type].consumption + use,
+          },
           v = RESOURCE_VISUALS[type];
         const stock = nation.stockpile[type] ?? 0;
         const days = row.net < 0 && stock !== null ? `${(stock / -row.net).toFixed(1)}일` : '충족';

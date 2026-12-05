@@ -74,6 +74,7 @@ export interface ConstructionEvent {
   text: string;
 }
 export interface ConstructionState {
+  production?: import('./production').ProductionState;
   resources?: ResourceState;
   factoryEconomyVersion?: 1;
   industrialSetupVersion?: 1 | 2;

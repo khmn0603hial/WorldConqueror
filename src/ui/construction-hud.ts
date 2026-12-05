@@ -1,3 +1,4 @@
+import { refreshOffice } from './office-dossiers';
 import { refreshResourcesDossier } from './resources-dossier';
 import { TELEGRAPH_STEP_ANGLE } from './time-telegraph';
 import { refreshNationalStatus } from './national-status';
@@ -17,6 +18,7 @@ export function refreshConstructionHud(ctx: UiContext) {
   const store = ctx.construction;
   refreshNationalStatus(ctx);
   refreshResourcesDossier(ctx);
+  refreshOffice(ctx);
   document
     .querySelectorAll<HTMLElement>('[data-time-speed]')
     .forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.timeSpeed) === store.speed)));

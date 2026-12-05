@@ -68,3 +68,12 @@ export function routedDeals(game: ResourceGameState): TradeDeal[] {
     return { ...deal, routeType: route.routeType, efficiency };
   });
 }
+
+export function activePort(game: ResourceGameState, nation: string) {
+  return Object.values(game.provinces).find(
+    (p) =>
+      p.coastal &&
+      p.controllerId === nation &&
+      (game.construction.provinces[p.id]?.works.NAVAL_PORT ?? 0) > 0,
+  );
+}

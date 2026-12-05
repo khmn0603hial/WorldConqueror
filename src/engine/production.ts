@@ -1,0 +1,203 @@
+import {
+  EQUIPMENT,
+  QUALITIES,
+  type EquipmentType,
+  type QualityTier,
+  type ProductionLine,
+  type ProductionState,
+} from '../types/production.ts';
+import type { ResourceAmounts, ResourceGameState } from '../types/resources';
+import { emptyResources, TRADE_LAWS } from '../data/resources.ts';
+import { calculateNationalResources } from './resources.ts';
+export const equipment = {
+  INFANTRY_EQ: { name: '보병 장비', cost: 2, needs: [1, 0, 0] },
+  ARTILLERY: { name: '야포', cost: 4, needs: [2, 0, 0] },
+  SUPPORT_EQ: { name: '지원 장비', cost: 3, needs: [1, 0, 1] },
+  ARMOR: { name: '장갑 장비', cost: 10, needs: [2, 1, 1] },
+  FIGHTER: { name: '전투기', cost: 12, needs: [0, 1, 2] },
+  BOMBER: { name: '폭격기', cost: 18, needs: [0, 2, 2] },
+};
+export const qualityFactors = {
+  CHEAP: { cost: 0.75, stats: 0.85 },
+  STANDARD: { cost: 1, stats: 1 },
+  ELITE: { cost: 1.3, stats: 1.2 },
+};
+const inputs = ['STEEL', 'OIL', 'RARE_METALS'] as const;
+export const emptyProduction = (): ProductionState => ({ nextId: 1, lines: [], equipmentStockpile: {} });
+export function factoryOutputs(game: ResourceGameState, nation: string) {
+  const outputs: number[] = [];
+  for (const p of Object.values(game.provinces)) {
+    if (p.controllerId !== nation) continue;
+    const factories = game.construction.provinces[p.id]?.factorySlots ?? [];
+    const rate = factories.some((f) => f.type === 'POWER_STATION') ? 1.2 : 1;
+    for (const f of factories) if (f.type === 'MILITARY_ARSENAL') outputs.push(rate);
+  }
+  return outputs.sort((a, b) => b - a);
+}
+export function productionPlan(nation: string, game: ResourceGameState, state: ProductionState) {
+  const factories = factoryOutputs(game, nation),
+    ledger = calculateNationalResources(nation, game);
+  const supply = inputs.map((r) =>
+    Math.max(0, ledger[r].net + (game.resources.nations[nation]?.stockpile[r] ?? 0) * 4),
+  );
+  const demand = emptyResources(),
+    consumed = emptyResources();
+  let used = 0;
+  const lines = state.lines
+    .filter((l) => l.nationId === nation)
+    .map((line) => {
+      const assignedFactories = Math.min(line.assignedFactories, factories.length - used);
+      const output = factories.slice(used, used + assignedFactories).reduce((a, b) => a + b, 0);
+      used += assignedFactories;
+      const requested = equipment[line.equipmentType].needs.map((n) => n * assignedFactories);
+      const coverage = Math.min(1, ...requested.map((n, i) => (n ? supply[i] / n : 1)));
+      inputs.forEach((r, i) => {
+        demand[r] += requested[i];
+        consumed[r] += requested[i] * coverage;
+        supply[i] -= requested[i] * coverage;
+      });
+      const cost = equipment[line.equipmentType].cost * qualityFactors[line.quality].cost;
+      return {
+        line: { ...line, assignedFactories },
+        coverage,
+        cost,
+        daily: (output * 5 * line.efficiency * (0.25 + 0.75 * coverage)) / cost,
+      };
+    });
+  return { lines, factories, used, demand, consumed, ledger };
+}
+export function calculateResourceBalance(
+  nation: string,
+  game: ResourceGameState,
+  state: ProductionState,
+) {
+  const plan = productionPlan(nation, game, state);
+  return Object.fromEntries(
+    inputs.map((r) => [
+      r,
+      {
+        net: plan.ledger[r].net - plan.demand[r],
+        fulfillment: plan.demand[r] ? plan.consumed[r] / plan.demand[r] : 1,
+      },
+    ]),
+  );
+}
+export function processProductionTick(game: ResourceGameState, state: ProductionState) {
+  const stock = { ...state.equipmentStockpile },
+    consumption: Record<string, ResourceAmounts> = {};
+  const updates = new Map<number, ProductionLine>();
+  for (const nation of new Set(state.lines.map((l) => l.nationId))) {
+    const plan = productionPlan(nation, game, state);
+    const law = game.resources.nations[nation]?.law ?? 'CLOSED_ECONOMY';
+    consumption[nation] = plan.consumed;
+    const warehouse = (stock[nation] = { ...stock[nation] });
+    for (const { line, cost, daily } of plan.lines) {
+      const progress = line.progressIC + (daily * cost) / 4;
+      const completed = Math.floor(progress / cost);
+      const key = `${line.equipmentType}:${line.quality}` as const;
+      warehouse[key] = (warehouse[key] ?? 0) + completed;
+      updates.set(line.id, {
+        ...line,
+        progressIC: progress - completed * cost,
+        efficiency: Math.min(
+          1,
+          line.efficiency + (line.assignedFactories ? 0.005 * (1 + TRADE_LAWS[law].production) : 0),
+        ),
+      });
+    }
+  }
+  return {
+    state: {
+      ...state,
+      lines: state.lines.map((l) => updates.get(l.id) ?? l),
+      equipmentStockpile: stock,
+    },
+    consumption,
+  };
+}
+export function addProductionLine(
+  state: ProductionState,
+  nationId: string,
+  equipmentType: EquipmentType,
+  quality: QualityTier,
+) {
+  if (!EQUIPMENT.includes(equipmentType) || !QUALITIES.includes(quality) || state.lines.length >= 500)
+    return state;
+  return {
+    ...state,
+    nextId: state.nextId + 1,
+    lines: [
+      ...state.lines,
+      {
+        id: state.nextId,
+        nationId,
+        equipmentType,
+        quality,
+        assignedFactories: 0,
+        efficiency: 0.1,
+        progressIC: 0,
+      },
+    ],
+  };
+}
+export function adjustLineFactories(
+  state: ProductionState,
+  nation: string,
+  id: number,
+  delta: number,
+  available: number,
+) {
+  return {
+    ...state,
+    lines: state.lines.map((l) =>
+      l.id === id && l.nationId === nation
+        ? {
+            ...l,
+            assignedFactories: Math.max(
+              0,
+              l.assignedFactories + (delta < 0 ? -1 : Math.min(1, available)),
+            ),
+          }
+        : l,
+    ),
+  };
+}
+export function moveLineDown(state: ProductionState, nation: string, id: number) {
+  const i = state.lines.findIndex((l) => l.id === id && l.nationId === nation);
+  const j = state.lines.findIndex((l, index) => index > i && l.nationId === nation);
+  if (i < 0 || j < 0) return state;
+  const lines = [...state.lines];
+  [lines[i], lines[j]] = [lines[j], lines[i]];
+  return { ...state, lines };
+}
+export function removeProductionLine(state: ProductionState, nation: string, id: number) {
+  return { ...state, lines: state.lines.filter((l) => l.id !== id || l.nationId !== nation) };
+}
+
+export function retoolLine(state: ProductionState, nation: string, id: number, type: EquipmentType) {
+  if (!EQUIPMENT.includes(type)) return state;
+  return {
+    ...state,
+    lines: state.lines.map((l) =>
+      l.id === id && l.nationId === nation && l.equipmentType !== type
+        ? { ...l, equipmentType: type, efficiency: Math.max(0.1, l.efficiency * 0.35), progressIC: 0 }
+        : l,
+    ),
+  };
+}
+export function clampProductionFactories(
+  game: ResourceGameState,
+  state: ProductionState,
+): ProductionState {
+  const remaining = new Map<string, number>();
+  let changed = false;
+  const lines = state.lines.map((line) => {
+    const available = remaining.get(line.nationId) ?? factoryOutputs(game, line.nationId).length;
+    const assignedFactories = Math.min(available, line.assignedFactories);
+    remaining.set(line.nationId, available - assignedFactories);
+    if (assignedFactories === line.assignedFactories) return line;
+    changed = true;
+    return { ...line, assignedFactories };
+  });
+  return changed ? { ...state, lines } : state;
+}

@@ -198,9 +198,9 @@
   color: #fff3d4;
 }
 
-.clock-seconds {
+.clock-time {
   display: inline-block;
-  width: 3ch;
+  width: 6ch;
   color: var(--gold);
   font:
     0.85em ui-monospace,
@@ -223,8 +223,24 @@
   color: #fff3d4;
 }
 
-.date-box:has(.clock-seconds) {
+.date-box:has(.clock-time) {
   flex-direction: row;
   align-items: baseline;
-  gap: 0;
+  gap: 8px;
+}
+
+#production-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#office-dossier button,
+#office-dossier select {
+  color: #413421;
+  background: #f2e3bd;
+  border: 1px solid #9d8254;
+  padding: 4px;
+}
+#office-dossier li {
+  margin-bottom: 5px;
 }

@@ -115,7 +115,7 @@ export function calculateNationalResources(
       const baseline =
         type === 'RATIONS'
           ? population / 400000 + (nation?.militaryManpower ?? 0) / 1000
-          : game.population
+          : game.population && !game.construction.production
             ? industry * { STEEL: 0.6, OIL: 0.2, RARE_METALS: 0.15 }[type]
             : 0;
       const consumption = (nation?.consumption[type] ?? 0) + baseline;
@@ -127,7 +127,10 @@ export function calculateNationalResources(
     }),
   ) as Record<ResourceType, ResourceLedgerRow>;
 }
-export function processResourceTick(game: ResourceGameState) {
+export function processResourceTick(
+  game: ResourceGameState,
+  productionUse: Record<string, ResourceAmounts> = {},
+) {
   const nations = { ...game.resources.nations },
     economy = prepareResourceEconomy(game),
     deals = economy.deals;
@@ -136,7 +139,13 @@ export function processResourceTick(game: ResourceGameState) {
     const ledger = calculateNationalResources(id, game, economy),
       stockpile = { ...nation.stockpile };
     for (const type of RESOURCE_TYPES) {
-      stockpile[type] = Math.max(0, Math.min(1e9, (stockpile[type] ?? 0) + ledger[type].net / 4));
+      stockpile[type] = Math.max(
+        0,
+        Math.min(
+          1e9,
+          (stockpile[type] ?? 0) + (ledger[type].net - (productionUse[id]?.[type] ?? 0)) / 4,
+        ),
+      );
       if ((type === 'OIL' || type === 'RATIONS') && stockpile[type] === 0 && ledger[type].net < 0)
         depleted.push({ nationId: id, resourceType: type });
     }

@@ -1,3 +1,5 @@
+import { activePort } from '../engine/resource-routes';
+import { effectiveTradeDeals } from '../engine/resources';
 import { provinceProduction } from '../engine/resources';
 import { RESOURCE_TYPES, RESOURCE_VISUALS } from '../data/resources';
 import { icon } from './icons';
@@ -24,8 +26,8 @@ export function bindTooltip(app: AtlasApp) {
   }).observe(workspace);
   let current: Parameters<typeof map.onHover> | null = null;
   ctx.construction.subscribe(() => {
-    if (current && !tooltip.hidden && (ctx.ui.constructionMap || ctx.ui.resourceMap))
-      map.onHover(...current);
+    lastKey = '';
+    if (current && !tooltip.hidden) map.onHover(...current);
   });
   map.onHover = (state, province, x, y) => {
     current = [state, province, x, y];
@@ -50,7 +52,18 @@ export function bindTooltip(app: AtlasApp) {
       }
       if (province) {
         const port = store.state.provinces[province.id]?.works.NAVAL_PORT ?? 0;
-        if (port) tooltip.innerHTML += `<small>⚓ 항구 Lv.${port}</small>`;
+        if (port && store.state.resources) {
+          const game = store.resourceGame;
+          const owner = game.provinces[province.id]?.controllerId;
+          tooltip.innerHTML += `<small>⚓ 항구 Lv.${port}</small>`;
+          if (owner && activePort(game, owner)?.id === province.id) {
+            for (const deal of effectiveTradeDeals(game)) {
+              if (deal.routeType !== 'SEA' || (deal.importerId !== owner && deal.exporterId !== owner))
+                continue;
+              tooltip.innerHTML += `<small>${deal.importerId === owner ? '입항' : '출항'} · ${RESOURCE_VISUALS[deal.resourceType].name} ${(deal.units * deal.efficiency).toFixed(1)}/일</small>`;
+            }
+          } else tooltip.innerHTML += '<small>정기 무역 물동량 0/일</small>';
+        }
         const resource = store.context.resourceGeography?.provinces[province.id];
         if (ctx.ui.resourceMap && resource) {
           tooltip.innerHTML += RESOURCE_TYPES.map((r) => {
