@@ -1,0 +1,2579 @@
+{
+  "berlin": {
+    "population": 4242501,
+    "year": 1933,
+    "sourceName": "Berlin",
+    "sourceId": "dst-yearbook-1940",
+    "sourceUrl": "https://www.dst.dk/Site/Dst/Udgivelser/GetPubFile.aspx?id=13297&sid=intovs40"
+  },
+  "hamburg": {
+    "population": 1154000,
+    "year": 1930,
+    "sourceName": "Hamburg",
+    "sourceId": "populstat/germany/Hamburg",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ger-city-3": {
+    "population": 629548,
+    "year": 1925,
+    "sourceName": "Munich",
+    "sourceId": "worldcitypop/Munich-Germany",
+    "sourceUrl": "https://worldcitypop.com/"
+  },
+  "ger-city-4": {
+    "population": 736000,
+    "year": 1930,
+    "sourceName": "Köln",
+    "sourceId": "populstat/germany/Köln",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ger-city-5": {
+    "population": 555900,
+    "year": 1933,
+    "sourceName": "Frankfurt am Main",
+    "sourceId": "populstat/germany/Frankfurt am Main",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ger-city-6": {
+    "population": 642100,
+    "year": 1933,
+    "sourceName": "Dresden",
+    "sourceId": "populstat/germany/Dresden",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ger-city-7": {
+    "population": 693000,
+    "year": 1930,
+    "sourceName": "Leipzig",
+    "sourceId": "populstat/germany/Leipzig",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ger-city-8": {
+    "population": 540900,
+    "year": 1933,
+    "sourceName": "Dortmund",
+    "sourceId": "populstat/germany/Dortmund",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ger-city-9": {
+    "population": 654500,
+    "year": 1933,
+    "sourceName": "Essen",
+    "sourceId": "populstat/germany/Essen",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ger-city-10": {
+    "population": 498600,
+    "year": 1933,
+    "sourceName": "Düsseldorf",
+    "sourceId": "populstat/germany/Düsseldorf",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ger-city-11": {
+    "population": 625200,
+    "year": 1931,
+    "sourceName": "Wroclaw",
+    "sourceId": "populstat/poland/Wroclaw",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ger-city-12": {
+    "population": 315794,
+    "year": 1933,
+    "sourceName": "Koenigsberg",
+    "sourceId": "dst-yearbook-1940",
+    "sourceUrl": "https://www.dst.dk/Site/Dst/Udgivelser/GetPubFile.aspx?id=13297&sid=intovs40"
+  },
+  "ger-city-13": {
+    "population": 411000,
+    "year": 1930,
+    "sourceName": "Stuttgart",
+    "sourceId": "populstat/germany/Stuttgart",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ger-city-14": {
+    "population": 443000,
+    "year": 1930,
+    "sourceName": "Hannover",
+    "sourceId": "populstat/germany/Hannover",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ger-city-15": {
+    "population": 415000,
+    "year": 1930,
+    "sourceName": "Nürnberg",
+    "sourceId": "populstat/germany/Nürnberg",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ger-city-16": {
+    "population": 323300,
+    "year": 1933,
+    "sourceName": "Bremen",
+    "sourceId": "populstat/germany/Bremen",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "london": {
+    "population": 4397000,
+    "year": 1931,
+    "sourceName": "London",
+    "sourceId": "populstat/unkingd/London",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "birmingham": {
+    "population": 1002600,
+    "year": 1931,
+    "sourceName": "Birmingham",
+    "sourceId": "populstat/unkingd/Birmingham",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "manchester": {
+    "population": 766400,
+    "year": 1931,
+    "sourceName": "Manchester",
+    "sourceId": "populstat/unkingd/Manchester",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "liverpool": {
+    "population": 855700,
+    "year": 1931,
+    "sourceName": "Liverpool",
+    "sourceId": "populstat/unkingd/Liverpool",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "glasgow": {
+    "population": 1088400,
+    "year": 1931,
+    "sourceName": "Glasgow",
+    "sourceId": "populstat/unkingd/Glasgow",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gbr-city-22": {
+    "population": 434000,
+    "year": 1931,
+    "sourceName": "Edinburgh",
+    "sourceId": "populstat/unkingd/Edinburgh",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gbr-city-23": {
+    "population": 482800,
+    "year": 1931,
+    "sourceName": "Leeds",
+    "sourceId": "populstat/unkingd/Leeds",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gbr-city-24": {
+    "population": 511800,
+    "year": 1931,
+    "sourceName": "Sheffield",
+    "sourceId": "populstat/unkingd/Sheffield",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gbr-city-25": {
+    "population": 397000,
+    "year": 1931,
+    "sourceName": "Bristol",
+    "sourceId": "populstat/unkingd/Bristol",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gbr-city-26": {
+    "population": 223600,
+    "year": 1931,
+    "sourceName": "Cardiff",
+    "sourceId": "populstat/unkingd/Cardiff",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gbr-city-27": {
+    "population": 283200,
+    "year": 1931,
+    "sourceName": "Newcastle upon Tyne",
+    "sourceId": "populstat/unkingd/Newcastle upon Tyne",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gbr-city-28": {
+    "population": 268800,
+    "year": 1931,
+    "sourceName": "Nottingham",
+    "sourceId": "populstat/unkingd/Nottingham",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gbr-city-29": {
+    "population": 239200,
+    "year": 1931,
+    "sourceName": "Leicester",
+    "sourceId": "populstat/unkingd/Leicester",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gbr-city-30": {
+    "population": 313500,
+    "year": 1931,
+    "sourceName": "Kingston upon Hull",
+    "sourceId": "populstat/unkingd/Kingston upon Hull",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gbr-city-31": {
+    "population": 176000,
+    "year": 1931,
+    "sourceName": "Southampton",
+    "sourceId": "populstat/unkingd/Southampton",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gbr-city-32": {
+    "population": 415200,
+    "year": 1931,
+    "sourceName": "Belfast",
+    "sourceId": "populstat/unkingd/Belfast",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "paris": {
+    "population": 2891000,
+    "year": 1931,
+    "sourceName": "Paris",
+    "sourceId": "populstat/france/Paris",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-34": {
+    "population": 579800,
+    "year": 1931,
+    "sourceName": "Lyon",
+    "sourceId": "populstat/france/Lyon",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-35": {
+    "population": 610000,
+    "year": 1931,
+    "sourceName": "Marseille",
+    "sourceId": "populstat/france/Marseille",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-36": {
+    "population": 201600,
+    "year": 1931,
+    "sourceName": "Lille",
+    "sourceId": "populstat/france/Lille",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-37": {
+    "population": 263000,
+    "year": 1931,
+    "sourceName": "Bordeaux",
+    "sourceId": "populstat/france/Bordeaux",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-38": {
+    "population": 194600,
+    "year": 1931,
+    "sourceName": "Toulouse",
+    "sourceId": "populstat/france/Toulouse",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-39": {
+    "population": 187300,
+    "year": 1931,
+    "sourceName": "Nantes",
+    "sourceId": "populstat/france/Nantes",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-40": {
+    "population": 181500,
+    "year": 1931,
+    "sourceName": "Strasbourg",
+    "sourceId": "populstat/france/Strasbourg",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-41": {
+    "population": 219500,
+    "year": 1931,
+    "sourceName": "Nice",
+    "sourceId": "populstat/france/Nice",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-42": {
+    "population": 123000,
+    "year": 1931,
+    "sourceName": "Rouen",
+    "sourceId": "populstat/france/Rouen",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-43": {
+    "population": 88700,
+    "year": 1931,
+    "sourceName": "Rennes",
+    "sourceId": "populstat/france/Rennes",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-44": {
+    "population": 120600,
+    "year": 1931,
+    "sourceName": "Nancy",
+    "sourceId": "populstat/france/Nancy",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-45": {
+    "population": 90900,
+    "year": 1931,
+    "sourceName": "Dijon",
+    "sourceId": "populstat/france/Dijon",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-46": {
+    "population": 90700,
+    "year": 1931,
+    "sourceName": "Grenoble",
+    "sourceId": "populstat/france/Grenoble",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-47": {
+    "population": 112800,
+    "year": 1931,
+    "sourceName": "Reims",
+    "sourceId": "populstat/france/Reims",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fra-city-48": {
+    "population": 78800,
+    "year": 1931,
+    "sourceName": "Metz",
+    "sourceId": "populstat/france/Metz",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "moscow": {
+    "population": 2019500,
+    "year": 1926,
+    "sourceName": "Moskva",
+    "sourceId": "populstat/russia/Moskva",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "leningrad": {
+    "population": 1616100,
+    "year": 1926,
+    "sourceName": "St Petersburg",
+    "sourceId": "populstat/russia/St Petersburg",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sov-city-51": {
+    "population": 493900,
+    "year": 1926,
+    "sourceName": "Kyjiv",
+    "sourceId": "populstat/ukraine/Kyjiv",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sov-city-52": {
+    "population": 409500,
+    "year": 1926,
+    "sourceName": "Charkiv",
+    "sourceId": "populstat/ukraine/Charkiv",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sov-city-53": {
+    "population": 186500,
+    "year": 1933,
+    "sourceName": "Miensk",
+    "sourceId": "populstat/belarus/Miensk",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sov-city-54": {
+    "population": 411400,
+    "year": 1926,
+    "sourceName": "Odesa",
+    "sourceId": "populstat/ukraine/Odesa",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sov-city-55": {
+    "population": 383000,
+    "year": 1933,
+    "sourceName": "Volgograd",
+    "sourceId": "populstat/russia/Volgograd",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sov-city-56": {
+    "population": 179000,
+    "year": 1926,
+    "sourceName": "Kazan'",
+    "sourceId": "populstat/russia/Kazan'",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sov-city-57": {
+    "population": 185300,
+    "year": 1926,
+    "sourceName": "Ni`'znij Novgorod",
+    "sourceId": "populstat/russia/Ni`'znij Novgorod",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sov-city-58": {
+    "population": 23300,
+    "year": 1933,
+    "sourceName": "Rostov",
+    "sourceId": "populstat/russia/Rostov",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sov-city-59": {
+    "population": 215300,
+    "year": 1926,
+    "sourceName": "Saratov",
+    "sourceId": "populstat/russia/Saratov",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sov-city-60": {
+    "population": 175600,
+    "year": 1926,
+    "sourceName": "Samara",
+    "sourceId": "populstat/russia/Samara",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sov-city-61": {
+    "population": 400800,
+    "year": 1933,
+    "sourceName": "Jekaterinburg",
+    "sourceId": "populstat/russia/Jekaterinburg",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sov-city-62": {
+    "population": 446800,
+    "year": 1926,
+    "sourceName": "Baki",
+    "sourceId": "populstat/azerbai/Baki",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sov-city-63": {
+    "population": 426300,
+    "year": 1933,
+    "sourceName": "T'bilisi",
+    "sourceId": "populstat/georgia/T'bilisi",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sov-city-64": {
+    "population": 282638,
+    "year": 1925,
+    "sourceName": "Tashkent",
+    "sourceId": "worldcitypop/Tashkent-Uzbekistan",
+    "sourceUrl": "https://worldcitypop.com/"
+  },
+  "sov-city-65": {
+    "population": 278000,
+    "year": 1933,
+    "sourceName": "Novosibirsk",
+    "sourceId": "populstat/russia/Novosibirsk",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "usa-city-66": {
+    "population": 486900,
+    "year": 1930,
+    "sourceName": "Washington",
+    "sourceId": "populstat/usa/Washington",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "new-york": {
+    "population": 6930446,
+    "year": 1930,
+    "sourceName": "New York City",
+    "sourceId": "us-census-1930",
+    "sourceUrl": "https://www.census.gov/programs-surveys/decennial-census/decade.1930.html"
+  },
+  "chicago": {
+    "population": 3376400,
+    "year": 1930,
+    "sourceName": "Chicago",
+    "sourceId": "populstat/usas-il/Chicago",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "philadelphia": {
+    "population": 1951000,
+    "year": 1930,
+    "sourceName": "Philadelphia",
+    "sourceId": "populstat/usas-pa/Philadelphia",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "detroit": {
+    "population": 1568700,
+    "year": 1930,
+    "sourceName": "Detroit",
+    "sourceId": "populstat/usas-mi/Detroit",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "los-angeles": {
+    "population": 1238000,
+    "year": 1930,
+    "sourceName": "Los Angeles",
+    "sourceId": "populstat/usas-ca/Los Angeles",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "san-francisco": {
+    "population": 634400,
+    "year": 1930,
+    "sourceName": "San Francisco",
+    "sourceId": "populstat/usas-ca/San Francisco",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "st-louis": {
+    "population": 822000,
+    "year": 1930,
+    "sourceName": "Saint Louis",
+    "sourceId": "populstat/usas-mo/Saint Louis",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "cleveland": {
+    "population": 900400,
+    "year": 1930,
+    "sourceName": "Cleveland",
+    "sourceId": "populstat/usas-oh/Cleveland",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "pittsburgh": {
+    "population": 588300,
+    "year": 1930,
+    "sourceName": "Pittsburgh",
+    "sourceId": "populstat/usas-pa/Pittsburgh",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "boston": {
+    "population": 781200,
+    "year": 1930,
+    "sourceName": "Boston",
+    "sourceId": "populstat/usas-ma/Boston",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "usa-city-77": {
+    "population": 804900,
+    "year": 1930,
+    "sourceName": "Baltimore",
+    "sourceId": "populstat/usas-md/Baltimore",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "usa-city-78": {
+    "population": 365600,
+    "year": 1930,
+    "sourceName": "Seattle",
+    "sourceId": "populstat/usas-wa/Seattle",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "usa-city-79": {
+    "population": 260500,
+    "year": 1930,
+    "sourceName": "Dallas",
+    "sourceId": "populstat/usas-tx/Dallas",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "usa-city-80": {
+    "population": 292400,
+    "year": 1930,
+    "sourceName": "Houston",
+    "sourceId": "populstat/usas-tx/Houston",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "usa-city-81": {
+    "population": 270400,
+    "year": 1930,
+    "sourceName": "Atlanta",
+    "sourceId": "populstat/usas-ga/Atlanta",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "usa-city-82": {
+    "population": 287900,
+    "year": 1930,
+    "sourceName": "Denver",
+    "sourceId": "populstat/usas-co/Denver",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "tokyo": {
+    "population": 2295000,
+    "year": 1930,
+    "sourceName": "Tôkyô",
+    "sourceId": "populstat/japan/Tôkyô",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "osaka": {
+    "population": 2453600,
+    "year": 1930,
+    "sourceName": "Ôsaka",
+    "sourceId": "populstat/japan/Ôsaka",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "jpn-city-85": {
+    "population": 952400,
+    "year": 1930,
+    "sourceName": "Kyôto",
+    "sourceId": "populstat/japan/Kyôto",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "jpn-city-86": {
+    "population": 907400,
+    "year": 1930,
+    "sourceName": "Nagoya",
+    "sourceId": "populstat/japan/Nagoya",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "jpn-city-87": {
+    "population": 620300,
+    "year": 1930,
+    "sourceName": "Yokohama",
+    "sourceId": "populstat/japan/Yokohama",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "jpn-city-88": {
+    "population": 787600,
+    "year": 1930,
+    "sourceName": "Kôbe",
+    "sourceId": "populstat/japan/Kôbe",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "jpn-city-89": {
+    "population": 270400,
+    "year": 1930,
+    "sourceName": "Hiroshima",
+    "sourceId": "populstat/japan/Hiroshima",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "jpn-city-90": {
+    "population": 204600,
+    "year": 1930,
+    "sourceName": "Nagasaki",
+    "sourceId": "populstat/japan/Nagasaki",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "jpn-city-92": {
+    "population": 168600,
+    "year": 1930,
+    "sourceName": "Sapporo",
+    "sourceId": "populstat/japan/Sapporo",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "jpn-city-93": {
+    "population": 195400,
+    "year": 1930,
+    "sourceName": "Sendai",
+    "sourceId": "populstat/japan/Sendai",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "jpn-city-94": {
+    "population": 125100,
+    "year": 1930,
+    "sourceName": "Niigata",
+    "sourceId": "populstat/japan/Niigata",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "jpn-city-95": {
+    "population": 157300,
+    "year": 1930,
+    "sourceName": "Kanazawa",
+    "sourceId": "populstat/japan/Kanazawa",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "jpn-city-96": {
+    "population": 148700,
+    "year": 1930,
+    "sourceName": "Okayama",
+    "sourceId": "populstat/japan/Okayama",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "jpn-city-97": {
+    "population": 169100,
+    "year": 1930,
+    "sourceName": "Kumamoto",
+    "sourceId": "populstat/japan/Kumamoto",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "jpn-city-98": {
+    "population": 137200,
+    "year": 1930,
+    "sourceName": "Kagoshima",
+    "sourceId": "populstat/japan/Kagoshima",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-99": {
+    "population": 430254,
+    "year": 1925,
+    "sourceName": "Nanjing",
+    "sourceId": "worldcitypop/Nanjing-China",
+    "sourceUrl": "https://worldcitypop.com/"
+  },
+  "chn-city-100": {
+    "population": 216000,
+    "year": 1936,
+    "sourceName": "Baoding",
+    "sourceId": "populstat/china/Baoding",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-101": {
+    "population": 441000,
+    "year": 1930,
+    "sourceName": "Jinan",
+    "sourceId": "populstat/china/Jinan",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-102": {
+    "population": 177000,
+    "year": 1936,
+    "sourceName": "Taiyuan",
+    "sourceId": "populstat/china/Taiyuan",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-103": {
+    "population": 303000,
+    "year": 1936,
+    "sourceName": "Kaifeng",
+    "sourceId": "populstat/china/Kaifeng",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-104": {
+    "population": 127000,
+    "year": 1936,
+    "sourceName": "Yangzhou",
+    "sourceId": "populstat/china/Yangzhou",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-105": {
+    "population": 117000,
+    "year": 1936,
+    "sourceName": "Anqing",
+    "sourceId": "populstat/china/Anqing",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-106": {
+    "population": 590000,
+    "year": 1930,
+    "sourceName": "Hangzhou",
+    "sourceId": "populstat/china/Hangzhou",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-108": {
+    "population": 191352,
+    "year": 1928,
+    "sourceName": "Nanchang",
+    "sourceId": "worldcitypop/Nanchang-China",
+    "sourceUrl": "https://worldcitypop.com/"
+  },
+  "wuhan": {
+    "population": 778000,
+    "year": 1930,
+    "sourceName": "Wuhan",
+    "sourceId": "populstat/china/Wuhan",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-110": {
+    "population": 607000,
+    "year": 1926,
+    "sourceName": "Changsha",
+    "sourceId": "populstat/china/Changsha",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "canton": {
+    "population": 812000,
+    "year": 1926,
+    "sourceName": "Guangzhou",
+    "sourceId": "populstat/china/Guangzhou",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-112": {
+    "population": 65800,
+    "year": 1926,
+    "sourceName": "Nanning",
+    "sourceId": "populstat/china/Nanning",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-113": {
+    "population": 184000,
+    "year": 1936,
+    "sourceName": "Kunming",
+    "sourceId": "populstat/china/Kunming",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-114": {
+    "population": 145000,
+    "year": 1936,
+    "sourceName": "Guiyang",
+    "sourceId": "populstat/china/Guiyang",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-115": {
+    "population": 458000,
+    "year": 1936,
+    "sourceName": "Chengdu",
+    "sourceId": "populstat/china/Chengdu",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-116": {
+    "population": 218000,
+    "year": 1936,
+    "sourceName": "Xi'an",
+    "sourceId": "populstat/china/Xi'an",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-117": {
+    "population": 122000,
+    "year": 1926,
+    "sourceName": "Lanzhou",
+    "sourceId": "populstat/china/Lanzhou",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-120": {
+    "population": 45000,
+    "year": 1936,
+    "sourceName": "Urumqi",
+    "sourceId": "populstat/china/Urumqi",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-121": {
+    "population": 503000,
+    "year": 1930,
+    "sourceName": "Shenyang",
+    "sourceId": "populstat/china/Shenyang",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-123": {
+    "population": 94000,
+    "year": 1936,
+    "sourceName": "Qiqihar",
+    "sourceId": "populstat/china/Qiqihar",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-124": {
+    "population": 510000,
+    "year": 1939,
+    "sourceName": "Chengde",
+    "sourceId": "populstat/china/Chengde",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-125": {
+    "population": 146000,
+    "year": 1936,
+    "sourceName": "Zhangjiakou",
+    "sourceId": "populstat/china/Zhangjiakou",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chn-city-126": {
+    "population": 94000,
+    "year": 1936,
+    "sourceName": "Hohhot",
+    "sourceId": "populstat/china/Hohhot",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "beiping": {
+    "population": 811100,
+    "year": 1926,
+    "sourceName": "Beijing",
+    "sourceId": "populstat/china/Beijing",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "shanghai": {
+    "population": 3124000,
+    "year": 1930,
+    "sourceName": "Shanghai",
+    "sourceId": "populstat/china/Shanghai",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ita-city-130": {
+    "population": 1008100,
+    "year": 1931,
+    "sourceName": "Roma",
+    "sourceId": "populstat/italy/Roma",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ita-city-132": {
+    "population": 79300,
+    "year": 1931,
+    "sourceName": "Perugia",
+    "sourceId": "populstat/italy/Perugia",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "warsaw": {
+    "population": 901430,
+    "year": 1925,
+    "sourceName": "Warsaw",
+    "sourceId": "worldcitypop/Warsaw-Poland",
+    "sourceUrl": "https://worldcitypop.com/"
+  },
+  "pol-city-134": {
+    "population": 58200,
+    "year": 1931,
+    "sourceName": "Kielce",
+    "sourceId": "populstat/poland/Kielce",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "pol-city-135": {
+    "population": 653000,
+    "year": 1931,
+    "sourceName": "Lódz",
+    "sourceId": "populstat/poland/Lódz",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "vienna": {
+    "population": 1874000,
+    "year": 1934,
+    "sourceName": "Wien",
+    "sourceId": "populstat/austria/Wien",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "aus-city-137": {
+    "population": 5000,
+    "year": 1934,
+    "sourceName": "Eisenstadt",
+    "sourceId": "populstat/austria/Eisenstadt",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "aus-city-138": {
+    "population": 36800,
+    "year": 1934,
+    "sourceName": "Wiener Neustadt",
+    "sourceId": "populstat/austria/Wiener Neustadt",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "cze-city-139": {
+    "population": 848800,
+    "year": 1930,
+    "sourceName": "Praha",
+    "sourceId": "populstat/czechrp/Praha",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "cze-city-140": {
+    "population": 43800,
+    "year": 1930,
+    "sourceName": "Ústí nad Labem",
+    "sourceId": "populstat/czechrp/Ústí nad Labem",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "cze-city-141": {
+    "population": 38500,
+    "year": 1930,
+    "sourceName": "Liberec",
+    "sourceId": "populstat/czechrp/Liberec",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "budapest": {
+    "population": 1006200,
+    "year": 1931,
+    "sourceName": "Budapest",
+    "sourceId": "populstat/hungary/Budapest",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "hun-city-143": {
+    "population": 21000,
+    "year": 1931,
+    "sourceName": "Vác",
+    "sourceId": "populstat/hungary/Vác",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "rom-city-145": {
+    "population": 639000,
+    "year": 1930,
+    "sourceName": "Bucuresti",
+    "sourceId": "populstat/romania/Bucuresti",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "rom-city-146": {
+    "population": 79100,
+    "year": 1930,
+    "sourceName": "Ploiesti",
+    "sourceId": "populstat/romania/Ploiesti",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "rom-city-147": {
+    "population": 22300,
+    "year": 1930,
+    "sourceName": "Tîrgoviste",
+    "sourceId": "populstat/romania/Tîrgoviste",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "yug-city-148": {
+    "population": 238800,
+    "year": 1931,
+    "sourceName": "Beograd",
+    "sourceId": "populstat/yugoslf/Beograd",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "yug-city-149": {
+    "population": 32800,
+    "year": 1931,
+    "sourceName": "Zrenjanin",
+    "sourceId": "populstat/yugoslf/Zrenjanin",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "yug-city-150": {
+    "population": 64000,
+    "year": 1931,
+    "sourceName": "Novi Sad",
+    "sourceId": "populstat/yugoslf/Novi Sad",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "bul-city-151": {
+    "population": 213300,
+    "year": 1926,
+    "sourceName": "Sofija",
+    "sourceId": "populstat/bulgari/Sofija",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "bul-city-152": {
+    "population": 19300,
+    "year": 1934,
+    "sourceName": "Pernik",
+    "sourceId": "populstat/bulgari/Pernik",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "bul-city-153": {
+    "population": 15500,
+    "year": 1926,
+    "sourceName": "Vraca",
+    "sourceId": "populstat/bulgari/Vraca",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gre-city-154": {
+    "population": 452900,
+    "year": 1928,
+    "sourceName": "Athínai",
+    "sourceId": "populstat/greece/Athínai",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gre-city-156": {
+    "population": 14400,
+    "year": 1928,
+    "sourceName": "Tripolis",
+    "sourceId": "populstat/greece/Tripolis",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "alb-city-157": {
+    "population": 30800,
+    "year": 1930,
+    "sourceName": "Tiranë",
+    "sourceId": "populstat/albania/Tiranë",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "alb-city-158": {
+    "population": 4000,
+    "year": 1930,
+    "sourceName": "Krujë",
+    "sourceId": "populstat/albania/Krujë",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "alb-city-159": {
+    "population": 13800,
+    "year": 1930,
+    "sourceName": "Elbasan",
+    "sourceId": "populstat/albania/Elbasan",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "tur-city-160": {
+    "population": 74600,
+    "year": 1927,
+    "sourceName": "Ankara",
+    "sourceId": "populstat/turkey/Ankara",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "tur-city-161": {
+    "population": 20700,
+    "year": 1935,
+    "sourceName": "Kirikkale",
+    "sourceId": "populstat/turkey/Kirikkale",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "tur-city-162": {
+    "population": 3000,
+    "year": 1935,
+    "sourceName": "Polatli",
+    "sourceId": "populstat/turkey/Polatli",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "spr-city-163": {
+    "population": 952800,
+    "year": 1930,
+    "sourceName": "Madrid",
+    "sourceId": "populstat/spain/Madrid",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "spr-city-164": {
+    "population": 16100,
+    "year": 1930,
+    "sourceName": "Guadalajara",
+    "sourceId": "populstat/spain/Guadalajara",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "spr-city-165": {
+    "population": 27400,
+    "year": 1930,
+    "sourceName": "Toledo",
+    "sourceId": "populstat/spain/Toledo",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "por-city-166": {
+    "population": 509739,
+    "year": 1925,
+    "sourceName": "Lisbon",
+    "sourceId": "worldcitypop/Lisbon-Portugal",
+    "sourceUrl": "https://worldcitypop.com/"
+  },
+  "por-city-167": {
+    "population": 46400,
+    "year": 1931,
+    "sourceName": "Setúbal",
+    "sourceId": "populstat/portuga/Setúbal",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "por-city-168": {
+    "population": 12100,
+    "year": 1931,
+    "sourceName": "Santarém",
+    "sourceId": "populstat/portuga/Santarém",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "bel-city-169": {
+    "population": 200700,
+    "year": 1931,
+    "sourceName": "Brussel",
+    "sourceId": "populstat/belgium/Brussel",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "bel-city-170": {
+    "population": 284800,
+    "year": 1931,
+    "sourceName": "Antwerpen",
+    "sourceId": "populstat/belgium/Antwerpen",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "bel-city-171": {
+    "population": 28700,
+    "year": 1931,
+    "sourceName": "Charleroi",
+    "sourceId": "populstat/belgium/Charleroi",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "hol-city-172": {
+    "population": 757000,
+    "year": 1930,
+    "sourceName": "Amsterdam",
+    "sourceId": "populstat/netherl/Amsterdam",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "hol-city-173": {
+    "population": 77000,
+    "year": 1920,
+    "sourceName": "Haarlem",
+    "sourceId": "populstat/netherl/Haarlem",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "hol-city-174": {
+    "population": 148000,
+    "year": 1920,
+    "sourceName": "Utrecht",
+    "sourceId": "populstat/netherl/Utrecht",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "swi-city-175": {
+    "population": 111800,
+    "year": 1930,
+    "sourceName": "Bern",
+    "sourceId": "populstat/switzer/Bern",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "swi-city-176": {
+    "population": 13700,
+    "year": 1930,
+    "sourceName": "Solothurn",
+    "sourceId": "populstat/switzer/Solothurn",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "swi-city-177": {
+    "population": 37700,
+    "year": 1930,
+    "sourceName": "Biel",
+    "sourceId": "populstat/switzer/Biel",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "den-city-178": {
+    "population": 617069,
+    "year": 1930,
+    "sourceName": "Copenhagen municipality",
+    "sourceId": "copenhagen-yearbook-1977",
+    "sourceUrl": "https://www.kk.dk/sites/default/files/2022-02/1977%20%C3%A5rbog%20-%20OK.pdf"
+  },
+  "den-city-179": {
+    "population": 106251,
+    "year": 1930,
+    "sourceName": "Frederiksberg municipality",
+    "sourceId": "copenhagen-yearbook-1977",
+    "sourceUrl": "https://www.kk.dk/sites/default/files/2022-02/1977%20%C3%A5rbog%20-%20OK.pdf"
+  },
+  "den-city-180": {
+    "population": 47848,
+    "year": 1930,
+    "sourceName": "Gentofte municipality",
+    "sourceId": "copenhagen-yearbook-1977",
+    "sourceUrl": "https://www.kk.dk/sites/default/files/2022-02/1977%20%C3%A5rbog%20-%20OK.pdf"
+  },
+  "den-city-181": {
+    "population": 15800,
+    "year": 1931,
+    "sourceName": "Helsingør",
+    "sourceId": "populstat/denmark/Helsingør",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "den-city-182": {
+    "population": 6100,
+    "year": 1931,
+    "sourceName": "Køge",
+    "sourceId": "populstat/denmark/Køge",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "den-city-183": {
+    "population": 6900,
+    "year": 1931,
+    "sourceName": "Hillerød",
+    "sourceId": "populstat/denmark/Hillerød",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "den-city-184": {
+    "population": 56800,
+    "year": 1931,
+    "sourceName": "Odense",
+    "sourceId": "populstat/denmark/Odense",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "den-city-185": {
+    "population": 81300,
+    "year": 1931,
+    "sourceName": "Århus",
+    "sourceId": "populstat/denmark/Århus",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "den-city-186": {
+    "population": 44400,
+    "year": 1931,
+    "sourceName": "Ålborg",
+    "sourceId": "populstat/denmark/Ålborg",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "den-city-187": {
+    "population": 27400,
+    "year": 1931,
+    "sourceName": "Esbjerg",
+    "sourceId": "populstat/denmark/Esbjerg",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "nor-city-188": {
+    "population": 253100,
+    "year": 1930,
+    "sourceName": "Oslo",
+    "sourceId": "populstat/norway/Oslo",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "nor-city-189": {
+    "population": 25500,
+    "year": 1930,
+    "sourceName": "Drammen",
+    "sourceId": "populstat/norway/Drammen",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "nor-city-192": {
+    "population": 8300,
+    "year": 1930,
+    "sourceName": "Moss",
+    "sourceId": "populstat/norway/Moss",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "nor-city-193": {
+    "population": 10800,
+    "year": 1930,
+    "sourceName": "Horten",
+    "sourceId": "populstat/norway/Horten",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "nor-city-194": {
+    "population": 98300,
+    "year": 1930,
+    "sourceName": "Bergen",
+    "sourceId": "populstat/norway/Bergen",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "nor-city-195": {
+    "population": 54500,
+    "year": 1930,
+    "sourceName": "Trondheim",
+    "sourceId": "populstat/norway/Trondheim",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "nor-city-196": {
+    "population": 46800,
+    "year": 1930,
+    "sourceName": "Stavanger",
+    "sourceId": "populstat/norway/Stavanger",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "nor-city-197": {
+    "population": 9900,
+    "year": 1930,
+    "sourceName": "Narvik",
+    "sourceId": "populstat/norway/Narvik",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "swe-city-198": {
+    "population": 502200,
+    "year": 1930,
+    "sourceName": "Stockholm",
+    "sourceId": "populstat/sweden/Stockholm",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "swe-city-199": {
+    "population": 30300,
+    "year": 1930,
+    "sourceName": "Uppsala",
+    "sourceId": "populstat/sweden/Uppsala",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "swe-city-200": {
+    "population": 14400,
+    "year": 1930,
+    "sourceName": "Södertälje",
+    "sourceId": "populstat/sweden/Södertälje",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "swe-city-201": {
+    "population": 30400,
+    "year": 1930,
+    "sourceName": "Västerås",
+    "sourceId": "populstat/sweden/Västerås",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "swe-city-202": {
+    "population": 4900,
+    "year": 1930,
+    "sourceName": "Nörrtälje",
+    "sourceId": "populstat/sweden/Nörrtälje",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "swe-city-203": {
+    "population": 12000,
+    "year": 1930,
+    "sourceName": "Nyköping",
+    "sourceId": "populstat/sweden/Nyköping",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "swe-city-204": {
+    "population": 243800,
+    "year": 1930,
+    "sourceName": "Göteborg",
+    "sourceId": "populstat/sweden/Göteborg",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "swe-city-205": {
+    "population": 127900,
+    "year": 1930,
+    "sourceName": "Malmö",
+    "sourceId": "populstat/sweden/Malmö",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "swe-city-206": {
+    "population": 11100,
+    "year": 1930,
+    "sourceName": "Umeå",
+    "sourceId": "populstat/sweden/Umeå",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "swe-city-207": {
+    "population": 11300,
+    "year": 1930,
+    "sourceName": "Luleå",
+    "sourceId": "populstat/sweden/Luleå",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fin-city-208": {
+    "population": 243600,
+    "year": 1931,
+    "sourceName": "Helsinki",
+    "sourceId": "populstat/finland/Helsinki",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fin-city-211": {
+    "population": 6800,
+    "year": 1931,
+    "sourceName": "Porvoo",
+    "sourceId": "populstat/finland/Porvoo",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fin-city-213": {
+    "population": 7900,
+    "year": 1939,
+    "sourceName": "Hyvinkää",
+    "sourceId": "populstat/finland/Hyvinkää",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fin-city-214": {
+    "population": 66700,
+    "year": 1931,
+    "sourceName": "Turku",
+    "sourceId": "populstat/finland/Turku",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fin-city-215": {
+    "population": 56000,
+    "year": 1931,
+    "sourceName": "Tampere",
+    "sourceId": "populstat/finland/Tampere",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fin-city-216": {
+    "population": 26100,
+    "year": 1931,
+    "sourceName": "Vaasa",
+    "sourceId": "populstat/finland/Vaasa",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "fin-city-217": {
+    "population": 24200,
+    "year": 1931,
+    "sourceName": "Oulu",
+    "sourceId": "populstat/finland/Oulu",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "est-city-218": {
+    "population": 128000,
+    "year": 1926,
+    "sourceName": "Tallinn",
+    "sourceId": "populstat/estonia/Tallinn",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "est-city-219": {
+    "population": 21000,
+    "year": 1926,
+    "sourceName": "Pärnu",
+    "sourceId": "populstat/estonia/Pärnu",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "est-city-220": {
+    "population": 4600,
+    "year": 1934,
+    "sourceName": "Haapsalu",
+    "sourceId": "populstat/estonia/Haapsalu",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "lat-city-221": {
+    "population": 355000,
+    "year": 1930,
+    "sourceName": "Riga",
+    "sourceId": "populstat/latvia/Riga",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "lat-city-222": {
+    "population": 33000,
+    "year": 1930,
+    "sourceName": "Jelgava",
+    "sourceId": "populstat/latvia/Jelgava",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "lat-city-223": {
+    "population": 43200,
+    "year": 1930,
+    "sourceName": "Daugavpils",
+    "sourceId": "populstat/latvia/Daugavpils",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "lit-city-224": {
+    "population": 94400,
+    "year": 1931,
+    "sourceName": "Kaunas",
+    "sourceId": "populstat/lithuan/Kaunas",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "lit-city-226": {
+    "population": 21900,
+    "year": 1931,
+    "sourceName": "`Siauliai",
+    "sourceId": "populstat/lithuan/`Siauliai",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ire-city-227": {
+    "population": 419200,
+    "year": 1926,
+    "sourceName": "Dublin",
+    "sourceId": "populstat/ireland/Dublin",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ire-city-228": {
+    "population": 12700,
+    "year": 1926,
+    "sourceName": "Drogheda",
+    "sourceId": "populstat/ireland/Drogheda",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ire-city-229": {
+    "population": 14000,
+    "year": 1926,
+    "sourceName": "Dundalk",
+    "sourceId": "populstat/ireland/Dundalk",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "lux-city-230": {
+    "population": 54200,
+    "year": 1931,
+    "sourceName": "Luxembourg",
+    "sourceId": "populstat/luxembg/Luxembourg",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "lux-city-231": {
+    "population": 29400,
+    "year": 1931,
+    "sourceName": "Esch-sur-Alzette",
+    "sourceId": "populstat/luxembg/Esch-sur-Alzette",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "dzg-city-233": {
+    "population": 263000,
+    "year": 1931,
+    "sourceName": "Gdansk",
+    "sourceId": "populstat/poland/Gdansk",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "dzg-city-234": {
+    "population": 30800,
+    "year": 1931,
+    "sourceName": "Sopot",
+    "sourceId": "populstat/poland/Sopot",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sar-city-236": {
+    "population": 128000,
+    "year": 1930,
+    "sourceName": "Saarbrücken",
+    "sourceId": "populstat/germany/Saarbrücken",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sar-city-237": {
+    "population": 42000,
+    "year": 1930,
+    "sourceName": "Neunkirchen",
+    "sourceId": "populstat/germany/Neunkirchen",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sar-city-238": {
+    "population": 15800,
+    "year": 1927,
+    "sourceName": "Saarlouis",
+    "sourceId": "populstat/germany/Saarlouis",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "can-city-239": {
+    "population": 126900,
+    "year": 1931,
+    "sourceName": "Ottawa",
+    "sourceId": "populstat/canada/Ottawa",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "can-city-240": {
+    "population": 9700,
+    "year": 1931,
+    "sourceName": "Brockville",
+    "sourceId": "populstat/canada/Brockville",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ast-city-242": {
+    "population": 7000,
+    "year": 1933,
+    "sourceName": "Canberra",
+    "sourceId": "populstat/austral/Canberra",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ast-city-244": {
+    "population": 13000,
+    "year": 1929,
+    "sourceName": "Goulburn",
+    "sourceId": "populstat/austral/Goulburn",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "nzl-city-245": {
+    "population": 121300,
+    "year": 1926,
+    "sourceName": "Wellington",
+    "sourceId": "populstat/newzeal/Wellington",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "nzl-city-246": {
+    "population": 16000,
+    "year": 1936,
+    "sourceName": "Lower Hutt",
+    "sourceId": "populstat/newzeal/Lower Hutt",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "nzl-city-247": {
+    "population": 3900,
+    "year": 1936,
+    "sourceName": "Upper Hutt",
+    "sourceId": "populstat/newzeal/Upper Hutt",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "saf-city-248": {
+    "population": 90800,
+    "year": 1932,
+    "sourceName": "Pretoria",
+    "sourceId": "populstat/safrica/Pretoria",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "saf-city-249": {
+    "population": 50700,
+    "year": 1932,
+    "sourceName": "Benoni",
+    "sourceId": "populstat/safrica/Benoni",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "saf-city-250": {
+    "population": 339600,
+    "year": 1932,
+    "sourceName": "Johannesburg",
+    "sourceId": "populstat/safrica/Johannesburg",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "raj-city-251": {
+    "population": 447400,
+    "year": 1931,
+    "sourceName": "Delhi",
+    "sourceId": "populstat/india/Delhi",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "cairo": {
+    "population": 1059800,
+    "year": 1927,
+    "sourceName": "Qâhirah, Al-",
+    "sourceId": "populstat/egypt/Qâhirah, Al-",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "egy-city-255": {
+    "population": 28400,
+    "year": 1927,
+    "sourceName": "Banhâ",
+    "sourceId": "populstat/egypt/Banhâ",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "egy-city-256": {
+    "population": 27300,
+    "year": 1927,
+    "sourceName": "Shibîn al-Kawm",
+    "sourceId": "populstat/egypt/Shibîn al-Kawm",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "eth-city-257": {
+    "population": 60000,
+    "year": 1930,
+    "sourceName": "Adis Abeba",
+    "sourceId": "populstat/ethiopi/Adis Abeba",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "lib-city-260": {
+    "population": 10000,
+    "year": 1930,
+    "sourceName": "Monrovia",
+    "sourceId": "populstat/liberia/Monrovia",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "per-city-263": {
+    "population": 360300,
+    "year": 1933,
+    "sourceName": "Tehrân",
+    "sourceId": "populstat/iran/Tehrân",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "afg-city-266": {
+    "population": 100000,
+    "year": 1925,
+    "sourceName": "Kabul",
+    "sourceId": "populstat/afghani/Kabul",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sia-city-275": {
+    "population": 490000,
+    "year": 1929,
+    "sourceName": "Krung Thep",
+    "sourceId": "populstat/thailan/Krung Thep",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "mon-city-278": {
+    "population": 70000,
+    "year": 1936,
+    "sourceName": "Ulaanbaatar",
+    "sourceId": "populstat/mongoli/Ulaanbaatar",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "tib-city-281": {
+    "population": 20000,
+    "year": 1926,
+    "sourceName": "Lhasa",
+    "sourceId": "populstat/china/Lhasa",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "sau-city-284": {
+    "population": 20000,
+    "year": 1930,
+    "sourceName": "Riyâdh",
+    "sourceId": "populstat/saudiar/Riyâdh",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "yem-city-287": {
+    "population": 25000,
+    "year": 1931,
+    "sourceName": "San'a'",
+    "sourceId": "populstat/yemen/San'a'",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "yem-city-288": {
+    "population": 2000,
+    "year": 1931,
+    "sourceName": "Hajjah",
+    "sourceId": "populstat/yemen/Hajjah",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "yem-city-289": {
+    "population": 5000,
+    "year": 1931,
+    "sourceName": "Dhamâr",
+    "sourceId": "populstat/yemen/Dhamâr",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "oma-city-290": {
+    "population": 4200,
+    "year": 1937,
+    "sourceName": "Masqat",
+    "sourceId": "populstat/oman/Masqat",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "oma-city-292": {
+    "population": 6000,
+    "year": 1937,
+    "sourceName": "Nizwâ",
+    "sourceId": "populstat/oman/Nizwâ",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "mex-city-293": {
+    "population": 1029100,
+    "year": 1930,
+    "sourceName": "Ciudad de México",
+    "sourceId": "populstat/mexico/Ciudad de México",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "rio": {
+    "population": 1469000,
+    "year": 1929,
+    "sourceName": "Rio de Janeiro",
+    "sourceId": "populstat/brazil/Rio de Janeiro",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "bra-city-298": {
+    "population": 21000,
+    "year": 1940,
+    "sourceName": "Nova Iguaçu",
+    "sourceId": "populstat/brazil/Nova Iguaçu",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "buenos-aires": {
+    "population": 2195200,
+    "year": 1930,
+    "sourceName": "Buenos Aires",
+    "sourceId": "populstat/argenti/Buenos Aires",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "arg-city-301": {
+    "population": 15000,
+    "year": 1928,
+    "sourceName": "Campana",
+    "sourceId": "populstat/argenti/Campana",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chl-city-302": {
+    "population": 696200,
+    "year": 1930,
+    "sourceName": "Santiago",
+    "sourceId": "populstat/chile/Santiago",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chl-city-303": {
+    "population": 14500,
+    "year": 1930,
+    "sourceName": "San Bernardo",
+    "sourceId": "populstat/chile/San Bernardo",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "chl-city-304": {
+    "population": 11200,
+    "year": 1930,
+    "sourceName": "Los Andes",
+    "sourceId": "populstat/chile/Los Andes",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "pru-city-305": {
+    "population": 373900,
+    "year": 1931,
+    "sourceName": "Lima",
+    "sourceId": "populstat/peru/Lima",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "pru-city-306": {
+    "population": 4200,
+    "year": 1940,
+    "sourceName": "Chosica",
+    "sourceId": "populstat/peru/Chosica",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "bol-city-308": {
+    "population": 146900,
+    "year": 1928,
+    "sourceName": "La Paz",
+    "sourceId": "populstat/bolivia/La Paz",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "par-city-311": {
+    "population": 91200,
+    "year": 1930,
+    "sourceName": "Asunción",
+    "sourceId": "populstat/paragua/Asunción",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "par-city-313": {
+    "population": 8000,
+    "year": 1934,
+    "sourceName": "Villa Hayes",
+    "sourceId": "populstat/paragua/Villa Hayes",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "uru-city-314": {
+    "population": 481700,
+    "year": 1930,
+    "sourceName": "Montevideo",
+    "sourceId": "populstat/uruguay/Montevideo",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "uru-city-315": {
+    "population": 9400,
+    "year": 1930,
+    "sourceName": "Canelones",
+    "sourceId": "populstat/uruguay/Canelones",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "col-city-317": {
+    "population": 235000,
+    "year": 1928,
+    "sourceName": "Bogotá",
+    "sourceId": "populstat/colombi/Bogotá",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "col-city-318": {
+    "population": 5000,
+    "year": 1928,
+    "sourceName": "Villavicencio",
+    "sourceId": "populstat/colombi/Villavicencio",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "col-city-319": {
+    "population": 12000,
+    "year": 1928,
+    "sourceName": "Honda",
+    "sourceId": "populstat/colombi/Honda",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ven-city-320": {
+    "population": 141300,
+    "year": 1932,
+    "sourceName": "Caracas",
+    "sourceId": "populstat/venezue/Caracas",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ven-city-321": {
+    "population": 6300,
+    "year": 1926,
+    "sourceName": "Los Teques",
+    "sourceId": "populstat/venezue/Los Teques",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ven-city-322": {
+    "population": 8600,
+    "year": 1926,
+    "sourceName": "Maiquetía",
+    "sourceId": "populstat/venezue/Maiquetía",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "ecu-city-323": {
+    "population": 100000,
+    "year": 1930,
+    "sourceName": "Quito",
+    "sourceId": "populstat/ecuador/Quito",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "cub-city-326": {
+    "population": 589100,
+    "year": 1931,
+    "sourceName": "La Habana",
+    "sourceId": "populstat/cuba/La Habana",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "cub-city-327": {
+    "population": 10600,
+    "year": 1931,
+    "sourceName": "San Antonio de los Baños",
+    "sourceId": "populstat/cuba/San Antonio de los Baños",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "cub-city-328": {
+    "population": 13700,
+    "year": 1931,
+    "sourceName": "Güines",
+    "sourceId": "populstat/cuba/Güines",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "hai-city-329": {
+    "population": 128000,
+    "year": 1933,
+    "sourceName": "Port-au-Prince",
+    "sourceId": "populstat/haiti/Port-au-Prince",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "hai-city-330": {
+    "population": 10000,
+    "year": 1927,
+    "sourceName": "Jacmel",
+    "sourceId": "populstat/haiti/Jacmel",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "dom-city-332": {
+    "population": 71300,
+    "year": 1935,
+    "sourceName": "Santo Domingo",
+    "sourceId": "populstat/domirep/Santo Domingo",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "dom-city-333": {
+    "population": 4500,
+    "year": 1935,
+    "sourceName": "San Cristóbal",
+    "sourceId": "populstat/domirep/San Cristóbal",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gua-city-335": {
+    "population": 134400,
+    "year": 1930,
+    "sourceName": "Ciudad de Guatemala",
+    "sourceId": "populstat/guatema/Ciudad de Guatemala",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gua-city-336": {
+    "population": 12000,
+    "year": 1921,
+    "sourceName": "Antigua Guatemala",
+    "sourceId": "populstat/guatema/Antigua Guatemala",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "gua-city-337": {
+    "population": 10000,
+    "year": 1921,
+    "sourceName": "Chimaltenango",
+    "sourceId": "populstat/guatema/Chimaltenango",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "hon-city-338": {
+    "population": 27600,
+    "year": 1930,
+    "sourceName": "Tegucigalpa",
+    "sourceId": "populstat/hondura/Tegucigalpa",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "hon-city-339": {
+    "population": 3600,
+    "year": 1930,
+    "sourceName": "Yuscarán",
+    "sourceId": "populstat/hondura/Yuscarán",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "hon-city-340": {
+    "population": 2900,
+    "year": 1930,
+    "sourceName": "La Paz",
+    "sourceId": "populstat/hondura/La Paz",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "els-city-341": {
+    "population": 89400,
+    "year": 1930,
+    "sourceName": "San Salvador",
+    "sourceId": "populstat/elsalva/San Salvador",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "els-city-342": {
+    "population": 21700,
+    "year": 1936,
+    "sourceName": "Nueva San Salvador",
+    "sourceId": "populstat/elsalva/Nueva San Salvador",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "els-city-343": {
+    "population": 11200,
+    "year": 1930,
+    "sourceName": "Cojutepeque",
+    "sourceId": "populstat/elsalva/Cojutepeque",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "nic-city-344": {
+    "population": 33000,
+    "year": 1930,
+    "sourceName": "Managua",
+    "sourceId": "populstat/nicarag/Managua",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "nic-city-345": {
+    "population": 17900,
+    "year": 1930,
+    "sourceName": "Masaya",
+    "sourceId": "populstat/nicarag/Masaya",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "nic-city-346": {
+    "population": 14000,
+    "year": 1930,
+    "sourceName": "Jinotepe",
+    "sourceId": "populstat/nicarag/Jinotepe",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "cos-city-347": {
+    "population": 51500,
+    "year": 1931,
+    "sourceName": "San José",
+    "sourceId": "populstat/costari/San José",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "cos-city-348": {
+    "population": 8600,
+    "year": 1931,
+    "sourceName": "Alajuela",
+    "sourceId": "populstat/costari/Alajuela",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "cos-city-349": {
+    "population": 7100,
+    "year": 1927,
+    "sourceName": "Cartago",
+    "sourceId": "populstat/costari/Cartago",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "pan-city-350": {
+    "population": 74400,
+    "year": 1930,
+    "sourceName": "Panamá City",
+    "sourceId": "populstat/panama/Panamá City",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "pan-city-351": {
+    "population": 29800,
+    "year": 1930,
+    "sourceName": "Colón",
+    "sourceId": "populstat/panama/Colón",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "pan-city-352": {
+    "population": 3200,
+    "year": 1930,
+    "sourceName": "Penonomé",
+    "sourceId": "populstat/panama/Penonomé",
+    "sourceUrl": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json"
+  },
+  "jpn-city-91": {
+    "population": 321276,
+    "year": 1930,
+    "sourceName": "Fukuoka (2015 municipal boundary)",
+    "sourceId": "fukuoka-census-history",
+    "sourceUrl": "https://www.city.fukuoka.lg.jp/soki/tokeichosa/shisei/toukei/geppou/documents/201602SP1.pdf",
+    "note": "1930년 인구를 2015년 시역으로 재집계한 통계"
+  },
+  "chn-city-107": {
+    "population": 350000,
+    "year": 1930,
+    "sourceName": "푸저우",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "chn-city-118": {
+    "population": 40000,
+    "year": 1930,
+    "sourceName": "시닝",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "chn-city-119": {
+    "population": 25000,
+    "year": 1930,
+    "sourceName": "인촨",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "chn-city-122": {
+    "population": 120000,
+    "year": 1930,
+    "sourceName": "지린",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "chn-city-127": {
+    "population": 12000,
+    "year": 1930,
+    "sourceName": "캉딩",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "ita-city-131": {
+    "population": 32000,
+    "year": 1930,
+    "sourceName": "라퀼라",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "hun-city-144": {
+    "population": 12000,
+    "year": 1930,
+    "sourceName": "터터바녀",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "gre-city-155": {
+    "population": 20000,
+    "year": 1930,
+    "sourceName": "에르무폴리",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "nor-city-190": {
+    "population": 7000,
+    "year": 1930,
+    "sourceName": "릴레스트룀",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "nor-city-191": {
+    "population": 2000,
+    "year": 1930,
+    "sourceName": "산비카",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "fin-city-209": {
+    "population": 8000,
+    "year": 1930,
+    "sourceName": "에스포",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "fin-city-210": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "티쿠릴라",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "fin-city-212": {
+    "population": 5000,
+    "year": 1930,
+    "sourceName": "케라바",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "lit-city-225": {
+    "population": 20000,
+    "year": 1930,
+    "sourceName": "파네베지스",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "lux-city-232": {
+    "population": 17000,
+    "year": 1930,
+    "sourceName": "디페르당주",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "dzg-city-235": {
+    "population": 18000,
+    "year": 1930,
+    "sourceName": "오흐라",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "can-city-241": {
+    "population": 11000,
+    "year": 1930,
+    "sourceName": "콘월",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "ast-city-243": {
+    "population": 3000,
+    "year": 1930,
+    "sourceName": "퀸비언",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "raj-city-252": {
+    "population": 25000,
+    "year": 1930,
+    "sourceName": "가지아바드",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "raj-city-253": {
+    "population": 8000,
+    "year": 1930,
+    "sourceName": "파리다바드",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "eth-city-258": {
+    "population": 3000,
+    "year": 1930,
+    "sourceName": "아다마",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "eth-city-259": {
+    "population": 4000,
+    "year": 1930,
+    "sourceName": "암보",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "lib-city-261": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "벤슨빌",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "lib-city-262": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "카카타",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "per-city-264": {
+    "population": 7000,
+    "year": 1930,
+    "sourceName": "카라즈",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "per-city-265": {
+    "population": 4000,
+    "year": 1930,
+    "sourceName": "바라민",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "afg-city-267": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "마디안 샤",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "afg-city-268": {
+    "population": 10000,
+    "year": 1930,
+    "sourceName": "카리카",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "nep-city-269": {
+    "population": 80000,
+    "year": 1930,
+    "sourceName": "카트만두",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "nep-city-270": {
+    "population": 2000,
+    "year": 1930,
+    "sourceName": "빔페디",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "nep-city-271": {
+    "population": 2000,
+    "year": 1930,
+    "sourceName": "헤타우다",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "bhu-city-272": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "푸나카",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "bhu-city-273": {
+    "population": 2000,
+    "year": 1930,
+    "sourceName": "파로",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "bhu-city-274": {
+    "population": 2000,
+    "year": 1930,
+    "sourceName": "팀부",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "sia-city-276": {
+    "population": 20000,
+    "year": 1930,
+    "sourceName": "사뭇쁘라깐",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "sia-city-277": {
+    "population": 12000,
+    "year": 1930,
+    "sourceName": "빠툼타니",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "mon-city-279": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "존모드",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "mon-city-280": {
+    "population": 2000,
+    "year": 1930,
+    "sourceName": "준하라",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "tib-city-282": {
+    "population": 5000,
+    "year": 1930,
+    "sourceName": "관세",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "tib-city-283": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "낭추 타운",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "sau-city-285": {
+    "population": 4000,
+    "year": 1930,
+    "sourceName": "알 카르즈",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "sau-city-286": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "알 힐라",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "oma-city-291": {
+    "population": 3000,
+    "year": 1930,
+    "sourceName": "알라야트 사메일",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "mex-city-294": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "시우다드네사우알코요틀",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "mex-city-295": {
+    "population": 12000,
+    "year": 1930,
+    "sourceName": "숨팡고",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "bra-city-297": {
+    "population": 28000,
+    "year": 1930,
+    "sourceName": "두키지카시아스",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "arg-city-300": {
+    "population": 25000,
+    "year": 1930,
+    "sourceName": "루한",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "pru-city-307": {
+    "population": 4000,
+    "year": 1930,
+    "sourceName": "찬카이",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "bol-city-309": {
+    "population": 5000,
+    "year": 1930,
+    "sourceName": "비아차",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "bol-city-310": {
+    "population": 2500,
+    "year": 1930,
+    "sourceName": "코로이코",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "par-city-312": {
+    "population": 10000,
+    "year": 1930,
+    "sourceName": "산 로렌조",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "uru-city-316": {
+    "population": 6000,
+    "year": 1930,
+    "sourceName": "산타루시아",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "ecu-city-324": {
+    "population": 5000,
+    "year": 1930,
+    "sourceName": "상골키",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "ecu-city-325": {
+    "population": 3000,
+    "year": 1930,
+    "sourceName": "카얌베",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "hai-city-331": {
+    "population": 5000,
+    "year": 1930,
+    "sourceName": "앵슈",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "dom-city-334": {
+    "population": 3000,
+    "year": 1930,
+    "sourceName": "몬테플라타",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  }
+}

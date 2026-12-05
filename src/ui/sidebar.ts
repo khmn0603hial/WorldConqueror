@@ -3,6 +3,7 @@ import { playing } from './context';
 import { flag } from './nation';
 import { $ } from './dom';
 import { icon, escape } from './icons';
+import { refreshNationalStatus } from './national-status';
 import { constructionPanel, refreshConstructionPanel } from './construction-panel';
 
 export function renderSidebar(ctx: UiContext) {
@@ -62,6 +63,7 @@ export function renderList(ctx: UiContext) {
 }
 
 export function renderLaunch(ctx: UiContext) {
+  refreshNationalStatus(ctx);
   const root = $('#scenario-launch');
   root.hidden = playing(ctx);
   if (playing(ctx)) return;

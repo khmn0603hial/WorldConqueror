@@ -1,3 +1,4 @@
+import { drawCityMarker } from './city-marker';
 import type { Scene } from './scene';
 import type { Coordinate } from '../types';
 export function drawLabels(scene: Scene, zoom: number) {
@@ -77,15 +78,10 @@ export function drawCities(scene: Scene, zoom: number) {
   for (const city of cities) {
     const [x, y] = scene.screenPoint(city.mapCoordinate);
     if (x < 0 || y < 0 || x > scene.width || y > scene.height) continue;
-    ctx.fillStyle = '#e9ddb7';
-    ctx.strokeStyle = '#25342d';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(x, y, zoom > 3 ? 3.5 : 2.3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    drawCityMarker(ctx, x, y, !!city.capital, zoom);
     if (
       zoom < 2.8 &&
+      !city.capital &&
       !['london', 'berlin', 'moscow', 'tokyo', 'new-york', 'shanghai', 'cairo', 'sydney'].includes(
         city.id,
       )
@@ -103,5 +99,20 @@ export function drawCities(scene: Scene, zoom: number) {
     ctx.strokeText(city.name, x + 7, y);
     ctx.fillStyle = '#f1ead6';
     ctx.fillText(city.name, x + 7, y);
+  }
+  const marked = new Set(scene.world.cities.filter((city) => city.capital).map((city) => city.ownerId));
+  for (const country of scene.world.countries) {
+    if (!country.playable || marked.has(country.id)) continue;
+    const [x, y] = scene.screenPoint(country.capital);
+    if (x < 0 || y < 0 || x > scene.width || y > scene.height) continue;
+    drawCityMarker(ctx, x, y, true, zoom);
+    if (scene.view.labels && zoom >= 2.8) {
+      ctx.font = '12px "Malgun Gothic",sans-serif';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#26322ddd';
+      ctx.strokeText(country.capitalName ?? country.name, x + 9, y);
+      ctx.fillStyle = '#f1ead6';
+      ctx.fillText(country.capitalName ?? country.name, x + 9, y);
+    }
   }
 }

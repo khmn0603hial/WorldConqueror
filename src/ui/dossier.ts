@@ -1,3 +1,4 @@
+import { cityPopulationDescription } from '../engine/city-population';
 import type { UiContext } from './context';
 import { playing } from './context';
 import { flag, badge } from './nation';
@@ -29,7 +30,7 @@ export function renderDossier(ctx: UiContext) {
       <button class="icon-button small" id="clear-state" aria-label="주 정보 닫기">${icon('close')}</button>
     </div>
     <div class="dossier-country">${flag(country)}<div><b>${country.name}</b>${badge(ctx, country)}</div></div>
-    <h2 class="state-title">${escape(state.name)}</h2><div class="rule"></div>
+    <h2 class="state-title">${escape(state.name)}</h2>${city ? `<p class="selected-city-population">${icon('city')}<b>${escape(city.name)}</b> · ${cityPopulationDescription(city.id)}</p>` : ''}<div class="rule"></div>
     <dl class="facts">
       <div><dt>소유국</dt><dd>${country.name}</dd></div>
       <div><dt>통제국</dt><dd>${index.countries.get(state.controllerId)!.name}</dd></div>

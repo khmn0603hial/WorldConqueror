@@ -1,0 +1,506 @@
+{
+  "chn-city-107": {
+    "population": 350000,
+    "year": 1930,
+    "sourceName": "푸저우",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "chn-city-118": {
+    "population": 40000,
+    "year": 1930,
+    "sourceName": "시닝",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "chn-city-119": {
+    "population": 25000,
+    "year": 1930,
+    "sourceName": "인촨",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "chn-city-122": {
+    "population": 120000,
+    "year": 1930,
+    "sourceName": "지린",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "chn-city-127": {
+    "population": 12000,
+    "year": 1930,
+    "sourceName": "캉딩",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "ita-city-131": {
+    "population": 32000,
+    "year": 1930,
+    "sourceName": "라퀼라",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "hun-city-144": {
+    "population": 12000,
+    "year": 1930,
+    "sourceName": "터터바녀",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "gre-city-155": {
+    "population": 20000,
+    "year": 1930,
+    "sourceName": "에르무폴리",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "nor-city-190": {
+    "population": 7000,
+    "year": 1930,
+    "sourceName": "릴레스트룀",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "nor-city-191": {
+    "population": 2000,
+    "year": 1930,
+    "sourceName": "산비카",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "fin-city-209": {
+    "population": 8000,
+    "year": 1930,
+    "sourceName": "에스포",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "fin-city-210": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "티쿠릴라",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "fin-city-212": {
+    "population": 5000,
+    "year": 1930,
+    "sourceName": "케라바",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "lit-city-225": {
+    "population": 20000,
+    "year": 1930,
+    "sourceName": "파네베지스",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "lux-city-232": {
+    "population": 17000,
+    "year": 1930,
+    "sourceName": "디페르당주",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "dzg-city-235": {
+    "population": 18000,
+    "year": 1930,
+    "sourceName": "오흐라",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "can-city-241": {
+    "population": 11000,
+    "year": 1930,
+    "sourceName": "콘월",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "ast-city-243": {
+    "population": 3000,
+    "year": 1930,
+    "sourceName": "퀸비언",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "raj-city-252": {
+    "population": 25000,
+    "year": 1930,
+    "sourceName": "가지아바드",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "raj-city-253": {
+    "population": 8000,
+    "year": 1930,
+    "sourceName": "파리다바드",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "eth-city-258": {
+    "population": 3000,
+    "year": 1930,
+    "sourceName": "아다마",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "eth-city-259": {
+    "population": 4000,
+    "year": 1930,
+    "sourceName": "암보",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "lib-city-261": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "벤슨빌",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "lib-city-262": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "카카타",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "per-city-264": {
+    "population": 7000,
+    "year": 1930,
+    "sourceName": "카라즈",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "per-city-265": {
+    "population": 4000,
+    "year": 1930,
+    "sourceName": "바라민",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "afg-city-267": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "마디안 샤",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "afg-city-268": {
+    "population": 10000,
+    "year": 1930,
+    "sourceName": "카리카",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "nep-city-269": {
+    "population": 80000,
+    "year": 1930,
+    "sourceName": "카트만두",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "nep-city-270": {
+    "population": 2000,
+    "year": 1930,
+    "sourceName": "빔페디",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "nep-city-271": {
+    "population": 2000,
+    "year": 1930,
+    "sourceName": "헤타우다",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "bhu-city-272": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "푸나카",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "bhu-city-273": {
+    "population": 2000,
+    "year": 1930,
+    "sourceName": "파로",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "bhu-city-274": {
+    "population": 2000,
+    "year": 1930,
+    "sourceName": "팀부",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "sia-city-276": {
+    "population": 20000,
+    "year": 1930,
+    "sourceName": "사뭇쁘라깐",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "sia-city-277": {
+    "population": 12000,
+    "year": 1930,
+    "sourceName": "빠툼타니",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "mon-city-279": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "존모드",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "mon-city-280": {
+    "population": 2000,
+    "year": 1930,
+    "sourceName": "준하라",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "tib-city-282": {
+    "population": 5000,
+    "year": 1930,
+    "sourceName": "관세",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "tib-city-283": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "낭추 타운",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "sau-city-285": {
+    "population": 4000,
+    "year": 1930,
+    "sourceName": "알 카르즈",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "sau-city-286": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "알 힐라",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "oma-city-291": {
+    "population": 3000,
+    "year": 1930,
+    "sourceName": "알라야트 사메일",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "mex-city-294": {
+    "population": 1000,
+    "year": 1930,
+    "sourceName": "시우다드네사우알코요틀",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "mex-city-295": {
+    "population": 12000,
+    "year": 1930,
+    "sourceName": "숨팡고",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "bra-city-297": {
+    "population": 28000,
+    "year": 1930,
+    "sourceName": "두키지카시아스",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "arg-city-300": {
+    "population": 25000,
+    "year": 1930,
+    "sourceName": "루한",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "pru-city-307": {
+    "population": 4000,
+    "year": 1930,
+    "sourceName": "찬카이",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "bol-city-309": {
+    "population": 5000,
+    "year": 1930,
+    "sourceName": "비아차",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "bol-city-310": {
+    "population": 2500,
+    "year": 1930,
+    "sourceName": "코로이코",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "par-city-312": {
+    "population": 10000,
+    "year": 1930,
+    "sourceName": "산 로렌조",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "uru-city-316": {
+    "population": 6000,
+    "year": 1930,
+    "sourceName": "산타루시아",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "ecu-city-324": {
+    "population": 5000,
+    "year": 1930,
+    "sourceName": "상골키",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "ecu-city-325": {
+    "population": 3000,
+    "year": 1930,
+    "sourceName": "카얌베",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "hai-city-331": {
+    "population": 5000,
+    "year": 1930,
+    "sourceName": "앵슈",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  },
+  "dom-city-334": {
+    "population": 3000,
+    "year": 1930,
+    "sourceName": "몬테플라타",
+    "sourceId": "scenario-estimate",
+    "sourceUrl": "",
+    "approximate": true,
+    "note": "시나리오 대략치 · 사료 미확인"
+  }
+}

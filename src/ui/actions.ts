@@ -9,6 +9,7 @@ export function bindActions(app: AtlasApp) {
     store = ctx.construction;
   document.addEventListener('input', (event) => {
     const target = event.target as HTMLInputElement;
+    if (target.id === 'time-speed') store.setSpeed(Number(target.value));
     if (target.id === 'territory-search') renderFinder(ctx);
     if (target.id === 'search') {
       ctx.ui.search = target.value;
@@ -33,6 +34,9 @@ export function bindActions(app: AtlasApp) {
       else app.toast(result.reason!);
       return;
     }
+    if (data.timeSpeed) store.setSpeed(Number(data.timeSpeed));
+    if (button.id === 'nation-medallion')
+      app.map.focusCountry(ctx.ui.game.playerCountryId ?? ctx.ui.candidate);
     if (data.country) app.selectCountry(data.country);
     if (data.state) {
       app.inspect(data.state, null);

@@ -1,10 +1,11 @@
+import { FLAG_BACKGROUNDS } from '../data/flag-backgrounds';
 import type { Country } from '../types';
 import type { UiContext } from './context';
 import { playing } from './context';
 import { icon, number, escape } from './icons';
 
 export const flag = (country: Country, large = false) => `
-  <span class="country-flag ${large ? 'large' : ''} flag-${country.id}" style="--country:${country.color}">
+  <span class="country-flag ${large ? 'large' : ''} flag-${country.id}" style="--country:${country.color};${FLAG_BACKGROUNDS[country.id] ? `background:${FLAG_BACKGROUNDS[country.id]}` : ''}">
     <span>${country.id}</span>
   </span>`;
 export const badge = (ctx: UiContext, country: Country) =>

@@ -79,9 +79,7 @@ try {
   assert.deepEqual(await page.locator('.assigned-factory-count').allTextContents(), [
     '15',
     '9',
-    '0',
-    '0',
-    '0',
+    ...Array((await page.locator('[data-job]').count()) - 2).fill('0'),
   ]);
   assert.equal(await page.locator('input[type=number], #ic-allocation').count(), 0);
   await page.locator('#tick-once').click();

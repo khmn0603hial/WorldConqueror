@@ -1,0 +1,289 @@
+.topbar {
+  gap: 18px;
+  padding: 0 18px;
+}
+.topbar .wordmark {
+  display: none;
+}
+#nation-medallion {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  padding: 6px;
+  flex-shrink: 0;
+  border: 3px solid #b39a61;
+  background: radial-gradient(#514f3a, #20241c);
+  box-shadow:
+    0 2px 6px #000b,
+    inset 0 0 0 2px #27251a;
+  overflow: hidden;
+}
+#nation-medallion .country-flag {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: inset 0 0 10px #0005;
+}
+#national-status {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.national-metric {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-right: 1px solid #b7a5783d;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.national-metric svg {
+  width: 26px;
+  height: 26px;
+  stroke: #c7b576;
+  fill: none;
+  stroke-width: 1.6;
+}
+.national-metric b {
+  color: #f6e5ac;
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.national-metric[data-metric='civilian'] svg {
+  stroke: #8fc698;
+}
+.national-metric[data-metric='military'] svg {
+  stroke: #e3997d;
+}
+.date-box {
+  flex-shrink: 0;
+}
+.date-box b {
+  font-size: 17px;
+  letter-spacing: 1px;
+}
+.clock-controls.telegraph-controls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.time-telegraph {
+  position: relative;
+  width: 158px;
+  height: 72px;
+  border-radius: 90px 90px 5px 5px;
+  border: 2px solid #947b47;
+  overflow: hidden;
+  background:
+    repeating-conic-gradient(from -62deg at 50% 100%, transparent 0deg 24deg, #b5986159 24deg 25deg),
+    repeating-linear-gradient(90deg, #302d23 0px, #484333 20px, #25251f 22px);
+  box-shadow: inset 0 0 12px #0009;
+}
+.telegraph-scale {
+  position: absolute;
+  inset: 0;
+}
+.telegraph-scale button {
+  position: absolute;
+  width: 26px;
+  height: 25px;
+  border: 0;
+  padding: 0;
+  color: #d6c18b;
+  background: #0003;
+  font-size: 16px;
+  font-weight: 700;
+  z-index: 3;
+}
+.telegraph-scale button:nth-child(1) {
+  left: 1px;
+  top: 43px;
+}
+.telegraph-scale button:nth-child(2) {
+  left: 25px;
+  top: 15px;
+}
+.telegraph-scale button:nth-child(3) {
+  left: 64px;
+  top: 0;
+}
+.telegraph-scale button:nth-child(4) {
+  right: 25px;
+  top: 15px;
+}
+.telegraph-scale button:nth-child(5) {
+  right: 1px;
+  top: 43px;
+}
+.telegraph-scale button[aria-pressed='true'] {
+  color: #fff2c9;
+  background: #93763c;
+  border-radius: 4px;
+}
+.telegraph-arm {
+  position: absolute;
+  left: calc(50% - 3px);
+  bottom: 7px;
+  height: 43px;
+  width: 6px;
+  background: linear-gradient(90deg, #66563a, #ddd0a0, #766443);
+  transform-origin: 50% 100%;
+  transform: rotate(var(--lever-angle, 0deg));
+  border-radius: 6px;
+  pointer-events: none;
+  transition: transform 100ms ease-out;
+}
+.telegraph-arm::before {
+  content: '';
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  left: -4px;
+  top: -3px;
+  border-radius: 50%;
+  background: radial-gradient(at 35% 25%, #b8b99d, #283b34 55%, #0d1914);
+  border: 1px solid #cebc82;
+}
+.telegraph-pivot {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  bottom: -1px;
+  left: calc(50% - 8px);
+  border-radius: 50%;
+  border: 2px solid #af965f;
+  background: #2b3329;
+  pointer-events: none;
+}
+#time-speed {
+  position: absolute;
+  left: 22px;
+  bottom: 8px;
+  width: 110px;
+  height: 42px;
+  margin: 0;
+  cursor: ew-resize;
+  opacity: 0.01;
+  z-index: 2;
+}
+.time-telegraph:focus-within {
+  outline: 2px solid #f3d895;
+  outline-offset: 2px;
+}
+.telegraph-play {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.telegraph-play #toggle-clock {
+  font-size: 23px;
+  color: #faad8c;
+  width: 40px;
+  height: 39px;
+  padding: 0;
+}
+.telegraph-play #tick-once {
+  font-size: 10px;
+  padding: 2px;
+}
+@media (max-width: 1150px) {
+  .topbar {
+    gap: 10px;
+  }
+  .national-metric {
+    padding: 6px 9px;
+  }
+  .national-metric b {
+    font-size: 16px;
+  }
+  .national-metric svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (max-width: 760px) {
+  .topbar {
+    height: 152px;
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    grid-template-rows: 56px 80px;
+    gap: 4px 10px;
+    padding: 6px 12px;
+  }
+  #nation-medallion {
+    width: 52px;
+    height: 52px;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #national-status {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .national-metric {
+    padding: 7px 9px;
+  }
+  .topbar .date-box {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0 auto 0 0;
+    text-align: left;
+  }
+  .date-box b {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .date-box .eyebrow {
+    display: none;
+  }
+  .clock-controls.telegraph-controls {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+  .topbar #help {
+    position: absolute;
+    right: 8px;
+    bottom: 0;
+    width: 20px;
+    height: 20px;
+    transform: translateY(19px);
+  }
+  .workspace {
+    min-height: calc(100dvh - 187px);
+  }
+}
+.selected-city-population,
+.province-city-population {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #342919;
+}
+.selected-city-population svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+#nation-medallion .country-flag span {
+  display: none;
+}
+#nation-medallion .flag-SOV::after {
+  content: '☭';
+  color: #ecd277;
+  font-size: 28px;
+}
+#nation-medallion :is(.flag-CAN, .flag-AST, .flag-NZL, .flag-RAJ)::after {
+  content: '';
+  position: absolute;
+  inset: 0 50% 50% 0;
+  background:
+    linear-gradient(90deg, transparent 40%, #bd4742 40% 60%, transparent 60%),
+    linear-gradient(transparent 40%, #eee0c3 40% 60%, transparent 60%), #355477;
+}

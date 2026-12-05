@@ -60,15 +60,7 @@ export class AtlasApp {
           .filter((c) => c.playable)
           .map((c) => [
             c.id,
-            c.category === 'major'
-              ? 24
-              : c.category === 'nordic'
-                ? 8
-                : c.category === 'china'
-                  ? 12
-                  : c.category === 'iceland'
-                    ? 2
-                    : 4,
+            c.category === 'major' ? 24 : c.category === 'nordic' ? 8 : c.category === 'china' ? 12 : 5,
           ]),
       ),
     );
@@ -157,6 +149,8 @@ export class AtlasApp {
     ui.provinceId = null;
     ui.tab = 'states';
     ui.constructionMap = false;
+    $<HTMLInputElement>('#territory-search').value = '';
+    $<HTMLDetailsElement>('#territory-finder').open = false;
     clearTimeout(this.toastTimer);
     $('#toast').hidden = true;
     $('#tooltip').hidden = true;

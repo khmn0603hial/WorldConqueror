@@ -1,3 +1,4 @@
+import { cityPopulationDescription } from '../engine/city-population';
 import type { UiContext } from './context';
 import { constructionTooltip } from './construction-tooltip';
 import { BUILDING_CATALOG, WORK_BUILDINGS } from '../data/buildings';
@@ -14,13 +15,18 @@ export function provinceCard(ctx: UiContext, id: string) {
     store.state.queue.some(
       (j) => j.operation === 'demolish' && j.provinceId === id && j.targetId === target,
     );
+  const cityId = ctx.index.provinces.get(id)?.cityId;
+  const population =
+    cityId && ctx.ui.tab === 'construction'
+      ? `<p class="province-city-population" title="1930년 전후 실제 도시 통계 · 도시별 경계와 기준연도는 자료에 따름">♙ ${cityPopulationDescription(cityId)}</p>`
+      : '';
   const own = profile.ownerId === store.nationId;
   const selected = store.placement ? BUILDING_CATALOG[store.placement] : null;
   const allowed = selected
     ? canConstruct(store.state, store.context, store.nationId!, id, selected.id)
     : null;
   return `<section class="province-card" aria-label="프로빈스 건설 정보"><header><b>${escape(profile.name)}</b><span>${profile.isCoastal ? '⚓' : ''}</span></header>
-    ${constructionTooltip(ctx, id, true)}
+    ${population}${constructionTooltip(ctx, id, true)}
     <div class="works-chips">${WORK_BUILDINGS.map((building) => {
       const level =
         building.id === 'INFRASTRUCTURE'

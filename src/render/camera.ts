@@ -2,6 +2,8 @@ import { MAP_WIDTH, normalizeX, getShortestDeltaX } from '../utils/mapWrap.ts';
 import type { Coordinate } from '../types';
 import { project, type CameraFrame } from './types.ts';
 
+export const MAX_ZOOM = 60;
+
 export class Camera implements CameraFrame {
   width = 1;
   height = 1;
@@ -35,7 +37,7 @@ export class Camera implements CameraFrame {
     this.ty = (this.height - 180 * this.k) / 2;
   }
   focusPoint(point: Coordinate, zoom = 10) {
-    this.k = this.baseScale * zoom;
+    this.k = this.baseScale * Math.min(MAX_ZOOM, zoom);
     const [x, y] = project(point);
     this.tx = this.centerX() - x * this.k;
     this.ty = this.height / 2 - y * this.k;
@@ -57,7 +59,7 @@ export class Camera implements CameraFrame {
   zoom(factor: number, x = this.centerX(), y = this.height / 2) {
     const next = Math.max(
       Math.max(this.width / MAP_WIDTH, this.height / 180),
-      Math.min(this.baseScale * 36, this.k * factor),
+      Math.min(this.baseScale * MAX_ZOOM, this.k * factor),
     );
     const ratio = next / this.k;
     this.tx = x - (x - this.tx) * ratio;
@@ -71,6 +73,12 @@ export class Camera implements CameraFrame {
     this.clamp();
   }
   clamp() {
+    if (this.k > this.baseScale * MAX_ZOOM) {
+      const ratio = (this.baseScale * MAX_ZOOM) / this.k;
+      this.tx = this.width / 2 - (this.width / 2 - this.tx) * ratio;
+      this.ty = this.height / 2 - (this.height / 2 - this.ty) * ratio;
+      this.k *= ratio;
+    }
     this.k = Math.max(this.k, this.width / MAP_WIDTH, this.height / 180);
     const targetX = (this.width / 2 - this.tx) / this.k;
     this.tx += (targetX - normalizeX(targetX)) * this.k;

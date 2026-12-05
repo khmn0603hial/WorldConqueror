@@ -1,7 +1,6 @@
-import { BUILDING_CATALOG } from '../../data/buildings.ts';
+import { seedFactories, industrialProfiles } from './initial-industry.ts';
 import type { ConstructionContext, ConstructionState } from '../../types/construction.ts';
 import { provinceState, nationState } from './state.ts';
-import { getMaxAllowedSlots } from './rules.ts';
 import { canProgressJob } from './demolition-queue.ts';
 export function initializeFactoryEconomy(
   state: ConstructionState,
@@ -9,51 +8,17 @@ export function initializeFactoryEconomy(
   targets: Record<string, number>,
 ): ConstructionState {
   if (state.factoryEconomyVersion === 1) return state;
-  let next = {
-    ...state,
-    factoryEconomyVersion: 1 as const,
-    provinces: { ...state.provinces },
-    nations: { ...state.nations },
-  };
-  for (const [nation, target] of Object.entries(targets)) {
-    const profiles = [...context.profiles.values()]
-      .filter((p) => p.ownerId === nation)
-      .sort((a, b) => Number(b.urbanTier === 'METROPOLIS') - Number(a.urbanTier === 'METROPOLIS'));
-    let remaining = target;
-    for (const profile of Array.from({ length: 10 }, () => profiles).flat()) {
-      if (!remaining) break;
-      const province = provinceState(next, context, profile.id);
-      const reserved = next.queue.filter(
-        (j) =>
-          j.provinceId === profile.id &&
-          j.operation !== 'demolish' &&
-          BUILDING_CATALOG[j.buildingType].isSlotBuilding,
-      ).length;
-      const free =
-        getMaxAllowedSlots(province, profile.urbanTier) - province.factorySlots.length - reserved;
-      if (free <= 0) continue;
-      const count = 1,
-        owner = nationState(next, nation);
-      const factories = Array.from({ length: count }, () => ({
-        id: `factory-job-${next.nextId++}`,
-        type: 'CIVILIAN_COMPLEX' as const,
-        costIC: BUILDING_CATALOG.CIVILIAN_COMPLEX.costIC,
-        completedAt: next.tick,
-      }));
-      next.provinces[profile.id] = {
-        ...province,
-        factorySlots: [...province.factorySlots, ...factories],
-      };
-      next.nations[nation] = {
-        ...owner,
-        buildingCounts: {
-          ...owner.buildingCounts,
-          CIVILIAN_COMPLEX: owner.buildingCounts.CIVILIAN_COMPLEX + count,
-        },
-      };
-      remaining -= count;
-    }
-  }
+  let next: ConstructionState = { ...state, factoryEconomyVersion: 1 };
+  for (const [nation, target] of Object.entries(targets))
+    next = seedFactories(
+      next,
+      context,
+      nation,
+      'CIVILIAN_COMPLEX',
+      Math.max(0, target - nationState(next, nation).buildingCounts.CIVILIAN_COMPLEX),
+      industrialProfiles(context, nation),
+      true,
+    );
   return next;
 }
 export function assignedFactories(

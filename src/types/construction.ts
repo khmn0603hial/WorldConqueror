@@ -37,6 +37,7 @@ export interface ProvinceProfile {
   name: string;
   ownerId: string;
   urbanTier: UrbanTier;
+  industryWeight?: number;
   isCoastal: boolean;
   neighborIds: string[];
 }
@@ -69,6 +70,7 @@ export interface ConstructionEvent {
 }
 export interface ConstructionState {
   factoryEconomyVersion?: 1;
+  industrialSetupVersion?: 1;
   version: 1;
   tick: number;
   nextId: number;

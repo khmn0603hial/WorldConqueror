@@ -1,0 +1,6641 @@
+{
+  "upstream": "https://github.com/ConfoederatioVF/Stadester",
+  "commit": "5d9345e93a9c89a5c203e2e927dd3659709a9628",
+  "units": "persons; Populstat original thousands multiplied by 1000",
+  "records": [
+    {
+      "cityId": "berlin",
+      "key": "populstat/germany/Berlin",
+      "name": "Berlin",
+      "coordinate": [
+        13.404954,
+        52.52000659999999
+      ],
+      "names": [
+        "berlin",
+        "berlin"
+      ],
+      "observations": {
+        "1925": 4013600,
+        "1933": 4252500,
+        "1939": 4338800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.25,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "hamburg",
+      "key": "populstat/germany/Hamburg",
+      "name": "Hamburg",
+      "coordinate": [
+        9.987170299999999,
+        53.5488282
+      ],
+      "names": [
+        "hamburg",
+        "hamburg"
+      ],
+      "observations": {
+        "1925": 1079100,
+        "1930": 1154000,
+        "1933": 1129300,
+        "1939": 1711900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.51,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ger-city-3",
+      "key": "worldcitypop/Munich-Germany",
+      "name": "Munich",
+      "coordinate": [
+        11.5819806,
+        48.1351253
+      ],
+      "names": [
+        "munich"
+      ],
+      "observations": {
+        "1925": 629548
+      },
+      "source": "https://worldcitypop.com/",
+      "matchDistanceKm": 0.56,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ger-city-4",
+      "key": "populstat/germany/Köln",
+      "name": "Köln",
+      "coordinate": [
+        6.9602786,
+        50.937531
+      ],
+      "names": [
+        "koln",
+        "koln",
+        "cologne",
+        "coln"
+      ],
+      "observations": {
+        "1925": 698100,
+        "1930": 736000,
+        "1933": 756600,
+        "1939": 772200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.28,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ger-city-5",
+      "key": "populstat/germany/Frankfurt am Main",
+      "name": "Frankfurt am Main",
+      "coordinate": [
+        8.6821267,
+        50.1109221
+      ],
+      "names": [
+        "frankfurtammain",
+        "frankfurtammain"
+      ],
+      "observations": {
+        "1925": 461800,
+        "1933": 555900,
+        "1939": 553500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.18,
+      "similarity": 0.75
+    },
+    {
+      "cityId": "ger-city-6",
+      "key": "populstat/germany/Dresden",
+      "name": "Dresden",
+      "coordinate": [
+        13.7372621,
+        51.0504088
+      ],
+      "names": [
+        "dresden",
+        "dresden"
+      ],
+      "observations": {
+        "1925": 618700,
+        "1933": 642100,
+        "1939": 630200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.2,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ger-city-7",
+      "key": "populstat/germany/Leipzig",
+      "name": "Leipzig",
+      "coordinate": [
+        12.3730747,
+        51.3396955
+      ],
+      "names": [
+        "leipzig",
+        "leipzig"
+      ],
+      "observations": {
+        "1925": 679300,
+        "1930": 693000,
+        "1933": 713500,
+        "1939": 707400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.22,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ger-city-8",
+      "key": "populstat/germany/Dortmund",
+      "name": "Dortmund",
+      "coordinate": [
+        7.465298100000001,
+        51.5135872
+      ],
+      "names": [
+        "dortmund",
+        "dortmund"
+      ],
+      "observations": {
+        "1925": 320300,
+        "1933": 540900,
+        "1939": 542300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.51,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ger-city-9",
+      "key": "populstat/germany/Essen",
+      "name": "Essen",
+      "coordinate": [
+        7.0224632,
+        51.4575573
+      ],
+      "names": [
+        "essen",
+        "essen"
+      ],
+      "observations": {
+        "1925": 468700,
+        "1933": 654500,
+        "1939": 666700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.91,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ger-city-10",
+      "key": "populstat/germany/Düsseldorf",
+      "name": "Düsseldorf",
+      "coordinate": [
+        6.7824545,
+        51.2230411
+      ],
+      "names": [
+        "dusseldorf",
+        "dusseldorf"
+      ],
+      "observations": {
+        "1925": 431100,
+        "1933": 498600,
+        "1939": 541400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.16,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ger-city-11",
+      "key": "populstat/poland/Wroclaw",
+      "name": "Wroclaw",
+      "coordinate": [
+        17.0386019,
+        51.10929480000001
+      ],
+      "names": [
+        "wroclaw",
+        "wroclaw",
+        "breslau"
+      ],
+      "observations": {
+        "1925": 554800,
+        "1931": 625200,
+        "1938": 629600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.13,
+      "similarity": 0.923
+    },
+    {
+      "cityId": "ger-city-12",
+      "key": "worldcitypop/Kaliningrad-Russia",
+      "name": "Kaliningrad",
+      "coordinate": [
+        20.4522144,
+        54.7104264
+      ],
+      "names": [
+        "kaliningrad"
+      ],
+      "observations": {
+        "1925": 225688
+      },
+      "source": "https://worldcitypop.com/",
+      "matchDistanceKm": 3.71,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ger-city-13",
+      "key": "populstat/germany/Stuttgart",
+      "name": "Stuttgart",
+      "coordinate": [
+        9.1829321,
+        48.7758459
+      ],
+      "names": [
+        "stuttgart",
+        "stuttgart"
+      ],
+      "observations": {
+        "1925": 341500,
+        "1930": 411000,
+        "1933": 415000,
+        "1939": 458400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.51,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ger-city-14",
+      "key": "populstat/germany/Hannover",
+      "name": "Hannover",
+      "coordinate": [
+        9.732010400000002,
+        52.3758916
+      ],
+      "names": [
+        "hannover",
+        "hannover"
+      ],
+      "observations": {
+        "1925": 422400,
+        "1930": 443000,
+        "1933": 443900,
+        "1939": 471000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.67,
+      "similarity": 0.933
+    },
+    {
+      "cityId": "ger-city-15",
+      "key": "populstat/germany/Nürnberg",
+      "name": "Nürnberg",
+      "coordinate": [
+        11.0745641,
+        49.45428810000001
+      ],
+      "names": [
+        "nurnberg",
+        "nurnberg"
+      ],
+      "observations": {
+        "1925": 392500,
+        "1930": 415000,
+        "1933": 410400,
+        "1939": 423400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.62,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ger-city-16",
+      "key": "populstat/germany/Bremen",
+      "name": "Bremen",
+      "coordinate": [
+        8.8016937,
+        53.07929619999999
+      ],
+      "names": [
+        "bremen",
+        "bremen"
+      ],
+      "observations": {
+        "1925": 295000,
+        "1933": 323300,
+        "1939": 424100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.56,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "london",
+      "key": "populstat/unkingd/London",
+      "name": "London",
+      "coordinate": [
+        -0.08924799223743816,
+        51.5134032676551
+      ],
+      "names": [
+        "london",
+        "london",
+        "londinium"
+      ],
+      "observations": {
+        "1921": 4484500,
+        "1931": 4397000,
+        "1938": 4062800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.6,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "birmingham",
+      "key": "populstat/unkingd/Birmingham",
+      "name": "Birmingham",
+      "coordinate": [
+        -1.8900078,
+        52.4822694
+      ],
+      "names": [
+        "birmingham",
+        "birmingham"
+      ],
+      "observations": {
+        "1921": 922200,
+        "1931": 1002600,
+        "1938": 1041000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.74,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "manchester",
+      "key": "populstat/unkingd/Manchester",
+      "name": "Manchester",
+      "coordinate": [
+        -2.2426305,
+        53.4807593
+      ],
+      "names": [
+        "manchester",
+        "manchester"
+      ],
+      "observations": {
+        "1921": 730000,
+        "1931": 766400,
+        "1938": 732900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.05,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "liverpool",
+      "key": "populstat/unkingd/Liverpool",
+      "name": "Liverpool",
+      "coordinate": [
+        -2.9915726,
+        53.4083714
+      ],
+      "names": [
+        "liverpool",
+        "liverpool"
+      ],
+      "observations": {
+        "1921": 802900,
+        "1931": 855700,
+        "1938": 827400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.9,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "glasgow",
+      "key": "populstat/unkingd/Glasgow",
+      "name": "Glasgow",
+      "coordinate": [
+        -4.2583345,
+        55.86167039999999
+      ],
+      "names": [
+        "glasgow",
+        "glasgow"
+      ],
+      "observations": {
+        "1921": 1034200,
+        "1931": 1088400,
+        "1938": 1131800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.47,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gbr-city-22",
+      "key": "populstat/unkingd/Edinburgh",
+      "name": "Edinburgh",
+      "coordinate": [
+        -3.188267,
+        55.953252
+      ],
+      "names": [
+        "edinburgh",
+        "edinburgh"
+      ],
+      "observations": {
+        "1921": 420300,
+        "1931": 434000,
+        "1938": 475500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.38,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gbr-city-23",
+      "key": "populstat/unkingd/Leeds",
+      "name": "Leeds",
+      "coordinate": [
+        -1.5490774,
+        53.8007554
+      ],
+      "names": [
+        "leeds",
+        "leeds"
+      ],
+      "observations": {
+        "1921": 458200,
+        "1931": 482800,
+        "1938": 494000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.1,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gbr-city-24",
+      "key": "populstat/unkingd/Sheffield",
+      "name": "Sheffield",
+      "coordinate": [
+        -1.470085,
+        53.38112899999999
+      ],
+      "names": [
+        "sheffield",
+        "sheffield"
+      ],
+      "observations": {
+        "1921": 490600,
+        "1931": 511800,
+        "1938": 520000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.13,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gbr-city-25",
+      "key": "populstat/unkingd/Bristol",
+      "name": "Bristol",
+      "coordinate": [
+        -2.58791,
+        51.454513
+      ],
+      "names": [
+        "bristol",
+        "bristol"
+      ],
+      "observations": {
+        "1921": 377000,
+        "1931": 397000,
+        "1938": 415500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.52,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gbr-city-26",
+      "key": "populstat/unkingd/Cardiff",
+      "name": "Cardiff",
+      "coordinate": [
+        -3.1680962,
+        51.483707
+      ],
+      "names": [
+        "cardiff",
+        "cardiff",
+        "caerdydd"
+      ],
+      "observations": {
+        "1921": 200200,
+        "1931": 223600,
+        "1938": 223100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.92,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gbr-city-27",
+      "key": "populstat/unkingd/Newcastle upon Tyne",
+      "name": "Newcastle upon Tyne",
+      "coordinate": [
+        -1.61778,
+        54.978252
+      ],
+      "names": [
+        "newcastleupontyne",
+        "newcastleupontyne"
+      ],
+      "observations": {
+        "1921": 275000,
+        "1931": 283200,
+        "1938": 291300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.53,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gbr-city-28",
+      "key": "populstat/unkingd/Nottingham",
+      "name": "Nottingham",
+      "coordinate": [
+        -1.1549892,
+        52.9540223
+      ],
+      "names": [
+        "nottingham",
+        "nottingham"
+      ],
+      "observations": {
+        "1921": 262600,
+        "1931": 268800,
+        "1938": 278300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.56,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gbr-city-29",
+      "key": "populstat/unkingd/Leicester",
+      "name": "Leicester",
+      "coordinate": [
+        -1.1397592,
+        52.6368778
+      ],
+      "names": [
+        "leicester",
+        "leicester"
+      ],
+      "observations": {
+        "1921": 234100,
+        "1931": 239200,
+        "1938": 263300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.35,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gbr-city-30",
+      "key": "populstat/unkingd/Kingston upon Hull",
+      "name": "Kingston upon Hull",
+      "coordinate": [
+        -0.3273025,
+        53.7674909
+      ],
+      "names": [
+        "kingstonuponhull",
+        "kingstonuponhull",
+        "hull"
+      ],
+      "observations": {
+        "1921": 287200,
+        "1931": 313500,
+        "1938": 318700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.12,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gbr-city-31",
+      "key": "populstat/unkingd/Southampton",
+      "name": "Southampton",
+      "coordinate": [
+        -1.4049018,
+        50.9105468
+      ],
+      "names": [
+        "southampton",
+        "southampton"
+      ],
+      "observations": {
+        "1921": 161000,
+        "1931": 176000,
+        "1938": 180100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.35,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gbr-city-32",
+      "key": "populstat/unkingd/Belfast",
+      "name": "Belfast",
+      "coordinate": [
+        -5.93012,
+        54.59728500000001
+      ],
+      "names": [
+        "belfast",
+        "belfast",
+        "bealfeirste"
+      ],
+      "observations": {
+        "1921": 415200,
+        "1931": 415200,
+        "1938": 438100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.3,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "paris",
+      "key": "populstat/france/Paris",
+      "name": "Paris",
+      "coordinate": [
+        2.3513765,
+        48.8575475
+      ],
+      "names": [
+        "paris",
+        "paris",
+        "lutetialutetiaparisiorum",
+        "parisii"
+      ],
+      "observations": {
+        "1921": 2906500,
+        "1926": 2871000,
+        "1931": 2891000,
+        "1936": 2829700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.85,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-34",
+      "key": "populstat/france/Lyon",
+      "name": "Lyon",
+      "coordinate": [
+        4.835659,
+        45.764043
+      ],
+      "names": [
+        "lyon",
+        "lyon",
+        "lugdunum",
+        "lyons"
+      ],
+      "observations": {
+        "1921": 561600,
+        "1926": 571000,
+        "1931": 579800,
+        "1936": 562000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.56,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-35",
+      "key": "populstat/france/Marseille",
+      "name": "Marseille",
+      "coordinate": [
+        5.369074299999999,
+        43.3025742
+      ],
+      "names": [
+        "marseille",
+        "marseille",
+        "massilia"
+      ],
+      "observations": {
+        "1921": 586300,
+        "1926": 652000,
+        "1931": 610000,
+        "1936": 814700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.3,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-36",
+      "key": "populstat/france/Lille",
+      "name": "Lille",
+      "coordinate": [
+        3.0678588,
+        50.624378
+      ],
+      "names": [
+        "lille",
+        "lille",
+        "lisle",
+        "insularijsel",
+        "ryssel"
+      ],
+      "observations": {
+        "1921": 201000,
+        "1926": 202000,
+        "1931": 201600,
+        "1936": 200800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.84,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-37",
+      "key": "populstat/france/Bordeaux",
+      "name": "Bordeaux",
+      "coordinate": [
+        -0.5810938000000001,
+        44.8416106
+      ],
+      "names": [
+        "bordeaux",
+        "bordeaux",
+        "burdigala"
+      ],
+      "observations": {
+        "1921": 267400,
+        "1926": 256000,
+        "1931": 263000,
+        "1936": 256400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.2,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-38",
+      "key": "populstat/france/Toulouse",
+      "name": "Toulouse",
+      "coordinate": [
+        1.442848,
+        43.6048462
+      ],
+      "names": [
+        "toulouse",
+        "toulouse",
+        "tolosa"
+      ],
+      "observations": {
+        "1921": 175400,
+        "1926": 181000,
+        "1931": 194600,
+        "1936": 213200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.59,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-39",
+      "key": "populstat/france/Nantes",
+      "name": "Nantes",
+      "coordinate": [
+        -1.553621,
+        47.218371
+      ],
+      "names": [
+        "nantes",
+        "nantes",
+        "naoned",
+        "condivincum",
+        "namnetes"
+      ],
+      "observations": {
+        "1921": 183700,
+        "1926": 185000,
+        "1931": 187300,
+        "1936": 190500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.33,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-40",
+      "key": "populstat/france/Strasbourg",
+      "name": "Strasbourg",
+      "coordinate": [
+        7.752111299999999,
+        48.5734053
+      ],
+      "names": [
+        "strasbourg",
+        "strasbourg",
+        "strassburg",
+        "argentoratum"
+      ],
+      "observations": {
+        "1921": 166800,
+        "1926": 174000,
+        "1931": 181500,
+        "1936": 192700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.75,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-41",
+      "key": "populstat/france/Nice",
+      "name": "Nice",
+      "coordinate": [
+        7.261953200000001,
+        43.7101728
+      ],
+      "names": [
+        "nice",
+        "nice",
+        "nicaea",
+        "nizza"
+      ],
+      "observations": {
+        "1921": 155800,
+        "1926": 184000,
+        "1931": 219500,
+        "1936": 209400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.14,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-42",
+      "key": "populstat/france/Rouen",
+      "name": "Rouen",
+      "coordinate": [
+        1.0984309,
+        49.4435261
+      ],
+      "names": [
+        "rouen",
+        "rouen",
+        "rotomagus",
+        "rouaan"
+      ],
+      "observations": {
+        "1921": 123700,
+        "1926": 123000,
+        "1931": 123000,
+        "1936": 120700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.41,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-43",
+      "key": "populstat/france/Rennes",
+      "name": "Rennes",
+      "coordinate": [
+        -1.6777926,
+        48.117266
+      ],
+      "names": [
+        "rennes",
+        "rennes",
+        "condate",
+        "roazon"
+      ],
+      "observations": {
+        "1921": 82200,
+        "1926": 83000,
+        "1931": 88700,
+        "1936": 98500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.82,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-44",
+      "key": "populstat/france/Nancy",
+      "name": "Nancy",
+      "coordinate": [
+        6.184417,
+        48.692054
+      ],
+      "names": [
+        "nancy",
+        "nancy"
+      ],
+      "observations": {
+        "1921": 113200,
+        "1926": 114000,
+        "1931": 120600,
+        "1936": 121300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.4,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-45",
+      "key": "populstat/france/Dijon",
+      "name": "Dijon",
+      "coordinate": [
+        5.0480484,
+        47.3301336
+      ],
+      "names": [
+        "dijon",
+        "dijon",
+        "dibio"
+      ],
+      "observations": {
+        "1921": 78600,
+        "1926": 84000,
+        "1931": 90900,
+        "1936": 96500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.28,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-46",
+      "key": "populstat/france/Grenoble",
+      "name": "Grenoble",
+      "coordinate": [
+        5.724524,
+        45.188529
+      ],
+      "names": [
+        "grenoble",
+        "grenoble",
+        "cularo",
+        "gratianopolis"
+      ],
+      "observations": {
+        "1921": 77400,
+        "1926": 86000,
+        "1931": 90700,
+        "1936": 95800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.39,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-47",
+      "key": "populstat/france/Reims",
+      "name": "Reims",
+      "coordinate": [
+        4.031696,
+        49.258329
+      ],
+      "names": [
+        "reims",
+        "reims",
+        "rheims",
+        "durocortorum",
+        "remi"
+      ],
+      "observations": {
+        "1921": 76600,
+        "1926": 101000,
+        "1931": 112800,
+        "1936": 116400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.22,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fra-city-48",
+      "key": "populstat/france/Metz",
+      "name": "Metz",
+      "coordinate": [
+        6.1760223,
+        49.11786009999999
+      ],
+      "names": [
+        "metz",
+        "metz",
+        "divodurumdmediomatricum",
+        "mediomatrica",
+        "metis"
+      ],
+      "observations": {
+        "1921": 62300,
+        "1926": 70000,
+        "1931": 78800,
+        "1936": 83100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.37,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "moscow",
+      "key": "populstat/russia/Moskva",
+      "name": "Moskva",
+      "coordinate": [
+        37.6150527,
+        55.7568721
+      ],
+      "names": [
+        "moskva",
+        "moskva",
+        "moscow"
+      ],
+      "observations": {
+        "1920": 1028200,
+        "1926": 2019500,
+        "1936": 3641500,
+        "1939": 4137000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.21,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "leningrad",
+      "key": "populstat/russia/St Petersburg",
+      "name": "St Petersburg",
+      "coordinate": [
+        30.3609097,
+        59.9310584
+      ],
+      "names": [
+        "stpetersburg",
+        "stpetersburg"
+      ],
+      "observations": {
+        "1920": 722000,
+        "1926": 1616100,
+        "1936": 2739800,
+        "1939": 3191300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.48,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sov-city-51",
+      "key": "populstat/ukraine/Kyjiv",
+      "name": "Kyjiv",
+      "coordinate": [
+        30.5245025,
+        50.4503596
+      ],
+      "names": [
+        "kyjiv",
+        "kyjiv",
+        "kiev",
+        "kiiv",
+        "kyyiv"
+      ],
+      "observations": {
+        "1920": 366000,
+        "1926": 493900,
+        "1936": 747000,
+        "1939": 846300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.32,
+      "similarity": 0.889
+    },
+    {
+      "cityId": "sov-city-52",
+      "key": "populstat/ukraine/Charkiv",
+      "name": "Charkiv",
+      "coordinate": [
+        36.3073994,
+        50.00201269999999
+      ],
+      "names": [
+        "charkiv",
+        "charkiv",
+        "charkov",
+        "kharkov"
+      ],
+      "observations": {
+        "1920": 220000,
+        "1926": 409500,
+        "1936": 743000,
+        "1939": 833400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 5.69,
+      "similarity": 0.857
+    },
+    {
+      "cityId": "sov-city-53",
+      "key": "populstat/belarus/Miensk",
+      "name": "Miensk",
+      "coordinate": [
+        27.558972,
+        53.9006011
+      ],
+      "names": [
+        "miensk",
+        "miensk",
+        "minsk",
+        "mensk"
+      ],
+      "observations": {
+        "1921": 117600,
+        "1926": 123600,
+        "1933": 186500,
+        "1939": 238800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.09,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sov-city-54",
+      "key": "populstat/ukraine/Odesa",
+      "name": "Odesa",
+      "coordinate": [
+        30.7306393,
+        46.4702111
+      ],
+      "names": [
+        "odesa",
+        "odesa",
+        "odessa"
+      ],
+      "observations": {
+        "1920": 317000,
+        "1926": 411400,
+        "1936": 534000,
+        "1939": 604200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.09,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sov-city-55",
+      "key": "populstat/russia/Volgograd",
+      "name": "Volgograd",
+      "coordinate": [
+        44.5133034,
+        48.708048
+      ],
+      "names": [
+        "volgograd",
+        "volgograd",
+        "caricyn",
+        "tsaritsyn",
+        "zaryzinfrom19251961stalingrad"
+      ],
+      "observations": {
+        "1920": 90000,
+        "1926": 148400,
+        "1933": 383000,
+        "1939": 445500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.33,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sov-city-56",
+      "key": "populstat/russia/Kazan'",
+      "name": "Kazan'",
+      "coordinate": [
+        49.12332929999999,
+        55.7878944
+      ],
+      "names": [
+        "kazan",
+        "kazan",
+        "kasan"
+      ],
+      "observations": {
+        "1920": 146500,
+        "1926": 179000,
+        "1936": 271800,
+        "1939": 401700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.31,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sov-city-57",
+      "key": "populstat/russia/Ni`'znij Novgorod",
+      "name": "Ni`'znij Novgorod",
+      "coordinate": [
+        44.00612784256728,
+        56.32716904709596
+      ],
+      "names": [
+        "niznijnovgorod",
+        "niznijnovgorod"
+      ],
+      "observations": {
+        "1920": 87000,
+        "1926": 185300,
+        "1936": 512600,
+        "1939": 644100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.49,
+      "similarity": 0.857
+    },
+    {
+      "cityId": "sov-city-58",
+      "key": "populstat/russia/Rostov",
+      "name": "Rostov",
+      "coordinate": [
+        39.701505,
+        47.2357137
+      ],
+      "names": [
+        "rostov",
+        "rostov",
+        "rostovvelikij",
+        "rostovjaroslavski"
+      ],
+      "observations": {
+        "1926": 20000,
+        "1933": 23300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.48,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sov-city-59",
+      "key": "populstat/russia/Saratov",
+      "name": "Saratov",
+      "coordinate": [
+        46.0154123,
+        51.5461754
+      ],
+      "names": [
+        "saratov",
+        "saratov"
+      ],
+      "observations": {
+        "1920": 189000,
+        "1926": 215300,
+        "1936": 340000,
+        "1939": 375700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.06,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sov-city-60",
+      "key": "populstat/russia/Samara",
+      "name": "Samara",
+      "coordinate": [
+        50.1606382,
+        53.203772
+      ],
+      "names": [
+        "samara",
+        "samara"
+      ],
+      "observations": {
+        "1920": 176000,
+        "1926": 175600,
+        "1936": 271000,
+        "1939": 390300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 4.06,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sov-city-61",
+      "key": "populstat/russia/Jekaterinburg",
+      "name": "Jekaterinburg",
+      "coordinate": [
+        60.64540859999999,
+        56.8430993
+      ],
+      "names": [
+        "jekaterinburg",
+        "jekaterinburg"
+      ],
+      "observations": {
+        "1926": 136400,
+        "1933": 400800,
+        "1939": 425500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.78,
+      "similarity": 0.923
+    },
+    {
+      "cityId": "sov-city-62",
+      "key": "populstat/azerbai/Baki",
+      "name": "Baki",
+      "coordinate": [
+        49.8670924,
+        40.40926169999999
+      ],
+      "names": [
+        "baki",
+        "baki",
+        "baku",
+        "baky"
+      ],
+      "observations": {
+        "1920": 237000,
+        "1926": 446800,
+        "1939": 571000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.26,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sov-city-63",
+      "key": "populstat/georgia/T'bilisi",
+      "name": "T'bilisi",
+      "coordinate": [
+        44.80151679999999,
+        41.6938026
+      ],
+      "names": [
+        "tbilisi",
+        "tbilisi",
+        "tiflis"
+      ],
+      "observations": {
+        "1920": 327800,
+        "1926": 282900,
+        "1933": 426300,
+        "1939": 519200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 3.07,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sov-city-64",
+      "key": "worldcitypop/Tashkent-Uzbekistan",
+      "name": "Tashkent",
+      "coordinate": [
+        69.2385223,
+        41.2982211
+      ],
+      "names": [
+        "tashkent"
+      ],
+      "observations": {
+        "1925": 282638
+      },
+      "source": "https://worldcitypop.com/",
+      "matchDistanceKm": 0.23,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sov-city-65",
+      "key": "populstat/russia/Novosibirsk",
+      "name": "Novosibirsk",
+      "coordinate": [
+        82.8963831,
+        54.9832693
+      ],
+      "names": [
+        "novosibirsk",
+        "novosibirsk",
+        "novonikolayevsk"
+      ],
+      "observations": {
+        "1926": 120100,
+        "1933": 278000,
+        "1939": 405600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 5.41,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "usa-city-66",
+      "key": "populstat/usa/Washington",
+      "name": "Washington",
+      "coordinate": [
+        -77.0366352170292,
+        38.906727075772245
+      ],
+      "names": [
+        "washington",
+        "washington"
+      ],
+      "observations": {
+        "1920": 437600,
+        "1930": 486900,
+        "1940": 663100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.94,
+      "similarity": 0.909
+    },
+    {
+      "cityId": "new-york",
+      "key": "populstat/usas-ny/New York",
+      "name": "New York",
+      "coordinate": [
+        -74.0059728,
+        40.7127753
+      ],
+      "names": [
+        "newyork",
+        "newyork",
+        "newyorkcity"
+      ],
+      "observations": {
+        "1920": 5620000,
+        "1930": 6930400,
+        "1940": 7455000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.03,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chicago",
+      "key": "populstat/usas-il/Chicago",
+      "name": "Chicago",
+      "coordinate": [
+        -87.6297982,
+        41.8781136
+      ],
+      "names": [
+        "chicago",
+        "chicago"
+      ],
+      "observations": {
+        "1920": 2701700,
+        "1930": 3376400,
+        "1940": 3396800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.02,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "philadelphia",
+      "key": "populstat/usas-pa/Philadelphia",
+      "name": "Philadelphia",
+      "coordinate": [
+        -75.1652215,
+        39.9525839
+      ],
+      "names": [
+        "philadelphia",
+        "philadelphia"
+      ],
+      "observations": {
+        "1920": 1823800,
+        "1930": 1951000,
+        "1940": 1931300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.05,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "detroit",
+      "key": "populstat/usas-mi/Detroit",
+      "name": "Detroit",
+      "coordinate": [
+        -83.0424533,
+        42.32971819999999
+      ],
+      "names": [
+        "detroit",
+        "detroit",
+        "fortpontchartraindudetroit"
+      ],
+      "observations": {
+        "1920": 993700,
+        "1930": 1568700,
+        "1940": 1623500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.32,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "los-angeles",
+      "key": "populstat/usas-ca/Los Angeles",
+      "name": "Los Angeles",
+      "coordinate": [
+        -118.242643,
+        34.0549076
+      ],
+      "names": [
+        "losangeles",
+        "losangeles",
+        "elpueblodelareinadelosangeles",
+        "la"
+      ],
+      "observations": {
+        "1920": 576700,
+        "1930": 1238000,
+        "1940": 1504300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.35,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "san-francisco",
+      "key": "populstat/usas-ca/San Francisco",
+      "name": "San Francisco",
+      "coordinate": [
+        -122.4194155,
+        37.7749295
+      ],
+      "names": [
+        "sanfrancisco",
+        "sanfrancisco"
+      ],
+      "observations": {
+        "1920": 506700,
+        "1930": 634400,
+        "1940": 634500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.04,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "st-louis",
+      "key": "populstat/usas-mo/Saint Louis",
+      "name": "Saint Louis",
+      "coordinate": [
+        -90.1982439,
+        38.62742799999999
+      ],
+      "names": [
+        "saintlouis",
+        "saintlouis",
+        "stlouis"
+      ],
+      "observations": {
+        "1920": 772900,
+        "1930": 822000,
+        "1940": 816000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.08,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "cleveland",
+      "key": "populstat/usas-oh/Cleveland",
+      "name": "Cleveland",
+      "coordinate": [
+        -81.6943605,
+        41.49932
+      ],
+      "names": [
+        "cleveland",
+        "cleveland"
+      ],
+      "observations": {
+        "1920": 796800,
+        "1925": 922900,
+        "1930": 900400,
+        "1940": 878300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.05,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "pittsburgh",
+      "key": "populstat/usas-pa/Pittsburgh",
+      "name": "Pittsburgh",
+      "coordinate": [
+        -79.99723519999999,
+        40.4386612
+      ],
+      "names": [
+        "pittsburgh",
+        "pittsburgh"
+      ],
+      "observations": {
+        "1920": 533900,
+        "1930": 588300,
+        "1940": 671700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.28,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "boston",
+      "key": "populstat/usas-ma/Boston",
+      "name": "Boston",
+      "coordinate": [
+        -71.0565364,
+        42.3555076
+      ],
+      "names": [
+        "boston",
+        "boston"
+      ],
+      "observations": {
+        "1920": 748100,
+        "1925": 779200,
+        "1930": 781200,
+        "1940": 770800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.54,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "usa-city-77",
+      "key": "populstat/usas-md/Baltimore",
+      "name": "Baltimore",
+      "coordinate": [
+        -76.6104072,
+        39.2905023
+      ],
+      "names": [
+        "baltimore",
+        "baltimore"
+      ],
+      "observations": {
+        "1920": 733800,
+        "1930": 804900,
+        "1940": 859100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.07,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "usa-city-78",
+      "key": "populstat/usas-wa/Seattle",
+      "name": "Seattle",
+      "coordinate": [
+        -122.3328481,
+        47.6061389
+      ],
+      "names": [
+        "seattle",
+        "seattle"
+      ],
+      "observations": {
+        "1920": 315300,
+        "1930": 365600,
+        "1940": 368300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.48,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "usa-city-79",
+      "key": "populstat/usas-tx/Dallas",
+      "name": "Dallas",
+      "coordinate": [
+        -96.79698789999999,
+        32.7766642
+      ],
+      "names": [
+        "dallas",
+        "dallas"
+      ],
+      "observations": {
+        "1920": 159000,
+        "1930": 260500,
+        "1940": 294700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.47,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "usa-city-80",
+      "key": "populstat/usas-tx/Houston",
+      "name": "Houston",
+      "coordinate": [
+        -95.37011079999999,
+        29.7600771
+      ],
+      "names": [
+        "houston",
+        "houston"
+      ],
+      "observations": {
+        "1920": 138300,
+        "1930": 292400,
+        "1940": 384500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.01,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "usa-city-81",
+      "key": "populstat/usas-ga/Atlanta",
+      "name": "Atlanta",
+      "coordinate": [
+        -84.3885209,
+        33.7501275
+      ],
+      "names": [
+        "atlanta",
+        "atlanta",
+        "terminus",
+        "marthasville"
+      ],
+      "observations": {
+        "1920": 200600,
+        "1930": 270400,
+        "1940": 302300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.14,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "usa-city-82",
+      "key": "populstat/usas-co/Denver",
+      "name": "Denver",
+      "coordinate": [
+        -104.990251,
+        39.7392358
+      ],
+      "names": [
+        "denver",
+        "denver"
+      ],
+      "observations": {
+        "1920": 256500,
+        "1930": 287900,
+        "1940": 322400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.09,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "tokyo",
+      "key": "populstat/japan/Tôkyô",
+      "name": "Tôkyô",
+      "coordinate": [
+        139.650027,
+        35.6764225
+      ],
+      "names": [
+        "tokyo",
+        "tokyo",
+        "edo",
+        "yedo",
+        "yeddo",
+        "tokio"
+      ],
+      "observations": {
+        "1920": 2173200,
+        "1925": 1996000,
+        "1930": 2295000,
+        "1935": 5875700,
+        "1940": 6778800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 3.63,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "osaka",
+      "key": "populstat/japan/Ôsaka",
+      "name": "Ôsaka",
+      "coordinate": [
+        135.5022535,
+        34.6937249
+      ],
+      "names": [
+        "osaka",
+        "osaka"
+      ],
+      "observations": {
+        "1920": 1253000,
+        "1925": 1709000,
+        "1930": 2453600,
+        "1935": 2989900,
+        "1940": 3252300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.04,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "jpn-city-85",
+      "key": "populstat/japan/Kyôto",
+      "name": "Kyôto",
+      "coordinate": [
+        135.7681489,
+        35.011564
+      ],
+      "names": [
+        "kyoto",
+        "kyoto",
+        "kioto",
+        "heiankyo"
+      ],
+      "observations": {
+        "1920": 591300,
+        "1925": 755000,
+        "1930": 952400,
+        "1935": 1080600,
+        "1940": 1089700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.24,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "jpn-city-86",
+      "key": "populstat/japan/Nagoya",
+      "name": "Nagoya",
+      "coordinate": [
+        136.9065571,
+        35.18145060000001
+      ],
+      "names": [
+        "nagoya",
+        "nagoya"
+      ],
+      "observations": {
+        "1920": 430000,
+        "1925": 905000,
+        "1930": 907400,
+        "1935": 1082800,
+        "1940": 1328100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.35,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "jpn-city-87",
+      "key": "populstat/japan/Yokohama",
+      "name": "Yokohama",
+      "coordinate": [
+        139.6379639,
+        35.4436739
+      ],
+      "names": [
+        "yokohama",
+        "yokohama"
+      ],
+      "observations": {
+        "1920": 422900,
+        "1925": 568000,
+        "1930": 620300,
+        "1935": 704300,
+        "1940": 968100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.45,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "jpn-city-88",
+      "key": "populstat/japan/Kôbe",
+      "name": "Kôbe",
+      "coordinate": [
+        135.1956311,
+        34.6900806
+      ],
+      "names": [
+        "kobe",
+        "kobe",
+        "hiogoasapartofit"
+      ],
+      "observations": {
+        "1920": 308600,
+        "1925": 755000,
+        "1930": 787600,
+        "1935": 912200,
+        "1940": 967200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.4,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "jpn-city-89",
+      "key": "populstat/japan/Hiroshima",
+      "name": "Hiroshima",
+      "coordinate": [
+        132.4553055,
+        34.3852894
+      ],
+      "names": [
+        "hiroshima",
+        "hiroshima"
+      ],
+      "observations": {
+        "1920": 160500,
+        "1925": 277000,
+        "1930": 270400,
+        "1935": 310100,
+        "1940": 344000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.68,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "jpn-city-90",
+      "key": "populstat/japan/Nagasaki",
+      "name": "Nagasaki",
+      "coordinate": [
+        129.8778888,
+        32.7503334
+      ],
+      "names": [
+        "nagasaki",
+        "nagasaki"
+      ],
+      "observations": {
+        "1920": 176500,
+        "1925": 200000,
+        "1930": 204600,
+        "1935": 211700,
+        "1940": 252600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.2,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "jpn-city-92",
+      "key": "populstat/japan/Sapporo",
+      "name": "Sapporo",
+      "coordinate": [
+        141.3544506,
+        43.0617713
+      ],
+      "names": [
+        "sapporo",
+        "sapporo"
+      ],
+      "observations": {
+        "1920": 102600,
+        "1925": 181000,
+        "1930": 168600,
+        "1935": 196500,
+        "1940": 206100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.41,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "jpn-city-93",
+      "key": "populstat/japan/Sendai",
+      "name": "Sendai",
+      "coordinate": [
+        140.869418,
+        38.268195
+      ],
+      "names": [
+        "sendai",
+        "sendai"
+      ],
+      "observations": {
+        "1920": 119000,
+        "1925": 189000,
+        "1930": 195400,
+        "1935": 223600,
+        "1940": 238300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.21,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "jpn-city-94",
+      "key": "populstat/japan/Niigata",
+      "name": "Niigata",
+      "coordinate": [
+        139.069444,
+        37.9185345
+      ],
+      "names": [
+        "niigata",
+        "niigata"
+      ],
+      "observations": {
+        "1920": 92100,
+        "1925": 123000,
+        "1930": 125100,
+        "1935": 135000,
+        "1940": 150900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.59,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "jpn-city-95",
+      "key": "populstat/japan/Kanazawa",
+      "name": "Kanazawa",
+      "coordinate": [
+        136.6520376,
+        36.5597341
+      ],
+      "names": [
+        "kanazawa",
+        "kanazawa"
+      ],
+      "observations": {
+        "1920": 129300,
+        "1925": 156000,
+        "1930": 157300,
+        "1935": 163700,
+        "1940": 186300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.71,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "jpn-city-96",
+      "key": "populstat/japan/Okayama",
+      "name": "Okayama",
+      "coordinate": [
+        133.9194179,
+        34.656228
+      ],
+      "names": [
+        "okayama",
+        "okayama"
+      ],
+      "observations": {
+        "1920": 94600,
+        "1925": 136000,
+        "1930": 148700,
+        "1935": 166100,
+        "1940": 163600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.42,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "jpn-city-97",
+      "key": "populstat/japan/Kumamoto",
+      "name": "Kumamoto",
+      "coordinate": [
+        130.7079369,
+        32.8032164
+      ],
+      "names": [
+        "kumamoto",
+        "kumamoto"
+      ],
+      "observations": {
+        "1920": 70400,
+        "1925": 162000,
+        "1930": 169100,
+        "1935": 187400,
+        "1940": 194100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.41,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "jpn-city-98",
+      "key": "populstat/japan/Kagoshima",
+      "name": "Kagoshima",
+      "coordinate": [
+        130.5571392,
+        31.5968539
+      ],
+      "names": [
+        "kagoshima",
+        "kagoshima"
+      ],
+      "observations": {
+        "1920": 103200,
+        "1925": 143000,
+        "1930": 137200,
+        "1935": 181700,
+        "1940": 190300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.44,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-99",
+      "key": "worldcitypop/Nanjing-China",
+      "name": "Nanjing",
+      "coordinate": [
+        118.79647,
+        32.0583799
+      ],
+      "names": [
+        "nanjing"
+      ],
+      "observations": {
+        "1925": 430254
+      },
+      "source": "https://worldcitypop.com/",
+      "matchDistanceKm": 0.38,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-100",
+      "key": "populstat/china/Baoding",
+      "name": "Baoding",
+      "coordinate": [
+        115.46459,
+        38.8739599
+      ],
+      "names": [
+        "baoding",
+        "baoding",
+        "paoting",
+        "paoting",
+        "qingyuan",
+        "chingyuan",
+        "tsingyuan"
+      ],
+      "observations": {
+        "1936": 216000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.4,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-101",
+      "key": "populstat/china/Jinan",
+      "name": "Jinan",
+      "coordinate": [
+        117.12009,
+        36.6518399
+      ],
+      "names": [
+        "jinan",
+        "jinan",
+        "tsinan",
+        "chinan"
+      ],
+      "observations": {
+        "1920": 250000,
+        "1930": 441000,
+        "1936": 472000,
+        "1939": 421000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 10.72,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-102",
+      "key": "populstat/china/Taiyuan",
+      "name": "Taiyuan",
+      "coordinate": [
+        112.55067,
+        37.8705899
+      ],
+      "names": [
+        "taiyuan",
+        "taiyuan",
+        "taiyuan",
+        "yanggu",
+        "yangku",
+        "taiyuan"
+      ],
+      "observations": {
+        "1936": 177000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.09,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-103",
+      "key": "populstat/china/Kaifeng",
+      "name": "Kaifeng",
+      "coordinate": [
+        114.30731,
+        34.7972599
+      ],
+      "names": [
+        "kaifeng",
+        "kaifeng",
+        "kaifeng"
+      ],
+      "observations": {
+        "1936": 303000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.39,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-104",
+      "key": "populstat/china/Yangzhou",
+      "name": "Yangzhou",
+      "coordinate": [
+        119.41269,
+        32.3935799
+      ],
+      "names": [
+        "yangzhou",
+        "yangzhou",
+        "yangchow",
+        "yangchou",
+        "jiangdu",
+        "kiangtu",
+        "hanjiang",
+        "hanchiang"
+      ],
+      "observations": {
+        "1936": 127000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 21.81,
+      "similarity": 0.824
+    },
+    {
+      "cityId": "chn-city-105",
+      "key": "populstat/china/Anqing",
+      "name": "Anqing",
+      "coordinate": [
+        117.06354,
+        30.5429399
+      ],
+      "names": [
+        "anqing",
+        "anqing",
+        "anking",
+        "anching",
+        "haining",
+        "hwaining",
+        "huaining",
+        "nganking"
+      ],
+      "observations": {
+        "1936": 117000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.94,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-106",
+      "key": "populstat/china/Hangzhou",
+      "name": "Hangzhou",
+      "coordinate": [
+        120.15515,
+        30.2741499
+      ],
+      "names": [
+        "hangzhou",
+        "hangzhou",
+        "hangchow",
+        "hangchou",
+        "kinsai"
+      ],
+      "observations": {
+        "1920": 684000,
+        "1926": 1000000,
+        "1930": 590000,
+        "1936": 537000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.73,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-108",
+      "key": "worldcitypop/Nanchang-China",
+      "name": "Nanchang",
+      "coordinate": [
+        115.8579399,
+        28.6820199
+      ],
+      "names": [
+        "nanchang"
+      ],
+      "observations": {
+        "1928": 191352
+      },
+      "source": "https://worldcitypop.com/",
+      "matchDistanceKm": 0.3,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "wuhan",
+      "key": "populstat/china/Wuhan",
+      "name": "Wuhan",
+      "coordinate": [
+        114.30525,
+        30.5927599
+      ],
+      "names": [
+        "wuhan",
+        "wuhan",
+        "hankow",
+        "hankou",
+        "wuhan",
+        "wuchang"
+      ],
+      "observations": {
+        "1920": 1468000,
+        "1926": 1583900,
+        "1930": 778000,
+        "1936": 1242000,
+        "1939": 760000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.55,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-110",
+      "key": "populstat/china/Changsha",
+      "name": "Changsha",
+      "coordinate": [
+        112.93886,
+        28.2277799
+      ],
+      "names": [
+        "changsha",
+        "changsha",
+        "changsha"
+      ],
+      "observations": {
+        "1926": 607000,
+        "1936": 464000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.27,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "canton",
+      "key": "populstat/china/Guangzhou",
+      "name": "Guangzhou",
+      "coordinate": [
+        113.26436,
+        23.1290799
+      ],
+      "names": [
+        "guangzhou",
+        "guangzhou",
+        "canton",
+        "kwangchow",
+        "kuangchou",
+        "kanton"
+      ],
+      "observations": {
+        "1926": 812000,
+        "1936": 1022000,
+        "1939": 1214000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.46,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-112",
+      "key": "populstat/china/Nanning",
+      "name": "Nanning",
+      "coordinate": [
+        108.3669,
+        22.8167299
+      ],
+      "names": [
+        "nanning",
+        "nanning",
+        "nanning",
+        "yungning"
+      ],
+      "observations": {
+        "1926": 65800,
+        "1936": 101000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 4.82,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-113",
+      "key": "populstat/china/Kunming",
+      "name": "Kunming",
+      "coordinate": [
+        102.83322,
+        24.8796599
+      ],
+      "names": [
+        "kunming",
+        "kunming",
+        "kunming",
+        "yunnan"
+      ],
+      "observations": {
+        "1936": 184000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 21.73,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-114",
+      "key": "populstat/china/Guiyang",
+      "name": "Guiyang",
+      "coordinate": [
+        106.63019,
+        26.6475899
+      ],
+      "names": [
+        "guiyang",
+        "guiyang",
+        "kweiyang",
+        "kueiyang"
+      ],
+      "observations": {
+        "1936": 145000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 10.93,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-115",
+      "key": "populstat/china/Chengdu",
+      "name": "Chengdu",
+      "coordinate": [
+        104.0665099,
+        30.5722599
+      ],
+      "names": [
+        "chengdu",
+        "chengdu",
+        "chengtu",
+        "chengtu"
+      ],
+      "observations": {
+        "1936": 458000,
+        "1939": 315000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 10.87,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-116",
+      "key": "populstat/china/Xi'an",
+      "name": "Xi'an",
+      "coordinate": [
+        108.9540936,
+        34.2658138
+      ],
+      "names": [
+        "xian",
+        "xian",
+        "sian",
+        "hsian",
+        "changan",
+        "sianfu",
+        "singan",
+        "singanfu",
+        "siking",
+        "changan"
+      ],
+      "observations": {
+        "1936": 218000,
+        "1939": 209000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 8.35,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-117",
+      "key": "populstat/china/Lanzhou",
+      "name": "Lanzhou",
+      "coordinate": [
+        103.83417,
+        36.0613799
+      ],
+      "names": [
+        "lanzhou",
+        "lanzhou",
+        "lanchow",
+        "kaolan",
+        "gaolan",
+        "lanchou"
+      ],
+      "observations": {
+        "1926": 122000,
+        "1936": 205000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.41,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-120",
+      "key": "populstat/china/Urumqi",
+      "name": "Urumqi",
+      "coordinate": [
+        87.61688,
+        43.8266299
+      ],
+      "names": [
+        "urumqi",
+        "urumqi",
+        "urumchi",
+        "wulumuqi",
+        "dihua",
+        "tihua",
+        "tihwa",
+        "wulumuchi",
+        "urumtsi"
+      ],
+      "observations": {
+        "1936": 45000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.45,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-121",
+      "key": "populstat/china/Shenyang",
+      "name": "Shenyang",
+      "coordinate": [
+        123.432968,
+        41.804778
+      ],
+      "names": [
+        "shenyang",
+        "shenyang",
+        "mukden",
+        "shenyang",
+        "fengtien",
+        "moukden"
+      ],
+      "observations": {
+        "1920": 160000,
+        "1930": 503000,
+        "1936": 772000,
+        "1939": 1135800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.59,
+      "similarity": 0.875
+    },
+    {
+      "cityId": "chn-city-123",
+      "key": "populstat/china/Qiqihar",
+      "name": "Qiqihar",
+      "coordinate": [
+        123.91796,
+        47.3543099
+      ],
+      "names": [
+        "qiqihar",
+        "qiqihar",
+        "tsitsihar",
+        "qiqihaer",
+        "chichihaerh",
+        "chichihaerh",
+        "lungkiang"
+      ],
+      "observations": {
+        "1936": 94000,
+        "1939": 100500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.5,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-124",
+      "key": "populstat/china/Chengde",
+      "name": "Chengde",
+      "coordinate": [
+        117.9634,
+        40.95149989999999
+      ],
+      "names": [
+        "chengde",
+        "chengde",
+        "chengteh",
+        "chengte",
+        "jehol",
+        "joho",
+        "rehe"
+      ],
+      "observations": {
+        "1939": 510000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.84,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-125",
+      "key": "populstat/china/Zhangjiakou",
+      "name": "Zhangjiakou",
+      "coordinate": [
+        114.8855792,
+        40.7686911
+      ],
+      "names": [
+        "zhangjiakou",
+        "zhangjiakou",
+        "kalgan",
+        "changchiakou",
+        "wanchuan"
+      ],
+      "observations": {
+        "1936": 146000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 5.72,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chn-city-126",
+      "key": "populstat/china/Hohhot",
+      "name": "Hohhot",
+      "coordinate": [
+        111.75199,
+        40.8414899
+      ],
+      "names": [
+        "hohhot",
+        "hohhot",
+        "huhehaote",
+        "huhehot",
+        "kweisui",
+        "guisui",
+        "kukukhoto",
+        "huhhot"
+      ],
+      "observations": {
+        "1936": 94000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 7.3,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "beiping",
+      "key": "populstat/china/Beijing",
+      "name": "Beijing",
+      "coordinate": [
+        116.407395,
+        39.904211
+      ],
+      "names": [
+        "beijing",
+        "beijing",
+        "peking",
+        "peiching",
+        "peiping",
+        "khanbalik"
+      ],
+      "observations": {
+        "1920": 805000,
+        "1926": 811100,
+        "1936": 1556000,
+        "1939": 1574000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.52,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "shanghai",
+      "key": "populstat/china/Shanghai",
+      "name": "Shanghai",
+      "coordinate": [
+        121.473701,
+        31.230416
+      ],
+      "names": [
+        "shanghai",
+        "shanghai",
+        "shanghai"
+      ],
+      "observations": {
+        "1920": 1000000,
+        "1926": 1500000,
+        "1930": 3124000,
+        "1936": 3490000,
+        "1939": 3595000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.35,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ita-city-130",
+      "key": "populstat/italy/Roma",
+      "name": "Roma",
+      "coordinate": [
+        12.4822025,
+        41.8967068
+      ],
+      "names": [
+        "roma",
+        "roma",
+        "rome",
+        "rom"
+      ],
+      "observations": {
+        "1922": 688600,
+        "1931": 1008100,
+        "1936": 1155700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.52,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ita-city-132",
+      "key": "populstat/italy/Perugia",
+      "name": "Perugia",
+      "coordinate": [
+        12.3908279,
+        43.1107168
+      ],
+      "names": [
+        "perugia",
+        "perugia",
+        "perusia",
+        "perouse"
+      ],
+      "observations": {
+        "1922": 73000,
+        "1931": 79300,
+        "1936": 82400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.08,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "warsaw",
+      "key": "worldcitypop/Warsaw-Poland",
+      "name": "Warsaw",
+      "coordinate": [
+        21.0122287,
+        52.2296756
+      ],
+      "names": [
+        "warsaw"
+      ],
+      "observations": {
+        "1925": 901430
+      },
+      "source": "https://worldcitypop.com/",
+      "matchDistanceKm": 0.16,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "pol-city-134",
+      "key": "populstat/poland/Kielce",
+      "name": "Kielce",
+      "coordinate": [
+        20.6285677,
+        50.8660773
+      ],
+      "names": [
+        "kielce",
+        "kielce",
+        "kjelzy",
+        "keltsy"
+      ],
+      "observations": {
+        "1921": 41300,
+        "1931": 58200,
+        "1938": 58200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 3.49,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "pol-city-135",
+      "key": "populstat/poland/Lódz",
+      "name": "Lódz",
+      "coordinate": [
+        19.4558778,
+        51.7592924
+      ],
+      "names": [
+        "lodz",
+        "lodz",
+        "lodsch",
+        "litzmannstadt"
+      ],
+      "observations": {
+        "1921": 452100,
+        "1925": 605500,
+        "1931": 653000,
+        "1938": 672000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.96,
+      "similarity": 0.857
+    },
+    {
+      "cityId": "vienna",
+      "key": "populstat/austria/Wien",
+      "name": "Wien",
+      "coordinate": [
+        16.3713095,
+        48.20806959999999
+      ],
+      "names": [
+        "wien",
+        "wien",
+        "vienna",
+        "vienne",
+        "becs",
+        "vindobona"
+      ],
+      "observations": {
+        "1923": 1866000,
+        "1934": 1874000,
+        "1939": 1920400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.9,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "aus-city-137",
+      "key": "populstat/austria/Eisenstadt",
+      "name": "Eisenstadt",
+      "coordinate": [
+        16.5252498,
+        47.8404525
+      ],
+      "names": [
+        "eisenstadt",
+        "eisenstadt",
+        "kismarton"
+      ],
+      "observations": {
+        "1923": 3300,
+        "1934": 5000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.0,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "aus-city-138",
+      "key": "populstat/austria/Wiener Neustadt",
+      "name": "Wiener Neustadt",
+      "coordinate": [
+        16.2455634,
+        47.8129867
+      ],
+      "names": [
+        "wienerneustadt",
+        "wienerneustadt"
+      ],
+      "observations": {
+        "1923": 37000,
+        "1934": 36800,
+        "1939": 39400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.47,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "cze-city-139",
+      "key": "populstat/czechrp/Praha",
+      "name": "Praha",
+      "coordinate": [
+        14.420863731697363,
+        50.08765565140078
+      ],
+      "names": [
+        "praha",
+        "praha",
+        "prag",
+        "praga",
+        "prague"
+      ],
+      "observations": {
+        "1921": 676700,
+        "1930": 848800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.85,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "cze-city-140",
+      "key": "populstat/czechrp/Ústí nad Labem",
+      "name": "Ústí nad Labem",
+      "coordinate": [
+        14.0531456,
+        50.6611164
+      ],
+      "names": [
+        "ustinadlabem",
+        "ustinadlabem",
+        "aussig"
+      ],
+      "observations": {
+        "1921": 39800,
+        "1930": 43800,
+        "1939": 67100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.97,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "cze-city-141",
+      "key": "populstat/czechrp/Liberec",
+      "name": "Liberec",
+      "coordinate": [
+        15.0543387,
+        50.76627999999999
+      ],
+      "names": [
+        "liberec",
+        "liberec",
+        "reichenberg"
+      ],
+      "observations": {
+        "1921": 35000,
+        "1930": 38500,
+        "1939": 38600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 4.16,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "budapest",
+      "key": "populstat/hungary/Budapest",
+      "name": "Budapest",
+      "coordinate": [
+        19.040235,
+        47.497912
+      ],
+      "names": [
+        "budapest",
+        "budapest",
+        "aquincum",
+        "boedapest"
+      ],
+      "observations": {
+        "1921": 1299000,
+        "1931": 1006200,
+        "1936": 1421000,
+        "1938": 1115900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.23,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "hun-city-143",
+      "key": "populstat/hungary/Vác",
+      "name": "Vác",
+      "coordinate": [
+        19.1351781,
+        47.7841803
+      ],
+      "names": [
+        "vac",
+        "vac"
+      ],
+      "observations": {
+        "1921": 19300,
+        "1931": 21000,
+        "1938": 22000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.16,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "rom-city-145",
+      "key": "populstat/romania/Bucuresti",
+      "name": "Bucuresti",
+      "coordinate": [
+        26.1025384,
+        44.4267674
+      ],
+      "names": [
+        "bucuresti",
+        "bucuresti",
+        "bucarest",
+        "bucharest",
+        "bukharest",
+        "boukhorest",
+        "bukarest"
+      ],
+      "observations": {
+        "1920": 360000,
+        "1925": 600000,
+        "1930": 639000,
+        "1939": 648000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.41,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "rom-city-146",
+      "key": "populstat/romania/Ploiesti",
+      "name": "Ploiesti",
+      "coordinate": [
+        26.0128616,
+        44.936664
+      ],
+      "names": [
+        "ploiesti",
+        "ploiesti",
+        "ploesti"
+      ],
+      "observations": {
+        "1920": 58000,
+        "1925": 60000,
+        "1930": 79100,
+        "1939": 77400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.18,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "rom-city-147",
+      "key": "populstat/romania/Tîrgoviste",
+      "name": "Tîrgoviste",
+      "coordinate": [
+        25.4558274,
+        44.9118218
+      ],
+      "names": [
+        "tirgoviste",
+        "tirgoviste",
+        "targoviste",
+        "tergovisca"
+      ],
+      "observations": {
+        "1930": 22300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.92,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "yug-city-148",
+      "key": "populstat/yugoslf/Beograd",
+      "name": "Beograd",
+      "coordinate": [
+        20.46123,
+        44.8125449
+      ],
+      "names": [
+        "beograd",
+        "beograd",
+        "belgrad",
+        "belgrade",
+        "belgrado",
+        "singidunum"
+      ],
+      "observations": {
+        "1921": 111700,
+        "1928": 226000,
+        "1931": 238800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.3,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "yug-city-149",
+      "key": "populstat/yugoslf/Zrenjanin",
+      "name": "Zrenjanin",
+      "coordinate": [
+        20.3906166,
+        45.3834283
+      ],
+      "names": [
+        "zrenjanin",
+        "zrenjanin",
+        "velikibeckerek",
+        "nagybecskerek",
+        "petrovgrad"
+      ],
+      "observations": {
+        "1921": 27500,
+        "1931": 32800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.87,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "yug-city-150",
+      "key": "populstat/yugoslf/Novi Sad",
+      "name": "Novi Sad",
+      "coordinate": [
+        19.8227056,
+        45.2396085
+      ],
+      "names": [
+        "novisad",
+        "novisad",
+        "neusatz",
+        "ujvidek"
+      ],
+      "observations": {
+        "1921": 39100,
+        "1928": 56000,
+        "1931": 64000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.45,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "bul-city-151",
+      "key": "populstat/bulgari/Sofija",
+      "name": "Sofija",
+      "coordinate": [
+        23.3218675,
+        42.6977082
+      ],
+      "names": [
+        "sofija",
+        "sofija",
+        "sofia",
+        "sredec"
+      ],
+      "observations": {
+        "1921": 154000,
+        "1926": 213300,
+        "1934": 287100,
+        "1940": 401000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.3,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "bul-city-152",
+      "key": "populstat/bulgari/Pernik",
+      "name": "Pernik",
+      "coordinate": [
+        23.0378368,
+        42.6051862
+      ],
+      "names": [
+        "pernik",
+        "pernik",
+        "dimitrovo"
+      ],
+      "observations": {
+        "1934": 19300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.35,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "bul-city-153",
+      "key": "populstat/bulgari/Vraca",
+      "name": "Vraca",
+      "coordinate": [
+        23.5528803,
+        43.2102375
+      ],
+      "names": [
+        "vraca",
+        "vraca",
+        "vratsa"
+      ],
+      "observations": {
+        "1921": 16000,
+        "1926": 15500,
+        "1934": 16600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.78,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gre-city-154",
+      "key": "populstat/greece/Athínai",
+      "name": "Athínai",
+      "coordinate": [
+        23.7275388,
+        37.9838096
+      ],
+      "names": [
+        "athinai",
+        "athinai",
+        "athene",
+        "athens"
+      ],
+      "observations": {
+        "1920": 301000,
+        "1923": 385000,
+        "1928": 452900,
+        "1940": 481000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.48,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gre-city-156",
+      "key": "populstat/greece/Tripolis",
+      "name": "Tripolis",
+      "coordinate": [
+        22.372644,
+        37.5101357
+      ],
+      "names": [
+        "tripolis",
+        "tripolis",
+        "tripolitza",
+        "tripoli",
+        "tripolitsa"
+      ],
+      "observations": {
+        "1920": 11100,
+        "1923": 14100,
+        "1928": 14400,
+        "1940": 15600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.61,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "alb-city-157",
+      "key": "populstat/albania/Tiranë",
+      "name": "Tiranë",
+      "coordinate": [
+        19.8186982,
+        41.3275459
+      ],
+      "names": [
+        "tirane",
+        "tirane",
+        "tirana"
+      ],
+      "observations": {
+        "1923": 10800,
+        "1930": 30800,
+        "1938": 25100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.29,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "alb-city-158",
+      "key": "populstat/albania/Krujë",
+      "name": "Krujë",
+      "coordinate": [
+        19.7883971,
+        41.5147206
+      ],
+      "names": [
+        "kruje",
+        "kruje",
+        "kruja",
+        "croia"
+      ],
+      "observations": {
+        "1923": 3800,
+        "1930": 4000,
+        "1938": 3700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.86,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "alb-city-159",
+      "key": "populstat/albania/Elbasan",
+      "name": "Elbasan",
+      "coordinate": [
+        20.0822631,
+        41.1113835
+      ],
+      "names": [
+        "elbasan",
+        "elbasan",
+        "elbasani"
+      ],
+      "observations": {
+        "1923": 10400,
+        "1930": 13800,
+        "1938": 12700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.13,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "tur-city-160",
+      "key": "populstat/turkey/Ankara",
+      "name": "Ankara",
+      "coordinate": [
+        32.8597419,
+        39.9333635
+      ],
+      "names": [
+        "ankara",
+        "ankara",
+        "angora",
+        "ancyra",
+        "enguri",
+        "engour",
+        "engurisu"
+      ],
+      "observations": {
+        "1924": 54000,
+        "1927": 74600,
+        "1935": 123700,
+        "1940": 157200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.37,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "tur-city-161",
+      "key": "populstat/turkey/Kirikkale",
+      "name": "Kirikkale",
+      "coordinate": [
+        33.5088782,
+        39.8397835
+      ],
+      "names": [
+        "kirikkale",
+        "kirikkale"
+      ],
+      "observations": {
+        "1935": 20700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.15,
+      "similarity": 0.875
+    },
+    {
+      "cityId": "tur-city-162",
+      "key": "populstat/turkey/Polatli",
+      "name": "Polatli",
+      "coordinate": [
+        32.144701,
+        39.585047
+      ],
+      "names": [
+        "polatli",
+        "polatli"
+      ],
+      "observations": {
+        "1935": 3000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.24,
+      "similarity": 0.923
+    },
+    {
+      "cityId": "spr-city-163",
+      "key": "populstat/spain/Madrid",
+      "name": "Madrid",
+      "coordinate": [
+        -3.7032905,
+        40.41672790000001
+      ],
+      "names": [
+        "madrid",
+        "madrid"
+      ],
+      "observations": {
+        "1920": 750900,
+        "1928": 817000,
+        "1930": 952800,
+        "1935": 1048100,
+        "1940": 1088600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.46,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "spr-city-164",
+      "key": "populstat/spain/Guadalajara",
+      "name": "Guadalajara",
+      "coordinate": [
+        -3.16017,
+        40.632489
+      ],
+      "names": [
+        "guadalajara",
+        "guadalajara"
+      ],
+      "observations": {
+        "1920": 14000,
+        "1930": 16100,
+        "1940": 21500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.56,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "spr-city-165",
+      "key": "populstat/spain/Toledo",
+      "name": "Toledo",
+      "coordinate": [
+        -4.0273067,
+        39.8628296
+      ],
+      "names": [
+        "toledo",
+        "toledo",
+        "toletum"
+      ],
+      "observations": {
+        "1920": 25300,
+        "1928": 26000,
+        "1930": 27400,
+        "1940": 34600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.02,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "por-city-166",
+      "key": "worldcitypop/Lisbon-Portugal",
+      "name": "Lisbon",
+      "coordinate": [
+        -9.1393366,
+        38.7222524
+      ],
+      "names": [
+        "lisbon"
+      ],
+      "observations": {
+        "1925": 509739
+      },
+      "source": "https://worldcitypop.com/",
+      "matchDistanceKm": 0.26,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "por-city-167",
+      "key": "populstat/portuga/Setúbal",
+      "name": "Setúbal",
+      "coordinate": [
+        -8.8909328,
+        38.5260437
+      ],
+      "names": [
+        "setubal",
+        "setubal"
+      ],
+      "observations": {
+        "1920": 37100,
+        "1931": 46400,
+        "1940": 35100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.9,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "por-city-168",
+      "key": "populstat/portuga/Santarém",
+      "name": "Santarém",
+      "coordinate": [
+        -8.704075,
+        39.2848804
+      ],
+      "names": [
+        "santarem",
+        "santarem"
+      ],
+      "observations": {
+        "1920": 10000,
+        "1931": 12100,
+        "1940": 13000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 6.29,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "bel-city-169",
+      "key": "populstat/belgium/Brussel",
+      "name": "Brussel",
+      "coordinate": [
+        4.3524369002235765,
+        50.84648832499982
+      ],
+      "names": [
+        "brussel",
+        "brussel",
+        "bruxelles",
+        "brussels"
+      ],
+      "observations": {
+        "1927": 211900,
+        "1931": 200700,
+        "1936": 193500,
+        "1940": 191700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.43,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "bel-city-170",
+      "key": "populstat/belgium/Antwerpen",
+      "name": "Antwerpen",
+      "coordinate": [
+        4.414990299999999,
+        51.2199302
+      ],
+      "names": [
+        "antwerpen",
+        "antwerpen",
+        "anvers",
+        "antwerp"
+      ],
+      "observations": {
+        "1921": 333900,
+        "1927": 300200,
+        "1931": 284800,
+        "1936": 272700,
+        "1940": 254100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.3,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "bel-city-171",
+      "key": "populstat/belgium/Charleroi",
+      "name": "Charleroi",
+      "coordinate": [
+        4.4476076,
+        50.408128
+      ],
+      "names": [
+        "charleroi",
+        "charleroi"
+      ],
+      "observations": {
+        "1921": 28900,
+        "1927": 27400,
+        "1931": 28700,
+        "1936": 27300,
+        "1940": 28200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.37,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "hol-city-172",
+      "key": "populstat/netherl/Amsterdam",
+      "name": "Amsterdam",
+      "coordinate": [
+        4.9041389,
+        52.3675734
+      ],
+      "names": [
+        "amsterdam",
+        "amsterdam"
+      ],
+      "observations": {
+        "1920": 683000,
+        "1930": 757000,
+        "1939": 800000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.39,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "hol-city-173",
+      "key": "populstat/netherl/Haarlem",
+      "name": "Haarlem",
+      "coordinate": [
+        4.6462194,
+        52.3873878
+      ],
+      "names": [
+        "haarlem",
+        "haarlem"
+      ],
+      "observations": {
+        "1920": 77000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.35,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "hol-city-174",
+      "key": "populstat/netherl/Utrecht",
+      "name": "Utrecht",
+      "coordinate": [
+        5.1229572,
+        52.09192549999999
+      ],
+      "names": [
+        "utrecht",
+        "utrecht",
+        "traiectum",
+        "ultrajectumadrhenum"
+      ],
+      "observations": {
+        "1920": 148000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.96,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "swi-city-175",
+      "key": "populstat/switzer/Bern",
+      "name": "Bern",
+      "coordinate": [
+        7.4474468,
+        46.9479739
+      ],
+      "names": [
+        "bern",
+        "bern",
+        "berne",
+        "berna"
+      ],
+      "observations": {
+        "1920": 104600,
+        "1929": 111000,
+        "1930": 111800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.3,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "swi-city-176",
+      "key": "populstat/switzer/Solothurn",
+      "name": "Solothurn",
+      "coordinate": [
+        7.532291,
+        47.2088348
+      ],
+      "names": [
+        "solothurn",
+        "solothurn",
+        "soleure",
+        "soletta"
+      ],
+      "observations": {
+        "1920": 13100,
+        "1929": 14000,
+        "1930": 13700,
+        "1935": 22000,
+        "1938": 22400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.5,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "swi-city-177",
+      "key": "populstat/switzer/Biel",
+      "name": "Biel",
+      "coordinate": [
+        7.2467909,
+        47.1367785
+      ],
+      "names": [
+        "biel",
+        "biel",
+        "bienne"
+      ],
+      "observations": {
+        "1920": 34600,
+        "1929": 39000,
+        "1930": 37700,
+        "1935": 41000,
+        "1938": 43100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 3.32,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "den-city-178",
+      "key": "worldcitypop/Copenhagen-Denmark",
+      "name": "Copenhagen",
+      "coordinate": [
+        12.5683371,
+        55.6760968
+      ],
+      "names": [
+        "copenhagen"
+      ],
+      "observations": {
+        "1925": 691662
+      },
+      "source": "https://worldcitypop.com/",
+      "matchDistanceKm": 0.45,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "den-city-179",
+      "key": "populstat/denmark/Frederiksberg",
+      "name": "Frederiksberg",
+      "coordinate": [
+        12.513321,
+        55.677069
+      ],
+      "names": [
+        "frederiksberg",
+        "frederiksberg"
+      ],
+      "observations": {
+        "1921": 104800,
+        "1927": 103400,
+        "1931": 114700,
+        "1936": 113100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.1,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "den-city-180",
+      "key": "populstat/denmark/Roskilde",
+      "name": "Roskilde",
+      "coordinate": [
+        12.087405108525893,
+        55.641789078498
+      ],
+      "names": [
+        "roskilde",
+        "roskilde"
+      ],
+      "observations": {
+        "1921": 12800,
+        "1925": 14000,
+        "1931": 14100,
+        "1936": 16100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.51,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "den-city-181",
+      "key": "populstat/denmark/Helsingør",
+      "name": "Helsingør",
+      "coordinate": [
+        12.592127,
+        56.030787
+      ],
+      "names": [
+        "helsingr",
+        "helsingr"
+      ],
+      "observations": {
+        "1921": 15500,
+        "1925": 15000,
+        "1931": 15800,
+        "1936": 17100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.51,
+      "similarity": 0.941
+    },
+    {
+      "cityId": "den-city-182",
+      "key": "populstat/denmark/Køge",
+      "name": "Køge",
+      "coordinate": [
+        12.182181,
+        55.45752599999999
+      ],
+      "names": [
+        "kge",
+        "kge"
+      ],
+      "observations": {
+        "1921": 5700,
+        "1925": 5600,
+        "1931": 6100,
+        "1936": 7000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.31,
+      "similarity": 0.857
+    },
+    {
+      "cityId": "den-city-183",
+      "key": "populstat/denmark/Hillerød",
+      "name": "Hillerød",
+      "coordinate": [
+        12.300806,
+        55.927909
+      ],
+      "names": [
+        "hillerd",
+        "hillerd"
+      ],
+      "observations": {
+        "1921": 6100,
+        "1925": 6300,
+        "1931": 6900,
+        "1936": 7600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.24,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "den-city-184",
+      "key": "populstat/denmark/Odense",
+      "name": "Odense",
+      "coordinate": [
+        10.40237,
+        55.40375599999999
+      ],
+      "names": [
+        "odense",
+        "odense",
+        "odinsee",
+        "odinsey"
+      ],
+      "observations": {
+        "1921": 49500,
+        "1925": 52000,
+        "1931": 56800,
+        "1936": 76100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.89,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "den-city-185",
+      "key": "populstat/denmark/Århus",
+      "name": "Århus",
+      "coordinate": [
+        10.203921,
+        56.162939
+      ],
+      "names": [
+        "arhus",
+        "arhus",
+        "aarhus"
+      ],
+      "observations": {
+        "1921": 74300,
+        "1925": 76000,
+        "1931": 81300,
+        "1936": 90800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.41,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "den-city-186",
+      "key": "populstat/denmark/Ålborg",
+      "name": "Ålborg",
+      "coordinate": [
+        9.921747,
+        57.0488195
+      ],
+      "names": [
+        "alborg",
+        "alborg",
+        "aalborg",
+        "alburgum"
+      ],
+      "observations": {
+        "1921": 41600,
+        "1925": 43000,
+        "1931": 44400,
+        "1936": 48100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.17,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "den-city-187",
+      "key": "populstat/denmark/Esbjerg",
+      "name": "Esbjerg",
+      "coordinate": [
+        8.459405,
+        55.476466
+      ],
+      "names": [
+        "esbjerg",
+        "esbjerg"
+      ],
+      "observations": {
+        "1921": 21300,
+        "1925": 24000,
+        "1931": 27400,
+        "1936": 30700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.93,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "nor-city-188",
+      "key": "populstat/norway/Oslo",
+      "name": "Oslo",
+      "coordinate": [
+        10.7522454,
+        59.9138688
+      ],
+      "names": [
+        "oslo",
+        "oslo"
+      ],
+      "observations": {
+        "1920": 258500,
+        "1930": 253100,
+        "1936": 272000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.45,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "nor-city-189",
+      "key": "populstat/norway/Drammen",
+      "name": "Drammen",
+      "coordinate": [
+        10.2044564,
+        59.7440738
+      ],
+      "names": [
+        "drammen",
+        "drammen"
+      ],
+      "observations": {
+        "1920": 26200,
+        "1930": 25500,
+        "1936": 25800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.52,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "nor-city-192",
+      "key": "populstat/norway/Moss",
+      "name": "Moss",
+      "coordinate": [
+        10.6985069,
+        59.42604910000001
+      ],
+      "names": [
+        "moss",
+        "moss"
+      ],
+      "observations": {
+        "1920": 9000,
+        "1930": 8300,
+        "1936": 8300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.22,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "nor-city-193",
+      "key": "populstat/norway/Horten",
+      "name": "Horten",
+      "coordinate": [
+        10.4832128,
+        59.417084
+      ],
+      "names": [
+        "horten",
+        "horten"
+      ],
+      "observations": {
+        "1920": 10400,
+        "1930": 10800,
+        "1936": 10800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.37,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "nor-city-194",
+      "key": "populstat/norway/Bergen",
+      "name": "Bergen",
+      "coordinate": [
+        5.3220544,
+        60.39126279999999
+      ],
+      "names": [
+        "bergen",
+        "bergen"
+      ],
+      "observations": {
+        "1920": 91400,
+        "1930": 98300,
+        "1936": 105000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.18,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "nor-city-195",
+      "key": "populstat/norway/Trondheim",
+      "name": "Trondheim",
+      "coordinate": [
+        10.3950528,
+        63.4305149
+      ],
+      "names": [
+        "trondheim",
+        "trondheim",
+        "drontheim",
+        "nidaros",
+        "trondhjem"
+      ],
+      "observations": {
+        "1920": 55000,
+        "1930": 54500,
+        "1936": 54500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.25,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "nor-city-196",
+      "key": "populstat/norway/Stavanger",
+      "name": "Stavanger",
+      "coordinate": [
+        5.7331073,
+        58.9699756
+      ],
+      "names": [
+        "stavanger",
+        "stavanger"
+      ],
+      "observations": {
+        "1920": 43800,
+        "1930": 46800,
+        "1936": 46800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.18,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "nor-city-197",
+      "key": "populstat/norway/Narvik",
+      "name": "Narvik",
+      "coordinate": [
+        17.4272612,
+        68.4384984
+      ],
+      "names": [
+        "narvik",
+        "narvik"
+      ],
+      "observations": {
+        "1920": 6000,
+        "1930": 9900,
+        "1936": 9900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.2,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "swe-city-198",
+      "key": "populstat/sweden/Stockholm",
+      "name": "Stockholm",
+      "coordinate": [
+        18.0656255,
+        59.3327036
+      ],
+      "names": [
+        "stockholm",
+        "stockholm"
+      ],
+      "observations": {
+        "1920": 419400,
+        "1923": 424900,
+        "1927": 453300,
+        "1928": 474000,
+        "1930": 502200,
+        "1935": 647900,
+        "1938": 556900,
+        "1940": 590500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.44,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "swe-city-199",
+      "key": "populstat/sweden/Uppsala",
+      "name": "Uppsala",
+      "coordinate": [
+        17.6389267,
+        59.85856380000001
+      ],
+      "names": [
+        "uppsala",
+        "uppsala",
+        "upsala",
+        "upsal"
+      ],
+      "observations": {
+        "1920": 28900,
+        "1923": 29300,
+        "1927": 30200,
+        "1928": 30000,
+        "1930": 30300,
+        "1935": 40700,
+        "1938": 36500,
+        "1940": 38400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.17,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "swe-city-200",
+      "key": "populstat/sweden/Södertälje",
+      "name": "Södertälje",
+      "coordinate": [
+        17.6201942,
+        59.197762
+      ],
+      "names": [
+        "sodertalje",
+        "sodertalje",
+        "sodertelge"
+      ],
+      "observations": {
+        "1920": 15000,
+        "1923": 14800,
+        "1927": 15000,
+        "1928": 15000,
+        "1930": 14400,
+        "1935": 14500,
+        "1938": 14700,
+        "1940": 15900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.61,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "swe-city-201",
+      "key": "populstat/sweden/Västerås",
+      "name": "Västerås",
+      "coordinate": [
+        16.5448091,
+        59.60990049999999
+      ],
+      "names": [
+        "vasteras",
+        "vasteras",
+        "vesteras",
+        "westeras"
+      ],
+      "observations": {
+        "1920": 30600,
+        "1923": 30400,
+        "1927": 29100,
+        "1928": 30000,
+        "1930": 30400,
+        "1935": 32600,
+        "1938": 35400,
+        "1940": 38600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.29,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "swe-city-202",
+      "key": "populstat/sweden/Nörrtälje",
+      "name": "Nörrtälje",
+      "coordinate": [
+        18.7013584,
+        59.7595841
+      ],
+      "names": [
+        "norrtalje",
+        "norrtalje",
+        "norrtelge"
+      ],
+      "observations": {
+        "1920": 5000,
+        "1923": 5000,
+        "1928": 5000,
+        "1930": 4900,
+        "1935": 4900,
+        "1938": 5000,
+        "1940": 5200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.09,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "swe-city-203",
+      "key": "populstat/sweden/Nyköping",
+      "name": "Nyköping",
+      "coordinate": [
+        17.0091593,
+        58.75284389999999
+      ],
+      "names": [
+        "nykoping",
+        "nykoping"
+      ],
+      "observations": {
+        "1920": 11700,
+        "1923": 12000,
+        "1927": 12200,
+        "1928": 12000,
+        "1930": 12000,
+        "1935": 12200,
+        "1938": 12400,
+        "1940": 13400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.32,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "swe-city-204",
+      "key": "populstat/sweden/Göteborg",
+      "name": "Göteborg",
+      "coordinate": [
+        11.97456,
+        57.70887
+      ],
+      "names": [
+        "goteborg",
+        "goteborg"
+      ],
+      "observations": {
+        "1920": 202200,
+        "1923": 228300,
+        "1927": 231200,
+        "1928": 236000,
+        "1930": 243800,
+        "1935": 296300,
+        "1938": 269600,
+        "1940": 281300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.3,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "swe-city-205",
+      "key": "populstat/sweden/Malmö",
+      "name": "Malmö",
+      "coordinate": [
+        13.003822,
+        55.604981
+      ],
+      "names": [
+        "malmo",
+        "malmo"
+      ],
+      "observations": {
+        "1920": 113600,
+        "1923": 114800,
+        "1927": 116800,
+        "1928": 119000,
+        "1930": 127900,
+        "1935": 150700,
+        "1938": 147800,
+        "1940": 155500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.61,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "swe-city-206",
+      "key": "populstat/sweden/Umeå",
+      "name": "Umeå",
+      "coordinate": [
+        20.2630354,
+        63.8258471
+      ],
+      "names": [
+        "umea",
+        "umea"
+      ],
+      "observations": {
+        "1920": 7000,
+        "1923": 7800,
+        "1927": 10100,
+        "1928": 11000,
+        "1930": 11100,
+        "1935": 13000,
+        "1938": 13000,
+        "1940": 13700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.49,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "swe-city-207",
+      "key": "populstat/sweden/Luleå",
+      "name": "Luleå",
+      "coordinate": [
+        22.1567026,
+        65.584819
+      ],
+      "names": [
+        "lulea",
+        "lulea"
+      ],
+      "observations": {
+        "1920": 10500,
+        "1923": 10700,
+        "1927": 11000,
+        "1928": 11000,
+        "1930": 11300,
+        "1935": 13000,
+        "1938": 13500,
+        "1940": 13900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.62,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fin-city-208",
+      "key": "populstat/finland/Helsinki",
+      "name": "Helsinki",
+      "coordinate": [
+        24.938379,
+        60.16985569999999
+      ],
+      "names": [
+        "helsinki",
+        "helsinki",
+        "helsingissa",
+        "helsingfors"
+      ],
+      "observations": {
+        "1923": 201400,
+        "1926": 211700,
+        "1931": 243600,
+        "1937": 283600,
+        "1939": 305000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.09,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fin-city-211",
+      "key": "populstat/finland/Porvoo",
+      "name": "Porvoo",
+      "coordinate": [
+        25.6652739,
+        60.3931919
+      ],
+      "names": [
+        "porvoo",
+        "porvoo",
+        "borga"
+      ],
+      "observations": {
+        "1923": 6300,
+        "1931": 6800,
+        "1937": 7100,
+        "1939": 7100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.46,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fin-city-213",
+      "key": "populstat/finland/Hyvinkää",
+      "name": "Hyvinkää",
+      "coordinate": [
+        24.8580797,
+        60.62995249999999
+      ],
+      "names": [
+        "hyvinkaa",
+        "hyvinkaa",
+        "hyvinge"
+      ],
+      "observations": {
+        "1939": 7900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.1,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fin-city-214",
+      "key": "populstat/finland/Turku",
+      "name": "Turku",
+      "coordinate": [
+        22.2485771,
+        60.45175039999999
+      ],
+      "names": [
+        "turku",
+        "turku",
+        "abo"
+      ],
+      "observations": {
+        "1923": 59500,
+        "1926": 61000,
+        "1931": 66700,
+        "1937": 70700,
+        "1939": 74400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.19,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fin-city-215",
+      "key": "populstat/finland/Tampere",
+      "name": "Tampere",
+      "coordinate": [
+        23.7525985,
+        61.4971456
+      ],
+      "names": [
+        "tampere",
+        "tampere",
+        "tammerfors"
+      ],
+      "observations": {
+        "1923": 49400,
+        "1926": 51700,
+        "1931": 56000,
+        "1937": 61200,
+        "1939": 76700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.5,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fin-city-216",
+      "key": "populstat/finland/Vaasa",
+      "name": "Vaasa",
+      "coordinate": [
+        21.6163866,
+        63.09503309999999
+      ],
+      "names": [
+        "vaasa",
+        "vaasa",
+        "vasa",
+        "nikolaistad"
+      ],
+      "observations": {
+        "1923": 24400,
+        "1926": 24300,
+        "1931": 26100,
+        "1937": 31500,
+        "1939": 32700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.58,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "fin-city-217",
+      "key": "populstat/finland/Oulu",
+      "name": "Oulu",
+      "coordinate": [
+        25.4650773,
+        65.0120888
+      ],
+      "names": [
+        "oulu",
+        "oulu",
+        "uleaborg"
+      ],
+      "observations": {
+        "1923": 21500,
+        "1926": 22600,
+        "1931": 24200,
+        "1937": 26500,
+        "1939": 28000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.33,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "est-city-218",
+      "key": "populstat/estonia/Tallinn",
+      "name": "Tallinn",
+      "coordinate": [
+        24.7535746,
+        59.43696079999999
+      ],
+      "names": [
+        "tallinn",
+        "tallinn",
+        "reval",
+        "tallin",
+        "kolyvan"
+      ],
+      "observations": {
+        "1923": 122400,
+        "1926": 128000,
+        "1934": 137800,
+        "1938": 146400,
+        "1939": 160000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.39,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "est-city-219",
+      "key": "populstat/estonia/Pärnu",
+      "name": "Pärnu",
+      "coordinate": [
+        24.4952895,
+        58.3916898
+      ],
+      "names": [
+        "parnu",
+        "parnu",
+        "pernau",
+        "pernov",
+        "pyarnu"
+      ],
+      "observations": {
+        "1923": 18500,
+        "1926": 21000,
+        "1934": 20300,
+        "1938": 21500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.17,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "est-city-220",
+      "key": "populstat/estonia/Haapsalu",
+      "name": "Haapsalu",
+      "coordinate": [
+        23.5412139,
+        58.9393226
+      ],
+      "names": [
+        "haapsalu",
+        "haapsalu",
+        "hapsal"
+      ],
+      "observations": {
+        "1923": 4300,
+        "1934": 4600,
+        "1938": 4800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.42,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "lat-city-221",
+      "key": "populstat/latvia/Riga",
+      "name": "Riga",
+      "coordinate": [
+        24.1056221,
+        56.9676941
+      ],
+      "names": [
+        "riga",
+        "riga"
+      ],
+      "observations": {
+        "1920": 185100,
+        "1923": 558000,
+        "1925": 337700,
+        "1930": 355000,
+        "1935": 385100,
+        "1939": 393200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.0,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "lat-city-222",
+      "key": "populstat/latvia/Jelgava",
+      "name": "Jelgava",
+      "coordinate": [
+        23.7196411,
+        56.6511478
+      ],
+      "names": [
+        "jelgava",
+        "jelgava",
+        "mitau",
+        "yelgava"
+      ],
+      "observations": {
+        "1920": 19600,
+        "1923": 25000,
+        "1925": 28300,
+        "1930": 33000,
+        "1935": 34100,
+        "1939": 32100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.45,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "lat-city-223",
+      "key": "populstat/latvia/Daugavpils",
+      "name": "Daugavpils",
+      "coordinate": [
+        26.5464985,
+        55.88261259999999
+      ],
+      "names": [
+        "daugavpils",
+        "daugavpils",
+        "dunaburg",
+        "dvinsk"
+      ],
+      "observations": {
+        "1923": 45000,
+        "1925": 40600,
+        "1930": 43200,
+        "1935": 45200,
+        "1939": 51700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.3,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "lit-city-224",
+      "key": "populstat/lithuan/Kaunas",
+      "name": "Kaunas",
+      "coordinate": [
+        23.9035965,
+        54.8985207
+      ],
+      "names": [
+        "kaunas",
+        "kaunas",
+        "kowno"
+      ],
+      "observations": {
+        "1923": 92400,
+        "1931": 94400,
+        "1938": 108200,
+        "1939": 152400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.28,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "lit-city-226",
+      "key": "populstat/lithuan/`Siauliai",
+      "name": "`Siauliai",
+      "coordinate": [
+        23.3136823,
+        55.9349085
+      ],
+      "names": [
+        "siauliai",
+        "siauliai",
+        "schaulen",
+        "sauli",
+        "schauli",
+        "savli",
+        "shavli",
+        "schawli"
+      ],
+      "observations": {
+        "1923": 21400,
+        "1931": 21900,
+        "1938": 25000,
+        "1939": 31300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.82,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ire-city-227",
+      "key": "populstat/ireland/Dublin",
+      "name": "Dublin",
+      "coordinate": [
+        -6.2603097,
+        53.3498053
+      ],
+      "names": [
+        "dublin",
+        "dublin",
+        "baileathacliath",
+        "eblana"
+      ],
+      "observations": {
+        "1921": 399000,
+        "1926": 419200,
+        "1936": 468100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.03,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ire-city-228",
+      "key": "populstat/ireland/Drogheda",
+      "name": "Drogheda",
+      "coordinate": [
+        -6.356423100000001,
+        53.7179018
+      ],
+      "names": [
+        "drogheda",
+        "drogheda",
+        "droicheadatha"
+      ],
+      "observations": {
+        "1926": 12700,
+        "1936": 14500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.08,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ire-city-229",
+      "key": "populstat/ireland/Dundalk",
+      "name": "Dundalk",
+      "coordinate": [
+        -6.388300099999999,
+        54.0024774
+      ],
+      "names": [
+        "dundalk",
+        "dundalk",
+        "dundealgan"
+      ],
+      "observations": {
+        "1926": 14000,
+        "1936": 14700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.56,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "lux-city-230",
+      "key": "populstat/luxembg/Luxembourg",
+      "name": "Luxembourg",
+      "coordinate": [
+        6.129582999999999,
+        49.815273
+      ],
+      "names": [
+        "luxembourg",
+        "luxembourg",
+        "luxemburg"
+      ],
+      "observations": {
+        "1921": 46000,
+        "1928": 52000,
+        "1931": 54200,
+        "1935": 57700,
+        "1936": 58000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 22.83,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "lux-city-231",
+      "key": "populstat/luxembg/Esch-sur-Alzette",
+      "name": "Esch-sur-Alzette",
+      "coordinate": [
+        5.9721782,
+        49.50240100000001
+      ],
+      "names": [
+        "eschsuralzette",
+        "eschsuralzette"
+      ],
+      "observations": {
+        "1921": 20700,
+        "1922": 20400,
+        "1928": 27000,
+        "1931": 29400,
+        "1935": 27500,
+        "1936": 27200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.62,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "dzg-city-233",
+      "key": "populstat/poland/Gdansk",
+      "name": "Gdansk",
+      "coordinate": [
+        18.6466384,
+        54.35202520000001
+      ],
+      "names": [
+        "gdansk",
+        "gdansk",
+        "danzig",
+        "dantzig"
+      ],
+      "observations": {
+        "1921": 195000,
+        "1925": 226000,
+        "1931": 263000,
+        "1938": 256400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.31,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "dzg-city-234",
+      "key": "populstat/poland/Sopot",
+      "name": "Sopot",
+      "coordinate": [
+        18.5600956,
+        54.441581
+      ],
+      "names": [
+        "sopot",
+        "sopot",
+        "zoppot"
+      ],
+      "observations": {
+        "1925": 27500,
+        "1931": 30800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.18,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sar-city-236",
+      "key": "populstat/germany/Saarbrücken",
+      "name": "Saarbrücken",
+      "coordinate": [
+        6.997547,
+        49.2381697
+      ],
+      "names": [
+        "saarbrucken",
+        "saarbrucken"
+      ],
+      "observations": {
+        "1925": 125200,
+        "1927": 125000,
+        "1930": 128000,
+        "1939": 133300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.58,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sar-city-237",
+      "key": "populstat/germany/Neunkirchen",
+      "name": "Neunkirchen",
+      "coordinate": [
+        7.1780408,
+        49.348932
+      ],
+      "names": [
+        "neunkirchen",
+        "neunkirchen",
+        "neunkirchensaar"
+      ],
+      "observations": {
+        "1925": 40800,
+        "1927": 41000,
+        "1930": 42000,
+        "1933": 39800,
+        "1939": 39400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.19,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sar-city-238",
+      "key": "populstat/germany/Saarlouis",
+      "name": "Saarlouis",
+      "coordinate": [
+        6.7506976,
+        49.3123607
+      ],
+      "names": [
+        "saarlouis",
+        "saarlouis",
+        "saarlautern"
+      ],
+      "observations": {
+        "1925": 16600,
+        "1927": 15800,
+        "1939": 32300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.27,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "can-city-239",
+      "key": "populstat/canada/Ottawa",
+      "name": "Ottawa",
+      "coordinate": [
+        -75.7003397,
+        45.4200572
+      ],
+      "names": [
+        "ottawa",
+        "ottawa",
+        "ottawahull"
+      ],
+      "observations": {
+        "1921": 107800,
+        "1926": 117200,
+        "1931": 126900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.03,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "can-city-240",
+      "key": "populstat/canada/Brockville",
+      "name": "Brockville",
+      "coordinate": [
+        -75.68428580000001,
+        44.5895244
+      ],
+      "names": [
+        "brockville",
+        "brockville"
+      ],
+      "observations": {
+        "1921": 10000,
+        "1931": 9700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.87,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ast-city-242",
+      "key": "populstat/austral/Canberra",
+      "name": "Canberra",
+      "coordinate": [
+        149.1310324,
+        -35.2801846
+      ],
+      "names": [
+        "canberra",
+        "canberra"
+      ],
+      "observations": {
+        "1921": 3000,
+        "1926": 3500,
+        "1933": 7000,
+        "1938": 11600,
+        "1940": 12000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.1,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ast-city-244",
+      "key": "populstat/austral/Goulburn",
+      "name": "Goulburn",
+      "coordinate": [
+        149.713629,
+        -34.7567489
+      ],
+      "names": [
+        "goulburn",
+        "goulburn"
+      ],
+      "observations": {
+        "1921": 11000,
+        "1926": 12400,
+        "1929": 13000,
+        "1933": 14900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.86,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "nzl-city-245",
+      "key": "populstat/newzeal/Wellington",
+      "name": "Wellington",
+      "coordinate": [
+        174.7787463,
+        -41.2923814
+      ],
+      "names": [
+        "wellington",
+        "wellington"
+      ],
+      "observations": {
+        "1926": 121300,
+        "1936": 115700,
+        "1938": 117900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.28,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "nzl-city-246",
+      "key": "populstat/newzeal/Lower Hutt",
+      "name": "Lower Hutt",
+      "coordinate": [
+        174.8996648,
+        -41.212695
+      ],
+      "names": [
+        "lowerhutt",
+        "lowerhutt",
+        "huttcity"
+      ],
+      "observations": {
+        "1936": 16000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.45,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "nzl-city-247",
+      "key": "populstat/newzeal/Upper Hutt",
+      "name": "Upper Hutt",
+      "coordinate": [
+        175.0656426,
+        -41.1249326
+      ],
+      "names": [
+        "upperhutt",
+        "upperhutt"
+      ],
+      "observations": {
+        "1936": 3900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 3.28,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "saf-city-248",
+      "key": "populstat/safrica/Pretoria",
+      "name": "Pretoria",
+      "coordinate": [
+        28.1913815,
+        -25.7565723
+      ],
+      "names": [
+        "pretoria",
+        "pretoria",
+        "tshwane",
+        "orjacarandacity"
+      ],
+      "observations": {
+        "1921": 74100,
+        "1932": 90800,
+        "1936": 128600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 3.94,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "saf-city-249",
+      "key": "populstat/safrica/Benoni",
+      "name": "Benoni",
+      "coordinate": [
+        28.367639,
+        -26.1507068
+      ],
+      "names": [
+        "benoni",
+        "benoni"
+      ],
+      "observations": {
+        "1921": 47600,
+        "1932": 50700,
+        "1936": 84100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 3.97,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "saf-city-250",
+      "key": "populstat/safrica/Johannesburg",
+      "name": "Johannesburg",
+      "coordinate": [
+        28.0337185,
+        -26.205647
+      ],
+      "names": [
+        "johannesburg",
+        "johannesburg"
+      ],
+      "observations": {
+        "1921": 288100,
+        "1932": 339600,
+        "1936": 519400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 4.21,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "raj-city-251",
+      "key": "populstat/india/Delhi",
+      "name": "Delhi",
+      "coordinate": [
+        77.23210417097403,
+        28.656434011733342
+      ],
+      "names": [
+        "delhi",
+        "delhi",
+        "dilli",
+        "dehli"
+      ],
+      "observations": {
+        "1921": 304400,
+        "1931": 447400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 5.6,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "cairo",
+      "key": "populstat/egypt/Qâhirah, Al-",
+      "name": "Qâhirah, Al-",
+      "coordinate": [
+        31.2357116,
+        30.0444196
+      ],
+      "names": [
+        "qahirahal",
+        "qahirahal",
+        "alqahirah",
+        "cairo",
+        "alqahira",
+        "elqahira",
+        "masrelkahira",
+        "kairo"
+      ],
+      "observations": {
+        "1927": 1059800,
+        "1937": 1307400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.64,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "egy-city-255",
+      "key": "populstat/egypt/Banhâ",
+      "name": "Banhâ",
+      "coordinate": [
+        31.1848307,
+        30.4659929
+      ],
+      "names": [
+        "banha",
+        "banha",
+        "benha"
+      ],
+      "observations": {
+        "1927": 28400,
+        "1937": 29100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.16,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "egy-city-256",
+      "key": "populstat/egypt/Shibîn al-Kawm",
+      "name": "Shibîn al-Kawm",
+      "coordinate": [
+        31.0106341,
+        30.550334
+      ],
+      "names": [
+        "shibinalkawm",
+        "shibinalkawm",
+        "shibinelkom",
+        "shebinelkom"
+      ],
+      "observations": {
+        "1927": 27300,
+        "1937": 32700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.58,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "eth-city-257",
+      "key": "populstat/ethiopi/Adis Abeba",
+      "name": "Adis Abeba",
+      "coordinate": [
+        38.7524635,
+        9.0191936
+      ],
+      "names": [
+        "adisabeba",
+        "adisabeba",
+        "addisababa",
+        "addisabeba",
+        "addisabeba"
+      ],
+      "observations": {
+        "1925": 50000,
+        "1930": 60000,
+        "1936": 100000,
+        "1939": 150000,
+        "1940": 150000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.23,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "lib-city-260",
+      "key": "populstat/liberia/Monrovia",
+      "name": "Monrovia",
+      "coordinate": [
+        -10.8073698,
+        6.3156068
+      ],
+      "names": [
+        "monrovia",
+        "monrovia"
+      ],
+      "observations": {
+        "1930": 10000,
+        "1939": 26000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.92,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "per-city-263",
+      "key": "populstat/iran/Tehrân",
+      "name": "Tehrân",
+      "coordinate": [
+        51.3346954,
+        35.7218583
+      ],
+      "names": [
+        "tehran",
+        "tehran",
+        "teheran"
+      ],
+      "observations": {
+        "1920": 350000,
+        "1933": 360300,
+        "1940": 531200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 6.12,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "afg-city-266",
+      "key": "populstat/afghani/Kabul",
+      "name": "Kabul",
+      "coordinate": [
+        69.207486,
+        34.5553494
+      ],
+      "names": [
+        "kabul",
+        "kabul",
+        "kabol"
+      ],
+      "observations": {
+        "1925": 100000,
+        "1935": 140000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 4.44,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sia-city-275",
+      "key": "populstat/thailan/Krung Thep",
+      "name": "Krung Thep",
+      "coordinate": [
+        100.5017651,
+        13.7563309
+      ],
+      "names": [
+        "krungthep",
+        "krungthep",
+        "bangkok"
+      ],
+      "observations": {
+        "1929": 490000,
+        "1937": 685000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.45,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "mon-city-278",
+      "key": "populstat/mongoli/Ulaanbaatar",
+      "name": "Ulaanbaatar",
+      "coordinate": [
+        106.9155007,
+        47.9220509
+      ],
+      "names": [
+        "ulaanbaatar",
+        "ulaanbaatar",
+        "ulanbator",
+        "ulanbatorchoto",
+        "urga",
+        "niislelkhureheh",
+        "nijslechuree",
+        "kulun"
+      ],
+      "observations": {
+        "1936": 70000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.41,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "tib-city-281",
+      "key": "populstat/china/Lhasa",
+      "name": "Lhasa",
+      "coordinate": [
+        91.13775,
+        29.6526199
+      ],
+      "names": [
+        "lhasa",
+        "lhasa",
+        "lasa",
+        "lasa",
+        "lassa"
+      ],
+      "observations": {
+        "1926": 20000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.8,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "sau-city-284",
+      "key": "populstat/saudiar/Riyâdh",
+      "name": "Riyâdh",
+      "coordinate": [
+        46.6752957,
+        24.7135517
+      ],
+      "names": [
+        "riyadh",
+        "riyadh",
+        "arriyadh",
+        "riaad",
+        "riad",
+        "erriad"
+      ],
+      "observations": {
+        "1930": 20000,
+        "1935": 30000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 4.53,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "yem-city-287",
+      "key": "populstat/yemen/San'a'",
+      "name": "San'a'",
+      "coordinate": [
+        44.2064003,
+        15.3545381
+      ],
+      "names": [
+        "sana",
+        "sana"
+      ],
+      "observations": {
+        "1921": 23000,
+        "1931": 25000,
+        "1940": 80000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.76,
+      "similarity": 0.889
+    },
+    {
+      "cityId": "yem-city-288",
+      "key": "populstat/yemen/Hajjah",
+      "name": "Hajjah",
+      "coordinate": [
+        43.6039301,
+        15.7030403
+      ],
+      "names": [
+        "hajjah",
+        "hajjah",
+        "hais",
+        "hagga",
+        "hadja"
+      ],
+      "observations": {
+        "1921": 2000,
+        "1931": 2000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.27,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "yem-city-289",
+      "key": "populstat/yemen/Dhamâr",
+      "name": "Dhamâr",
+      "coordinate": [
+        44.3989671,
+        14.5393279
+      ],
+      "names": [
+        "dhamar",
+        "dhamar",
+        "damar"
+      ],
+      "observations": {
+        "1921": 5000,
+        "1931": 5000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.37,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "oma-city-290",
+      "key": "populstat/oman/Masqat",
+      "name": "Masqat",
+      "coordinate": [
+        58.3828717,
+        23.5880307
+      ],
+      "names": [
+        "masqat",
+        "masqat",
+        "muscat"
+      ],
+      "observations": {
+        "1920": 4500,
+        "1937": 4200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.76,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "oma-city-292",
+      "key": "populstat/oman/Nizwâ",
+      "name": "Nizwâ",
+      "coordinate": [
+        57.536292,
+        22.9171031
+      ],
+      "names": [
+        "nizwa",
+        "nizwa",
+        "nazwa",
+        "nisoua"
+      ],
+      "observations": {
+        "1920": 6000,
+        "1937": 6000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.15,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "mex-city-293",
+      "key": "populstat/mexico/Ciudad de México",
+      "name": "Ciudad de México",
+      "coordinate": [
+        -99.133208,
+        19.4326077
+      ],
+      "names": [
+        "ciudaddemexico",
+        "ciudaddemexico",
+        "mexico",
+        "mexicocity"
+      ],
+      "observations": {
+        "1921": 615400,
+        "1930": 1029100,
+        "1940": 1477200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.44,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "rio",
+      "key": "populstat/brazil/Rio de Janeiro",
+      "name": "Rio de Janeiro",
+      "coordinate": [
+        -43.1728965,
+        -22.9068467
+      ],
+      "names": [
+        "riodejaneiro",
+        "riodejaneiro"
+      ],
+      "observations": {
+        "1920": 1157900,
+        "1929": 1469000,
+        "1940": 1764100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.46,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "bra-city-298",
+      "key": "populstat/brazil/Nova Iguaçu",
+      "name": "Nova Iguaçu",
+      "coordinate": [
+        -43.44950499999999,
+        -22.759464
+      ],
+      "names": [
+        "novaiguacu",
+        "novaiguacu"
+      ],
+      "observations": {
+        "1940": 21000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.66,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "buenos-aires",
+      "key": "populstat/argenti/Buenos Aires",
+      "name": "Buenos Aires",
+      "coordinate": [
+        -58.3821215,
+        -34.6036739
+      ],
+      "names": [
+        "buenosaires",
+        "buenosaires",
+        "ciudaddenuestrasenorabuenosaires"
+      ],
+      "observations": {
+        "1923": 1780000,
+        "1928": 2079000,
+        "1930": 2195200,
+        "1937": 2345200,
+        "1940": 2364300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.45,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "arg-city-301",
+      "key": "populstat/argenti/Campana",
+      "name": "Campana",
+      "coordinate": [
+        -58.9597738,
+        -34.1699032
+      ],
+      "names": [
+        "campana",
+        "campana"
+      ],
+      "observations": {
+        "1928": 15000,
+        "1937": 11000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.1,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chl-city-302",
+      "key": "populstat/chile/Santiago",
+      "name": "Santiago",
+      "coordinate": [
+        -70.6692655,
+        -33.4488897
+      ],
+      "names": [
+        "santiago",
+        "santiago",
+        "santiagodechile"
+      ],
+      "observations": {
+        "1921": 507300,
+        "1930": 696200,
+        "1940": 943700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.14,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chl-city-303",
+      "key": "populstat/chile/San Bernardo",
+      "name": "San Bernardo",
+      "coordinate": [
+        -70.699079,
+        -33.5858564
+      ],
+      "names": [
+        "sanbernardo",
+        "sanbernardo"
+      ],
+      "observations": {
+        "1921": 9400,
+        "1930": 14500,
+        "1940": 17500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.57,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "chl-city-304",
+      "key": "populstat/chile/Los Andes",
+      "name": "Los Andes",
+      "coordinate": [
+        -70.5973288,
+        -32.8333564
+      ],
+      "names": [
+        "losandes",
+        "losandes",
+        "santarosadelosandes"
+      ],
+      "observations": {
+        "1921": 9000,
+        "1930": 11200,
+        "1940": 12400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.49,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "pru-city-305",
+      "key": "populstat/peru/Lima",
+      "name": "Lima",
+      "coordinate": [
+        -77.04308859999999,
+        -12.0466888
+      ],
+      "names": [
+        "lima",
+        "lima"
+      ],
+      "observations": {
+        "1920": 176500,
+        "1925": 260000,
+        "1927": 200000,
+        "1931": 373900,
+        "1940": 533600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.5,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "pru-city-306",
+      "key": "populstat/peru/Chosica",
+      "name": "Chosica",
+      "coordinate": [
+        -76.9053613,
+        -12.0096967
+      ],
+      "names": [
+        "chosica",
+        "chosica"
+      ],
+      "observations": {
+        "1940": 4200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 23.02,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "bol-city-308",
+      "key": "populstat/bolivia/La Paz",
+      "name": "La Paz",
+      "coordinate": [
+        -68.1212091,
+        -16.494359
+      ],
+      "names": [
+        "lapaz",
+        "lapaz",
+        "lapazdeayacucho"
+      ],
+      "observations": {
+        "1924": 118300,
+        "1928": 146900,
+        "1935": 150200,
+        "1940": 302000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 3.13,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "par-city-311",
+      "key": "populstat/paragua/Asunción",
+      "name": "Asunción",
+      "coordinate": [
+        -57.57592599999999,
+        -25.2637399
+      ],
+      "names": [
+        "asuncion",
+        "asuncion",
+        "nuestrasenoradelaasuncion"
+      ],
+      "observations": {
+        "1920": 99800,
+        "1930": 91200,
+        "1934": 95700,
+        "1936": 104800,
+        "1938": 107000,
+        "1940": 120000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.58,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "par-city-313",
+      "key": "populstat/paragua/Villa Hayes",
+      "name": "Villa Hayes",
+      "coordinate": [
+        -57.5317391,
+        -25.0899551
+      ],
+      "names": [
+        "villahayes",
+        "villahayes"
+      ],
+      "observations": {
+        "1934": 8000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.18,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "uru-city-314",
+      "key": "populstat/uruguay/Montevideo",
+      "name": "Montevideo",
+      "coordinate": [
+        -56.1851147,
+        -34.9055016
+      ],
+      "names": [
+        "montevideo",
+        "montevideo"
+      ],
+      "observations": {
+        "1925": 422500,
+        "1928": 459000,
+        "1930": 481700,
+        "1935": 666100,
+        "1938": 703900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.37,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "uru-city-315",
+      "key": "populstat/uruguay/Canelones",
+      "name": "Canelones",
+      "coordinate": [
+        -56.28121040000001,
+        -34.5246844
+      ],
+      "names": [
+        "canelones",
+        "canelones",
+        "guadalupe",
+        "guadelupe"
+      ],
+      "observations": {
+        "1925": 8000,
+        "1930": 9400,
+        "1935": 11400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.5,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "col-city-317",
+      "key": "populstat/colombi/Bogotá",
+      "name": "Bogotá",
+      "coordinate": [
+        -74.072092,
+        4.710988599999999
+      ],
+      "names": [
+        "bogota",
+        "bogota"
+      ],
+      "observations": {
+        "1928": 235000,
+        "1938": 325700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.26,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "col-city-318",
+      "key": "populstat/colombi/Villavicencio",
+      "name": "Villavicencio",
+      "coordinate": [
+        -73.6285475,
+        4.1491688
+      ],
+      "names": [
+        "villavicencio",
+        "villavicencio"
+      ],
+      "observations": {
+        "1928": 5000,
+        "1938": 6100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.85,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "col-city-319",
+      "key": "populstat/colombi/Honda",
+      "name": "Honda",
+      "coordinate": [
+        -74.73632409999999,
+        5.207209799999999
+      ],
+      "names": [
+        "honda",
+        "honda"
+      ],
+      "observations": {
+        "1928": 12000,
+        "1938": 12400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.41,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ven-city-320",
+      "key": "populstat/venezue/Caracas",
+      "name": "Caracas",
+      "coordinate": [
+        -66.90360629999999,
+        10.4805937
+      ],
+      "names": [
+        "caracas",
+        "caracas",
+        "sanleondecaracas"
+      ],
+      "observations": {
+        "1921": 92200,
+        "1926": 135300,
+        "1932": 141300,
+        "1936": 203300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.4,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ven-city-321",
+      "key": "populstat/venezue/Los Teques",
+      "name": "Los Teques",
+      "coordinate": [
+        -67.0345443,
+        10.349223
+      ],
+      "names": [
+        "losteques",
+        "losteques"
+      ],
+      "observations": {
+        "1926": 6300,
+        "1936": 9000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 8.03,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ven-city-322",
+      "key": "populstat/venezue/Maiquetía",
+      "name": "Maiquetía",
+      "coordinate": [
+        -66.952114,
+        10.5956858
+      ],
+      "names": [
+        "maiquetia",
+        "maiquetia"
+      ],
+      "observations": {
+        "1921": 8600,
+        "1926": 8600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.02,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "ecu-city-323",
+      "key": "populstat/ecuador/Quito",
+      "name": "Quito",
+      "coordinate": [
+        -78.5141064,
+        -0.2232523
+      ],
+      "names": [
+        "quito",
+        "quito"
+      ],
+      "observations": {
+        "1926": 81000,
+        "1930": 100000,
+        "1932": 91600,
+        "1937": 115000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 6.87,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "cub-city-326",
+      "key": "populstat/cuba/La Habana",
+      "name": "La Habana",
+      "coordinate": [
+        -82.3585654,
+        23.133865
+      ],
+      "names": [
+        "lahabana",
+        "lahabana",
+        "havana"
+      ],
+      "observations": {
+        "1928": 563000,
+        "1931": 589100,
+        "1938": 568900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.9,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "cub-city-327",
+      "key": "populstat/cuba/San Antonio de los Baños",
+      "name": "San Antonio de los Baños",
+      "coordinate": [
+        -82.50505290000001,
+        22.8929945
+      ],
+      "names": [
+        "sanantoniodelosbanos",
+        "sanantoniodelosbanos"
+      ],
+      "observations": {
+        "1931": 10600,
+        "1938": 10600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.65,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "cub-city-328",
+      "key": "populstat/cuba/Güines",
+      "name": "Güines",
+      "coordinate": [
+        -82.02436569999999,
+        22.8429803
+      ],
+      "names": [
+        "guines",
+        "guines"
+      ],
+      "observations": {
+        "1931": 13700,
+        "1938": 13700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.85,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "hai-city-329",
+      "key": "populstat/haiti/Port-au-Prince",
+      "name": "Port-au-Prince",
+      "coordinate": [
+        -72.34654200000001,
+        18.5363875
+      ],
+      "names": [
+        "portauprince",
+        "portauprince"
+      ],
+      "observations": {
+        "1933": 128000,
+        "1938": 125000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.8,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "hai-city-330",
+      "key": "populstat/haiti/Jacmel",
+      "name": "Jacmel",
+      "coordinate": [
+        -72.5377867,
+        18.2363838
+      ],
+      "names": [
+        "jacmel",
+        "jacmel",
+        "jaquemel"
+      ],
+      "observations": {
+        "1927": 10000,
+        "1933": 12000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.17,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "dom-city-332",
+      "key": "populstat/domirep/Santo Domingo",
+      "name": "Santo Domingo",
+      "coordinate": [
+        -69.93609239999999,
+        18.4626178
+      ],
+      "names": [
+        "santodomingo",
+        "santodomingo"
+      ],
+      "observations": {
+        "1921": 31000,
+        "1935": 71300,
+        "1938": 84000
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 3.11,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "dom-city-333",
+      "key": "populstat/domirep/San Cristóbal",
+      "name": "San Cristóbal",
+      "coordinate": [
+        -70.1065849,
+        18.4180414
+      ],
+      "names": [
+        "sancristobal",
+        "sancristobal",
+        "benementadesancristobal"
+      ],
+      "observations": {
+        "1935": 4500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.34,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gua-city-335",
+      "key": "populstat/guatema/Ciudad de Guatemala",
+      "name": "Ciudad de Guatemala",
+      "coordinate": [
+        -90.5068824,
+        14.6349149
+      ],
+      "names": [
+        "ciudaddeguatemala",
+        "ciudaddeguatemala",
+        "guatemalalanueva",
+        "guatemalacity"
+      ],
+      "observations": {
+        "1921": 115900,
+        "1930": 134400,
+        "1940": 163800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.64,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gua-city-336",
+      "key": "populstat/guatema/Antigua Guatemala",
+      "name": "Antigua Guatemala",
+      "coordinate": [
+        -90.73322329999999,
+        14.5572969
+      ],
+      "names": [
+        "antiguaguatemala",
+        "antiguaguatemala",
+        "antigua",
+        "guatemalaantigua"
+      ],
+      "observations": {
+        "1921": 12000,
+        "1940": 16600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.05,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "gua-city-337",
+      "key": "populstat/guatema/Chimaltenango",
+      "name": "Chimaltenango",
+      "coordinate": [
+        -90.8245242,
+        14.6589734
+      ],
+      "names": [
+        "chimaltenango",
+        "chimaltenango"
+      ],
+      "observations": {
+        "1921": 10000,
+        "1940": 7900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.59,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "hon-city-338",
+      "key": "populstat/hondura/Tegucigalpa",
+      "name": "Tegucigalpa",
+      "coordinate": [
+        -87.1824529,
+        14.0607145
+      ],
+      "names": [
+        "tegucigalpa",
+        "tegucigalpa"
+      ],
+      "observations": {
+        "1920": 26000,
+        "1926": 27000,
+        "1930": 27600,
+        "1934": 34900,
+        "1935": 22600,
+        "1940": 47200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 4.76,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "hon-city-339",
+      "key": "populstat/hondura/Yuscarán",
+      "name": "Yuscarán",
+      "coordinate": [
+        -86.8508942,
+        13.9448964
+      ],
+      "names": [
+        "yuscaran",
+        "yuscaran"
+      ],
+      "observations": {
+        "1926": 3600,
+        "1930": 3600,
+        "1935": 1200,
+        "1940": 1200
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.1,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "hon-city-340",
+      "key": "populstat/hondura/La Paz",
+      "name": "La Paz",
+      "coordinate": [
+        -87.6730874,
+        14.3207373
+      ],
+      "names": [
+        "lapaz",
+        "lapaz"
+      ],
+      "observations": {
+        "1926": 4400,
+        "1930": 2900,
+        "1935": 3200,
+        "1940": 3600
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.18,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "els-city-341",
+      "key": "populstat/elsalva/San Salvador",
+      "name": "San Salvador",
+      "coordinate": [
+        -89.2181911,
+        13.6929403
+      ],
+      "names": [
+        "sansalvador",
+        "sansalvador"
+      ],
+      "observations": {
+        "1922": 82000,
+        "1928": 89000,
+        "1930": 89400,
+        "1933": 98600,
+        "1936": 92600,
+        "1937": 102300
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 3.06,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "els-city-342",
+      "key": "populstat/elsalva/Nueva San Salvador",
+      "name": "Nueva San Salvador",
+      "coordinate": [
+        -89.2894733,
+        13.6757837
+      ],
+      "names": [
+        "nuevasansalvador",
+        "nuevasansalvador",
+        "santatecla"
+      ],
+      "observations": {
+        "1936": 21700
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.21,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "els-city-343",
+      "key": "populstat/elsalva/Cojutepeque",
+      "name": "Cojutepeque",
+      "coordinate": [
+        -88.93659760000001,
+        13.7208503
+      ],
+      "names": [
+        "cojutepeque",
+        "cojutepeque"
+      ],
+      "observations": {
+        "1922": 10300,
+        "1928": 12000,
+        "1930": 11200,
+        "1936": 13800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.58,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "nic-city-344",
+      "key": "populstat/nicarag/Managua",
+      "name": "Managua",
+      "coordinate": [
+        -86.2361744,
+        12.1149926
+      ],
+      "names": [
+        "managua",
+        "managua"
+      ],
+      "observations": {
+        "1920": 60300,
+        "1930": 33000,
+        "1940": 83500
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 3.16,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "nic-city-345",
+      "key": "populstat/nicarag/Masaya",
+      "name": "Masaya",
+      "coordinate": [
+        -86.0886366,
+        11.9704485
+      ],
+      "names": [
+        "masaya",
+        "masaya"
+      ],
+      "observations": {
+        "1920": 17300,
+        "1930": 17900,
+        "1940": 19800
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.71,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "nic-city-346",
+      "key": "populstat/nicarag/Jinotepe",
+      "name": "Jinotepe",
+      "coordinate": [
+        -86.19967059999999,
+        11.849805
+      ],
+      "names": [
+        "jinotepe",
+        "jinotepe"
+      ],
+      "observations": {
+        "1920": 9300,
+        "1930": 14000,
+        "1940": 9100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.66,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "cos-city-347",
+      "key": "populstat/costari/San José",
+      "name": "San José",
+      "coordinate": [
+        -84.0907246,
+        9.9280694
+      ],
+      "names": [
+        "sanjose",
+        "sanjose"
+      ],
+      "observations": {
+        "1921": 38900,
+        "1927": 50600,
+        "1931": 51500,
+        "1936": 62200,
+        "1939": 65100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.23,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "cos-city-348",
+      "key": "populstat/costari/Alajuela",
+      "name": "Alajuela",
+      "coordinate": [
+        -84.21417009999999,
+        10.0159394
+      ],
+      "names": [
+        "alajuela",
+        "alajuela"
+      ],
+      "observations": {
+        "1921": 11900,
+        "1927": 6700,
+        "1931": 8600,
+        "1936": 8500,
+        "1939": 8900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.8,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "cos-city-349",
+      "key": "populstat/costari/Cartago",
+      "name": "Cartago",
+      "coordinate": [
+        -83.91619349999999,
+        9.8638091
+      ],
+      "names": [
+        "cartago",
+        "cartago"
+      ],
+      "observations": {
+        "1921": 17400,
+        "1927": 7100
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 1.66,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "pan-city-350",
+      "key": "populstat/panama/Panamá City",
+      "name": "Panamá City",
+      "coordinate": [
+        -79.51986959999999,
+        8.9823792
+      ],
+      "names": [
+        "panamacity",
+        "panamacity",
+        "panamaciudad",
+        "ciudaddepanama"
+      ],
+      "observations": {
+        "1921": 59500,
+        "1930": 74400,
+        "1940": 111900
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 0.26,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "pan-city-351",
+      "key": "populstat/panama/Colón",
+      "name": "Colón",
+      "coordinate": [
+        -79.89986080000001,
+        9.359302
+      ],
+      "names": [
+        "colon",
+        "colon",
+        "aspinwall"
+      ],
+      "observations": {
+        "1921": 31200,
+        "1930": 29800,
+        "1940": 44400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 2.8,
+      "similarity": 1.0
+    },
+    {
+      "cityId": "pan-city-352",
+      "key": "populstat/panama/Penonomé",
+      "name": "Penonomé",
+      "coordinate": [
+        -80.3547286,
+        8.5503103
+      ],
+      "names": [
+        "penonome",
+        "penonome"
+      ],
+      "observations": {
+        "1921": 2800,
+        "1930": 3200,
+        "1940": 2400
+      },
+      "source": "https://github.com/ConfoederatioVF/Stadester/blob/5d9345e93a9c89a5c203e2e927dd3659709a9628/input/populstat_cities/populstat_cities.json",
+      "matchDistanceKm": 4.52,
+      "similarity": 1.0
+    }
+  ]
+}

@@ -75,3 +75,15 @@
 ## 0.5 연결 강 경계 재점검
 
 기존 5,110개 프로빈스에 대해 각 강 선분을 별개로 split하는 대신, 경계선과 연결 강 네트워크를 노딩해 polygonize했다. 최초 37개 프로빈스에서 누락을 발견했고 재검사 2회를 포함한 39건의 분할 작업으로 48개 구획을 추가했다. 총 5,158개 프로빈스, 684개 주, 도시 352곳이다. 현 데이터에서 강과 접하는 2,006개 프로빈스를 재점검해 추가 분할 누락 0건이다. 내부에서 끝나는 지류, 면적 없는 선, 기존 경계는 분할 누락으로 세지 않는다. 작은 섬 2분할 예외를 유지한다. 새로운 강 원본이나 지리적 사실을 추가한 것은 아니다.
+
+## 0.7 구현 도시 인구
+
+전국 인구를 임의 배정하지 않고 기존 352개 도시만 합산한다. 296개 도시는 1920–1940년 역사 인구 자료와 연결했고, 사용자의 대략치 허용에 따라 나머지 56개는 별도 시나리오 대략치로 기록했다. 도시별 인구·기준연도·출처·대략치 여부는 src/data/city-populations.json에 있다. 상단은 전국 인구가 아닌 구현 도시 인구이며, 대략치가 포함되면 약으로 표시한다. 도시 클릭 시 해당 도시의 수치와 기준연도가 보인다. 인구 증가 시뮬레이션은 아직 없다.
+
+- [Stadester](https://github.com/ConfoederatioVF/Stadester), 고정 커밋 5d9345e93a9c89a5c203e2e927dd3659709a9628의 input/populstat_cities/populstat_cities.json 및 input/worldcitypop/chandler_modelski_cities.json. 원자료는 Populstat와 WorldCityPop의 도시별 역사 통계 편집물이다. 추출 기록·좌표·매칭 정보는 data/sources/city-population-records.json, MIT 고지는 data/sources/LICENSE-stadester.txt. Populstat의 천 명 단위는 명으로 변환한다. 같은 이름의 다른 도시 및 도시권 중복에 주의한다. 코펜하겐·프레데릭스베르는 별도 시 단위로 보정했고 쾨니히스베르크를 모스크바 부근 동명 도시로 연결하지 않는다.
+- [미국 1930 인구조사](https://www.census.gov/programs-surveys/decennial-census/decade.1930.html): 뉴욕 6,930,446명.
+- [코펜하겐 통계연감](https://www.kk.dk/sites/default/files/2022-02/1977%20%C3%A5rbog%20-%20OK.pdf): 1930년 코펜하겐 617,069명·프레데릭스베르 106,251명·겐토프테 47,848명.
+- [덴마크 통계연감 1940 국제 통계](https://www.dst.dk/Site/Dst/Udgivelser/GetPubFile.aspx?id=13297&sid=intovs40): 1933년 베를린·쾨니히스베르크 보정.
+- [후쿠오카시 통계](https://www.city.fukuoka.lg.jp/soki/tokeichosa/shisei/toukei/geppou/documents/201602SP1.pdf): 1930 인구를 2015 시역으로 재집계한 321,276명이며 이 경계 차이를 도시 설명에 표시한다.
+
+도시마다 행정 경계와 조사연도가 달라 엄밀한 동일 기준의 1930 전국 인구 통계로 해석하지 않는다. 근접 연도 자료를 1930 확정치로 바꾸거나 현대 인구를 1930 값으로 사용하지 않는다. data/city-population-overrides.json은 사료 보정, data/city-population-estimates.json은 대략치를 분리한다. `.venv/Scripts/python.exe scripts/import_city_populations.py`는 검토된 추출 기록에서 오프라인 재생성하며 지도 파일은 변경하지 않는다.

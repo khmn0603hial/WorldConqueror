@@ -1,3 +1,4 @@
+import { ensureScenarioIndustry } from '../engine/construction/initial-industry';
 import { initializeFactoryEconomy } from '../engine/construction/factory-economy';
 import { enqueueDemolition } from '../engine/construction/demolition-queue';
 import { enqueueMaxBuild } from '../engine/construction/queue';
@@ -53,7 +54,11 @@ export class ConstructionStore {
     } catch {
       /* The atlas and a new construction session remain usable if a save is corrupt. */
     }
-    this.state = initializeFactoryEconomy(this.state, context, factoryTargets);
+    this.state = ensureScenarioIndustry(
+      initializeFactoryEconomy(this.state, context, factoryTargets),
+      context,
+      factoryTargets,
+    );
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.pause();
     });
@@ -81,6 +86,7 @@ export class ConstructionStore {
         this.context,
         this.factoryTargets,
       );
+      this.state = ensureScenarioIndustry(this.state, this.context, this.factoryTargets);
       this.elapsedHours = 0;
       this.speed = 3;
     }

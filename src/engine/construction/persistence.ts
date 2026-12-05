@@ -34,6 +34,7 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     tick: data.tick,
     nextId: data.nextId,
   };
+  if (data.industrialSetupVersion === 1) state.industrialSetupVersion = 1;
   if (data.factoryEconomyVersion === 1) state.factoryEconomyVersion = 1;
   const nations = new Set([...context.profiles.values()].map((p) => p.ownerId));
   for (const [id, nation] of Object.entries(data.nations)) {

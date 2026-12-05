@@ -1,0 +1,52 @@
+{
+  "berlin": {
+    "population": 4242501,
+    "year": 1933,
+    "sourceName": "Berlin",
+    "sourceId": "dst-yearbook-1940",
+    "sourceUrl": "https://www.dst.dk/Site/Dst/Udgivelser/GetPubFile.aspx?id=13297&sid=intovs40"
+  },
+  "ger-city-12": {
+    "population": 315794,
+    "year": 1933,
+    "sourceName": "Koenigsberg",
+    "sourceId": "dst-yearbook-1940",
+    "sourceUrl": "https://www.dst.dk/Site/Dst/Udgivelser/GetPubFile.aspx?id=13297&sid=intovs40"
+  },
+  "den-city-178": {
+    "population": 617069,
+    "year": 1930,
+    "sourceName": "Copenhagen municipality",
+    "sourceId": "copenhagen-yearbook-1977",
+    "sourceUrl": "https://www.kk.dk/sites/default/files/2022-02/1977%20%C3%A5rbog%20-%20OK.pdf"
+  },
+  "den-city-179": {
+    "population": 106251,
+    "year": 1930,
+    "sourceName": "Frederiksberg municipality",
+    "sourceId": "copenhagen-yearbook-1977",
+    "sourceUrl": "https://www.kk.dk/sites/default/files/2022-02/1977%20%C3%A5rbog%20-%20OK.pdf"
+  },
+  "den-city-180": {
+    "population": 47848,
+    "year": 1930,
+    "sourceName": "Gentofte municipality",
+    "sourceId": "copenhagen-yearbook-1977",
+    "sourceUrl": "https://www.kk.dk/sites/default/files/2022-02/1977%20%C3%A5rbog%20-%20OK.pdf"
+  },
+  "new-york": {
+    "population": 6930446,
+    "year": 1930,
+    "sourceName": "New York City",
+    "sourceId": "us-census-1930",
+    "sourceUrl": "https://www.census.gov/programs-surveys/decennial-census/decade.1930.html"
+  },
+  "jpn-city-91": {
+    "population": 321276,
+    "year": 1930,
+    "sourceName": "Fukuoka (2015 municipal boundary)",
+    "sourceId": "fukuoka-census-history",
+    "sourceUrl": "https://www.city.fukuoka.lg.jp/soki/tokeichosa/shisei/toukei/geppou/documents/201602SP1.pdf",
+    "note": "1930년 인구를 2015년 시역으로 재집계한 통계"
+  }
+}

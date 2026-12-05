@@ -1,3 +1,4 @@
+import { refreshNationalStatus } from './national-status';
 import type { UiContext } from './context';
 import { BUILDING_CATALOG } from '../data/buildings';
 import { $ } from './dom';
@@ -12,6 +13,19 @@ let lastNation: string | null = null;
 
 export function refreshConstructionHud(ctx: UiContext) {
   const store = ctx.construction;
+  refreshNationalStatus(ctx);
+  document
+    .querySelectorAll<HTMLElement>('[data-time-speed]')
+    .forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.timeSpeed) === store.speed)));
+  document
+    .querySelector<HTMLElement>('.time-telegraph')!
+    .style.setProperty('--lever-angle', `${(store.speed - 3) * 25}deg`);
+  const speedInput = $<HTMLInputElement>('#time-speed');
+  speedInput.disabled = !store.nationId;
+  speedInput.setAttribute(
+    'aria-valuetext',
+    `${store.speed}단계 · ${[0, 1, 3, 6, 24, 48][store.speed]}시간/초`,
+  );
   $<HTMLSelectElement>('#time-speed').value = String(store.speed);
   const date = new Date(
     Date.UTC(1930, 0, 1) + (store.nationId ? store.state.tick * 6 + store.elapsedHours : 0) * 3600_000,
@@ -20,7 +34,7 @@ export function refreshConstructionHud(ctx: UiContext) {
     `${date.getUTCFullYear()} · ${String(date.getUTCMonth() + 1).padStart(2, '0')} · ${String(date.getUTCDate()).padStart(2, '0')} ${String(date.getUTCHours()).padStart(2, '0')}시`;
   $<HTMLButtonElement>('#toggle-clock').disabled = !store.nationId;
   $<HTMLButtonElement>('#tick-once').disabled = !store.nationId;
-  $('#toggle-clock').textContent = store.running ? 'Ⅱ 정지' : '▶ 재생';
+  $('#toggle-clock').textContent = store.running ? 'Ⅱ' : '▶';
   $('#toggle-clock').setAttribute('aria-label', store.running ? '건설 시간 정지' : '건설 시간 재생');
   const status = $('#placement-status');
   const ticker = $('#news-ticker');
