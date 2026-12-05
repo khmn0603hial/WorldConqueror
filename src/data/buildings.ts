@@ -4,12 +4,13 @@ import type { BuildingDefinition, BuildingType, SlotBuildingType } from '../type
 export const CONSTRUCTION_BALANCE = {
   baseIC: 20,
   civilianIC: 5,
+  factoryICPerTick: 0.125,
   infrastructureBonus: 0.15,
   cancelRefund: 0.5,
   demolitionSalvage: 0.25,
   unemploymentPerFactory: 0.8,
   startingUnemployment: 20,
-  maxUnemployment: 40,
+  maxUnemployment: 100,
   unrestPerDemolition: 0.08,
   tickHours: 6,
   realtimeTickMs: 1000,
@@ -23,7 +24,7 @@ export const BUILDING_CATALOG: Record<BuildingType, BuildingDefinition> = {
     costIC: 160,
     isSlotBuilding: true,
     maxLevel: 10,
-    effect: '민간공장 +1 · 기본 건설력 +5 IC/일',
+    effect: '민간공장 +1 · 기본 건설력 +0.5 IC/일',
   },
   MILITARY_ARSENAL: {
     id: 'MILITARY_ARSENAL',

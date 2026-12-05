@@ -8,7 +8,7 @@ import {
   infrastructureSpeedBonus,
 } from '../engine/construction/factory-economy';
 import type { UiContext } from './context';
-import { BUILDING_CATALOG } from '../data/buildings';
+import { BUILDING_CATALOG, CONSTRUCTION_BALANCE as B } from '../data/buildings';
 import { buildingIcon, BUILDING_VISUALS } from './building-visuals';
 import { estimatedTicks } from '../engine/construction/tick';
 import { canProgressJob } from '../engine/construction/demolition-queue';
@@ -38,7 +38,7 @@ export function constructionQueue(ctx: UiContext) {
         const tradeBonus = law ? TRADE_LAWS[law].construction : 0;
         const economic = economySpeed(store.state, nation, job.buildingType);
         const totalMultiplier = (1 + bonus / 100) * (1 + tradeBonus) * economic;
-        const hint = `건설 속도\n민간공장 ${factories}/15 · 투입률 ${((factories / 15) * 100).toFixed(0)}%\n기반시설 Lv.${infrastructure} · +${bonus}%${job.buildingType === 'INFRASTRUCTURE' ? ' (기반시설 공사에는 미적용)' : ''}\n무역 법안 · +${tradeBonus * 100}%\n경제 정책 · ${((economic - 1) * 100).toFixed(1)}%\n속도 보너스 합계 ${((totalMultiplier - 1) * 100).toFixed(1)}%\n기초 ${(factories * 1.25).toFixed(2)} × ${totalMultiplier.toFixed(3)} = ${speed.toFixed(2)} IC/6시간`;
+        const hint = `건설 속도\n민간공장 ${factories}/15 · 투입률 ${((factories / 15) * 100).toFixed(0)}%\n기반시설 Lv.${infrastructure} · +${bonus}%${job.buildingType === 'INFRASTRUCTURE' ? ' (기반시설 공사에는 미적용)' : ''}\n무역 법안 · +${tradeBonus * 100}%\n경제 정책 · ${((economic - 1) * 100).toFixed(1)}%\n속도 보너스 합계 ${((totalMultiplier - 1) * 100).toFixed(1)}%\n기초 ${(factories * B.factoryICPerTick).toFixed(2)} × ${totalMultiplier.toFixed(3)} = ${speed.toFixed(2)} IC/6시간`;
         return `<article class="construction-job queue-strip ${demolition ? 'job-demolition' : ''}" data-operation="${job.operation ?? 'build'}" data-job="${job.id}">
       <span class="queue-building" style="color:${BUILDING_VISUALS[job.buildingType].color}" title="${building.name}">${buildingIcon(job.buildingType)}</span>
       <div class="queue-body"><button class="queue-location" data-province-focus="${job.provinceId}">${escape(ctx.index.provinces.get(job.provinceId)!.name)}</button>

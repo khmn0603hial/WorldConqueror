@@ -16,7 +16,7 @@ export const constructionPanel = () => `
     <div class="scroll-region construction-document-region">
       <div id="construction-document" class="rail-viewport">
         <div id="construction-inspector"></div>
-        <details class="construction-totals"><summary>국가 건설 현황</summary><div id="construction-summary"></div></details>
+        <section class="construction-totals"><h3>국가 건설 현황</h3><div id="construction-summary"></div></section>
         <section class="construction-catalog-box" aria-label="건물 목록">
           <div class="book-section-title">${icon('city')}<span>건물</span></div>
           <div class="scroll-region catalog-scroll-region"><div id="building-catalog" class="rail-viewport"></div>${scrollRail('building-catalog', '건물 목록 스크롤')}</div>

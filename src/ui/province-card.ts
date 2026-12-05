@@ -46,6 +46,6 @@ export function provinceCard(ctx: UiContext, id: string) {
           `<span class="hub-cell">${buildingIcon('SUPPLY_DEPOT')}${own ? `<button class="demolish-x ${demolishing(f.id) ? 'demolition-pending' : ''}" ${demolishing(f.id) ? 'disabled' : ''} data-demolish="${f.id}" data-target-province="${id}" title="보급중심지 철거" aria-label="보급중심지 철거">×</button>` : ''}</span>`,
       )
       .join('')}</div>
-    <details class="province-more"><summary>···</summary><button class="damage-test" data-damage="${id}" ${!own || province.infrastructure <= 1 ? 'disabled' : ''}>테스트: 기반시설 −1</button><button class="secondary full" data-open-construction>건설</button></details>
+    <div class="province-more"><button class="damage-test" data-damage="${id}" ${!own || province.infrastructure <= 1 ? 'disabled' : ''}>테스트: 기반시설 −1</button><button class="secondary full" data-open-construction>건설</button></div>
   </section>`;
 }

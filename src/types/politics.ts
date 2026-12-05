@@ -2,15 +2,15 @@ import type { PoliticalEvents } from './political-events';
 import type { ConcessionType, Parliament } from './parliament';
 import type { EconomyLaw } from './economy';
 import type { TradeLaw } from './resources';
-export type Bill = (
+type BillTarget =
   | { category: 'economy'; law: EconomyLaw }
   | { category: 'trade'; law: TradeLaw }
   | { category: 'security'; law: 'CONSCRIPTION' | 'BAN_PARTY' }
-  | { category: 'enabling'; law: 'ENABLING_ACT' }
-) & {
+  | { category: 'enabling'; law: 'ENABLING_ACT' };
+export type BillProposal = BillTarget & { party?: number };
+export type Bill = BillProposal & {
   ticks: number;
   lobby: number;
-  party?: number;
   concessions?: ConcessionType[];
 };
 export interface PoliticsState {

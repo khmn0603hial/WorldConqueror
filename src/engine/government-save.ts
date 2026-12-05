@@ -1,3 +1,4 @@
+import { MAX_POLITICAL_POWER } from './parliament.ts';
 import { eventState } from './coalitions.ts';
 import { CONCESSIONS } from './parliament.ts';
 import { initialPopularity } from './politics.ts';
@@ -28,7 +29,7 @@ export function restoreGovernment(
       };
     if (
       !p ||
-      !valid(p.power, 500) ||
+      !valid(p.power, MAX_POLITICAL_POWER) ||
       !valid(p.legitimacy, 100) ||
       !Array.isArray(p.coalition) ||
       !Array.isArray(p.militancy) ||
@@ -112,6 +113,19 @@ export function restoreGovernment(
                   ? ['yes', 'no'].includes(e.status)
                   : e.status === 'acknowledged')),
           )
+          .map((e) => {
+            const r = e.refusal;
+            const refusal =
+              r &&
+              Number.isFinite(r.affinity) &&
+              Math.abs(r.affinity) <= 5 &&
+              Number.isFinite(r.preference) &&
+              Math.abs(r.preference) <= 5 &&
+              valid(r.legitimacyLoss, 5)
+                ? r
+                : undefined;
+            return { ...e, refusal };
+          })
       : [];
     const relations =
       Array.isArray(raw?.relations) && raw.relations.length === 6

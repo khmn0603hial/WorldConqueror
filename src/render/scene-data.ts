@@ -1,3 +1,4 @@
+import { layoutCountryLabels } from './country-labels';
 import type { Country, Geometry, World } from '../types';
 import { pathOf } from './geometry';
 import { project } from './types';
@@ -9,10 +10,11 @@ export class SceneData {
   mountainPaths: Path2D[];
   riverPaths: Path2D[];
   countries: Map<string, Country>;
-  countryArea = new Map<string, number>();
+  countryLabels: ReturnType<typeof layoutCountryLabels>;
   countryParts: { id: string; bounds: number[]; paths: Path2D[] }[] = [];
 
   constructor(public world: World) {
+    this.countryLabels = layoutCountryLabels(world);
     this.countries = new Map(world.countries.map((c) => [c.id, c]));
     this.statePaths = world.states.map((s) => pathOf(s.geometry));
     this.provincePaths = world.provinces.map((p) => pathOf(p.geometry));
@@ -29,14 +31,6 @@ export class SceneData {
         });
       return path;
     });
-    for (const state of world.states) {
-      if (!state.coreCountryIds.includes(state.ownerId)) continue;
-      const b = state.bounds;
-      this.countryArea.set(
-        state.ownerId,
-        (this.countryArea.get(state.ownerId) ?? 0) + (b[2] - b[0]) * (b[3] - b[1]),
-      );
-    }
     for (const country of world.countries) {
       if (!country.geometry) continue;
       const polygons =

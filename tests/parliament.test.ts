@@ -26,9 +26,12 @@ const setup = () => ({ ...createConstructionState(), politics: { GER: initialPol
 test('Independents have a limited vote pool and a concession ends after 30 days', () => {
   let s = proposeBill(setup(), 'GER', { category: 'trade', law: 'CLOSED_ECONOMY' });
   s = parliamentAction(s, 'GER', 'concession:TAX_CUT');
-  assert.equal(economySpeed(s, 'GER'), 0.9);
+  assert.equal(economySpeed(s, 'GER'), 0.99);
   assert.equal(evaluateBillVotes(s.politics!.GER, false).votes[2], true);
+  assert.equal(parliamentAction(s, 'GER', 'lobby'), s);
+  s.politics!.GER.power = 600;
   s = parliamentAction(s, 'GER', 'lobby');
+  assert.equal(s.politics!.GER.power, 300);
   assert.equal(evaluateBillVotes(s.politics!.GER, false).lobbying, 3);
   s = { ...s, tick: 120 };
   assert.equal(concessionActive(s, 'GER', 'TAX_CUT'), false);
@@ -63,6 +66,7 @@ test('Coalition negotiations require a campaign or bill; refusals and notices pe
   assert.equal(relation(rejected, 1, 0), 0);
   const event = eventState(rejected).history[0];
   assert.equal(event.kind, 'rejected');
+  assert.deepEqual(event.refusal, { affinity: 1, preference: -3, legitimacyLoss: 5 });
   assert.equal(decideEvent(rejected, event.id, 'yes'), rejected);
   assert.equal(
     eventState(decideEvent(rejected, event.id, 'acknowledged')).history[0].status,

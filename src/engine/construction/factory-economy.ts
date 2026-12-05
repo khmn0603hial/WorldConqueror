@@ -1,3 +1,4 @@
+import { CONSTRUCTION_BALANCE as B } from '../../data/buildings.ts';
 import { economyAllocation, economySpeed } from '../economy.ts';
 import { TRADE_LAWS } from '../../data/resources.ts';
 import { seedFactories, industrialProfiles } from './initial-industry.ts';
@@ -60,11 +61,12 @@ export function jobSpeed(
   const job = state.queue.find((j) => j.id === id);
   if (!job || factories <= 0) return 0;
   const province = provinceState(state, context, job.provinceId);
-  // Five IC per factory per day; four six-hour ticks. Infrastructure does not speed itself up.
+  // 0.5 IC per factory per day; four six-hour ticks. Infrastructure does not speed itself up.
   const infrastructure = 1 + infrastructureSpeedBonus(province.infrastructure, job.buildingType) / 100;
   const law = state.resources?.nations[job.nationId]?.law;
   return (
-    ((factories * 5) / 4) *
+    factories *
+    B.factoryICPerTick *
     infrastructure *
     (1 + (law ? TRADE_LAWS[law].construction : 0)) *
     economySpeed(state, job.nationId, job.buildingType)

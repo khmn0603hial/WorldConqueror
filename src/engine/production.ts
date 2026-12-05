@@ -75,7 +75,7 @@ export function productionPlan(nation: string, game: ResourceGameState, state: P
         cost,
         daily:
           (output *
-            5 *
+            0.5 *
             (game.construction.economy?.[nation]?.policies.includes('DEFICIT_BONDS') ? 1.2 : 1) *
             efficiency *
             (0.25 + 0.75 * coverage)) /
@@ -126,7 +126,7 @@ export function processProductionTick(
         progressIC: progress - completed * cost,
         efficiency: Math.min(
           1,
-          line.efficiency + (line.assignedFactories ? 0.005 * (1 + TRADE_LAWS[law].production) : 0),
+          line.efficiency + (line.assignedFactories ? 0.0005 * (1 + TRADE_LAWS[law].production) : 0),
         ),
       });
     }

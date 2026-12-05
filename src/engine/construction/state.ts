@@ -34,19 +34,30 @@ export function provinceState(
     }
   );
 }
+const initialUnemployment: Record<string, number> = {
+  USA: 69,
+  GBR: 65,
+  FRA: 63,
+  GER: 68,
+  JPN: 61,
+  ITA: 60,
+  SOV: 10,
+};
 export function nationState(state: ConstructionState, id: string): ConstructionNation {
   return (
     state.nations[id] ?? {
       creditIC: 0,
       steel: 0,
-      unemployment: B.startingUnemployment,
+      unemployment: initialUnemployment[id] ?? B.startingUnemployment,
       buildingCounts: EMPTY_COUNTS(),
     }
   );
 }
 export function constructionIC(state: ConstructionState, id: string) {
   const count = nationState(state, id).buildingCounts.CIVILIAN_COMPLEX;
-  return state.factoryEconomyVersion === 1 ? (count * 5) / 4 : B.baseIC + count * B.civilianIC;
+  return state.factoryEconomyVersion === 1
+    ? count * B.factoryICPerTick
+    : B.baseIC + count * B.civilianIC;
 }
 export function withEvent(
   state: ConstructionState,

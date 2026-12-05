@@ -1,3 +1,4 @@
+import { legitimacyGrowth } from '../engine/regional-politics';
 import { historyPanel } from './political-events';
 import { updateMarkup } from './update-markup';
 import { fees, maintenancePerDay } from '../engine/treasury';
@@ -58,7 +59,7 @@ export function refreshOffice(ctx: UiContext) {
   } else if (tab === 'politics') {
     updateMarkup(root, governmentPanel(ctx, id, true));
   } else if (tab === 'warehouse') {
-    updateMarkup(root, '<h2>비축물</h2>' + equipmentCards(ctx, id));
+    updateMarkup(root, `<h2>${icon('warehouse')} 비축물</h2>` + equipmentCards(ctx, id));
   } else if (tab === 'economy') {
     updateMarkup(
       root,
@@ -67,21 +68,23 @@ export function refreshOffice(ctx: UiContext) {
         .join('')}</ul>` + governmentPanel(ctx, id, false),
     );
   } else if (tab === 'nation') {
-    const key = JSON.stringify([nation.law, game.construction.politics?.[id]?.popularity]);
+    const politics = game.construction.politics?.[id];
+    const legitimacy = politics?.legitimacy ?? 75;
+    const growth = Math.round((legitimacyGrowth(legitimacy) - 1) * 100);
+    const key = JSON.stringify([nation.law, politics?.popularity, legitimacy]);
     if (root.dataset.law === key) return;
-    const expanded = root.querySelector('details')?.open;
     root.dataset.law = key;
     const law = TRADE_LAWS[nation.law];
     updateMarkup(
       root,
-      `<h2>${icon('flag')} 국가</h2>${politicalSupport(ctx, id)}<p>1930년 시작 지도자 · ${leaders[id] ?? '미등록'}</p><p>${icon('lever')} ${law.name} · 건설 +${law.construction * 100}% · 생산 효율 성장 +${law.production * 100}%</p><details ${expanded ? 'open' : ''}><summary>진행 중인 국가중점</summary><p>미구현</p></details>`,
+      `<h2>${icon('flag')} 국가</h2>${politicalSupport(ctx, id)}<p>1930년 시작 지도자 · ${leaders[id] ?? '미등록'}</p><p>${icon('lever')} ${law.name} · 건설 +${law.construction * 100}% · 생산 효율 성장 +${law.production * 100}%</p><p>${icon('flag')} 정당성 ${legitimacy.toFixed(1)}/100 · 집권당 지지율 증가 ${growth >= 0 ? '+' : ''}${growth}%</p><h3>진행 중인 국가중점</h3><p>없음</p>`,
     );
   } else if (tab === 'production') {
     const state = game.construction.production ?? emptyProduction();
     const plan = productionPlan(id, game, state);
     const unfunded = nation.treasury + 1e-9 < maintenancePerDay(game.construction, id) / 4;
     if (!root.querySelector('form'))
-      root.innerHTML = `<h2>${icon('lever')} 생산</h2><button data-production-map>자원 지도</button><details class="equipment-picker"><summary>＋ 장비</summary><p>개설·전환 ¤20 · 공장 추가 ¤10 · 유지 ¤2/일(라인·공장당)</p><form id="production-add"><select name="quality" aria-label="규격">${QUALITIES.map((k) => `<option value="${k}" ${k === 'STANDARD' ? 'selected' : ''}>${tiers[k]}</option>`).join('')}</select></form><div id="equipment-options"></div></details><div id="production-lines"></div>`;
+      root.innerHTML = `<h2>${icon('lever')} 생산</h2><button data-production-map>자원 지도</button><section class="equipment-picker"><h3>장비</h3><p>개설·전환 ¤20 · 공장 추가 ¤10 · 유지 ¤2/일(라인·공장당)</p><form id="production-add"><select name="quality" aria-label="규격">${QUALITIES.map((k) => `<option value="${k}" ${k === 'STANDARD' ? 'selected' : ''}>${tiers[k]}</option>`).join('')}</select></form><div id="equipment-options"></div></section><div id="production-lines"></div>`;
     const options = root.querySelector('#equipment-options')!;
     const cards = equipmentCards(ctx, id, true);
     if (options.innerHTML !== cards) options.innerHTML = cards;

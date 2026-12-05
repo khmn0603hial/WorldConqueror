@@ -1,3 +1,4 @@
+import { drawCountryLabels } from './country-labels';
 import { isCityVisible } from './city-visibility';
 import { drawCityMarker } from './city-marker';
 import type { Scene } from './scene';
@@ -20,44 +21,7 @@ export function drawLabels(scene: Scene, zoom: number) {
       ctx.fillText(name, x, y);
     }
   }
-  const anchors: Record<string, Coordinate> = {
-    SOV: [92, 61],
-    USA: [-104, 40],
-    CAN: [-109, 59],
-    BRA: [-53, -10],
-    AST: [134, -25],
-    CHN: [105, 35],
-    RAJ: [79, 23],
-    GER: [11.5, 51],
-    FRA: [2.1, 46.5],
-    GBR: [-2.5, 54],
-    JPN: [138, 38],
-    ARG: [-64, -39],
-    SAU: [45, 24],
-    PER: [54, 32],
-    ETH: [39, 9],
-    SAF: [25, -30],
-    MON: [104, 47],
-    TUR: [34, 39],
-    SPR: [-4, 40],
-    POL: [24, 52],
-  };
-  const major = new Set(['SOV', 'USA', 'CAN', 'BRA', 'AST', 'CHN', 'RAJ']);
-  for (const country of scene.world.countries) {
-    if (!country.playable) continue;
-    const area = scene.countryArea.get(country.id) ?? 0;
-    if (!area) continue;
-    if (area * scene.k * scene.k < 5200 && !major.has(country.id)) continue;
-    const p = anchors[country.id] ?? country.capital;
-    const [x, y] = scene.screenPoint(p);
-    if (x < 0 || y < 0 || x > scene.width || y > scene.height) continue;
-    ctx.font = `600 ${zoom < 2 ? 12 : 14}px "Malgun Gothic", sans-serif`;
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#dfdbc53d';
-    ctx.strokeText(country.name, x, y);
-    ctx.fillStyle = '#26352e';
-    ctx.fillText(country.name, x, y);
-  }
+  drawCountryLabels(scene, zoom);
   if (zoom > 6 && scene.view.lens !== 'political') {
     const visibleCityStates = new Set(
       scene.world.cities.filter((c) => isCityVisible(c, zoom)).map((c) => c.stateId),

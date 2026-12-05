@@ -43,7 +43,8 @@
   background: #cf5d37;
 }
 
-.province-card .works-chips .demolish-x {
+.left-panel .province-card .works-chips .demolish-x {
+  min-height: 0;
   width: 15px;
   height: 15px;
   padding: 0;

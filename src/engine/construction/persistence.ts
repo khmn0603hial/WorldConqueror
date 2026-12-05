@@ -48,7 +48,7 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
       !nations.has(id) ||
       !finite(nation.creditIC, 0, 1e9) ||
       !finite(nation.steel, 0, 1e9) ||
-      !finite(nation.unemployment, 0, 40)
+      !finite(nation.unemployment, 0, 100)
     )
       throw new Error('잘못된 국가 건설 저장값');
     state.nations[id] = {

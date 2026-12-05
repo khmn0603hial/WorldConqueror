@@ -71,7 +71,10 @@ export function processConstructionTick(
       });
       owner.buildingCounts[type]++;
       if (type === 'CIVILIAN_COMPLEX')
-        owner.unemployment = Math.max(0, owner.unemployment - B.unemploymentPerFactory);
+        owner.unemployment = Math.max(
+          0,
+          owner.unemployment - B.unemploymentPerFactory * (state.factoryEconomyVersion === 1 ? 0.1 : 1),
+        );
     } else if (job.buildingType === 'INFRASTRUCTURE') updated.infrastructure++;
     else updated.works[job.buildingType as Exclude<WorkType, 'INFRASTRUCTURE'>]++;
     next = {

@@ -38,7 +38,7 @@ export function resourceMarket(ctx: UiContext) {
         `<article class="trade-row"><b>${escape(ctx.index.countries.get(d.exporterId)?.name ?? d.exporterId)}</b> ${icon(d.resourceType.toLowerCase())} ${d.units}<button data-trade-exporter="${d.exporterId}" data-trade-resource="${d.resourceType}" data-trade-units="0">수입 취소</button></article>`,
     )
     .join('');
-  return `<details class="resource-contracts"><summary>수입 중인 국가</summary>${contracts || '<p>수입 계약 없음</p>'}</details>
+  return `<section class="resource-contracts"><h3>수입 중인 국가</h3>${contracts || '<p>수입 계약 없음</p>'}</section>
     <div class="resource-picks" role="group" aria-label="수입 품목">${RESOURCE_TYPES.map(
       (r) =>
         `<button data-resource-pick="${r}" title="${RESOURCE_VISUALS[r].name}" aria-label="${RESOURCE_VISUALS[r].name}" aria-pressed="${r === type}">${icon(r.toLowerCase())}</button>`,

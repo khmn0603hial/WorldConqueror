@@ -70,9 +70,10 @@ export function announce(
   kind: PoliticalEvent['kind'],
   tick: number,
   party?: number,
+  refusal?: PoliticalEvent['refusal'],
 ): PoliticsState {
   const events = eventState(p);
-  const record = { id: events.nextId, kind, party, created: tick, expires: tick + 120 };
+  const record = { id: events.nextId, kind, party, refusal, created: tick, expires: tick + 120 };
   return {
     ...p,
     events: { ...events, nextId: events.nextId + 1, history: [...events.history.slice(-79), record] },
@@ -95,7 +96,9 @@ export function negotiate(p: PoliticsState, id: string, party: number, tick: num
     );
   const events = eventState(p);
   const affinity = relation(p, ruling, party);
-  const accepted = affinity + billTraits(p.bill)[party] >= 1;
+  const preference = billTraits(p.bill)[party];
+  const accepted = affinity + preference >= 1;
+  const legitimacyLoss = accepted ? 0 : Math.min(5, p.legitimacy);
   const pair = relationPairs.findIndex(
     ([a, b]) => a === Math.min(ruling, party) && b === Math.max(ruling, party),
   );
@@ -103,7 +106,7 @@ export function negotiate(p: PoliticsState, id: string, party: number, tick: num
     {
       ...p,
       coalition: accepted ? [...p.coalition, party] : p.coalition,
-      legitimacy: accepted ? p.legitimacy : Math.max(0, p.legitimacy - 5),
+      legitimacy: p.legitimacy - legitimacyLoss,
       events: {
         ...events,
         relations: events.relations.map((v, i) => (i === pair ? clamp(v + (accepted ? 1 : -1)) : v)),
@@ -113,6 +116,7 @@ export function negotiate(p: PoliticsState, id: string, party: number, tick: num
     accepted ? 'accepted' : 'rejected',
     tick,
     party,
+    accepted ? undefined : { affinity, preference, legitimacyLoss },
   );
 }
 export function updateRelations(p: PoliticsState, tick: number) {

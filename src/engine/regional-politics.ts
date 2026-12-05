@@ -122,7 +122,8 @@ export function processRegionalPolitics(
     growth[0] += stress;
     growth[3] += stress;
     if (region.isCapital) growth[ruling] += 0.09;
-    growth[ruling] *= 0.4 + (0.8 * politics.legitimacy) / 100;
+    growth[ruling] *= legitimacyGrowth(politics.legitimacy);
+    for (let i = 0; i < growth.length; i++) if (growth[i] > 0) growth[i] *= 0.1;
     const popularity = normalize(
       profile.popularity.map((v, i) => (v + (nation === 'SOV' ? 0 : 0.002)) * Math.exp(growth[i] / 25)),
     );
@@ -197,3 +198,5 @@ export function applyRegionalAction(
     },
   };
 }
+
+export const legitimacyGrowth = (legitimacy: number) => 0.4 + (0.8 * legitimacy) / 100;

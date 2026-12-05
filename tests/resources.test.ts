@@ -93,18 +93,18 @@ test('Resource ledger uses controlled provinces, additive smelters, synthetic oi
     { id: 'f', type: 'HEAVY_SMELTER', completedAt: 0, costIC: 100 },
     { id: 's', type: 'SYNTHETIC_PLANT', completedAt: 0, costIC: 100 },
   ];
-  game.resources.nations.A.consumption.STEEL = 100;
+  game.resources.nations.A.consumption.STEEL = 120;
   const before = JSON.stringify(game),
     ledger = calculateNationalResources('A', game);
-  assert.equal(ledger.STEEL.base, 80);
-  assert.equal(ledger.STEEL.bonus, 40);
-  assert.equal(ledger.STEEL.exports, 30);
-  assert.equal(ledger.STEEL.net, -10);
-  assert.equal(ledger.OIL.bonus, 8);
+  assert.equal(ledger.STEEL.base, 96);
+  assert.equal(ledger.STEEL.bonus, 48);
+  assert.equal(ledger.STEEL.exports, 36);
+  assert.equal(ledger.STEEL.net, -12);
+  assert.ok(Math.abs(ledger.OIL.bonus - 9.6) < 1e-9);
   assert.equal(ledger.STEEL.shortage, true);
   assert.equal(JSON.stringify(game), before);
   const closed = adopt(game, setTradeLaw('A', 'CLOSED_ECONOMY', game).state);
-  assert.equal(calculateNationalResources('A', closed).STEEL.net, 20);
+  assert.equal(calculateNationalResources('A', closed).STEEL.net, 24);
   game.provinces.A.controllerId = 'B';
   assert.equal(calculateNationalResources('A', game).STEEL.base, 0);
 });
@@ -126,18 +126,21 @@ test('Eight imports lease two factories and pay currency; cancellation frees con
     },
   ];
   assert.equal(assignedFactories(game.construction, context).get('j'), 3);
-  assert.equal(jobSpeed(game.construction, context, 'j', 3), 3 * 1.25 * 1.45 * 1.05);
+  assert.equal(jobSpeed(game.construction, context, 'j', 3), 3 * 0.125 * 1.45 * 1.05);
   const next = processResourceTick(game);
-  assert.equal(next.state.nations.A.treasury, 1000 + 2.5 / 4 - 20);
-  assert.equal(next.state.nations.B.treasury, 1000 + 2.5 / 4 + 20);
+  assert.equal(next.state.nations.A.treasury, 1000 + 0.25 / 4 - 20);
+  assert.equal(next.state.nations.B.treasury, 1000 + 0.25 / 4 + 20);
   assert.equal(calculateNationalResources('A', game).STEEL.imports, 8);
   assert.equal(tradeCivilianIC(adjustTradeDeal('A', 'B', 'STEEL', 0, game).state, 'A'), 0);
 });
 test('Trade validates shared capacity, factory budget, unit multiples and transit permissions', () => {
   let game = fixture();
   assert.equal(adjustTradeDeal('A', 'B', 'STEEL', 7, game).ok, false);
-  assert.equal(adjustTradeDeal('A', 'B', 'STEEL', 24, game).ok, false);
-  game = adopt(game, adjustTradeDeal('A', 'B', 'STEEL', 16, game).state);
+  assert.equal(adjustTradeDeal('A', 'B', 'STEEL', 32, game).ok, false);
+  game.construction.nations.A.buildingCounts.CIVILIAN_COMPLEX = 6;
+  const deal = adjustTradeDeal('A', 'B', 'STEEL', 24, game);
+  assert.ok(deal.ok);
+  game = adopt(game, deal.state);
   assert.equal(adjustTradeDeal('C', 'B', 'STEEL', 8, game).ok, false);
   assert.equal(adjustTradeDeal('C', 'A', 'STEEL', 8, game).ok, false);
   game.resources.nations.C.transitAllies = ['B'];
@@ -218,7 +221,7 @@ test('Convoy production uses a coastal shipyard pool separate from military fact
     line.assignedFactories = 2;
     line.efficiency = 1;
   }
-  production.lines[0].progressIC = 7;
+  production.lines[0].progressIC = 7.95;
   const plan = productionPlan('A', game, production);
   assert.deepEqual(
     plan.lines.map((x) => x.line.assignedFactories),

@@ -1,3 +1,4 @@
+import { GAME_HOURS_PER_SECOND } from '../data/time-rates';
 import { advanceResourceIndustry } from '../engine/industry-tick';
 import { enqueuePaidBuild } from '../engine/construction/paid-queue';
 import { chargeFee, productionFee } from '../engine/treasury';
@@ -230,13 +231,14 @@ export class ConstructionStore {
   }
   get displayHours() {
     const fraction = this.running
-      ? ((performance.now() - this.clockAnchor) / 1000) * [0, 1, 3, 6, 24, 48][this.speed]
+      ? ((performance.now() - this.clockAnchor) / 1000) * GAME_HOURS_PER_SECOND[this.speed]
       : 0;
     return this.state.tick * 6 + this.elapsedHours + fraction;
   }
   private updateClock() {
     const now = performance.now();
-    this.elapsedHours += (Math.max(0, now - this.clockAnchor) / 1000) * [0, 1, 3, 6, 24, 48][this.speed];
+    this.elapsedHours +=
+      (Math.max(0, now - this.clockAnchor) / 1000) * GAME_HOURS_PER_SECOND[this.speed];
     this.clockAnchor = now;
     while (this.elapsedHours >= 6) {
       this.advanceTick();

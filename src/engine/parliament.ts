@@ -1,12 +1,14 @@
 import type { ConstructionState } from '../types/construction';
-import type { Bill, PoliticsState } from '../types/politics';
+import type { Bill, BillProposal, PoliticsState } from '../types/politics';
 import type { ConcessionType, Parliament } from '../types/parliament';
 export const ELECTION_TICKS = 4 * 365 * 4;
+export const LOBBY_COST = 300;
+export const MAX_POLITICAL_POWER = 1000;
 export const INDEPENDENT_SEATS = 10;
 export const CONCESSIONS = {
-  WELFARE_SUBSIDY: { name: '복지 양보', party: 1, effect: '30일 동안 소비재 배정 +5%p' },
-  TAX_CUT: { name: '재계 감세', party: 2, effect: '30일 동안 건설 속도 −10%' },
-  MILITARY_BUDGET: { name: '군부 예산', party: 3, effect: '30일 동안 군수 생산 유지비 +50%' },
+  WELFARE_SUBSIDY: { name: '복지 양보', party: 1, effect: '30일 동안 소비재 배정 +0.5%p' },
+  TAX_CUT: { name: '재계 감세', party: 2, effect: '30일 동안 건설 속도 −1%' },
+  MILITARY_BUDGET: { name: '군부 예산', party: 3, effect: '30일 동안 군수 생산 유지비 +5%' },
 };
 export const scenarioRuling: Record<string, number> = {
   SOV: 0,
@@ -51,7 +53,7 @@ export function coalitionSeats(p: PoliticsState, id: string) {
     0,
   );
 }
-export function billVotes(p: PoliticsState, b: Bill, war: boolean, ruling = p.rulingBloc ?? 1) {
+export function billPositions(p: PoliticsState, b: Bill, war: boolean, ruling = p.rulingBloc ?? 1) {
   const controlled = ['WAR_ECONOMY', 'TOTAL_MOB', 'CLOSED_ECONOMY'].includes(b.law);
   const preferences = [
     controlled,
@@ -60,15 +62,30 @@ export function billVotes(p: PoliticsState, b: Bill, war: boolean, ruling = p.ru
     controlled || b.category === 'security',
   ];
   const c = chamber(p);
-  return preferences.map(
-    (yes, i) =>
-      !c.banned.includes(i) &&
-      b.party !== i &&
-      (yes ||
-        i === ruling ||
-        p.coalition.includes(i) ||
-        b.concessions?.some((k) => CONCESSIONS[k].party === i)),
-  );
+  const policyReasons = [
+    '국가 통제와 자급 정책을 지지',
+    b.law === 'WAR_ECONOMY' ? '전시 한정 동원을 지지' : '민수 경제와 자유 교역을 지지',
+    '제한적 동원과 국내 산업 보호를 지지',
+    '국가 통제와 군사·치안 강화를 지지',
+  ];
+  const opposition = [
+    '국가 통제와 자급을 우선',
+    '자유 교역·민수 경제와 의회 권한을 우선',
+    '제한적 동원과 보호무역을 우선',
+    '강한 동원과 군사·치안 강화를 우선',
+  ];
+  return preferences.map((preferred, i) => {
+    if (c.banned.includes(i)) return { yes: false, reason: '불법화로 표결권 없음' };
+    if (b.party === i) return { yes: false, reason: '이 법안의 불법화 대상' };
+    if (i === ruling) return { yes: true, reason: '집권당의 정부 법안' };
+    if (p.coalition.includes(i)) return { yes: true, reason: '연정 합의에 따라 지지' };
+    if (b.concessions?.some((k) => CONCESSIONS[k].party === i))
+      return { yes: true, reason: '정책 양보를 받아 이번 표결에 찬성' };
+    return { yes: preferred, reason: preferred ? policyReasons[i] : opposition[i] };
+  });
+}
+export function billVotes(p: PoliticsState, b: Bill, war: boolean) {
+  return billPositions(p, b, war).map((position) => position.yes);
 }
 export function evaluateBillVotes(p: PoliticsState, war: boolean) {
   const c = chamber(p);
@@ -90,4 +107,14 @@ export function concessionLock(p: PoliticsState, kind: ConcessionType, war: bool
   if (billVotes(p, p.bill, war)[party]) return '이미 찬성하는 정당';
   if ((chamber(p).concessions[kind] ?? 0) > tick) return '기존 양보가 진행 중';
   return '';
+}
+
+export function coalitionForBill(p: PoliticsState, target: BillProposal) {
+  return p.coalition.filter(
+    (i) =>
+      !(i === 1 && ['CLOSED_ECONOMY', 'TOTAL_MOB', 'ENABLING_ACT'].includes(target.law)) &&
+      !(i === 0 && target.law === 'FREE_TRADE') &&
+      !(i === 3 && target.law === 'CIVILIAN') &&
+      target.party !== i,
+  );
 }

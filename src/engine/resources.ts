@@ -20,12 +20,13 @@ export function provinceProduction(p: ResourceProvince, game: ResourceGameState,
     const summer = (1 + Math.cos((2 * Math.PI * (day - peak)) / 365.25)) / 2;
     const seasonality = Math.min(0.92, Math.abs(latitude) / 55);
     return (
-      p.base[type] +
-      count('FARM') * (p.farmland ? 18 : 9) * (1 - seasonality + seasonality * summer ** 2)
+      (p.base[type] +
+        count('FARM') * (p.farmland ? 18 : 9) * (1 - seasonality + seasonality * summer ** 2)) *
+      1.2
     );
   }
-  if (type === 'OIL') return p.base[type] + count('SYNTHETIC_PLANT') * 8;
-  return p.base[type] * (1 + count('HEAVY_SMELTER') * 0.5);
+  if (type === 'OIL') return (p.base[type] + count('SYNTHETIC_PLANT') * 8) * 1.2;
+  return p.base[type] * 1.2 * (1 + count('HEAVY_SMELTER') * 0.5);
 }
 export function domesticResources(nationId: string, game: ResourceGameState) {
   return allDomesticResources(game)[nationId] ?? { base: emptyResources(), bonus: emptyResources() };
@@ -45,7 +46,7 @@ export function allDomesticResources(
     const totals = (production[p.controllerId] ??= { base: emptyResources(), bonus: emptyResources() });
     for (const type of RESOURCE_TYPES) {
       const yieldToday = provinceProduction(p, game, type);
-      const base = type === 'RATIONS' ? yieldToday : p.base[type];
+      const base = type === 'RATIONS' ? yieldToday : p.base[type] * 1.2;
       totals.base[type] += base;
       totals.bonus[type] += yieldToday - base;
     }
@@ -264,5 +265,5 @@ export function tradeCivilianIC(resources: ResourceState | undefined, nationId: 
 }
 
 export function currencyIncome(nationId: string, game: ResourceGameState) {
-  return (game.construction.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0) * 0.5;
+  return (game.construction.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0) * 0.05;
 }

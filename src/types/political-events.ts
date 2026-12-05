@@ -4,6 +4,7 @@ export type PoliticalEvent = {
   expires: number;
   kind: 'accepted' | 'rejected' | 'withdrawn' | 'election';
   party?: number;
+  refusal?: { affinity: number; preference: number; legitimacyLoss: number };
   status?: 'acknowledged' | 'yes' | 'no';
 };
 export interface PoliticalEvents {

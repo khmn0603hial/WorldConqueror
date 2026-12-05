@@ -4,14 +4,18 @@ import { economyLock } from '../engine/economy';
 import type { UiContext } from './context';
 import { parties, PARTY_COLORS, initialPolitics } from '../engine/politics';
 import {
+  billPositions,
   chamber,
   coalitionSeats,
+  coalitionForBill,
   CONCESSIONS,
+  LOBBY_COST,
   concessionLock,
   evaluateBillVotes,
 } from '../engine/parliament';
 import { economyLaws } from '../engine/economy';
-import { rulingBloc } from '../engine/regional-politics';
+import type { Bill, BillProposal, PoliticsState } from '../types/politics';
+import { scrollRail } from './scroll-rails';
 import { TRADE_LAWS } from '../data/resources';
 import { escape } from './icons';
 export function parliamentDossier(ctx: UiContext, id: string) {
@@ -56,13 +60,12 @@ export function parliamentDossier(ctx: UiContext, id: string) {
           : bill.law === 'CONSCRIPTION'
             ? '징병제 확대'
             : `${parties[bill.party ?? 0]} 불법화`;
-  const enactHint = '여당·연정 65석 이상 · 통과 시 의회 해산 및 이후 법안 즉시 발효';
   return `<h3 data-parliament-view>의석 100석</h3><svg class="hemicycle" viewBox="0 0 276 146" role="img" aria-label="의회 100석">${chart}</svg>
     <p>정기·조기 총선까지 ${Math.max(0, Math.ceil((c.nextElection - state.tick) / 4))}일</p>
-    <p>${bill ? `${pending} · ${(bill.ticks / 4).toFixed(1)}일 · 찬성 ${total}/51석` : (p.result ?? '심의 중인 법안 없음')}</p>
+    <p>${bill ? `<span tabindex="0" data-hint="${voteHint(p, bill, war)}">${pending}</span> · ${(bill.ticks / 4).toFixed(1)}일 · 찬성 ${total}/51석` : (p.result ?? '심의 중인 법안 없음')}</p>
     ${
       bill
-        ? `<progress max="28" value="${28 - bill.ticks}"></progress><div class="parliament-actions"><button data-parliament="lobby" data-hint="정치력 10 · 남은 무소속 의원 중 최대 3석 확보" ${p.power < 10 || lobbying >= c.independentSeats ? 'disabled' : ''}>무소속 로비 +${Math.min(3, c.independentSeats - lobbying)}석</button>
+        ? `<progress max="28" value="${28 - bill.ticks}"></progress><div class="parliament-actions"><button data-parliament="lobby" data-hint="정치력 ${LOBBY_COST} · 남은 무소속 의원 중 최대 3석 확보" ${p.power < LOBBY_COST || lobbying >= c.independentSeats ? 'disabled' : ''}>무소속 로비 +${Math.min(3, c.independentSeats - lobbying)}석</button>
       ${(Object.keys(CONCESSIONS) as (keyof typeof CONCESSIONS)[])
         .map((kind) => {
           const item = CONCESSIONS[kind],
@@ -73,8 +76,6 @@ export function parliamentDossier(ctx: UiContext, id: string) {
       <button class="decree-warning" data-parliament="decree" data-hint="정당성 −15 · 반대 정당 거리 무장 +12 · 전권위임법에는 사용 불가" ${bill.category === 'enabling' ? 'disabled' : ''}>긴급 칙령</button></div>`
         : ''
     }
-    <button data-special-bill="ENABLING_ACT" data-hint="${enactHint}" ${bill || coalitionSeats(p, id) < 65 ? 'disabled' : ''}>전권위임법 상정 · ${coalitionSeats(p, id)}/65석</button>
-
     <div class="party-seats">${labels
       .map((label, i) => {
         const lock = i < 4 ? coalitionLock(p, id, i, state.tick) : '';
@@ -91,26 +92,89 @@ export function parliamentDossier(ctx: UiContext, id: string) {
       .join('')}</div>
     ${billDocket(ctx, id, p)}${partyRelations(p)}`;
 }
-function securityBills(p: ReturnType<typeof initialPolitics>, id: string) {
-  const c = chamber(p);
-  const ruling = p.rulingBloc ?? { SOV: 0, ITA: 3, USA: 2, FRA: 2 }[id] ?? 1;
-  return `<details><summary>병역·치안 법안</summary><button data-special-bill="CONSCRIPTION" data-hint="심의 7일 · 징병 확대 상태 활성화" ${p.bill || c.conscription ? 'disabled' : ''}>${c.conscription ? '징병제 확대 시행 중' : '징병제 확대'}</button>
-    ${parties.map((name, i) => (i === ruling ? '' : `<button data-special-bill="BAN_PARTY" data-party="${i}" data-hint="심의 7일 · 통과 시 해당 정당의 의석을 재배분" ${p.bill || c.banned.includes(i) ? 'disabled' : ''}>${name} ${c.banned.includes(i) ? '불법화됨' : '불법화'}</button>`)).join('')}</details>`;
+function voteHint(p: PoliticsState, bill: Bill, war: boolean, summary = '') {
+  if (p.parliamentAbolished) return escape(`${summary} · 표결 없이 즉시 발효`);
+  return escape(
+    [
+      summary,
+      ...billPositions(p, bill, war).map(
+        ({ yes, reason }, i) => `${parties[i]} ${yes ? '찬성' : '반대'} · ${reason}`,
+      ),
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  );
 }
-
-function billDocket(ctx: UiContext, id: string, p: ReturnType<typeof initialPolitics>) {
+function billDocket(ctx: UiContext, id: string, p: PoliticsState) {
   const state = ctx.construction.state;
+  const war = !!state.resources?.nations[id]?.atWarWith.length;
+  const c = chamber(p);
+  const entry = (
+    attributes: string,
+    name: string,
+    proposal: BillProposal,
+    summary: string,
+    locked = false,
+  ) => {
+    const preview = {
+      ...p,
+      coalition: coalitionForBill(p, proposal),
+      rulingBloc: coalitionRuling(p, id),
+    };
+    const hint = voteHint(preview, { ...proposal, ticks: 28, lobby: 0 }, war, summary);
+    const disabled = !!p.bill || locked;
+    return `<span data-hint="${hint}" ${disabled ? 'tabindex="0"' : ''}><button ${attributes} ${disabled ? 'disabled' : ''}>${name}</button></span>`;
+  };
   const economy = (Object.keys(economyLaws) as (keyof typeof economyLaws)[])
     .filter((law) => state.economy?.[id]?.law !== law && !economyLock(state, id, law))
-    .map(
-      (law) =>
-        `<button data-economy-law="${law}" data-hint="경제 동원법 · ${p.parliamentAbolished ? '즉시 발효' : '7일 심의'}" ${p.bill ? 'disabled' : ''}>${economyLaws[law].name}</button>`,
+    .map((law) =>
+      entry(
+        `data-economy-law="${law}"`,
+        economyLaws[law].name,
+        { category: 'economy', law },
+        '경제 동원법',
+      ),
     );
   const trade = (Object.keys(TRADE_LAWS) as (keyof typeof TRADE_LAWS)[])
     .filter((law) => state.resources?.nations[id]?.law !== law)
-    .map(
-      (law) =>
-        `<button data-trade-law="${law}" data-hint="무역 법안 · ${TRADE_LAWS[law].exportShare * 100}% 수출" ${p.bill ? 'disabled' : ''}>${TRADE_LAWS[law].name}</button>`,
+    .map((law) =>
+      entry(
+        `data-trade-law="${law}"`,
+        TRADE_LAWS[law].name,
+        { category: 'trade', law },
+        `시장 수출 ${TRADE_LAWS[law].exportShare * 100}%`,
+      ),
     );
-  return `<section class="bill-docket"><h3>발의 가능 법안</h3>${p.bill ? '<p>현재 법안 심의 종료 후 발의</p>' : ''}<div>${[...economy, ...trade].join(' ')}</div>${securityBills(p, id)}</section>`;
+  const security = parties.flatMap((name, party) =>
+    party === coalitionRuling(p, id) || c.banned.includes(party)
+      ? []
+      : [
+          entry(
+            `data-special-bill="BAN_PARTY" data-party="${party}"`,
+            `${name} 불법화`,
+            { category: 'security', law: 'BAN_PARTY', party },
+            '통과 시 대상 정당 의석 재배분',
+          ),
+        ],
+  );
+  if (!c.conscription)
+    security.unshift(
+      entry(
+        'data-special-bill="CONSCRIPTION"',
+        '징병제 확대',
+        { category: 'security', law: 'CONSCRIPTION' },
+        '통과 시 징병 확대',
+      ),
+    );
+  if (!p.parliamentAbolished)
+    security.push(
+      entry(
+        'data-special-bill="ENABLING_ACT"',
+        '전권위임법',
+        { category: 'enabling', law: 'ENABLING_ACT' },
+        `집권당·연정 ${coalitionSeats(p, id)}/65석 필요 · 통과 시 의회 해산`,
+        coalitionSeats(p, id) < 65,
+      ),
+    );
+  return `<section class="bill-docket"><h3>발의 가능 법안</h3>${p.bill ? '<p>현재 법안 심의 종료 후 발의</p>' : ''}<div class="scroll-region"><div id="bill-docket-list" class="rail-viewport">${[...economy, ...trade, ...security].join(' ')}</div>${scrollRail('bill-docket-list', '발의 가능 법안 스크롤')}</div></section>`;
 }

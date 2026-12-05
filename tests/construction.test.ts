@@ -107,7 +107,7 @@ test('Ticks are deterministic and immutable; civilian completion increases the n
   assert.deepEqual(processConstructionTick(queued, context), ticked);
   let state = build(initial, 'metro', 'CIVILIAN_COMPLEX');
   assert.equal(constructionIC(state, 'GER'), 25);
-  assert.equal(nationState(state, 'GER').unemployment, 19.2);
+  assert.equal(nationState(state, 'GER').unemployment, 67.2);
   state = enqueueBuild(state, context, 'GER', 'metro', 'MILITARY_ARSENAL').state;
   assert.equal(processConstructionTick(state, context).queue[0].investedIC, 36.25);
 });

@@ -1,3 +1,4 @@
+import { GAME_HOURS_PER_SECOND } from '../data/time-rates';
 import { refreshNewspaper } from './political-events';
 import { refreshOffice } from './office-dossiers';
 import { refreshResourcesDossier } from './resources-dossier';
@@ -31,7 +32,7 @@ export function refreshConstructionHud(ctx: UiContext) {
   speedInput.disabled = !store.nationId;
   speedInput.setAttribute(
     'aria-valuetext',
-    `${store.speed}단계 · ${[0, 1, 3, 6, 24, 48][store.speed]}시간/초`,
+    `${store.speed}단계 · ${GAME_HOURS_PER_SECOND[store.speed]}시간/초`,
   );
   $<HTMLInputElement>('#time-speed').value = String(store.speed);
   $<HTMLButtonElement>('#toggle-clock').disabled = !store.nationId;

@@ -49,3 +49,16 @@
 .bill-docket button {
   margin: 2px;
 }
+#bill-docket-list {
+  max-height: 10rem;
+}
+.bill-docket button:disabled {
+  pointer-events: none;
+}
+#bill-docket-list > span {
+  display: block;
+}
+#bill-docket-list button {
+  width: calc(100% - 4px);
+  text-align: left;
+}

@@ -1,7 +1,11 @@
+import type { BillProposal } from '../types/politics';
 import { announce, expireEvents, negotiate, updateRelations } from './coalitions.ts';
 import {
   billVotes,
   chamber,
+  coalitionForBill,
+  LOBBY_COST,
+  MAX_POLITICAL_POWER,
   coalitionSeats,
   CONCESSIONS,
   concessionLock,
@@ -40,15 +44,7 @@ const put = (s: ConstructionState, id: string, p: PoliticsState): ConstructionSt
   politics: { ...s.politics, [id]: p },
 });
 const war = (s: ConstructionState, id: string) => !!s.resources?.nations[id]?.atWarWith.length;
-export function proposeBill(
-  s: ConstructionState,
-  id: string,
-  target:
-    | Omit<Extract<Bill, { category: 'economy' }>, 'ticks' | 'lobby'>
-    | Omit<Extract<Bill, { category: 'trade' }>, 'ticks' | 'lobby'>
-    | Omit<Extract<Bill, { category: 'security' }>, 'ticks' | 'lobby'>
-    | Omit<Extract<Bill, { category: 'enabling' }>, 'ticks' | 'lobby'>,
-) {
+export function proposeBill(s: ConstructionState, id: string, target: BillProposal) {
   const p = s.politics?.[id] ?? initialPolitics(id);
   if (p.bill) return s;
   if (
@@ -73,13 +69,7 @@ export function proposeBill(
         c.banned.includes(target.party))
   )
     return s;
-  const coalition = p.coalition.filter(
-    (i) =>
-      !(i === 1 && ['CLOSED_ECONOMY', 'TOTAL_MOB', 'ENABLING_ACT'].includes(target.law)) &&
-      !(i === 0 && target.law === 'FREE_TRADE') &&
-      !(i === 3 && target.law === 'CIVILIAN') &&
-      target.party !== i,
-  );
+  const coalition = coalitionForBill(p, target);
   const proposed = {
     ...p,
     rulingBloc,
@@ -133,10 +123,15 @@ function finish(s: ConstructionState, id: string, p: PoliticsState, approved: bo
 export function parliamentAction(s: ConstructionState, id: string, action: string) {
   const p = s.politics?.[id] ?? initialPolitics(id);
   if (p.parliamentAbolished) return s;
-  if (action === 'lobby' && p.bill && p.power >= 10 && p.bill.lobby < chamber(p).independentSeats)
+  if (
+    action === 'lobby' &&
+    p.bill &&
+    p.power >= LOBBY_COST &&
+    p.bill.lobby < chamber(p).independentSeats
+  )
     return put(s, id, {
       ...p,
-      power: p.power - 10,
+      power: p.power - LOBBY_COST,
       bill: { ...p.bill, lobby: Math.min(chamber(p).independentSeats, p.bill.lobby + 3) },
     });
   if (action.startsWith('concession:') && p.bill) {
@@ -176,7 +171,7 @@ export function processPoliticsTick(s: ConstructionState, id: string) {
   const shift = Math.min(popularity[1], popularity[2], stress * 0.002);
   let next: PoliticsState = {
     ...p,
-    power: Math.min(500, p.power + 0.25),
+    power: Math.min(MAX_POLITICAL_POWER, p.power + 0.025),
     popularity: p.regional
       ? popularity
       : popularity.map((v, i) => v + ([0, 3].includes(i) ? shift : -shift)),

@@ -14,8 +14,16 @@ function details(event: PoliticalEvent) {
   const name = event.party === undefined ? '' : parties[event.party];
   if (event.kind === 'accepted')
     return [`${name}이(가) 연정 참여를 수락했다.`, '효과 · 연정 의석 확보, 해당 정당과 관계 +1'];
-  if (event.kind === 'rejected')
-    return [`${name}이(가) 연정 제안을 거절했다.`, '효과 · 정당성 −5, 해당 정당과 관계 −1'];
+  if (event.kind === 'rejected') {
+    const refusal = event.refusal;
+    const reason = refusal
+      ? `정당 관계 ${refusal.affinity.toFixed(1)}점, 법안 성향 ${refusal.preference}점으로 승낙 기준 1점에 미달했다.`
+      : '당시 협상 점수가 기록되어 있지 않다.';
+    return [
+      `${name}이(가) 연정 제안을 거절했다. ${reason}`,
+      refusal ? `정당성 ${refusal.legitimacyLoss.toFixed(1)}점 하락` : '당시 정당성 변화량 기록 없음',
+    ];
+  }
   if (event.kind === 'withdrawn') return [`${name}이(가) 연정에서 이탈했다.`, '효과 · 7일 뒤 조기 총선'];
   return [
     '총선 결과에 따라 의석이 재편됐다. 새 의회와의 협력을 알리는 대국민 성명을 발표할 수 있다.',

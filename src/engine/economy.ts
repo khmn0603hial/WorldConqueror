@@ -34,7 +34,7 @@ export function economyAllocation(state: ConstructionState, context: Constructio
   const goods = Math.ceil(
     total *
       ((economy ? economyLaws[economy.law].goods : 0) +
-        (concessionActive(state, id, 'WELFARE_SUBSIDY') ? 0.05 : 0)),
+        (concessionActive(state, id, 'WELFARE_SUBSIDY') ? 0.005 : 0)),
   );
   const rent =
     state.resources?.deals.reduce((sum, d) => sum + (d.importerId === id ? d.paidCivilianIC : 0), 0) ??
@@ -47,7 +47,7 @@ export function economyAllocation(state: ConstructionState, context: Constructio
 }
 export function economySpeed(state: ConstructionState, id: string, type?: BuildingType) {
   const e = state.economy?.[id];
-  const concession = concessionActive(state, id, 'TAX_CUT') ? 0.9 : 1;
+  const concession = concessionActive(state, id, 'TAX_CUT') ? 0.99 : 1;
   if (!e) return concession;
   const military =
     type &&
@@ -97,13 +97,15 @@ export function toggleFiscalPolicy(
   return { ...state, economy: { ...state.economy, [id]: { ...e, policies } } };
 }
 export function fiscalEffects(e: EconomyState) {
+  const inflation =
+    (e.policies.includes('DEFICIT_BONDS') ? 0.25 : 0) - (e.policies.includes('AUSTERITY') ? 0.4 : 0);
+  const unemployment =
+    (e.law === 'DEPRESSION' ? 0.02 : 0) +
+    (0.3 - economyLaws[e.law].goods) * 0.05 -
+    (e.policies.includes('PUBLIC_WORKS') ? 0.18 : 0);
   return {
-    inflation:
-      (e.policies.includes('DEFICIT_BONDS') ? 0.25 : 0) - (e.policies.includes('AUSTERITY') ? 0.4 : 0),
-    unemployment:
-      (e.law === 'DEPRESSION' ? 0.02 : 0) +
-      (0.3 - economyLaws[e.law].goods) * 0.05 -
-      (e.policies.includes('PUBLIC_WORKS') ? 0.18 : 0),
+    inflation: inflation < 0 ? inflation * 0.1 : inflation,
+    unemployment: unemployment < 0 ? unemployment * 0.1 : unemployment,
   };
 }
 export function processEconomyTick(state: ConstructionState, id: string): ConstructionState {
@@ -111,7 +113,7 @@ export function processEconomyTick(state: ConstructionState, id: string): Constr
     nation = state.nations[id];
   if (!nation) return state;
   const delta = fiscalEffects(e),
-    unemployment = Math.max(0, Math.min(40, nation.unemployment + delta.unemployment));
+    unemployment = Math.max(0, Math.min(100, nation.unemployment + delta.unemployment));
   let inflation = Math.max(0, e.inflation + delta.inflation),
     crashTicks = Math.max(0, e.crashTicks - 1);
   let policies = e.policies;

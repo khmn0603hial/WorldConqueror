@@ -43,7 +43,9 @@ export function maintenancePerDay(state: ConstructionState, id: string) {
         sum +
         (line.nationId === id
           ? (1 + line.assignedFactories) *
-            (line.equipmentType !== 'CONVOY' && concessionActive(state, id, 'MILITARY_BUDGET') ? 1.5 : 1)
+            (line.equipmentType !== 'CONVOY' && concessionActive(state, id, 'MILITARY_BUDGET')
+              ? 1.05
+              : 1)
           : 0),
       0,
     ) ?? 0) * fees.maintenance
