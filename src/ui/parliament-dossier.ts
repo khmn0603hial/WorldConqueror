@@ -84,7 +84,7 @@ export function parliamentDossier(ctx: UiContext, id: string) {
           return `<button data-parliament="concession:${kind}" data-hint="${escape(item.effect + (lock ? ' · ' + lock : ''))}" ${cashGate(actionFee, treasury, !!lock)}>${item.name} · ¤${actionFee.toFixed(1)}${lock ? '' : ` +${seats[item.party]}석`}</button>`;
         })
         .join('')}
-      <button class="decree-warning" data-parliament="decree" data-hint="정당성 −15 · 반대 정당 거리 무장 +12 · 전권위임법에는 사용 불가" ${cashGate(cost, treasury, bill.category === 'enabling')}>긴급 칙령 · ¤${cost.toFixed(1)}</button></div>`
+      <button class="decree-warning" data-parliament="decree" data-hint="정당성 −15 · 반대 정당 거리 무장 +12 · 전권위임법에는 사용 불가" ${cashGate(cost, treasury, bill.category === 'enabling' || (p.weekly?.decreeLockUntil ?? 0) > state.tick)}>긴급 칙령 · ¤${cost.toFixed(1)}</button></div>`
         : ''
     }
     <div class="party-seats">${labels

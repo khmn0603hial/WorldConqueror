@@ -22,7 +22,7 @@ export function renderSidebar(ctx: UiContext) {
     value="${escape(ui.search)}"></label>`;
   $('#left-tools').innerHTML = playing(ctx)
     ? `
-    <div class="binder-heading">${({ construction: '건설', resources: '자원 · 무역', economy: '경제', politics: '정치', nation: '국가', production: '생산', warehouse: '비축물' } as Partial<Record<typeof ui.tab, string>>)[ui.tab] ?? '지역 정보'}</div>`
+    <div class="binder-heading">${({ construction: '건설', resources: '자원 · 무역', economy: '경제', politics: '정치', nation: '국가', production: '생산', warehouse: '비축물', characters: '인물' } as Partial<Record<typeof ui.tab, string>>)[ui.tab] ?? '지역 정보'}</div>`
     : `${search}
     <div class="list-caption"><span>플레이 가능한 국가</span><label class="region-filter">
       <select id="region" aria-label="대륙별 국가 필터">
@@ -40,7 +40,7 @@ export function renderList(ctx: UiContext) {
   const list = $('#territory-list');
   if (
     playing(ctx) &&
-    ['economy', 'nation', 'production', 'warehouse', 'politics', 'events'].includes(ui.tab)
+    ['economy', 'nation', 'production', 'warehouse', 'politics', 'events', 'characters'].includes(ui.tab)
   ) {
     if (list.dataset.office !== ui.tab || !$('#office-dossier'))
       list.innerHTML = '<section id="office-dossier" class="resources-dossier"></section>';

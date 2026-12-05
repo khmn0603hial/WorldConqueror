@@ -4,7 +4,7 @@ import type { WorldMap } from './world-map';
 import type { CameraFrame } from './types';
 import { MAP_WIDTH, getShortestDeltaX } from '../utils/mapWrap';
 import { RESOURCE_VISUALS } from '../data/resources';
-import { effectiveTradeDeals, provinceProduction } from '../engine/resources';
+import { effectiveTradeDeals, provinceProduction, resourceOutputMultiplier } from '../engine/resources';
 export class ResourceOverlay {
   readonly canvas = document.createElement('canvas');
   private key = '';
@@ -64,6 +64,9 @@ export class ResourceOverlay {
     const type = smelting ? 'STEEL' : ui.resourceType;
     const visual = RESOURCE_VISUALS[type],
       game = construction.resourceGame;
+    const outputs = new Map(
+      world.countries.map((country) => [country.id, resourceOutputMultiplier(game, country.id)]),
+    );
     for (const province of world.provinces) {
       const port = construction.state.provinces[province.id]?.works.NAVAL_PORT ?? 0;
       const resource = game.provinces[province.id];
@@ -71,7 +74,7 @@ export class ResourceOverlay {
         showResources && resource
           ? smelting
             ? resource.base.STEEL
-            : provinceProduction(resource, game, type)
+            : provinceProduction(resource, game, type) * (outputs.get(resource.controllerId) ?? 1)
           : 0;
       if (!port && !amount) continue;
       for (const offset of [-MAP_WIDTH, 0, MAP_WIDTH]) {

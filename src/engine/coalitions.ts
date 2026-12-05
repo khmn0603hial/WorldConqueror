@@ -88,7 +88,7 @@ export function announce(
     refusal,
     crisis,
     created: tick,
-    expires: tick + EVENT_LIFETIME,
+    expires: tick + (kind === 'ai_vote' ? 28 : EVENT_LIFETIME),
   };
   return {
     ...p,
@@ -174,7 +174,11 @@ export function expireEvents(p: PoliticsState, tick: number) {
   const next = eventState(p).history.reduce(
     (next, e) =>
       !e.status && e.expires <= tick
-        ? decideEvent(next, e.id, e.kind === 'election' ? 'yes' : 'acknowledged')
+        ? decideEvent(
+            next,
+            e.id,
+            e.kind === 'election' ? 'yes' : isChoiceEvent(e.kind) ? 'no' : 'acknowledged',
+          )
         : next,
     p,
   );

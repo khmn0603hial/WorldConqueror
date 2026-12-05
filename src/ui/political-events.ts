@@ -1,3 +1,6 @@
+import { weeklyBriefs } from '../data/weekly-events';
+import { characters } from '../data/characters';
+import { isWeeklyEvent } from '../types/weekly-events';
 import { cashGate } from './cash-feedback';
 import { alertLabels } from './alert-labels';
 import { eventState } from '../engine/coalitions';
@@ -13,12 +16,22 @@ const headlines = {
   rejected: '연정 제안 거부',
   withdrawn: '연정 결렬',
   election: '총선 특별판',
+  ai_vote: '야당 발의안에 대한 집권당 표결',
+  person_lost: '소요 현장에서 인물 사망',
   arrears: '공사대금 체불',
   food_crisis: '도시 식량난',
   strike: '산업지대 총파업',
 };
+const headline = (kind: PoliticalEvent['kind']) =>
+  isWeeklyEvent(kind) ? weeklyBriefs[kind].title : headlines[kind];
+let pausedNews = '';
 function details(event: PoliticalEvent, electionCost: number) {
   const name = event.party === undefined ? '' : parties[event.party];
+  if (event.kind === 'ai_vote')
+    return [
+      `${name}이 발의한 법안이 의회 심의에 들어갔다.`,
+      '집권당 표를 지시할 수 있다. 무시하거나 답변하지 않으면 반대로 집계된다. 발의 비용은 없으며 통과할 때 법안 비용이 든다.',
+    ];
   if (event.kind === 'accepted')
     return [`${name}이(가) 연정 참여를 수락했다.`, '효과 · 연정 의석 확보, 해당 정당과 관계 +1'];
   if (event.kind === 'rejected') {
@@ -81,7 +94,7 @@ export function historyPanel(ctx: UiContext, id: string) {
           .reverse()
           .map(
             (e) =>
-              `<p><button data-read-event="${e.id}">${headlines[e.kind]}</button> · ${Math.floor(e.created / 4) + 1}일차${e.status ? '' : ' · 미처리'}</p>`,
+              `<p><button data-read-event="${e.id}">${headline(e.kind)}</button> · ${Math.floor(e.created / 4) + 1}일차${e.status ? '' : ' · 미처리'}</p>`,
           )
           .join('')
       : ignored
@@ -97,30 +110,58 @@ export function refreshNewspaper(ctx: UiContext) {
     ? eventState(ctx.construction.state.politics?.[id] ?? initialPolitics(id)).history
     : [];
   const selected = events.find((e) => e.id === ctx.ui.readEvent);
-  const event = selected ?? events.find((e) => !e.status);
+  const event =
+    selected ??
+    events.find((e) => !e.status && e.kind === 'ai_vote') ??
+    events.find((e) => !e.status && isWeeklyEvent(e.kind)) ??
+    events.find((e) => !e.status);
   root.hidden = !event;
   if (!event) return;
+  const pauseKey = `${ctx.construction.session}:${id}:${event.id}:${event.created}`;
+  if (
+    !event.status &&
+    (isWeeklyEvent(event.kind) || event.kind === 'ai_vote') &&
+    pausedNews !== pauseKey
+  ) {
+    pausedNews = pauseKey;
+    queueMicrotask(() => {
+      if (pausedNews === pauseKey && ctx.construction.running) ctx.construction.pause();
+    });
+  }
   const state = ctx.construction.state;
   const reliefCost = id ? feeCost(state, id, 'crisisRelief') : 0;
   const electionCost = id ? feeCost(state, id, 'politicalAction') : 0;
   const region = event.crisis?.stateId ? ctx.index.states.get(event.crisis.stateId)?.name : undefined;
-  const [body, effect] = isCrisisEvent(event.kind)
-    ? crisisCopy(event, region)
-    : details(event, electionCost);
+  const brief = isWeeklyEvent(event.kind) ? weeklyBriefs[event.kind] : undefined;
+  const person = id ? characters(id).find((p) => p.id === event.crisis?.personId) : undefined;
+  const [body, effect] = brief
+    ? [brief.copy, brief.effects]
+    : event.kind === 'person_lost'
+      ? [
+          `${person?.name ?? '배치된 인물'}이 ${region ?? '배치 지역'}의 소요에 휘말려 사망했다.`,
+          '임명 명부에서 제거됐다.',
+        ]
+      : isCrisisEvent(event.kind)
+        ? crisisCopy(event, region)
+        : details(event, electionCost);
   const remaining = Math.max(0, Math.ceil((event.expires - ctx.construction.state.tick) / 4));
   const status = event.status === 'yes' ? '예' : event.status === 'no' ? '아니오' : '확인';
   const treasury = id ? (ctx.construction.state.resources?.nations[id]?.treasury ?? Infinity) : 0;
   const controls = event.status
     ? `<button data-event-close>닫기</button>`
-    : isCrisisEvent(event.kind)
-      ? crisisButtons(event, reliefCost, treasury)
-      : event.kind === 'election'
-        ? `<button data-event-answer="yes" ${cashGate(electionCost, treasury)}>예 · ¤${electionCost.toFixed(1)}</button><button data-event-answer="no">아니오</button>`
-        : `<button data-event-answer="acknowledged">${event.kind === 'rejected' ? '아, 젠장!' : event.kind === 'accepted' ? '좋아!' : '알겠다'}</button>`;
+    : brief
+      ? `<button data-event-answer="yes">${brief.yes}</button>${brief.no ? `<button data-event-answer="no">${brief.no}</button>` : ''}`
+      : isCrisisEvent(event.kind)
+        ? crisisButtons(event, reliefCost, treasury)
+        : event.kind === 'ai_vote'
+          ? '<button data-event-answer="yes">찬성</button><button data-event-answer="no">반대 · 무시</button>'
+          : event.kind === 'election'
+            ? `<button data-event-answer="yes" ${cashGate(electionCost, treasury)}>예 · ¤${electionCost.toFixed(1)}</button><button data-event-answer="no">아니오</button>`
+            : `<button data-event-answer="acknowledged">${event.kind === 'rejected' ? '아, 젠장!' : event.kind === 'accepted' ? '좋아!' : '알겠다'}</button>`;
   updateMarkup(
     root,
-    `<div class="newspaper-masthead">The World Dispatch</div><p class="newspaper-date">제 ${event.id}호 · ${Math.floor(event.created / 4) + 1}일차 · ${isChoiceEvent(event.kind) ? '선택' : '공고'}</p>
-    <h2 id="newspaper-title">${headlines[event.kind]}</h2><p>${escape(body)}</p><p class="newspaper-effect">${escape(effect)}</p>
+    `<div class="newspaper-masthead">${brief || event.kind === 'ai_vote' ? '긴급 전신 결재' : 'The World Dispatch'}</div><p class="newspaper-date">제 ${event.id}호 · ${Math.floor(event.created / 4) + 1}일차 · ${isChoiceEvent(event.kind) ? '선택' : '공고'}</p>
+    <h2 id="newspaper-title">${headline(event.kind)}</h2><p>${escape(body)}</p><p class="newspaper-effect">${escape(effect)}</p>
     <p>${event.status ? `처리 결과 · ${status}` : `남은 기간 ${remaining}일`}</p><div class="newspaper-actions" data-current-event="${event.id}">${controls}</div>`,
   );
 }

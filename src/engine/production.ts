@@ -9,6 +9,7 @@ import {
 } from '../types/production.ts';
 import type { ResourceAmounts, ResourceGameState } from '../types/resources';
 import { emptyResources, TRADE_LAWS } from '../data/resources.ts';
+import { eventModifier } from './weekly-effects.ts';
 import { calculateNationalResources } from './resources.ts';
 export const equipment = {
   INFANTRY_EQ: { name: '보병 장비', cost: 2, needs: [1, 0, 0] },
@@ -39,6 +40,8 @@ export function factoryOutputs(game: ResourceGameState, nation: string, naval = 
 }
 export const factoryEfficiency = (count: number) => (count ? 1 / (1 + (count - 1) * 0.065) : 0);
 export function productionPlan(nation: string, game: ResourceGameState, state: ProductionState) {
+  const economy = game.construction.economy?.[nation];
+  const tick = game.construction.tick;
   const factories = factoryOutputs(game, nation),
     ledger = calculateNationalResources(nation, game);
   const supply = inputs.map((r) =>
@@ -78,7 +81,8 @@ export function productionPlan(nation: string, game: ResourceGameState, state: P
             0.5 *
             (game.construction.economy?.[nation]?.policies.includes('DEFICIT_BONDS') ? 1.2 : 1) *
             efficiency *
-            (0.25 + 0.75 * coverage)) /
+            Math.max(0, 1 + eventModifier(economy, tick, 'production')) *
+            (1 - 0.75 * (1 - coverage) * (1 - eventModifier(economy, tick, 'shortage')))) /
           cost,
       };
     });

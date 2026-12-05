@@ -1,6 +1,10 @@
 import type { UiContext } from './context';
 import { RESOURCE_TYPES, RESOURCE_VISUALS, TRADE_LAWS, TRADE_PRICE } from '../data/resources';
-import { allDomesticResources, effectiveTradeDeals } from '../engine/resources';
+import {
+  allDomesticResources,
+  effectiveTradeDeals,
+  resourceOutputMultiplier,
+} from '../engine/resources';
 import { feeCost } from '../engine/treasury';
 import { tradeRoute } from '../engine/resource-routes';
 import { escape, icon } from './icons';
@@ -19,7 +23,8 @@ export function resourceMarket(ctx: UiContext) {
       if (!domestic) return '';
       const capacity =
         (domestic.base[type] + domestic.bonus[type]) *
-        TRADE_LAWS[game.resources.nations[country.id].law].exportShare;
+        TRADE_LAWS[game.resources.nations[country.id].law].exportShare *
+        resourceOutputMultiplier(game, country.id);
       const committed = game.resources.deals
         .filter((d) => d.exporterId === country.id && d.resourceType === type)
         .reduce((sum, d) => sum + d.units, 0);

@@ -11,6 +11,8 @@ export interface EconomyState {
   policies: FiscalPolicy[];
   inflation: number;
   crashTicks: number;
+  financialCrisis?: true;
+  weeklyModifiers?: import('./weekly-events').WeeklyModifier[];
   inflationHistory?: InflationPoint[];
   crises?: Partial<Record<CrisisKind, CrisisIncident>>;
   rationingUntil?: number;

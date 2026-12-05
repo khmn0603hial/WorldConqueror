@@ -1,3 +1,4 @@
+import { characterDossier } from './characters-dossier';
 import { legitimacyGrowth } from '../engine/regional-politics';
 import { historyPanel } from './political-events';
 import { updateMarkup } from './update-markup';
@@ -60,7 +61,9 @@ export function refreshOffice(ctx: UiContext) {
   const game = ctx.construction.resourceGame;
   const nation = game.resources.nations[id];
   const tab = ctx.ui.tab;
-  if (tab === 'events') {
+  if (tab === 'characters') {
+    updateMarkup(root, characterDossier(ctx, id));
+  } else if (tab === 'events') {
     updateMarkup(root, historyPanel(ctx, id));
   } else if (tab === 'politics') {
     updateMarkup(root, governmentPanel(ctx, id, true));
@@ -77,7 +80,14 @@ export function refreshOffice(ctx: UiContext) {
     const politics = game.construction.politics?.[id];
     const legitimacy = politics?.legitimacy ?? 75;
     const growth = Math.round((legitimacyGrowth(legitimacy) - 1) * 100);
-    const key = JSON.stringify([nation.law, politics?.popularity, legitimacy]);
+    const key = JSON.stringify([
+      nation.law,
+      politics?.popularity,
+      legitimacy,
+      politics?.appointments,
+      game.construction.economy?.[id]?.inflation,
+      game.construction.nations[id]?.unemployment,
+    ]);
     if (root.dataset.law === key) return;
     root.dataset.law = key;
     const law = TRADE_LAWS[nation.law];

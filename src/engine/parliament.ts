@@ -83,7 +83,13 @@ export function billPositions(p: PoliticsState, b: Bill, war: boolean, ruling = 
   return preferences.map((preferred, i) => {
     if (c.banned.includes(i)) return { yes: false, reason: '불법화로 표결권 없음' };
     if (b.party === i) return { yes: false, reason: '이 법안의 불법화 대상' };
-    if (i === ruling) return { yes: true, reason: '집권당의 기본 찬성표' };
+    if (i === ruling) {
+      if (b.sponsor === undefined) return { yes: true, reason: '집권당 발의안' };
+      return {
+        yes: b.rulingVote === true,
+        reason: b.rulingVote === undefined ? '미응답 · 반대로 집계' : '플레이어의 표결 지시',
+      };
+    }
     if (p.coalition.includes(i)) return { yes: true, reason: '연정 합의에 따라 지지' };
     if (b.concessions?.some((k) => CONCESSIONS[k].party === i))
       return { yes: true, reason: '정책 양보를 받아 이번 표결에 찬성' };

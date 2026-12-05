@@ -1,3 +1,4 @@
+import { bindPieHints } from './ui/support-hints';
 import { ResourceOverlay } from './render/resource-overlay';
 import { bindClockDisplay } from './ui/clock-display';
 import { STARTING_INDUSTRY } from './data/nation-industry';
@@ -21,6 +22,7 @@ import { renderSidebar, renderList, renderLaunch } from './ui/sidebar';
 import { renderDossier } from './ui/dossier';
 import { refreshConstructionHud } from './ui/construction-hud';
 import { isCashShortage, showCashShortage } from './ui/cash-feedback';
+import { placeSelectedPerson } from './ui/characters-dossier';
 import { bindActions } from './ui/actions';
 import { bindMapControls } from './ui/map-controls';
 import { bindTooltip } from './ui/tooltip';
@@ -89,6 +91,7 @@ export class AtlasApp {
         this.selectCountry(state.ownerId, false);
         return;
       }
+      if (placeSelectedPerson(this, state)) return;
       if (this.ctx.ui.constructionMap && construction.placement && province) {
         const result = construction.enqueue(province.id, construction.placement, maximum);
         if (result.ok) constructionClick();
@@ -102,6 +105,7 @@ export class AtlasApp {
     bindScrollRails();
     bindButtonFeedback();
     bindIconHints();
+    bindPieHints();
     bindMapControls(this);
     construction.subscribe(() => refreshConstructionHud(this.ctx));
     this.render();
@@ -175,6 +179,7 @@ export class AtlasApp {
   setTab(tab: UiState['tab']) {
     $('#tooltip').hidden = true;
     this.ctx.ui.tab = tab;
+    if (tab !== 'characters') this.ctx.ui.personPlacement = undefined;
     this.ctx.ui.constructionMap = tab === 'construction';
     this.ctx.ui.resourceMap = tab === 'resources';
     this.ctx.ui.civicMap = tab === 'economy' || tab === 'politics';

@@ -1,3 +1,4 @@
+import { evaluateWeeklyEvents } from '../src/engine/weekly-events.ts';
 import { processEconomicCrises } from '../src/engine/economic-crises.ts';
 import { eventState } from '../src/engine/coalitions.ts';
 import { resolveGovernmentEvent } from '../src/engine/politics.ts';
@@ -244,8 +245,8 @@ test('Fiscal crash freezes construction and bills wait for majority votes', () =
     economy: { A: { ...initialEconomy('A'), inflation: 99.9, policies: ['DEFICIT_BONDS' as const] } },
   };
   const crashed = processEconomyTick(state, 'A');
-  assert.equal(crashed.economy?.A.crashTicks, 120);
-  assert.equal(crashed.economy?.A.inflation, 40);
+  assert.equal(crashed.economy?.A.financialCrisis, true);
+  assert.equal(crashed.economy?.A.inflation, 100);
   assert.ok(economyAllocation(crashed, context, 'A').frozen > 0);
   state.politics = { A: { ...initialPolitics('A'), coalition: [2] } };
   let voted = proposeBill(state, 'A', { category: 'trade', law: 'FREE_TRADE' });
@@ -348,4 +349,35 @@ test('Food demand triples for population, troops and other ration use before rat
   assert.equal(ledger.STEEL.consumption, 7);
   game.construction.economy = { A: { ...initialEconomy('A'), rationingUntil: 120 } };
   assert.ok(Math.abs(calculateNationalResources('A', game).RATIONS.consumption - 31.5) < 1e-8);
+});
+
+test('Inflation cuts every domestic resource and the real export capacity', () => {
+  const game = fixture();
+  const before = calculateNationalResources('A', game);
+  game.construction.economy = { A: { ...initialEconomy('A'), inflation: 18 } };
+  const after = calculateNationalResources('A', game);
+  for (const key of ['STEEL', 'OIL', 'RARE_METALS', 'RATIONS'] as const) {
+    assert.equal(after[key].base, before[key].base / 2);
+    assert.equal(after[key].exports, before[key].exports / 2);
+  }
+});
+test('Full unemployment triggers the weekly national strike and choice has persistent effects', () => {
+  const game = fixture();
+  game.construction.politics = { A: initialPolitics('A') };
+  game.construction.economy = { A: initialEconomy('A') };
+  game.construction.nations.A.unemployment = 100;
+  game.construction.tick = 27;
+  assert.equal(evaluateWeeklyEvents(game, 'A', []), game.construction);
+  game.construction.tick = 28;
+  const strike = evaluateWeeklyEvents(game, 'A', []);
+  const history = eventState(strike.politics!.A).history;
+  assert.equal(history[0].kind, 'general_strike');
+  const settled = resolveGovernmentEvent(strike, 'A', history[0].id, 'yes');
+  assert.equal(settled.economy!.A.weeklyModifiers?.[0].goods, 0.08);
+  game.construction = { ...settled, tick: 56 };
+  const followup = evaluateWeeklyEvents(game, 'A', []);
+  assert.equal(
+    eventState(followup.politics!.A).history.filter((event) => event.kind === 'general_strike').length,
+    1,
+  );
 });

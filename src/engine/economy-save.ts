@@ -1,3 +1,4 @@
+import { restoreWeeklyModifiers } from './weekly-save.ts';
 import { TAX_POLICIES } from './tax-policy.ts';
 import { CRISIS_KINDS } from '../types/economy.ts';
 import type { EconomyState } from '../types/economy';
@@ -53,6 +54,8 @@ export function restoreEconomyDetails(
   return {
     taxLevel: e.taxLevel && Object.hasOwn(TAX_POLICIES, e.taxLevel) ? e.taxLevel : ('STANDARD' as const),
     inflationHistory,
+    financialCrisis: e.financialCrisis === true ? (true as const) : undefined,
+    weeklyModifiers: restoreWeeklyModifiers(e.weeklyModifiers, tick),
     crises,
     rationingUntil: validTick(e.rationingUntil, tick + 120) ? e.rationingUntil : undefined,
     workStoppage: stop && validTick(stop.until, tick + 56) && known(stop.stateId) ? stop : undefined,

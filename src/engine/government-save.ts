@@ -1,3 +1,7 @@
+import { restoreWeeklyMemory } from './weekly-save.ts';
+import { isWeeklyEvent } from '../types/weekly-events.ts';
+import { RESOURCE_TYPES } from '../data/resources.ts';
+import { restoreAppointments } from './characters.ts';
 import { TAX_POLICIES } from './tax-policy.ts';
 import { restoreEconomyDetails } from './economy-save.ts';
 import { ALERT_KINDS, EVENT_LIFETIME, isChoiceEvent, isCrisisEvent } from '../types/political-events.ts';
@@ -57,6 +61,8 @@ export function restoreGovernment(
             ...b,
             lobby: Math.min(15, b.lobby),
             sponsor: Number.isInteger(b.sponsor) && valid(b.sponsor!, 3) ? b.sponsor : undefined,
+            rulingVote: typeof b.rulingVote === 'boolean' ? b.rulingVote : undefined,
+            voteEvent: Number.isSafeInteger(b.voteEvent) && b.voteEvent! > 0 ? b.voteEvent : undefined,
             civicSupport: Array.isArray(b.civicSupport)
               ? [...new Set(b.civicSupport.filter((i) => Number.isInteger(i) && valid(i, 3)))]
               : undefined,
@@ -116,8 +122,11 @@ export function restoreGovernment(
               valid(e.created, state.tick) &&
               valid(e.expires, state.tick + EVENT_LIFETIME) &&
               state.tick - e.created < EVENT_LIFETIME &&
-              (isChoiceEvent(e.kind) || ['accepted', 'rejected', 'withdrawn'].includes(e.kind)) &&
-              (isChoiceEvent(e.kind) || (Number.isInteger(e.party) && valid(e.party!, 3))) &&
+              (isChoiceEvent(e.kind) ||
+                ['accepted', 'rejected', 'withdrawn', 'person_lost'].includes(e.kind)) &&
+              (isChoiceEvent(e.kind) ||
+                e.kind === 'person_lost' ||
+                (Number.isInteger(e.party) && valid(e.party!, 3))) &&
               (!e.status ||
                 (isChoiceEvent(e.kind)
                   ? ['yes', 'no'].includes(e.status)
@@ -134,19 +143,31 @@ export function restoreGovernment(
               valid(r.legitimacyLoss, 5)
                 ? r
                 : undefined;
-            const crisis = isCrisisEvent(e.kind)
-              ? {
-                  stateId:
-                    typeof e.crisis?.stateId === 'string' &&
-                    regions.some((r) => r.id === e.crisis!.stateId && r.controllerId === id)
-                      ? e.crisis?.stateId
+            const crisis =
+              isCrisisEvent(e.kind) || e.kind === 'person_lost' || isWeeklyEvent(e.kind)
+                ? {
+                    stateId:
+                      typeof e.crisis?.stateId === 'string' &&
+                      regions.some(
+                        (r) =>
+                          r.id === e.crisis!.stateId &&
+                          (r.controllerId === id || e.kind === 'person_lost'),
+                      )
+                        ? e.crisis?.stateId
+                        : undefined,
+                    resource: RESOURCE_TYPES.includes(e.crisis?.resource!)
+                      ? e.crisis?.resource
                       : undefined,
-                  relief:
-                    typeof e.crisis?.relief === 'number' && valid(e.crisis.relief, 1e9)
-                      ? e.crisis.relief
-                      : undefined,
-                }
-              : undefined;
+                    personId:
+                      Number.isInteger(e.crisis?.personId) && valid(e.crisis!.personId!, 4)
+                        ? e.crisis?.personId
+                        : undefined,
+                    relief:
+                      typeof e.crisis?.relief === 'number' && valid(e.crisis.relief, 1e9)
+                        ? e.crisis.relief
+                        : undefined,
+                  }
+                : undefined;
             return { ...e, refusal, crisis };
           })
       : [];
@@ -165,6 +186,8 @@ export function restoreGovernment(
         ? { history, relations, lastProposal, nextId: Math.max(0, ...history.map((e) => e.id)) + 1 }
         : undefined,
       parliament,
+      appointments: restoreAppointments(p.appointments, id, regions),
+      weekly: restoreWeeklyMemory(p.weekly, state.tick),
       originVersion: p.originVersion === 1 ? 1 : undefined,
       origins:
         Array.isArray(p.origins) && p.origins.length === 4

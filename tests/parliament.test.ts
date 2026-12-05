@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { createConstructionState } from '../src/engine/construction/state.ts';
 import {
   proposeBill,
+  resolveGovernmentEvent,
   parliamentAction,
   processPoliticsTick,
   initialPolitics,
@@ -116,7 +117,7 @@ test('Lobbying charges cash and power and a successful law charges once at enact
   assert.equal(state.resources!.nations.GER.feeTotals?.legislation, 300);
 });
 
-test('An AI bill enters the chamber and uses the same votes and enactment as a player bill', () => {
+test('AI bills are free to submit and the ruling party defaults to no unless the player approves', () => {
   const state = {
     ...setup(),
     tick: 360,
@@ -131,6 +132,12 @@ test('An AI bill enters the chamber and uses the same votes and enactment as a p
   if (aiBill?.category !== 'trade') throw new Error('Expected trade bill');
   const player = proposeBill(state, 'GER', { category: 'trade', law: aiBill.law });
   const expected = evaluateBillVotes(player.politics!.GER, false);
+  const initial = evaluateBillVotes(offered.politics!.GER, false);
+  assert.equal(initial.votes[1], false);
+  assert.equal(expected.votes[1], true);
+  assert.equal(offered.resources!.nations.GER.treasury, state.resources.nations.GER.treasury);
+  const voteEvent = aiBill.voteEvent!;
+  offered = resolveGovernmentEvent(offered, 'GER', voteEvent, 'yes');
   assert.deepEqual(evaluateBillVotes(offered.politics!.GER, false), expected);
   for (let i = 1; i <= 28; i++)
     offered = processPoliticsTick({ ...offered, tick: state.tick + i }, 'GER');
@@ -158,4 +165,12 @@ test('Treasury and shortages can move opposition votes toward a public-interest 
   const enacted = parliamentAction(bill, 'GER', 'decree');
   assert.equal(enacted.economy?.GER.taxLevel, 'HIGH');
   assert.ok(TAX_POLICIES.HIGH.income > 1 && TAX_POLICIES.HIGH.unrest > 0);
+});
+
+test('A general election apportions party seats by current popular support', () => {
+  const state = setup();
+  state.politics.GER.popularity = [60, 20, 10, 10];
+  state.tick = ELECTION_TICKS;
+  const elected = processPoliticsTick(state, 'GER');
+  assert.deepEqual(chamber(elected.politics!.GER).partySeats, [54, 18, 9, 9]);
 });

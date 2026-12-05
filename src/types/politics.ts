@@ -13,10 +13,14 @@ export type Bill = BillProposal & {
   ticks: number;
   lobby: number;
   sponsor?: number;
+  rulingVote?: boolean;
+  voteEvent?: number;
   civicSupport?: number[];
   concessions?: ConcessionType[];
 };
 export interface PoliticsState {
+  weekly?: import('./weekly-events').WeeklyMemory;
+  appointments?: import('./characters').Appointment[];
   power: number;
   events?: PoliticalEvents;
   parliament?: Parliament;

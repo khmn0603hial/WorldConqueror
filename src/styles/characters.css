@@ -1,0 +1,34 @@
+.leader-portrait,
+.character-card {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #8b7050;
+  background: #eee1c4;
+  color: #392d1f;
+}
+.leader-portrait .person-portrait {
+  border: 4px solid #54402a;
+}
+.person-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.character-card header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.character-card header svg {
+  width: 18px;
+  height: 18px;
+}
+.character-card p,
+.leader-portrait small {
+  display: block;
+  margin: 3px 0;
+}

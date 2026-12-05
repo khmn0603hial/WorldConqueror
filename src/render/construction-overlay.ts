@@ -1,3 +1,4 @@
+import { drawCharacterMarkers } from './character-markers';
 import { drawPlanning } from './planning-overlay';
 import type { ConstructionJob } from '../types/construction';
 import { supplyPosition, drawSupply, type Marker } from './supply-marker';
@@ -58,7 +59,9 @@ export class ConstructionOverlay {
     const hasHubs = Object.values(construction.state.provinces).some((p) =>
       p.factorySlots.some((f) => f.type === 'SUPPLY_DEPOT'),
     );
-    this.canvas.hidden = !construction.nationId || (!ui.constructionMap && !hasHubs && !ui.civicMap);
+    this.canvas.hidden =
+      !construction.nationId ||
+      (!ui.constructionMap && !hasHubs && !ui.civicMap && ui.tab !== 'characters');
     if (this.canvas.hidden || !camera) {
       this.hits = [];
       return;
@@ -72,6 +75,9 @@ export class ConstructionOverlay {
       construction.placement,
       ui.civicMap,
       ui.tab,
+      ui.tab === 'characters'
+        ? construction.state.politics?.[construction.nationId!]?.appointments
+        : undefined,
     ]);
     if (this.cacheKey === key) return;
     this.cacheKey = key;
@@ -80,6 +86,11 @@ export class ConstructionOverlay {
     this.canvas.height = Math.round(camera.height * dpr);
     const ctx = this.canvas.getContext('2d')!;
     ctx.scale(dpr, dpr);
+    if (ui.tab === 'characters') {
+      this.hits = [];
+      drawCharacterMarkers(ctx, camera, this.context);
+      return;
+    }
     drawPlanning(ctx, camera, this.context);
     const jobsByProvince = new Map<string, ConstructionJob[]>();
     for (const job of construction.state.queue) {

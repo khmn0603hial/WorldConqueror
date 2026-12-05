@@ -1,3 +1,4 @@
+import { assignedPeople } from './characters.ts';
 import { TAX_POLICIES } from './tax-policy.ts';
 import type {
   ResourceGameState,
@@ -29,6 +30,10 @@ export function provinceProduction(p: ResourceProvince, game: ResourceGameState,
   if (type === 'OIL') return (p.base[type] + count('SYNTHETIC_PLANT') * 8) * 1.2;
   return p.base[type] * 1.2 * (1 + count('HEAVY_SMELTER') * 0.5);
 }
+export function resourceOutputMultiplier(game: ResourceGameState, nationId: string) {
+  const bonus = assignedPeople(game.construction, nationId).some((p) => p.role === 'minister') ? 1.1 : 1;
+  return bonus / (1 + (game.construction.economy?.[nationId]?.inflation ?? 0) / 18);
+}
 export function domesticResources(nationId: string, game: ResourceGameState) {
   return allDomesticResources(game)[nationId] ?? { base: emptyResources(), bonus: emptyResources() };
 }
@@ -36,7 +41,11 @@ export function exportCapacity(nationId: string, type: ResourceType, game: Resou
   const nation = game.resources.nations[nationId];
   if (!nation) return 0;
   const { base, bonus } = domesticResources(nationId, game);
-  return (base[type] + bonus[type]) * TRADE_LAWS[nation.law].exportShare;
+  return (
+    (base[type] + bonus[type]) *
+    TRADE_LAWS[nation.law].exportShare *
+    resourceOutputMultiplier(game, nationId)
+  );
 }
 export function allDomesticResources(
   game: ResourceGameState,
@@ -66,7 +75,8 @@ export function effectiveTradeDeals(game: ResourceGameState, production = allDom
       remaining.get(key) ??
       (domestic && law
         ? (domestic.base[deal.resourceType] + domestic.bonus[deal.resourceType]) *
-          TRADE_LAWS[law].exportShare
+          TRADE_LAWS[law].exportShare *
+          resourceOutputMultiplier(game, deal.exporterId)
         : 0);
     const delivered = Math.min(deal.units, capacity);
     remaining.set(key, Math.max(0, capacity - deal.units));
@@ -105,9 +115,12 @@ export function calculateNationalResources(
     bonus: emptyResources(),
   };
   const deals = economy.deals;
+  const output = resourceOutputMultiplier(game, nationId);
   return Object.fromEntries(
     RESOURCE_TYPES.map((type) => {
-      const exports = (base[type] + bonus[type]) * (nation ? TRADE_LAWS[nation.law].exportShare : 0);
+      const produced = base[type] * output;
+      const added = bonus[type] * output;
+      const exports = (produced + added) * (nation ? TRADE_LAWS[nation.law].exportShare : 0);
       const imports = deals
         .filter((d) => d.importerId === nationId && d.resourceType === type)
         .reduce((sum, d) => sum + d.units * d.efficiency, 0);
@@ -125,10 +138,10 @@ export function calculateNationalResources(
         (game.construction.economy?.[nationId]?.rationingUntil ?? 0) > game.construction.tick;
       const demand = (nation?.consumption[type] ?? 0) + baseline;
       const consumption = type === 'RATIONS' ? demand * 3 * (rationed ? 0.7 : 1) : demand;
-      const net = base[type] + bonus[type] - exports + imports - consumption;
+      const net = produced + added - exports + imports - consumption;
       return [
         type,
-        { base: base[type], bonus: bonus[type], exports, imports, consumption, net, shortage: net < 0 },
+        { base: produced, bonus: added, exports, imports, consumption, net, shortage: net < 0 },
       ];
     }),
   ) as Record<ResourceType, ResourceLedgerRow>;

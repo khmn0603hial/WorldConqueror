@@ -1,3 +1,4 @@
+import { handleCharacterButton } from './characters-dossier';
 import { bindCashFeedback } from './cash-feedback';
 import { feeCost } from '../engine/treasury';
 import { handleBillAction } from './bill-actions';
@@ -94,7 +95,7 @@ export function bindActions(app: AtlasApp) {
     const button = (event.target as Element).closest<HTMLButtonElement>('button');
     if (!button || button.disabled) return;
     const data = button.dataset;
-    if (handleNewspaperAction(ctx, button)) return;
+    if (handleNewspaperAction(ctx, button) || handleCharacterButton(app, data)) return;
     if ('toggleOrigins' in data) {
       ctx.ui.originPanel = !ctx.ui.originPanel;
       renderList(ctx);
@@ -231,6 +232,7 @@ export function bindActions(app: AtlasApp) {
             'warehouse',
             'politics',
             'events',
+            'characters',
           ].includes(ctx.ui.tab)
         )
           app.closeConstruction();

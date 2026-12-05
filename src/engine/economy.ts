@@ -1,3 +1,5 @@
+import { eventModifier } from './weekly-effects.ts';
+import { assignedPeople } from './characters.ts';
 import { TAX_POLICIES } from './tax-policy.ts';
 import { startingInflation } from '../data/inflation.ts';
 import { chargeFee } from './treasury.ts';
@@ -38,8 +40,15 @@ export function economyAllocation(state: ConstructionState, context: Constructio
     : (state.nations[id]?.buildingCounts.CIVILIAN_COMPLEX ?? 0);
   const goods = Math.ceil(
     total *
-      ((economy ? economyLaws[economy.law].goods : 0) +
-        (concessionActive(state, id, 'WELFARE_SUBSIDY') ? 0.005 : 0)),
+      Math.max(
+        0,
+        Math.min(
+          1,
+          (economy ? economyLaws[economy.law].goods : 0) +
+            (concessionActive(state, id, 'WELFARE_SUBSIDY') ? 0.005 : 0) +
+            eventModifier(economy, state.tick, 'goods'),
+        ),
+      ),
   );
   const rent =
     state.resources?.deals.reduce((sum, d) => sum + (d.importerId === id ? d.paidCivilianIC : 0), 0) ??
@@ -47,7 +56,8 @@ export function economyAllocation(state: ConstructionState, context: Constructio
   const trade = Math.min(total - goods, rent);
   const remainder = Math.max(0, total - goods - rent);
   const works = economy?.policies.includes('PUBLIC_WORKS') ? Math.ceil(remainder * 0.2) : 0;
-  const frozen = economy?.crashTicks ? Math.ceil((remainder - works) / 2) : 0;
+  const frozen =
+    economy?.crashTicks || economy?.financialCrisis ? Math.ceil((remainder - works) / 2) : 0;
   return { total, goods, trade, works, frozen, available: remainder - works - frozen };
 }
 export function economySpeed(state: ConstructionState, id: string, type?: BuildingType) {
@@ -66,6 +76,7 @@ export function economySpeed(state: ConstructionState, id: string, type?: Buildi
     ].includes(type);
   return (
     concession *
+    Math.max(0, 1 + eventModifier(e, state.tick, 'construction')) *
     (1 +
       (e.law === 'DEPRESSION' ? -0.25 : military ? economyLaws[e.law].military : 0) +
       (e.policies.includes('DEFICIT_BONDS') ? 0.2 : 0) -
@@ -121,14 +132,16 @@ export function processEconomyTick(state: ConstructionState, id: string): Constr
   if (!nation) return state;
   const delta = fiscalEffects(e),
     unemployment = Math.max(0, Math.min(100, nation.unemployment + delta.unemployment));
-  let inflation = Math.max(0, e.inflation + delta.inflation),
+  const minister = assignedPeople(state, id).some((p) => p.role === 'minister');
+  let inflation = Math.max(0, e.inflation + delta.inflation - (minister ? 0.02 : 0)),
     crashTicks = Math.max(0, e.crashTicks - 1);
   let policies = e.policies;
-  if (inflation >= 100) {
-    inflation = 40;
-    crashTicks = 120;
+  const financialCrisis = e.financialCrisis || (inflation >= 100 ? true : undefined);
+  if (financialCrisis) {
+    inflation = 100;
     policies = policies.filter((p) => p !== 'DEFICIT_BONDS');
   }
+  const weeklyModifiers = e.weeklyModifiers?.filter((m) => m.until > state.tick);
   const day = Math.floor(state.tick / 4);
   const previous = e.inflationHistory ?? [{ day, rate: e.inflation }];
   const inflationHistory =
@@ -137,7 +150,18 @@ export function processEconomyTick(state: ConstructionState, id: string): Constr
       : [...previous.filter((point) => point.day > day - 60), { day, rate: inflation }];
   return {
     ...state,
-    economy: { ...state.economy, [id]: { ...e, inflation, crashTicks, policies, inflationHistory } },
+    economy: {
+      ...state.economy,
+      [id]: {
+        ...e,
+        inflation,
+        crashTicks,
+        policies,
+        inflationHistory,
+        financialCrisis,
+        weeklyModifiers,
+      },
+    },
     nations: { ...state.nations, [id]: { ...nation, unemployment } },
   };
 }

@@ -1,11 +1,10 @@
-import { constructionCashBlocked, processEconomicCrises } from '../engine/economic-crises';
+import { processNationalCivics } from '../engine/national-civics';
+import { constructionCashBlocked } from '../engine/economic-crises';
 import { GAME_HOURS_PER_SECOND } from '../data/time-rates';
 import { advanceResourceIndustry } from '../engine/industry-tick';
 import { enqueuePaidBuild } from '../engine/construction/paid-queue';
 import { chargeFee, productionFee } from '../engine/treasury';
-import { processRegionalPolitics } from '../engine/regional-politics';
-import { processEconomyTick } from '../engine/economy';
-import { processPoliticsTick, proposeBill } from '../engine/politics';
+import { proposeBill } from '../engine/politics';
 import { clampProductionFactories, emptyProduction } from '../engine/production';
 import type { ProductionState } from '../types/production';
 import { ResourceCache } from './resource-cache';
@@ -194,14 +193,8 @@ export class ConstructionStore {
     const arrears = this.nationId ? constructionCashBlocked(this.state, this.nationId) : false;
     this.state = processConstructionTick(this.state, this.context, this.allocation / 100);
     if (this.state.resources) this.state = advanceResourceIndustry(this.resourceGame);
-    if (this.nationId)
-      this.state = processRegionalPolitics(
-        processPoliticsTick(processEconomyTick(this.state, this.nationId), this.nationId),
-        this.nationId,
-        this.context.politicalStates ?? [],
-      );
     if (this.nationId && this.state.resources)
-      this.state = processEconomicCrises(
+      this.state = processNationalCivics(
         this.resourceGame,
         this.nationId,
         this.context.politicalStates ?? [],

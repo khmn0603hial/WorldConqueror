@@ -1,5 +1,8 @@
 import { CRISIS_KINDS } from './economy.ts';
 import type { CrisisKind } from './economy';
+import { isWeeklyEvent } from './weekly-events.ts';
+import type { WeeklyEventKind } from './weekly-events';
+import type { ResourceType } from './resources';
 export const EVENT_LIFETIME = 240;
 export const ALERT_KINDS = [
   'construction',
@@ -16,16 +19,24 @@ export type PoliticalEvent = {
   id: number;
   created: number;
   expires: number;
-  kind: 'accepted' | 'rejected' | 'withdrawn' | 'election' | CrisisKind;
+  kind:
+    | 'accepted'
+    | 'rejected'
+    | 'withdrawn'
+    | 'election'
+    | 'ai_vote'
+    | 'person_lost'
+    | CrisisKind
+    | WeeklyEventKind;
   party?: number;
-  crisis?: { stateId?: string; relief?: number };
+  crisis?: { stateId?: string; relief?: number; personId?: number; resource?: ResourceType };
   refusal?: { affinity: number; preference: number; legitimacyLoss: number };
   status?: 'acknowledged' | 'yes' | 'no';
 };
 export const isCrisisEvent = (kind: PoliticalEvent['kind']): kind is CrisisKind =>
   CRISIS_KINDS.some((crisis) => crisis === kind);
 export const isChoiceEvent = (kind: PoliticalEvent['kind']) =>
-  kind === 'election' || isCrisisEvent(kind);
+  kind === 'election' || kind === 'ai_vote' || isCrisisEvent(kind) || isWeeklyEvent(kind);
 export interface PoliticalEvents {
   nextId: number;
   history: PoliticalEvent[];
