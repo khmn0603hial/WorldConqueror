@@ -86,6 +86,21 @@ export function bindActions(app: AtlasApp) {
     }
     if (store.nationId) {
       const id = store.nationId;
+      if (data.specialBill === 'ENABLING_ACT') {
+        confirm('법안을 상정하시겠습니까?', '전권위임법', true, () =>
+          store.editGovernment((s) => proposeBill(s, id, { category: 'enabling', law: 'ENABLING_ACT' })),
+        );
+      }
+      if (data.specialBill === 'CONSCRIPTION' || data.specialBill === 'BAN_PARTY') {
+        const law = data.specialBill,
+          party = law === 'BAN_PARTY' ? Number(data.party) : undefined;
+        confirm(
+          '법안을 상정하시겠습니까?',
+          law === 'CONSCRIPTION' ? '징병제 확대' : '정당 불법화',
+          true,
+          () => store.editGovernment((s) => proposeBill(s, id, { category: 'security', law, party })),
+        );
+      }
       if (data.economyLaw) {
         const law = data.economyLaw as EconomyLaw;
         confirm('법안을 상정하시겠습니까?', economyLaws[law].name, true, () =>
@@ -109,7 +124,7 @@ export function bindActions(app: AtlasApp) {
             addProductionLine(s, id, data.pickEquipment as EquipmentType, tier),
           )
         ) {
-          app.toast('라인 개설에 화폐 1이 필요합니다.');
+          app.toast('라인 개설에 화폐 20이 필요합니다.');
           return;
         }
         button.closest('details')?.removeAttribute('open');
@@ -136,7 +151,7 @@ export function bindActions(app: AtlasApp) {
             : plan.factories.length - plan.used,
         );
       });
-      if (!updated) app.toast('공장 추가 배정에 화폐 0.5가 필요합니다.');
+      if (!updated) app.toast('공장 추가 배정에 화폐 10이 필요합니다.');
     }
     if (data.tradeLaw) {
       const law = data.tradeLaw as TradeLaw;

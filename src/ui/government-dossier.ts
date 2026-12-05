@@ -15,23 +15,15 @@ import {
   fiscalPolicies,
   initialEconomy,
 } from '../engine/economy';
-import { calculateBillSupport, initialPolitics, parties, partyVotes, seats } from '../engine/politics';
-import { TRADE_LAWS } from '../data/resources';
+import { initialPolitics, parties } from '../engine/politics';
+import { parliamentDossier } from './parliament-dossier';
 import { escape } from './icons';
 export function governmentPanel(ctx: UiContext, id: string, political: boolean) {
   const store = ctx.construction,
     s = store.state,
     p = s.politics?.[id] ?? initialPolitics(id),
     bill = p.bill;
-  const pending = bill
-    ? bill.category === 'economy'
-      ? economyLaws[bill.law].name
-      : TRADE_LAWS[bill.law].name
-    : '';
   if (political) {
-    const support = calculateBillSupport(p, !!s.resources?.nations[id]?.atWarWith.length);
-    const votes = bill ? partyVotes(p, bill, !!s.resources?.nations[id]?.atWarWith.length) : [];
-    let lobby = bill?.lobby ?? 0;
     const region = ctx.index.states.get(ctx.ui.stateId ?? '');
     const local = region?.controllerId === id && region.ownerId === id ? region : undefined;
     const profile = local && regionalProfile(s, local);
@@ -57,19 +49,7 @@ export function governmentPanel(ctx: UiContext, id: string, political: boolean) 
       <button data-toggle-origins aria-expanded="${!!ctx.ui.originPanel}">발원지</button>
       ${originPanel}
       <section class="regional-politics">${regional}</section>
-      <svg class="hemicycle" viewBox="0 0 240 125" role="img" aria-label="의회 100석">${Array.from(
-        { length: 100 },
-        (_, i) => {
-          const radius = 45 + 15 * Math.floor(i / 20),
-            angle = (Math.PI * ((i % 20) + 0.5)) / 20;
-          const party = i < 15 ? 0 : i < 50 ? 1 : i < 85 ? 2 : 3;
-          const yes = votes[party] || (bill && lobby-- > 0);
-          return `<circle cx="${120 - radius * Math.cos(angle)}" cy="${119 - radius * Math.sin(angle)}" r="3" fill="${['#a4493d', '#52779a', '#827447', '#545049'][party]}" stroke="${bill ? (yes ? '#498832' : '#ac3830') : 'none'}"/>`;
-        },
-      ).join('')}</svg>
-      <p>${bill ? `${pending} · ${(bill.ticks / 4).toFixed(1)}일 · 찬성 ${support}/51석` : (p.result ?? '심의 중인 법안 없음')}</p>
-      ${bill ? `<progress max="28" value="${28 - bill.ticks}"></progress><button data-parliament="lobby" ${p.power < 10 ? 'disabled' : ''}>로비 +8석 · 정치력 10</button> <button data-parliament="decree">긴급 칙령 · 정당성 −15</button>` : ''}
-      ${parties.map((party, i) => `<p>${party} · ${seats[i]}석 · 지지 ${(p.popularity?.[i] ?? seats[i]).toFixed(1)}% · 거리 무장 ${p.militancy[i]} <button data-parliament="coalition${i}" aria-pressed="${p.coalition.includes(i)}">${p.coalition.includes(i) ? '연정 해제' : '연정 구성'}</button></p>`).join('')}`;
+      ${parliamentDossier(ctx, id)}`;
   }
   const e = s.economy?.[id] ?? initialEconomy(id),
     a = economyAllocation(s, store.context, id),
@@ -81,8 +61,8 @@ export function governmentPanel(ctx: UiContext, id: string, political: boolean) 
       .map((k) => {
         const law = economyLaws[k],
           lock = economyLock(s, id, k);
-        return `<button data-economy-law="${k}" aria-pressed="${e.law === k}" title="${escape(lock)}" ${lock || bill || e.law === k ? 'disabled' : ''}>${law.name} · 소비재 ${Math.round(law.goods * 100)}% · ${k === 'DEPRESSION' ? '건설 −25%' : `군수 건설 +${Math.round(law.military * 100)}%`}</button>${bill?.category === 'economy' && bill.law === k ? ' 의회 심의 중' : ''}`;
+        return `<button data-economy-law="${k}" aria-pressed="${e.law === k}" data-hint="${escape(lock || (bill ? '다른 법안 심의 중' : '심의 7일 · 과반 51석'))} · 소비재 ${Math.round(law.goods * 100)}%" ${lock || bill || e.law === k ? 'disabled' : ''}>${law.name} · 소비재 ${Math.round(law.goods * 100)}% · ${k === 'DEPRESSION' ? '건설 −25%' : `군수 건설 +${Math.round(law.military * 100)}%`}</button>${bill?.category === 'economy' && bill.law === k ? ' 의회 심의 중' : ''}`;
       })
       .join('')}
-    <h3>재정 정책</h3>${(Object.keys(fiscalPolicies) as (keyof typeof fiscalPolicies)[]).map((k) => `<button data-fiscal-policy="${k}" aria-pressed="${e.policies.includes(k)}">${fiscalPolicies[k]} ${e.policies.includes(k) ? '켜짐' : '꺼짐'}</button>`).join('')}<p>일일 변화 · 실업률 ${(4 * d.unemployment).toFixed(2)}%p · 인플레이션 ${(4 * d.inflation).toFixed(2)}%p</p>`;
+    <h3>재정 정책</h3>${(Object.keys(fiscalPolicies) as (keyof typeof fiscalPolicies)[]).map((k) => `<button data-hint="${{ PUBLIC_WORKS: '가용 공장의 20% 사용 · 실업률 감소', DEFICIT_BONDS: '건설·생산 +20% · 인플레이션 상승', AUSTERITY: '건설 −15% · 인플레이션 감소' }[k]}" data-fiscal-policy="${k}" aria-pressed="${e.policies.includes(k)}">${fiscalPolicies[k]} ${e.policies.includes(k) ? '켜짐' : '꺼짐'}</button>`).join('')}<p>일일 변화 · 실업률 ${(4 * d.unemployment).toFixed(2)}%p · 인플레이션 ${(4 * d.inflation).toFixed(2)}%p</p>`;
 }

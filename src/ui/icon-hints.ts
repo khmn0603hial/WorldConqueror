@@ -20,13 +20,13 @@ export function bindIconHints() {
   };
   const show = (target: Element | null) => {
     const item = target?.closest<HTMLElement>(
-      '[data-hint],button[title],.pie-meta [title],.factory-slot[title],.pie-small-legend [title]',
+      '[data-hint],button[aria-label],button[title],.pie-meta [title],.factory-slot[title],.pie-small-legend [title]',
     );
     if (!item) return;
     if (item === active) return;
     hide();
     active = item;
-    const text = item.dataset.hint ?? item.title;
+    const text = item.dataset.hint ?? (item.title || item.getAttribute('aria-label') || '');
     if (!text) return;
     item.dataset.hint = text;
     item.removeAttribute('title');

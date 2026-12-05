@@ -69,7 +69,7 @@ export function refreshConstructionPanel(ctx: UiContext) {
           (
             building,
           ) => `<button class="building-blueprint round-blueprint ${store.placement === building.id ? 'selected' : ''}"
-        data-build="${building.id}" aria-pressed="${store.placement === building.id}" title="${building.name} · ${building.costIC} IC · ${building.effect} · 예약 화폐 2" aria-label="${building.name}" style="--building-color:${BUILDING_VISUALS[building.id].color}">
+        data-build="${building.id}" aria-pressed="${store.placement === building.id}" title="${building.name} · ${building.costIC} IC · ${building.effect} · 예약 화폐 40" aria-label="${building.name}" style="--building-color:${BUILDING_VISUALS[building.id].color}">
         <span class="round-building-icon">${buildingIcon(building.id)}</span><b>${BUILDING_VISUALS[building.id].short}</b><span>${building.costIC} IC</span>
       </button>`,
         )

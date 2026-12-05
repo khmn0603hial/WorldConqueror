@@ -1,3 +1,4 @@
+import { concessionActive } from './parliament.ts';
 import type { EconomyLaw, EconomyState, FiscalPolicy } from '../types/economy';
 import type { ConstructionContext, ConstructionState, BuildingType } from '../types/construction';
 export const economyLaws = {
@@ -30,7 +31,11 @@ export function economyAllocation(state: ConstructionState, context: Constructio
         0,
       )
     : (state.nations[id]?.buildingCounts.CIVILIAN_COMPLEX ?? 0);
-  const goods = Math.ceil(total * (economy ? economyLaws[economy.law].goods : 0));
+  const goods = Math.ceil(
+    total *
+      ((economy ? economyLaws[economy.law].goods : 0) +
+        (concessionActive(state, id, 'WELFARE_SUBSIDY') ? 0.05 : 0)),
+  );
   const rent =
     state.resources?.deals.reduce((sum, d) => sum + (d.importerId === id ? d.paidCivilianIC : 0), 0) ??
     0;
@@ -42,7 +47,8 @@ export function economyAllocation(state: ConstructionState, context: Constructio
 }
 export function economySpeed(state: ConstructionState, id: string, type?: BuildingType) {
   const e = state.economy?.[id];
-  if (!e) return 1;
+  const concession = concessionActive(state, id, 'TAX_CUT') ? 0.9 : 1;
+  if (!e) return concession;
   const military =
     type &&
     [
@@ -54,10 +60,11 @@ export function economySpeed(state: ConstructionState, id: string, type?: Buildi
       'NAVAL_PORT',
     ].includes(type);
   return (
-    1 +
-    (e.law === 'DEPRESSION' ? -0.25 : military ? economyLaws[e.law].military : 0) +
-    (e.policies.includes('DEFICIT_BONDS') ? 0.2 : 0) -
-    (e.policies.includes('AUSTERITY') ? 0.15 : 0)
+    concession *
+    (1 +
+      (e.law === 'DEPRESSION' ? -0.25 : military ? economyLaws[e.law].military : 0) +
+      (e.policies.includes('DEFICIT_BONDS') ? 0.2 : 0) -
+      (e.policies.includes('AUSTERITY') ? 0.15 : 0))
   );
 }
 export function economyLock(state: ConstructionState, id: string, law: EconomyLaw) {

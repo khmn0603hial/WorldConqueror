@@ -1,11 +1,20 @@
+import type { ConcessionType, Parliament } from './parliament';
 import type { EconomyLaw } from './economy';
 import type { TradeLaw } from './resources';
-export type Bill = ({ category: 'economy'; law: EconomyLaw } | { category: 'trade'; law: TradeLaw }) & {
+export type Bill = (
+  | { category: 'economy'; law: EconomyLaw }
+  | { category: 'trade'; law: TradeLaw }
+  | { category: 'security'; law: 'CONSCRIPTION' | 'BAN_PARTY' }
+  | { category: 'enabling'; law: 'ENABLING_ACT' }
+) & {
   ticks: number;
   lobby: number;
+  party?: number;
+  concessions?: ConcessionType[];
 };
 export interface PoliticsState {
   power: number;
+  parliament?: Parliament;
   parliamentAbolished?: boolean;
   legitimacy: number;
   coalition: number[];

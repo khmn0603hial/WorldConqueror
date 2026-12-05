@@ -116,6 +116,11 @@ export function processRegionalPolitics(
       0.015 + 0.08 * influence(2, region, 700),
       1.35 * influence(3, region, 350),
     ];
+    const stress =
+      Math.max(0, (state.nations[nation]?.unemployment ?? 0) - 15) * 0.003 +
+      (state.economy?.[nation]?.inflation ?? 0) * 0.0008;
+    growth[0] += stress;
+    growth[3] += stress;
     if (region.isCapital) growth[ruling] += 0.09;
     const popularity = normalize(
       profile.popularity.map((v, i) => (v + (nation === 'SOV' ? 0 : 0.002)) * Math.exp(growth[i] / 25)),

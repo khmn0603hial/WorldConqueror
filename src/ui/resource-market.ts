@@ -27,7 +27,7 @@ export function resourceMarket(ctx: UiContext) {
       const route = tradeRoute(game, nation, country.id),
         units = deal?.units ?? 0;
       const left = Math.max(0, capacity - committed);
-      return `<article class="trade-row" data-exporter="${country.id}"><div><b>${escape(country.name)}</b><span class="trade-route" data-hint="${escape(route.reason || (route.routeType === 'LAND' ? '육로' : '해로'))}">${route.routeType === 'LAND' ? '↔' : '⚓'} ${Math.round((deal?.efficiency ?? route.efficiency) * 100)}%</span><small>잔여 ${left.toFixed(0)}</small></div><div class="trade-quantity"><button data-trade-exporter="${country.id}" data-trade-units="${Math.max(0, units - 8)}" aria-label="${escape(country.name)} 수입 감소" ${!units ? 'disabled' : ''}>−</button><output>${units}</output><button data-trade-exporter="${country.id}" data-trade-units="${units + 8}" aria-label="${escape(country.name)} 수입 증가" ${left < 8 || !route.efficiency ? 'disabled' : ''}>+</button>${deal ? `<small>⚙ ${deal.paidCivilianIC} · ¤ ${deal.paidCurrencyPerDay}/일</small>` : ''}</div></article>`;
+      return `<article class="trade-row" data-exporter="${country.id}"><div><b>${escape(country.name)}</b><span class="trade-route" data-hint="${escape(route.reason || (route.routeType === 'LAND' ? '육로' : '해로'))}">${route.routeType === 'LAND' ? '↔' : '⚓'} ${Math.round((deal?.efficiency ?? route.efficiency) * 100)}%</span><small>잔여 ${left.toFixed(0)}</small></div><div class="trade-quantity"><button data-trade-exporter="${country.id}" data-trade-units="${Math.max(0, units - 8)}" data-hint="8단위 감소 · 배정 공장과 수송선 반환" aria-label="${escape(country.name)} 수입 감소" ${!units ? 'disabled' : ''}>−</button><output>${units}</output><button data-trade-exporter="${country.id}" data-trade-units="${units + 8}" data-hint="${escape(route.reason || '수출 여유 8단위 · 민간공장 2 · 화폐 10과 하루 80 · 해로는 수송선 1척')}" aria-label="${escape(country.name)} 수입 증가" ${left < 8 || !route.efficiency ? 'disabled' : ''}>+</button>${deal ? `<small>⚙ ${deal.paidCivilianIC} · ¤ ${deal.paidCurrencyPerDay}/일</small>` : ''}</div></article>`;
     })
     .filter(Boolean)
     .join('');
@@ -43,5 +43,5 @@ export function resourceMarket(ctx: UiContext) {
       (r) =>
         `<button data-resource-pick="${r}" title="${RESOURCE_VISUALS[r].name}" aria-label="${RESOURCE_VISUALS[r].name}" aria-pressed="${r === type}">${icon(r.toLowerCase())}</button>`,
     ).join('')}</div>
-    <p class="trade-price">8단위 · ⚙ 2 · ¤ 4/일 · 계약 ¤ 0.5 · 해로 ⚓ 1</p>${rows || '<p class="empty-state">수출 가능한 국가가 없습니다.</p>'}`;
+    <p class="trade-price">8단위 · ⚙ 2 · ¤ 80/일 · 계약 ¤ 10 · 해로 ⚓ 1</p>${rows || '<p class="empty-state">수출 가능한 국가가 없습니다.</p>'}`;
 }

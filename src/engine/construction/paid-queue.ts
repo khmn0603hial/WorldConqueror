@@ -17,7 +17,8 @@ export function enqueuePaidBuild(
   const budget = Math.floor(
     (state.resources?.nations[nation]?.treasury ?? Infinity) / fees.construction,
   );
-  if (budget < 1) return { state, ok: false, reason: '건설 예약에 화폐 2가 필요합니다.' };
+  if (budget < 1)
+    return { state, ok: false, reason: `건설 예약에 화폐 ${fees.construction}이 필요합니다.` };
   if (maximum && Number.isFinite(budget)) {
     let next = state;
     for (let i = 0; i < budget; i++) {

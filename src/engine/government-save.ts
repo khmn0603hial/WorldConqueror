@@ -1,3 +1,4 @@
+import { CONCESSIONS } from './parliament.ts';
 import { initialPopularity } from './politics.ts';
 import type { State } from '../types/world';
 import type { ConstructionState } from '../types/construction';
@@ -40,8 +41,18 @@ export function restoreGovernment(
       valid(b.ticks, 28) &&
       valid(b.lobby, 100) &&
       ((b.category === 'trade' && Object.hasOwn(TRADE_LAWS, b.law)) ||
-        (b.category === 'economy' && Object.hasOwn(economyLaws, b.law)))
-        ? b
+        (b.category === 'economy' && Object.hasOwn(economyLaws, b.law)) ||
+        (b.category === 'enabling' && b.law === 'ENABLING_ACT') ||
+        (b.category === 'security' &&
+          (b.law === 'CONSCRIPTION' ||
+            (b.law === 'BAN_PARTY' && Number.isInteger(b.party) && valid(b.party!, 3)))))
+        ? {
+            ...b,
+            lobby: Math.min(15, b.lobby),
+            concessions: Array.isArray(b.concessions)
+              ? b.concessions.filter((k) => Object.hasOwn(CONCESSIONS, k))
+              : undefined,
+          }
         : undefined;
     const owned = new Set(regions.filter((r) => r.controllerId === id).map((r) => r.id));
     const regional = Object.fromEntries(
@@ -57,7 +68,32 @@ export function restoreGovernment(
           (value.lastAction === undefined || valid(value.lastAction, state.tick)),
       ),
     );
+    const c = p.parliament;
+    const parliament =
+      c &&
+      Array.isArray(c.partySeats) &&
+      c.partySeats.length === 4 &&
+      c.partySeats.every((n) => Number.isInteger(n) && valid(n, 100)) &&
+      Number.isInteger(c.independentSeats) &&
+      c.independentSeats >= 5 &&
+      c.independentSeats <= 15 &&
+      c.partySeats.reduce((a, b) => a + b, 0) + c.independentSeats === 100 &&
+      valid(c.nextElection, 1e7)
+        ? {
+            ...c,
+            banned: Array.isArray(c.banned)
+              ? [...new Set(c.banned.filter((n) => Number.isInteger(n) && valid(n, 3)))].slice(0, 3)
+              : [],
+            conscription: c.conscription === true,
+            concessions: Object.fromEntries(
+              Object.entries(c.concessions ?? {}).filter(
+                ([k, v]) => Object.hasOwn(CONCESSIONS, k) && valid(v, state.tick + 120),
+              ),
+            ),
+          }
+        : undefined;
     (state.politics ??= {})[id] = {
+      parliament,
       originVersion: p.originVersion === 1 ? 1 : undefined,
       origins:
         Array.isArray(p.origins) && p.origins.length === 4

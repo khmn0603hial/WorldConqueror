@@ -1,6 +1,7 @@
+import { concessionActive } from './parliament.ts';
 import type { ConstructionState } from '../types/construction';
 import type { ProductionState } from '../types/production';
-export const fees = { construction: 2, trade: 0.5, line: 1, assignment: 0.5, maintenance: 0.1 };
+export const fees = { construction: 40, trade: 10, line: 20, assignment: 10, maintenance: 2 };
 export type FeeType = keyof typeof fees;
 export function chargeFee(state: ConstructionState, id: string, kind: FeeType, units: number) {
   const resources = state.resources,
@@ -38,7 +39,12 @@ export function productionFee(before: ProductionState, after: ProductionState, i
 export function maintenancePerDay(state: ConstructionState, id: string) {
   return (
     (state.production?.lines.reduce(
-      (sum, line) => sum + (line.nationId === id ? 1 + line.assignedFactories : 0),
+      (sum, line) =>
+        sum +
+        (line.nationId === id
+          ? (1 + line.assignedFactories) *
+            (line.equipmentType !== 'CONVOY' && concessionActive(state, id, 'MILITARY_BUDGET') ? 1.5 : 1)
+          : 0),
       0,
     ) ?? 0) * fees.maintenance
   );

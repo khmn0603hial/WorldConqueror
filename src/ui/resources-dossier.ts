@@ -67,7 +67,7 @@ export function refreshResourcesDossier(ctx: UiContext) {
     laws.innerHTML = (Object.keys(TRADE_LAWS) as TradeLaw[])
       .map((law) => {
         const l = TRADE_LAWS[law];
-        return `<button data-trade-law="${law}" ${bill || law === nation.law ? 'disabled' : ''} aria-pressed="${nation.law === law}"><b>${l.name}</b>${bill?.category === 'trade' && bill.law === law ? '<small>의회 심의 중</small>' : ''}<span>수출 ${l.exportShare * 100}%</span><small>건설 +${l.construction * 100}% · 생산 +${l.production * 100}%</small></button>`;
+        return `<button data-hint="심의 7일 · 과반 51석 · 산출량의 ${l.exportShare * 100}% 수출" data-trade-law="${law}" ${bill || law === nation.law ? 'disabled' : ''} aria-pressed="${nation.law === law}"><b>${l.name}</b>${bill?.category === 'trade' && bill.law === law ? '<small>의회 심의 중</small>' : ''}<span>수출 ${l.exportShare * 100}%</span><small>건설 +${l.construction * 100}% · 생산 +${l.production * 100}%</small></button>`;
       })
       .join('');
   }

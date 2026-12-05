@@ -35,6 +35,7 @@ try {
 
   assert.equal(await page.locator('[data-trade-law=FREE_TRADE]').getAttribute('aria-pressed'), 'false');
   await page.locator('[data-tab=politics]').click();
+  assert.equal(await page.locator('.hemicycle circle').count(),100);
   await page.locator('[data-parliament=decree]').click();
   await page.locator('#open-resources').click();
 
@@ -42,9 +43,9 @@ try {
   await page.locator('[data-exporter=USA] [data-trade-units="8"]').click();
   await page.waitForTimeout(500);
   assert.equal((await saved()).resources.deals[0].paidCivilianIC, 2);
-  assert.equal((await saved()).resources.nations.GER.feeTotals.trade, 0.5);
+  assert.equal((await saved()).resources.nations.GER.feeTotals.trade, 10);
   assert.equal(await page.locator('[data-metric=convoys] b').innerText(), '19/20');
-  assert.equal((await saved()).resources.deals[0].paidCurrencyPerDay, 4);
+  assert.equal((await saved()).resources.deals[0].paidCurrencyPerDay, 80);
   await page.mouse.click(1100, 550, { button: 'right' });
   assert.equal(await page.locator('#resources-panel').isVisible(), true);
   await page.locator('#open-construction').click();
@@ -152,15 +153,15 @@ try {
     return true;
   });
   assert.ok(stableMoney, 'currency tooltip stays visible during the running clock');
-  await page.waitForTimeout(3400);
+  await page.waitForTimeout(2900);
   await page.keyboard.press('Space');
   assert.match(await page.locator('#toggle-clock').getAttribute('aria-label'), /재생/);
   await page.waitForTimeout(500);
   assert.ok((await saved()).production.equipmentStockpile.GER['INFANTRY_EQ:STANDARD'] > 0);
   const totals = (await saved()).resources.nations.GER.feeTotals;
-  assert.equal(totals.construction, 2);
-  assert.equal(totals.line, 1);
-  assert.equal(totals.assignment, 1.5);
+  assert.equal(totals.construction, 40);
+  assert.equal(totals.line, 20);
+  assert.equal(totals.assignment, 30);
   assert.ok(totals.maintenance > 0);
   await page.reload();
   await page.locator('#resume').click();

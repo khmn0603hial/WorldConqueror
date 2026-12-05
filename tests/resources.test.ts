@@ -113,7 +113,7 @@ test('Eight imports lease two factories and pay currency; cancellation frees con
   assert.ok(deal.ok);
   game = adopt(game, deal.state);
   assert.equal(game.resources.deals[0].paidCivilianIC, 2);
-  assert.equal(game.resources.deals[0].paidCurrencyPerDay, 4);
+  assert.equal(game.resources.deals[0].paidCurrencyPerDay, 80);
   game.construction.queue = [
     {
       id: 'j',
@@ -127,8 +127,8 @@ test('Eight imports lease two factories and pay currency; cancellation frees con
   assert.equal(assignedFactories(game.construction, context).get('j'), 3);
   assert.equal(jobSpeed(game.construction, context, 'j', 3), 3 * 1.25 * 1.45 * 1.05);
   const next = processResourceTick(game);
-  assert.equal(next.state.nations.A.treasury, 1000 + 2.5 / 4 - 1);
-  assert.equal(next.state.nations.B.treasury, 1000 + 2.5 / 4 + 1);
+  assert.equal(next.state.nations.A.treasury, 1000 + 2.5 / 4 - 20);
+  assert.equal(next.state.nations.B.treasury, 1000 + 2.5 / 4 + 20);
   assert.equal(calculateNationalResources('A', game).STEEL.imports, 8);
   assert.equal(tradeCivilianIC(adjustTradeDeal('A', 'B', 'STEEL', 0, game).state, 'A'), 0);
 });
@@ -181,7 +181,7 @@ test('Resource save restoration recomputes contract prices and sanitizes untrust
   const restored = restoreResources(saved, fixture().resources);
   assert.equal(restored.nations.A.treasury, 123.5);
   assert.equal(restored.deals[0].paidCivilianIC, 2);
-  assert.equal(restored.deals[0].paidCurrencyPerDay, 4);
+  assert.equal(restored.deals[0].paidCurrencyPerDay, 80);
   assert.deepEqual(restoreResources(null, game.resources), game.resources);
 });
 test('Initial ports cover every coastal nation but no landlocked province; rebuilding is immutable', () => {
@@ -241,6 +241,7 @@ test('Fiscal crash freezes construction and bills wait for majority votes', () =
   let voted = proposeBill(state, 'A', { category: 'trade', law: 'FREE_TRADE' });
   voted = parliamentAction(voted, 'A', 'coalition0');
   voted = parliamentAction(voted, 'A', 'lobby');
+  voted = parliamentAction(voted, 'A', 'lobby');
   for (let i = 0; i < 27; i++) voted = processPoliticsTick(voted, 'A');
   assert.equal(voted.resources?.nations.A.law, 'LIMITED_EXPORTS');
   assert.equal(processPoliticsTick(voted, 'A').resources?.nations.A.law, 'FREE_TRADE');
@@ -266,5 +267,5 @@ test('Sea contracts reserve and release convoys and unfunded production stays pa
   game.resources.nations.A.treasury = 10;
   const next = advanceResourceIndustry(game);
   assert.ok((next.production?.lines[0].progressIC ?? 0) > 0);
-  assert.equal(next.resources?.nations.A.feeTotals?.maintenance, 0.05);
+  assert.equal(next.resources?.nations.A.feeTotals?.maintenance, 1);
 });

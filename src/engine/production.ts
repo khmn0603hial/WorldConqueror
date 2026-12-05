@@ -37,6 +37,7 @@ export function factoryOutputs(game: ResourceGameState, nation: string, naval = 
   }
   return outputs.sort((a, b) => b - a);
 }
+export const factoryEfficiency = (count: number) => (count ? 1 / (1 + (count - 1) * 0.065) : 0);
 export function productionPlan(nation: string, game: ResourceGameState, state: ProductionState) {
   const factories = factoryOutputs(game, nation),
     ledger = calculateNationalResources(nation, game);
@@ -66,7 +67,9 @@ export function productionPlan(nation: string, game: ResourceGameState, state: P
         supply[i] -= requested[i] * coverage;
       });
       const cost = equipment[line.equipmentType].cost * qualityFactors[line.quality].cost;
+      const efficiency = line.efficiency * factoryEfficiency(assignedFactories);
       return {
+        efficiency,
         line: { ...line, assignedFactories },
         coverage,
         cost,
@@ -74,7 +77,7 @@ export function productionPlan(nation: string, game: ResourceGameState, state: P
           (output *
             5 *
             (game.construction.economy?.[nation]?.policies.includes('DEFICIT_BONDS') ? 1.2 : 1) *
-            line.efficiency *
+            efficiency *
             (0.25 + 0.75 * coverage)) /
           cost,
       };
