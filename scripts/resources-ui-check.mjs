@@ -24,6 +24,7 @@ try {
   await page.keyboard.press('Space');
   await page.locator('[data-trade-law=FREE_TRADE]').click();
   await page.locator('.action-confirmation').waitFor({state:'visible'});
+  assert.equal(await page.locator('.action-confirmation').evaluate(el => getComputedStyle(el, '::backdrop').backgroundColor), 'rgba(0, 0, 0, 0)');
   assert.match(await page.locator('#toggle-clock').getAttribute('aria-label'), /재생/);
   await page.keyboard.press('Backspace');
   assert.match(await page.locator('#toggle-clock').getAttribute('aria-label'), /정지/);
@@ -54,6 +55,7 @@ try {
   await page.keyboard.press('Space');
   await demolish.click();
   await page.locator('.action-confirmation').waitFor({state:'visible'});
+  assert.equal(await page.locator('.action-confirmation').evaluate(el => getComputedStyle(el, '::backdrop').backgroundColor), 'rgba(0, 0, 0, 0)');
   assert.match(await page.locator('#toggle-clock').getAttribute('aria-label'), /정지/);
   await page.keyboard.press('Backspace');
   assert.equal(await page.locator('[data-operation=demolish]').count(), 0);
