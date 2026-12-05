@@ -1,3 +1,4 @@
+import { feeCost } from '../engine/treasury';
 import { constructionCashBlocked } from '../engine/economic-crises';
 import { updateMarkup } from './update-markup';
 import { economyAllocation } from '../engine/economy';
@@ -57,8 +58,10 @@ export function refreshConstructionPanel(ctx: UiContext) {
       : '<p class="select-province-hint">지도에서 선택</p>';
   }
   const catalog = $('#building-catalog');
-  if (catalog.dataset.placement !== (store.placement ?? 'none')) {
-    catalog.dataset.placement = store.placement ?? 'none';
+  const price = feeCost(store.state, nationId, 'construction').toFixed(1);
+  const catalogKey = JSON.stringify([store.placement, price]);
+  if (catalog.dataset.key !== catalogKey) {
+    catalog.dataset.key = catalogKey;
     catalog.innerHTML = [
       [SLOT_BUILDINGS, 'A. 산업 단지 · 슬롯 점유'],
       [WORK_BUILDINGS, 'B. 기반·군사 시설'],
@@ -71,7 +74,7 @@ export function refreshConstructionPanel(ctx: UiContext) {
           (
             building,
           ) => `<button class="building-blueprint round-blueprint ${store.placement === building.id ? 'selected' : ''}"
-        data-build="${building.id}" aria-pressed="${store.placement === building.id}" title="${building.name} · ${building.costIC} IC · ${building.effect} · 예약 화폐 40" aria-label="${building.name}" style="--building-color:${BUILDING_VISUALS[building.id].color}">
+        data-build="${building.id}" aria-pressed="${store.placement === building.id}" title="${building.name} · ${building.costIC} IC · ${building.effect} · 예약 화폐 ${price}" aria-label="${building.name}" style="--building-color:${BUILDING_VISUALS[building.id].color}">
         <span class="round-building-icon">${buildingIcon(building.id)}</span><b>${BUILDING_VISUALS[building.id].short}</b><span>${building.costIC} IC</span>
       </button>`,
         )

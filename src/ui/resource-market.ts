@@ -1,12 +1,15 @@
 import type { UiContext } from './context';
-import { RESOURCE_TYPES, RESOURCE_VISUALS, TRADE_LAWS } from '../data/resources';
+import { RESOURCE_TYPES, RESOURCE_VISUALS, TRADE_LAWS, TRADE_PRICE } from '../data/resources';
 import { allDomesticResources, effectiveTradeDeals } from '../engine/resources';
+import { feeCost } from '../engine/treasury';
 import { tradeRoute } from '../engine/resource-routes';
 import { escape, icon } from './icons';
 export function resourceMarket(ctx: UiContext) {
   const game = ctx.construction.resourceGame,
     nation = ctx.construction.nationId!;
   const production = allDomesticResources(game);
+  const contractFee = feeCost(game.construction, nation, 'trade').toFixed(1);
+  const importHint = `자원 ${TRADE_PRICE.units}단위 · 민간공장 ${TRADE_PRICE.civilianFactories} · 계약 ¤${contractFee} · ¤${TRADE_PRICE.currencyPerDay}/일 · 해로는 수송선 1척`;
   const type = ctx.ui.resourceType,
     deals = effectiveTradeDeals(game);
   const rows = ctx.world.countries
@@ -27,7 +30,7 @@ export function resourceMarket(ctx: UiContext) {
       const route = tradeRoute(game, nation, country.id),
         units = deal?.units ?? 0;
       const left = Math.max(0, capacity - committed);
-      return `<article class="trade-row" data-exporter="${country.id}"><div><b>${escape(country.name)}</b><span class="trade-route" data-hint="${escape(route.reason || (route.routeType === 'LAND' ? '육로' : '해로'))}">${route.routeType === 'LAND' ? '↔' : '⚓'} ${Math.round((deal?.efficiency ?? route.efficiency) * 100)}%</span><small>잔여 ${left.toFixed(0)}</small></div><div class="trade-quantity"><button data-trade-exporter="${country.id}" data-trade-units="${Math.max(0, units - 8)}" data-hint="8단위 감소 · 배정 공장과 수송선 반환" aria-label="${escape(country.name)} 수입 감소" ${!units ? 'disabled' : ''}>−</button><output>${units}</output><button data-trade-exporter="${country.id}" data-trade-units="${units + 8}" data-hint="${escape(route.reason || '수출 여유 8단위 · 민간공장 2 · 화폐 10과 하루 80 · 해로는 수송선 1척')}" aria-label="${escape(country.name)} 수입 증가" ${left < 8 || !route.efficiency ? 'disabled' : ''}>+</button>${deal ? `<small>⚙ ${deal.paidCivilianIC} · ¤ ${deal.paidCurrencyPerDay}/일</small>` : ''}</div></article>`;
+      return `<article class="trade-row" data-exporter="${country.id}"><div><b>${escape(country.name)}</b><span class="trade-route" data-hint="${escape(route.reason || (route.routeType === 'LAND' ? '육로' : '해로'))}">${route.routeType === 'LAND' ? '↔' : '⚓'} ${Math.round((deal?.efficiency ?? route.efficiency) * 100)}%</span><small>잔여 ${left.toFixed(0)}</small></div><div class="trade-quantity"><button data-trade-exporter="${country.id}" data-trade-units="${Math.max(0, units - 8)}" data-hint="8단위 감소 · 배정 공장과 수송선 반환" aria-label="${escape(country.name)} 수입 감소" ${!units ? 'disabled' : ''}>−</button><output>${units}</output><button data-trade-exporter="${country.id}" data-trade-units="${units + 8}" data-hint="${escape(route.reason || importHint)}" aria-label="${escape(country.name)} 수입 증가" ${left < 8 || !route.efficiency ? 'disabled' : ''}>+</button>${deal ? `<small>⚙ ${deal.paidCivilianIC} · ¤ ${deal.paidCurrencyPerDay}/일</small>` : ''}</div></article>`;
     })
     .filter(Boolean)
     .join('');

@@ -4,7 +4,7 @@ import type {
   ConstructionResult,
   ConstructionState,
 } from '../../types/construction';
-import { chargeFee, fees } from '../treasury.ts';
+import { chargeFee, feeCost } from '../treasury.ts';
 import { enqueueBuild, enqueueMaxBuild } from './queue.ts';
 export function enqueuePaidBuild(
   state: ConstructionState,
@@ -14,11 +14,10 @@ export function enqueuePaidBuild(
   type: BuildingType,
   maximum: boolean,
 ): ConstructionResult {
-  const budget = Math.floor(
-    (state.resources?.nations[nation]?.treasury ?? Infinity) / fees.construction,
-  );
+  const price = feeCost(state, nation, 'construction');
+  const budget = Math.floor(((state.resources?.nations[nation]?.treasury ?? Infinity) + 1e-9) / price);
   if (budget < 1)
-    return { state, ok: false, reason: `건설 예약에 화폐 ${fees.construction}이 필요합니다.` };
+    return { state, ok: false, reason: `건설 예약에 화폐 ${price.toFixed(1)}이 필요합니다.` };
   if (maximum && Number.isFinite(budget)) {
     let next = state;
     for (let i = 0; i < budget; i++) {

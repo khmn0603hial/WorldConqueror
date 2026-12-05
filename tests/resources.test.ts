@@ -119,7 +119,7 @@ test('Eight imports lease two factories and pay currency; cancellation frees con
   assert.ok(deal.ok);
   game = adopt(game, deal.state);
   assert.equal(game.resources.deals[0].paidCivilianIC, 2);
-  assert.equal(game.resources.deals[0].paidCurrencyPerDay, 80);
+  assert.equal(game.resources.deals[0].paidCurrencyPerDay, 2);
   game.construction.queue = [
     {
       id: 'j',
@@ -133,8 +133,8 @@ test('Eight imports lease two factories and pay currency; cancellation frees con
   assert.equal(assignedFactories(game.construction, context).get('j'), 3);
   assert.equal(jobSpeed(game.construction, context, 'j', 3), 3 * 0.0625 * 1.45 * 1.05);
   const next = processResourceTick(game);
-  assert.equal(next.state.nations.A.treasury, 1000 + 0.25 / 4 - 20);
-  assert.equal(next.state.nations.B.treasury, 1000 + 0.25 / 4 + 20);
+  assert.equal(next.state.nations.A.treasury, 1000 + 0.25 / 4 - 0.5);
+  assert.equal(next.state.nations.B.treasury, 1000 + 0.25 / 4 + 0.5);
   assert.equal(calculateNationalResources('A', game).STEEL.imports, 8);
   assert.equal(tradeCivilianIC(adjustTradeDeal('A', 'B', 'STEEL', 0, game).state, 'A'), 0);
 });
@@ -190,7 +190,7 @@ test('Resource save restoration recomputes contract prices and sanitizes untrust
   const restored = restoreResources(saved, fixture().resources);
   assert.equal(restored.nations.A.treasury, 123.5);
   assert.equal(restored.deals[0].paidCivilianIC, 2);
-  assert.equal(restored.deals[0].paidCurrencyPerDay, 80);
+  assert.equal(restored.deals[0].paidCurrencyPerDay, 2);
   assert.deepEqual(restoreResources(null, game.resources), game.resources);
 });
 test('Initial ports cover every coastal nation but no landlocked province; rebuilding is immutable', () => {

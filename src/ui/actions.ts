@@ -1,3 +1,4 @@
+import { bindCashFeedback } from './cash-feedback';
 import { feeCost } from '../engine/treasury';
 import { handleBillAction } from './bill-actions';
 import { bindTopAlerts } from './top-alerts';
@@ -29,6 +30,9 @@ export function bindActions(app: AtlasApp) {
     store = ctx.construction;
   bindTimeTelegraph(store);
   bindTopAlerts(app);
+  bindCashFeedback(() =>
+    store.nationId ? store.state.resources?.nations[store.nationId]?.treasury : undefined,
+  );
   const confirm = bindActionConfirmation(store);
   window.addEventListener(
     'keydown',
@@ -69,9 +73,17 @@ export function bindActions(app: AtlasApp) {
     if (target.id === 'time-speed') store.setSpeed(Number(target.value));
     if (target.dataset.retool && store.nationId) {
       const nation = store.nationId;
-      store.editProduction((state) =>
-        retoolLine(state, nation, Number(target.dataset.retool), target.value as EquipmentType),
+      const previous = store.state.production?.lines.find(
+        (line) => line.id === Number(target.dataset.retool),
       );
+      if (
+        !store.editProduction((state) =>
+          retoolLine(state, nation, Number(target.dataset.retool), target.value as EquipmentType),
+        )
+      ) {
+        if (previous) target.value = previous.equipmentType;
+        app.toast('화폐 부족');
+      }
     }
     if (target.id === 'region') {
       ctx.ui.region = target.value;
@@ -181,8 +193,10 @@ export function bindActions(app: AtlasApp) {
       store.setPlacement(
         !event.shiftKey && store.placement === data.build ? null : (data.build as BuildingType),
       );
-    if (data.build && event.shiftKey && ctx.ui.provinceId)
-      store.enqueue(ctx.ui.provinceId, data.build as BuildingType, true);
+    if (data.build && event.shiftKey && ctx.ui.provinceId) {
+      const result = store.enqueue(ctx.ui.provinceId, data.build as BuildingType, true);
+      if (!result.ok) app.toast(result.reason!);
+    }
     if ('cancelPlacement' in data) store.setPlacement(null);
     if ('openConstruction' in data) app.setTab('construction');
     if (data.quickBuild && data.targetProvince) {

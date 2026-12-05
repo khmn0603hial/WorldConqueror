@@ -1,3 +1,4 @@
+import { cashGate } from './cash-feedback';
 import { partyRelations } from './party-relations';
 import { billTraits, coalitionLock, coalitionRuling, relation } from '../engine/coalitions';
 import { economyLock } from '../engine/economy';
@@ -75,21 +76,20 @@ export function parliamentDossier(ctx: UiContext, id: string) {
     <p ${sponsored ? 'id="party-proposals"' : ''}>${bill ? `${source}<span tabindex="0" data-hint="${voteHint(p, bill, war)}">${pending}</span> · 통과 ¤${cost.toFixed(1)} · ${(bill.ticks / 4).toFixed(1)}일 · 찬성 ${total}/51석` : (p.result ?? '심의 중인 법안 없음')}</p>
     ${
       bill
-        ? `<progress max="28" value="${28 - bill.ticks}"></progress><div class="parliament-actions"><button data-parliament="lobby" data-hint="정치력 ${LOBBY_COST} · 화폐 ${lobbyFee.toFixed(1)} · 남은 무소속 의원 중 최대 3석 확보" ${p.power < LOBBY_COST || treasury < lobbyFee || lobbying >= c.independentSeats ? 'disabled' : ''}>무소속 로비 +${Math.min(3, c.independentSeats - lobbying)}석 · 정치력 ${LOBBY_COST} · ¤${lobbyFee.toFixed(1)}</button>
+        ? `<progress max="28" value="${28 - bill.ticks}"></progress><div class="parliament-actions"><button data-parliament="lobby" data-hint="정치력 ${LOBBY_COST} · 화폐 ${lobbyFee.toFixed(1)} · 남은 무소속 의원 중 최대 3석 확보" ${cashGate(lobbyFee, treasury, p.power < LOBBY_COST || lobbying >= c.independentSeats)}>무소속 로비 +${Math.min(3, c.independentSeats - lobbying)}석 · 정치력 ${LOBBY_COST} · ¤${lobbyFee.toFixed(1)}</button>
       ${(Object.keys(CONCESSIONS) as (keyof typeof CONCESSIONS)[])
         .map((kind) => {
           const item = CONCESSIONS[kind],
-            lock = concessionLock(p, kind, war, state.tick) || (treasury < actionFee ? '국고 부족' : '');
-          return `<button data-parliament="concession:${kind}" data-hint="${escape(item.effect + (lock ? ' · ' + lock : ''))}" ${lock ? 'disabled' : ''}>${item.name} · ¤${actionFee.toFixed(1)}${lock ? '' : ` +${seats[item.party]}석`}</button>`;
+            lock = concessionLock(p, kind, war, state.tick);
+          return `<button data-parliament="concession:${kind}" data-hint="${escape(item.effect + (lock ? ' · ' + lock : ''))}" ${cashGate(actionFee, treasury, !!lock)}>${item.name} · ¤${actionFee.toFixed(1)}${lock ? '' : ` +${seats[item.party]}석`}</button>`;
         })
         .join('')}
-      <button class="decree-warning" data-parliament="decree" data-hint="정당성 −15 · 반대 정당 거리 무장 +12 · 전권위임법에는 사용 불가" ${bill.category === 'enabling' || treasury < cost ? 'disabled' : ''}>긴급 칙령 · ¤${cost.toFixed(1)}</button></div>`
+      <button class="decree-warning" data-parliament="decree" data-hint="정당성 −15 · 반대 정당 거리 무장 +12 · 전권위임법에는 사용 불가" ${cashGate(cost, treasury, bill.category === 'enabling')}>긴급 칙령 · ¤${cost.toFixed(1)}</button></div>`
         : ''
     }
     <div class="party-seats">${labels
       .map((label, i) => {
-        const lock =
-          i < 4 ? coalitionLock(p, id, i, state.tick) || (treasury < actionFee ? '국고 부족' : '') : '';
+        const lock = i < 4 ? coalitionLock(p, id, i, state.tick) : '';
         const value = i < 4 ? relation(p, coalitionRuling(p, id), i) : 0;
         const trait = billTraits(bill)[i] ?? 0;
         const hint =
@@ -98,7 +98,7 @@ export function parliamentDossier(ctx: UiContext, id: string) {
             ? '연정 탈퇴 · 7일 뒤 조기 총선'
             : `관계 ${value.toFixed(1)} · 법안 성향 ${trait >= 0 ? '+' : ''}${trait} · 합계 +1 이상이면 승낙`);
         return `<p><i style="background:${colors[i]}"></i> ${label} · <b>${seats[i]}석</b>
-      ${i < 4 ? ` · 거리 무장 ${p.militancy[i]} <button data-parliament="coalition${i}" data-hint="${escape(hint)}" ${lock ? 'disabled' : ''}>${p.coalition.includes(i) ? '연정 해제' : '연정 제안'} · ¤${actionFee.toFixed(1)}</button>` : ''}</p>`;
+      ${i < 4 ? ` · 거리 무장 ${p.militancy[i]} <button data-parliament="coalition${i}" data-hint="${escape(hint)}" ${cashGate(actionFee, treasury, !!lock)}>${p.coalition.includes(i) ? '연정 해제' : '연정 제안'} · ¤${actionFee.toFixed(1)}</button>` : ''}</p>`;
       })
       .join('')}</div>
     ${billDocket(ctx, id, p)}${partyRelations(p)}`;
@@ -144,8 +144,8 @@ function billDocket(ctx: UiContext, id: string, p: PoliticsState) {
       summary,
     );
     const cost = billPrice(state, id, proposal);
-    const disabled = !!p.bill || locked || (state.resources?.nations[id]?.treasury ?? Infinity) < cost;
-    return `<span data-hint="${hint}" ${disabled ? 'tabindex="0"' : ''}><button ${attributes} ${disabled ? 'disabled' : ''}>${name} · ¤${cost.toFixed(1)}</button></span>`;
+    const disabled = !!p.bill || locked;
+    return `<span data-hint="${hint}" ${disabled ? 'tabindex="0"' : ''}><button ${attributes} ${cashGate(cost, state.resources?.nations[id]?.treasury ?? Infinity, disabled)}>${name} · ¤${cost.toFixed(1)}</button></span>`;
   };
   const economy = (Object.keys(economyLaws) as (keyof typeof economyLaws)[])
     .filter((law) => state.economy?.[id]?.law !== law && !economyLock(state, id, law))

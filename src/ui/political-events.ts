@@ -1,3 +1,4 @@
+import { cashGate } from './cash-feedback';
 import { alertLabels } from './alert-labels';
 import { eventState } from '../engine/coalitions';
 import { initialPolitics, parties, resolveGovernmentEvent } from '../engine/politics';
@@ -60,7 +61,7 @@ function crisisButtons(event: PoliticalEvent, cost: number, treasury: number) {
         ? ['식량 긴급 매입', '30일 배급제']
         : ['임금 지원', '14일 공사 중단'];
   const paid = event.kind !== 'arrears';
-  return `<button data-event-answer="yes" ${paid && treasury < cost ? 'disabled' : ''}>${approve}${paid ? ` · ¤${cost.toFixed(1)}` : ''}</button><button data-event-answer="no">${reject}</button>`;
+  return `<button data-event-answer="yes" ${paid ? cashGate(cost, treasury) : ''}>${approve}${paid ? ` · ¤${cost.toFixed(1)}` : ''}</button><button data-event-answer="no">${reject}</button>`;
 }
 
 export function historyPanel(ctx: UiContext, id: string) {
@@ -114,7 +115,7 @@ export function refreshNewspaper(ctx: UiContext) {
     : isCrisisEvent(event.kind)
       ? crisisButtons(event, reliefCost, treasury)
       : event.kind === 'election'
-        ? `<button data-event-answer="yes" ${treasury < electionCost ? 'disabled' : ''}>예 · ¤${electionCost.toFixed(1)}</button><button data-event-answer="no">아니오</button>`
+        ? `<button data-event-answer="yes" ${cashGate(electionCost, treasury)}>예 · ¤${electionCost.toFixed(1)}</button><button data-event-answer="no">아니오</button>`
         : `<button data-event-answer="acknowledged">${event.kind === 'rejected' ? '아, 젠장!' : event.kind === 'accepted' ? '좋아!' : '알겠다'}</button>`;
   updateMarkup(
     root,

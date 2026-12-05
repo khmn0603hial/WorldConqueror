@@ -1,3 +1,5 @@
+import { initialEconomy } from '../src/engine/economy.ts';
+import { enqueuePaidBuild } from '../src/engine/construction/paid-queue.ts';
 import { newResourceNation } from '../src/engine/resource-setup.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -75,4 +77,19 @@ test('A zero treasury preserves construction progress and funding resumes the sa
   const running = processConstructionTick(paused, context);
   assert.equal(running.queue[0].investedIC, 5 + 15 * 0.0625 * 1.05);
   assert.equal(running.resources!.nations.GER.feeTotals?.constructionUpkeep, 0.375);
+});
+
+test('Maximum construction reserves the affordable quantity at the inflated price', () => {
+  const state = initializeFactoryEconomy(createConstructionState(), context, { GER: 5 });
+  state.economy = { GER: initialEconomy('GER') };
+  state.resources = {
+    version: 1,
+    nextId: 1,
+    deals: [],
+    nations: { GER: { ...newResourceNation(), treasury: 75 } },
+  };
+  const result = enqueuePaidBuild(state, context, 'GER', '10', 'INFRASTRUCTURE', true);
+  assert.equal(result.ok, true);
+  assert.equal(result.state.queue.length, 1);
+  assert.ok(Math.abs(result.state.resources!.nations.GER.treasury - 2.2) < 1e-8);
 });

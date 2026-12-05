@@ -20,6 +20,7 @@ import { mountShell } from './ui/shell';
 import { renderSidebar, renderList, renderLaunch } from './ui/sidebar';
 import { renderDossier } from './ui/dossier';
 import { refreshConstructionHud } from './ui/construction-hud';
+import { isCashShortage, showCashShortage } from './ui/cash-feedback';
 import { bindActions } from './ui/actions';
 import { bindMapControls } from './ui/map-controls';
 import { bindTooltip } from './ui/tooltip';
@@ -239,6 +240,10 @@ export class AtlasApp {
     this.updateMap();
   }
   toast(message: string) {
+    if (isCashShortage(message)) {
+      showCashShortage();
+      return;
+    }
     $('#toast').textContent = message;
     $('#toast').hidden = false;
     clearTimeout(this.toastTimer);
