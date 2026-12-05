@@ -1,4 +1,4 @@
-import { restoreEconomicHistory } from './economy-history.ts';
+import { ECONOMY_HISTORY_DAYS, restoreEconomicHistory } from './economy-history.ts';
 import { restoreWeeklyModifiers } from './weekly-save.ts';
 import { TAX_POLICIES } from './tax-policy.ts';
 import { CRISIS_KINDS } from '../types/economy.ts';
@@ -18,12 +18,12 @@ export function restoreEconomyDetails(
   const lastDay = Math.floor(tick / 4);
   const inflationHistory = Array.isArray(e.inflationHistory)
     ? e.inflationHistory
-        .slice(-60)
+        .slice(-ECONOMY_HISTORY_DAYS)
         .filter(
           (point) =>
             point &&
             validTick(point.day, lastDay) &&
-            point.day >= lastDay - 60 &&
+            point.day > lastDay - ECONOMY_HISTORY_DAYS &&
             Number.isFinite(point.rate) &&
             point.rate >= 0 &&
             point.rate <= 100,

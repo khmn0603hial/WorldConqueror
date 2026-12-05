@@ -41,6 +41,7 @@ export function refreshConstructionHud(ctx: UiContext) {
   );
   $<HTMLInputElement>('#time-speed').value = String(store.speed);
   $<HTMLButtonElement>('#toggle-clock').disabled = !store.nationId;
+  $('#toggle-clock').dataset.paused = String(!store.running);
   $('#toggle-clock').textContent = store.running ? 'Ⅱ' : '▶';
   $('#toggle-clock').setAttribute('aria-label', store.running ? '건설 시간 정지' : '건설 시간 재생');
   const status = $('#placement-status');

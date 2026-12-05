@@ -1,0 +1,20 @@
+.telegraph-play #toggle-clock:not(:disabled) {
+  color: #ffe2a0;
+  text-shadow: 0 0 6px #ffb85088;
+}
+.telegraph-play #toggle-clock[data-paused='true']:not(:disabled) {
+  animation: paused-clock-pulse 1.3s ease-in-out infinite alternate;
+}
+@keyframes paused-clock-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.38;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .telegraph-play #toggle-clock[data-paused='true']:not(:disabled) {
+    animation: none;
+  }
+}

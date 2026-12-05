@@ -24,3 +24,31 @@
   outline: 2px solid #ac781d;
   outline-offset: -2px;
 }
+
+.economy-chart-ranges {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+.economy-chart-ranges button[aria-pressed='true'] {
+  outline: 2px solid #91622d;
+  outline-offset: -2px;
+  font-weight: 750;
+}
+[data-economy-chart] svg {
+  cursor: crosshair;
+}
+#economy-chart-hint {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  white-space: pre-line;
+  padding: 7px 10px;
+  color: #fff4d7;
+  background: #24231b;
+  border: 1px solid #ad9059;
+  border-radius: 4px;
+  box-shadow: 0 3px 12px #0006;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}

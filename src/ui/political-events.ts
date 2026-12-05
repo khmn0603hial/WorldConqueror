@@ -2,8 +2,8 @@ import { bindNewspaperDrag, raiseNewspaper } from './newspaper-drag';
 import { weeklyBriefs } from '../data/weekly-events';
 import { characters } from '../data/characters';
 import { isWeeklyEvent } from '../types/weekly-events';
-import { FACTORY_SALE_VALUE, factorySaleCandidates } from '../engine/factory-sale';
-import { cashGate } from './cash-feedback';
+import { newspaperChoices, renderNewspaperChoices } from './newspaper-choices';
+import { factorySaleCandidates } from '../engine/factory-sale';
 import { alertLabels } from './alert-labels';
 import { eventState } from '../engine/coalitions';
 import { initialPolitics, parties, resolveGovernmentEvent } from '../engine/politics';
@@ -28,13 +28,10 @@ const headlines = {
 const headline = (kind: PoliticalEvent['kind']) =>
   isWeeklyEvent(kind) ? weeklyBriefs[kind].title : headlines[kind];
 let newsSession = -1;
+let pausedForNews = false;
 const pausedNews = new Set<number>();
-function details(event: PoliticalEvent, electionCost: number) {
-  if (event.kind === 'factory_sale')
-    return [
-      '통과 비용이 부족해 법안이 폐기됐다.',
-      `자국 프로빈스의 공장 1곳을 무작위로 매각하면 국고 +¤${FACTORY_SALE_VALUE}.`,
-    ];
+function details(event: PoliticalEvent) {
+  if (event.kind === 'factory_sale') return ['통과 비용이 부족해 법안이 폐기됐다.', ''];
   const name = event.party === undefined ? '' : parties[event.party];
   if (event.kind === 'ai_vote')
     return [
@@ -56,36 +53,14 @@ function details(event: PoliticalEvent, electionCost: number) {
   if (event.kind === 'withdrawn') return [`${name}이(가) 연정에서 이탈했다.`, '효과 · 7일 뒤 조기 총선'];
   return [
     '총선 결과에 따라 의석이 재편됐다. 새 의회와의 협력을 알리는 대국민 성명을 발표할 수 있다.',
-    `예 · ¤${electionCost.toFixed(1)}, 정치력 최대 5 · 정당성 +3. 만료 시 국고가 충분하면 자동 승인.`,
+    '',
   ];
 }
 function crisisCopy(event: PoliticalEvent, region?: string) {
-  if (event.kind === 'arrears')
-    return [
-      '공사 운영비가 7일 연속 부족해 현장이 멈췄다.',
-      '긴급 국채는 국고 +600, 인플레이션 최대 +10%p. 기다리면 자금이 돌아오는 순서대로 공사를 재개한다.',
-    ];
-  if (event.kind === 'food_crisis')
-    return [
-      '쓸 수 있는 식량이 10일분 미만인 상태가 5일간 이어졌다.',
-      `긴급 매입은 식량 +${event.crisis?.relief ?? 0}. 배급제를 택하면 30일간 식량 소비 −30%, 정당성 −5.`,
-    ];
-  return [
-    `${region ?? '산업 지역'}에서 7일간 누적된 긴장이 총파업으로 이어졌다.`,
-    '임금 지원은 해당 주 소요 위험 −25%p. 협상 대기는 소요 위험 −15%p, 해당 주 공사 14일 중단.',
-  ];
+  if (event.kind === 'arrears') return '공사 운영비가 7일 연속 부족해 현장이 멈췄다.';
+  if (event.kind === 'food_crisis') return '쓸 수 있는 식량이 10일분 미만인 상태가 5일간 이어졌다.';
+  return `${region ?? '산업 지역'}에서 7일간 누적된 긴장이 총파업으로 이어졌다.`;
 }
-function crisisButtons(event: PoliticalEvent, cost: number, treasury: number) {
-  const [approve, reject] =
-    event.kind === 'arrears'
-      ? ['긴급 국채 발행', '자금 회복 대기']
-      : event.kind === 'food_crisis'
-        ? ['식량 긴급 매입', '30일 배급제']
-        : ['임금 지원', '14일 공사 중단'];
-  const paid = event.kind !== 'arrears';
-  return `<button data-event-answer="yes" ${paid ? cashGate(cost, treasury) : ''}>${approve}${paid ? ` · ¤${cost.toFixed(1)}` : ''}</button><button data-event-answer="no">${reject}</button>`;
-}
-
 export function historyPanel(ctx: UiContext, id: string) {
   const politics = ctx.construction.state.politics?.[id] ?? initialPolitics(id);
   const entries = eventState(politics).history;
@@ -143,14 +118,23 @@ export function refreshNewspaper(ctx: UiContext) {
     }
   });
   for (const old of current.values()) old.remove();
-  const session = ctx.construction.session;
+  const store = ctx.construction;
+  const session = store.session;
   if (newsSession !== session) {
     newsSession = session;
     pausedNews.clear();
+    pausedForNews = false;
   }
-  const urgent = visible.filter(
-    (event) => !event.status && isChoiceEvent(event.kind) && !pausedNews.has(event.id),
-  );
+  if (store.running) pausedForNews = false;
+  const pending = events.filter((event) => !event.status && isChoiceEvent(event.kind));
+  if (pausedForNews && !pending.length) {
+    pausedForNews = false;
+    queueMicrotask(() => {
+      if (store.session === session && store.nationId === id && !store.running && !document.hidden)
+        store.toggle();
+    });
+  }
+  const urgent = pending.filter((event) => !pausedNews.has(event.id));
   const last = urgent.at(-1);
   if (!last) return;
   for (const event of urgent) pausedNews.add(event.id);
@@ -160,7 +144,10 @@ export function refreshNewspaper(ctx: UiContext) {
   );
   if (front) raiseNewspaper(front);
   queueMicrotask(() => {
-    if (ctx.construction.session === session && ctx.construction.running) ctx.construction.pause();
+    if (store.session === session && store.nationId === id && store.running) {
+      pausedForNews = true;
+      store.pause();
+    }
   });
 }
 
@@ -172,35 +159,35 @@ function renderNewspaper(ctx: UiContext, root: HTMLElement, event: PoliticalEven
   const brief = isWeeklyEvent(event.kind) ? weeklyBriefs[event.kind] : undefined;
   const person = id ? characters(id).find((p) => p.id === event.crisis?.personId) : undefined;
   const [body, effect] = brief
-    ? [brief.copy, brief.effects]
+    ? [brief.copy, '']
     : event.kind === 'person_lost'
       ? [
           `${person?.name ?? '배치된 인물'}이 ${region ?? '배치 지역'}의 소요에 휘말려 사망했다.`,
           '임명 명부에서 제거됐다.',
         ]
       : isCrisisEvent(event.kind)
-        ? crisisCopy(event, region)
-        : details(event, electionCost);
+        ? [crisisCopy(event, region), '']
+        : details(event);
   const remaining = Math.max(0, Math.ceil((event.expires - ctx.construction.state.tick) / 4));
   const status = event.status === 'yes' ? '예' : event.status === 'no' ? '아니오' : '확인';
   const treasury = id ? (ctx.construction.state.resources?.nations[id]?.treasury ?? Infinity) : 0;
+  const canSell =
+    event.kind === 'factory_sale' && !event.status
+      ? factorySaleCandidates(state, ctx.construction.context, id).length > 0
+      : true;
+  const choices = newspaperChoices(event, reliefCost, electionCost, canSell);
+  const selected =
+    event.status === 'yes' ? choices?.[0] : event.status === 'no' ? choices?.[1] : undefined;
+  const result = selected ? `${selected.label} · ${selected.effect.replaceAll('\n', ' · ')}` : effect;
   const controls = event.status
     ? `<button data-event-close>닫기</button>`
-    : brief
-      ? `<button data-event-answer="yes">${brief.yes}</button>${brief.no ? `<button data-event-answer="no">${brief.no}</button>` : ''}`
-      : isCrisisEvent(event.kind)
-        ? crisisButtons(event, reliefCost, treasury)
-        : event.kind === 'factory_sale'
-          ? `<button data-event-answer="yes" ${factorySaleCandidates(state, ctx.construction.context, id).length ? '' : 'disabled'}>공장 매각</button><button data-event-answer="no">거절</button>`
-          : event.kind === 'ai_vote'
-            ? '<button data-event-answer="yes">찬성</button><button data-event-answer="no">반대 · 무시</button>'
-            : event.kind === 'election'
-              ? `<button data-event-answer="yes" ${cashGate(electionCost, treasury)}>예 · ¤${electionCost.toFixed(1)}</button><button data-event-answer="no">아니오</button>`
-              : `<button data-event-answer="acknowledged">${event.kind === 'rejected' ? '아, 젠장!' : event.kind === 'accepted' ? '좋아!' : '알겠다'}</button>`;
+    : choices
+      ? renderNewspaperChoices(choices, treasury)
+      : `<button data-event-answer="acknowledged">${event.kind === 'rejected' ? '아, 젠장!' : event.kind === 'accepted' ? '좋아!' : '알겠다'}</button>`;
   updateMarkup(
     root,
     `<div class="newspaper-masthead">${brief || event.kind === 'ai_vote' ? '긴급 전신 결재' : 'The World Dispatch'}</div><p class="newspaper-date">제 ${event.id}호 · ${Math.floor(event.created / 4) + 1}일차 · ${isChoiceEvent(event.kind) ? '선택' : '공고'}</p>
-    <h2 id="newspaper-title-${event.id}">${headline(event.kind)}</h2><p>${escape(body)}</p><p class="newspaper-effect">${escape(effect)}</p>
+    <h2 id="newspaper-title-${event.id}">${headline(event.kind)}</h2><p>${escape(body)}</p>${result ? `<p class="newspaper-effect">${escape(result)}</p>` : ''}
     <p>${event.status ? `처리 결과 · ${status}` : `남은 기간 ${remaining}일`}</p><div class="newspaper-actions" data-current-event="${event.id}">${controls}</div>`,
   );
 }

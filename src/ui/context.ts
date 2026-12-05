@@ -1,3 +1,4 @@
+import type { ChartRange } from './economy-charts';
 import type { ResourceType } from '../types/resources';
 import type { GameState, Lens, World } from '../types';
 import type { WorldIndex } from '../engine/world-index';
@@ -13,6 +14,7 @@ export interface UiState {
   constructionMap: boolean;
   resourceMap: boolean;
   civicMap?: boolean;
+  economyChartRange?: ChartRange;
   originPanel?: boolean;
   readEvents?: number[];
   researchMap?: boolean;

@@ -4,6 +4,7 @@ import { bindClockDisplay } from './ui/clock-display';
 import { STARTING_INDUSTRY } from './data/nation-industry';
 import { bindScrollRails } from './ui/scroll-rails';
 import { bindResearchPan } from './ui/research-pan';
+import { bindEconomyChartInput } from './ui/economy-chart-input';
 import { bindButtonFeedback } from './ui/button-feedback';
 import { bindIconHints } from './ui/icon-hints';
 import { renderFinder } from './ui/finder';
@@ -107,6 +108,7 @@ export class AtlasApp {
     bindButtonFeedback();
     bindResearchPan($('#research-tree'));
     bindIconHints();
+    bindEconomyChartInput(this.ctx);
     bindPieHints();
     bindMapControls(this);
     construction.subscribe(() => refreshConstructionHud(this.ctx));

@@ -1,3 +1,4 @@
+import { ECONOMY_HISTORY_DAYS } from './economy-history.ts';
 import { eventModifier } from './weekly-effects.ts';
 import { assignedPeople } from './characters.ts';
 import { TAX_POLICIES } from './tax-policy.ts';
@@ -147,7 +148,10 @@ export function processEconomyTick(state: ConstructionState, id: string): Constr
   const inflationHistory =
     previous.at(-1)?.day === day
       ? previous
-      : [...previous.filter((point) => point.day > day - 60), { day, rate: inflation }];
+      : [
+          ...previous.filter((point) => point.day > day - ECONOMY_HISTORY_DAYS),
+          { day, rate: inflation },
+        ];
   return {
     ...state,
     economy: {
