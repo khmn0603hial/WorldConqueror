@@ -14,7 +14,7 @@ import { WorldMap } from './map';
 import type { UiContext, UiState } from './ui/context';
 import { playing } from './ui/context';
 import { mountShell } from './ui/shell';
-import { renderSidebar, renderList } from './ui/sidebar';
+import { renderSidebar, renderList, renderLaunch } from './ui/sidebar';
 import { renderDossier } from './ui/dossier';
 import { refreshConstructionHud } from './ui/construction-hud';
 import { bindActions } from './ui/actions';
@@ -143,6 +143,7 @@ export class AtlasApp {
     ui.provinceId = null;
     renderList(this.ctx);
     renderDossier(this.ctx);
+    renderLaunch(this.ctx);
     this.updateMap();
     if (focus) this.map.focusCountry(id);
   }
@@ -156,6 +157,10 @@ export class AtlasApp {
     ui.provinceId = null;
     ui.tab = 'states';
     ui.constructionMap = false;
+    clearTimeout(this.toastTimer);
+    $('#toast').hidden = true;
+    $('#tooltip').hidden = true;
+    construction.beginSession(resume && !!ui.saved);
     construction.setNation(ui.candidate);
     try {
       localStorage.setItem(SCENARIO_KEY, JSON.stringify(ui.game));

@@ -1,6 +1,6 @@
 import type { UiContext } from './context';
 import { playing } from './context';
-import { flag, badge, nationDossier } from './nation';
+import { flag, badge } from './nation';
 import { icon, escape } from './icons';
 import { $ } from './dom';
 import { refreshProvinceConstruction } from './province-construction';
@@ -14,8 +14,8 @@ export function renderDossier(ctx: UiContext) {
     return;
   }
   if (!ctx.ui.stateId) {
-    $('#dossier').innerHTML = playing(ctx) ? '' : nationDossier(ctx);
-    $('#dossier').hidden = playing(ctx);
+    $('#dossier').innerHTML = '';
+    $('#dossier').hidden = true;
     return;
   }
   $('#dossier').hidden = ctx.ui.tab === 'construction';

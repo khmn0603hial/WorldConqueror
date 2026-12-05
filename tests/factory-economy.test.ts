@@ -37,7 +37,7 @@ test('Actual civilian factories are allocated once, capped at 15 per parallel pr
   assert.equal(next.queue[1].investedIC, 9 * 1.25 * 1.45);
   assert.equal(next.queue[2].investedIC, 0);
   state = { ...state, queue: state.queue.map((j, i) => (i === 0 ? { ...j, factoryLimit: 5 } : j)) };
-  assert.deepEqual([...assignedFactories(state, context).values()], [5, 15, 4]);
+  assert.deepEqual([...assignedFactories(state, context).values()], [15, 9, 0]);
   const zero = {
     ...state,
     nations: {

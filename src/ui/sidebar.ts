@@ -13,9 +13,7 @@ export function renderSidebar(ctx: UiContext) {
     <div class="panel-heading"><span class="eyebrow">YOUR NATION</span><button class="text-button" id="change-country">국가 변경</button></div>
     <div class="player-name">${flag(country)}<div><h1>${country.name}</h1><span class="muted">플레이어 국가</span></div></div>`
     : `
-    <span class="eyebrow">A WORLD OF POSSIBILITIES</span>
-    <h1>당신의 국가를<br>선택하세요<span class="gold">.</span></h1>
-    <p class="intro">1930년, 변화의 기로에 선 세계.<br>어느 국가의 지도를 펼치겠습니까?</p>`;
+    <h1>국가 선택</h1>`;
   const search = `<label class="search-box">${icon('search')}<input id="search" type="search"
     aria-label="${playing(ctx) ? '영토 검색' : '국가 검색'}" placeholder="${playing(ctx) ? '주·도시 이름 검색' : '국가 검색…'}"
     value="${escape(ui.search)}"></label>`;
@@ -29,12 +27,8 @@ export function renderSidebar(ctx: UiContext) {
           .map((region) => `<option ${ui.region === region ? 'selected' : ''}>${region}</option>`)
           .join('')}
       </select>${icon('chevron')}</label></div>`;
-  $('#left-footer').innerHTML = playing(ctx)
-    ? `
-    <div class="stage-note">${icon('layers')}<p>프로빈스 단위 건설<small>건설 탭에서 청사진을 선택하세요.</small></p></div>`
-    : `
-    <div class="selection-hint">${icon('globe')}지도 위의 국가를 직접 선택할 수도 있습니다.</div>
-    ${ui.saved ? `<button class="resume-button" id="resume">${index.countries.get(ui.saved.playerCountryId!)!.name} 이어서 보기</button>` : ''}`;
+  $('#left-footer').innerHTML = '';
+  renderLaunch(ctx);
   renderList(ctx);
 }
 export function renderList(ctx: UiContext) {
@@ -65,4 +59,12 @@ export function renderList(ctx: UiContext) {
   } else {
     list.innerHTML = '';
   }
+}
+
+export function renderLaunch(ctx: UiContext) {
+  const root = $('#scenario-launch');
+  root.hidden = playing(ctx);
+  if (playing(ctx)) return;
+  const country = ctx.index.countries.get(ctx.ui.candidate)!;
+  root.innerHTML = `<div class="launch-nation">${flag(country)}<b>${country.name}</b><span>1930. 01. 01</span></div><button class="primary" id="start-country">▶ 새 게임 시작</button>${ctx.ui.saved ? `<button class="resume-button" id="resume">↩ ${ctx.index.countries.get(ctx.ui.saved.playerCountryId!)!.name} 이어하기</button>` : ''}`;
 }

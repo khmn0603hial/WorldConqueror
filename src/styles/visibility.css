@@ -1,0 +1,170 @@
+#scenario-launch {
+  position: absolute;
+  z-index: 8;
+  right: 20px;
+  bottom: 20px;
+  width: 300px;
+  padding: 16px;
+  background: #efe2c4;
+  color: #29251c;
+  border: 2px solid #806644;
+  border-radius: 6px;
+  box-shadow: 0 4px 20px #0008;
+}
+#scenario-launch[hidden] {
+  display: none;
+}
+.launch-nation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.launch-nation b {
+  font-size: 21px;
+}
+.launch-nation > span:last-child {
+  margin-left: auto;
+  font-size: 12px;
+  color: #51452f;
+}
+#scenario-launch button {
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+}
+#start-country {
+  background: #284c3c;
+  color: #fff;
+  border: 1px solid #173828;
+  font-weight: 700;
+}
+#scenario-launch .resume-button {
+  color: #453723;
+  border-color: #8c7755;
+  margin-top: 8px;
+  background: #e0cfaa;
+}
+.left-panel {
+  color: #29251c;
+}
+.left-panel h1 {
+  color: #29251c;
+  font-size: 26px;
+}
+.left-panel
+  :is(
+    .muted,
+    .eyebrow,
+    .intro,
+    .list-caption,
+    .region-filter,
+    .section-label,
+    .data-footnote,
+    .select-province-hint,
+    small,
+    dt,
+    p
+  ) {
+  color: #55462f;
+}
+.left-panel
+  :is(
+    .country-text b,
+    .country-row,
+    .facts dd,
+    .queue-name,
+    .queue-location,
+    .building-blueprint,
+    .construction-stats dd
+  ) {
+  color: #29251c;
+}
+.left-panel input {
+  color: #29251c;
+}
+.left-panel input::placeholder {
+  color: #65583e;
+  opacity: 1;
+}
+.left-panel .search-box {
+  color: #55462f;
+  border-color: #98815b;
+  background: #f8eed7;
+}
+.left-panel select {
+  color: #463a27;
+}
+.left-panel .country-row.selected {
+  background: #c7b488;
+  border-color: #79603e;
+}
+.left-panel .country-row small {
+  color: #57472e;
+}
+.queue-assignment {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.assigned-factory-count {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 56px;
+  height: 40px;
+  padding: 0 8px;
+  border: 1px solid #968873;
+  border-radius: 3px;
+  background: #fff;
+  color: #171b18;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+.queue-assignment small {
+  font-size: 12px;
+}
+.queue-name {
+  font-size: 13px;
+}
+.left-panel .queue-location {
+  font-weight: 700;
+  font-size: 13px;
+}
+.map-toolbar,
+.map-legend,
+.atlas-caption,
+.topbar .eyebrow,
+.statusbar {
+  color: #d9dfd4;
+}
+.left-panel .building-blueprint > span:last-child {
+  display: none;
+}
+@media (max-width: 700px) {
+  #scenario-launch {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    width: min(300px, calc(100vw - 24px));
+    padding: 12px;
+  }
+  .left-panel {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 540px;
+    grid-column: 1 / -1;
+  }
+  .map-actions {
+    top: 311px;
+    bottom: auto;
+    left: auto;
+    right: 14px;
+  }
+  .left-panel :is(input, .country-text b) {
+    font-size: 14px;
+  }
+}

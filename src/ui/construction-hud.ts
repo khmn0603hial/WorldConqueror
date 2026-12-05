@@ -5,10 +5,17 @@ import { escape } from './icons';
 import { refreshProvinceConstruction } from './province-construction';
 import { refreshConstructionPanel } from './construction-panel';
 
+let tickerTimer = 0;
+let placementTimer = 0;
+let lastSession = -1;
+let lastNation: string | null = null;
+
 export function refreshConstructionHud(ctx: UiContext) {
   const store = ctx.construction;
   $<HTMLSelectElement>('#time-speed').value = String(store.speed);
-  const date = new Date(Date.UTC(1930, 0, 1) + (store.state.tick * 6 + store.elapsedHours) * 3600_000);
+  const date = new Date(
+    Date.UTC(1930, 0, 1) + (store.nationId ? store.state.tick * 6 + store.elapsedHours : 0) * 3600_000,
+  );
   $('#game-date').textContent =
     `${date.getUTCFullYear()} · ${String(date.getUTCMonth() + 1).padStart(2, '0')} · ${String(date.getUTCDate()).padStart(2, '0')} ${String(date.getUTCHours()).padStart(2, '0')}시`;
   $<HTMLButtonElement>('#toggle-clock').disabled = !store.nationId;
@@ -16,19 +23,39 @@ export function refreshConstructionHud(ctx: UiContext) {
   $('#toggle-clock').textContent = store.running ? 'Ⅱ 정지' : '▶ 재생';
   $('#toggle-clock').setAttribute('aria-label', store.running ? '건설 시간 정지' : '건설 시간 재생');
   const status = $('#placement-status');
-  status.hidden = !store.placement;
+  const ticker = $('#news-ticker');
+  const event = [...store.state.events].reverse().find((e) => e.nationId === store.nationId);
+  if (lastSession !== store.session || lastNation !== store.nationId || !store.nationId) {
+    lastSession = store.session;
+    lastNation = store.nationId;
+    clearTimeout(tickerTimer);
+    clearTimeout(placementTimer);
+    ticker.hidden = true;
+    ticker.dataset.event = String(event?.id ?? '');
+    status.dataset.type = 'none';
+    status.hidden = true;
+  }
+  if (!store.placement) status.hidden = true;
   $('.workspace').classList.toggle('placing', !!store.placement);
   if (status.dataset.type !== (store.placement ?? 'none')) {
     status.dataset.type = store.placement ?? 'none';
+    clearTimeout(placementTimer);
+    status.hidden = !store.placement;
+    if (store.placement)
+      placementTimer = window.setTimeout(() => {
+        status.hidden = true;
+      }, 4000);
     status.innerHTML = store.placement
       ? `<b>${BUILDING_CATALOG[store.placement].name}</b> · 자국 프로빈스를 클릭해 연속 예약 <button data-cancel-placement>배치 종료 · Esc</button>`
       : '';
   }
-  const event = [...store.state.events].reverse().find((e) => e.nationId === store.nationId);
-  const ticker = $('#news-ticker');
-  ticker.hidden = !event;
   if (event && ticker.dataset.event !== String(event.id)) {
     ticker.dataset.event = String(event.id);
+    ticker.hidden = false;
+    clearTimeout(tickerTimer);
+    tickerTimer = window.setTimeout(() => {
+      ticker.hidden = true;
+    }, 5000);
     ticker.classList.toggle('alert', event.type === 'DEMOLITION' || event.type === 'DAMAGE');
     ticker.innerHTML = escape(event.text);
   }

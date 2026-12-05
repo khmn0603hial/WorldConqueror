@@ -16,13 +16,14 @@ try {
   await page.locator('#open-construction').click();
   await page.locator('[data-build=MILITARY_ARSENAL]').click({ modifiers: ['Shift'] });
   assert.equal(await page.locator('[data-job]').count(), 5);
-  const labels = await page.locator('[data-job]').allTextContents();
-  assert.match(labels[0], /15\/15/);
-  assert.match(labels[1], /9\/15/);
-  assert.match(labels[2], /0\/15/);
-  await page.locator('[data-factory-limit]').first().fill('5');
-  await page.locator('[data-factory-limit]').first().dispatchEvent('change');
-  assert.match(await page.locator('[data-job]').first().innerText(), /5\/15/);
+  assert.deepEqual(await page.locator('.assigned-factory-count').allTextContents(), [
+    '15',
+    '9',
+    '0',
+    '0',
+    '0',
+  ]);
+  assert.equal(await page.locator('[data-factory-limit], #ic-allocation').count(), 0);
   await page.locator('#tick-once').click();
   assert.ok(Number(await page.locator('[role=progressbar]').first().getAttribute('aria-valuenow')) > 0);
   assert.ok(Number(await page.locator('[role=progressbar]').nth(1).getAttribute('aria-valuenow')) > 0);
@@ -31,7 +32,7 @@ try {
   assert.equal(await page.locator('[data-job]').count(), 5);
   assert.deepEqual(errors, []);
   console.log(
-    'PASS: actual initial factories, 15/9/0 parallel allocation, per-job limit, parallel progress, close/reopen.',
+    'PASS: actual initial factories, 15/9/0 parallel allocation, automatic allocation, parallel progress, close/reopen.',
   );
 } finally {
   await browser.close();

@@ -74,7 +74,7 @@ export function assignedFactories(
         nationState(state, job.nationId).buildingCounts.CIVILIAN_COMPLEX *
           Math.max(0, Math.min(1, allocation)),
       );
-    const assigned = Math.min(15, job.factoryLimit ?? 15, remaining);
+    const assigned = Math.min(15, remaining);
     result.set(job.id, assigned);
     available.set(job.nationId, remaining - assigned);
   }

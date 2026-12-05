@@ -9,10 +9,6 @@ export function bindActions(app: AtlasApp) {
     store = ctx.construction;
   document.addEventListener('input', (event) => {
     const target = event.target as HTMLInputElement;
-    if (target.id === 'ic-allocation') {
-      store.allocation = Number(target.value);
-      document.querySelector('#allocation-value')!.textContent = `${store.allocation}%`;
-    }
     if (target.id === 'territory-search') renderFinder(ctx);
     if (target.id === 'search') {
       ctx.ui.search = target.value;
@@ -21,8 +17,6 @@ export function bindActions(app: AtlasApp) {
   });
   document.addEventListener('change', (event) => {
     const target = event.target as HTMLSelectElement;
-    if (target.dataset.factoryLimit)
-      store.setFactoryLimit(target.dataset.factoryLimit, Number(target.value));
     if (target.id === 'time-speed') store.setSpeed(Number(target.value));
     if (target.id === 'region') {
       ctx.ui.region = target.value;

@@ -15,7 +15,6 @@ export const constructionPanel = () => `
       <div id="construction-document" class="rail-viewport">
         <div id="construction-inspector"></div>
         <details class="construction-totals"><summary>국가 건설 현황</summary><div id="construction-summary"></div></details>
-        <label class="ic-allocation">건설 IC 배분 <input id="ic-allocation" type="range" min="0" max="100" step="5" value="100"><output id="allocation-value">100%</output></label>
         <section class="construction-catalog-box" aria-label="건물 목록">
           <div class="book-section-title">${icon('city')}<span>건물</span></div>
           <div class="scroll-region catalog-scroll-region"><div id="building-catalog" class="rail-viewport"></div>${scrollRail('building-catalog', '건물 목록 스크롤')}</div>
@@ -36,14 +35,8 @@ export function refreshConstructionPanel(ctx: UiContext) {
     effects = nationalEffects(store.state, nationId);
   $('#available-factories').textContent =
     `⚙ ${store.state.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0}`;
-  $('#construction-summary').innerHTML = `
-    <dl class="construction-stats"><div><dt>보유 민간공장</dt><dd>${store.state.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0}개</dd></div><div><dt>기본 IC / 6시간</dt><dd>${effects.constructionIC} IC</dd></div>
-      <div><dt>환불된 건설력</dt><dd>${effects.creditIC.toFixed(1)} IC</dd></div>
-      <div><dt>철강 비축</dt><dd>${effects.steel.toFixed(0)}</dd></div>
-      <div><dt>실업률</dt><dd>${effects.unemployment.toFixed(1)}%</dd></div>
-      <div><dt>군수 생산 라인</dt><dd>${effects.militaryLines}</dd></div></dl>`;
-  $('#allocation-value').textContent = `${store.allocation}%`;
-  $<HTMLInputElement>('#ic-allocation').value = String(store.allocation);
+  $('#construction-summary').innerHTML =
+    `<dl class="construction-stats"><div><dt>⚙ 민간공장</dt><dd>${store.state.nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0}개</dd></div><div><dt>▣ 철강</dt><dd>${effects.steel.toFixed(0)}</dd></div></dl>`;
   const selected = ctx.ui.provinceId ? store.context.profiles.get(ctx.ui.provinceId) : null;
   const inspector = $('#construction-inspector');
   const key = JSON.stringify([ctx.ui.provinceId, store.state.nextId, store.placement, store.nationId]);
