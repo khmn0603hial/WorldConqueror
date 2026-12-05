@@ -4,6 +4,7 @@ import { createConstructionState } from '../src/engine/construction/state.ts';
 import {
   applyRegionalAction,
   ideologyOrigins,
+  setIdeologyOrigin,
   processRegionalPolitics,
   regionalProfile,
 } from '../src/engine/regional-politics.ts';
@@ -63,7 +64,7 @@ test('Regional actions require industry for uprisings and march influence declin
     regionalProfile(uprising, industrial).popularity[0] >
       regionalProfile(state, industrial).popularity[0] + 15,
   );
-  const marched = applyRegionalAction(state, 'GER', capital, 'march', regions);
+  const marched = setIdeologyOrigin(state, 'GER', capital, 3, regions);
   const after = processRegionalPolitics(marched, 'GER', regions);
   const delta = (r: State) =>
     regionalProfile(after, r).popularity[3] - regionalProfile(marched, r).popularity[3];
@@ -75,11 +76,15 @@ test('Regional actions require industry for uprisings and march influence declin
 test('Soviet states start fully communist and each ideology has a single origin', () => {
   const state = fixture();
   const soviet = regions.map((r) => ({ ...r, ownerId: 'SOV', controllerId: 'SOV' }));
-  assert.equal(ideologyOrigins(state, 'SOV', soviet).length, 4);
+  assert.equal(ideologyOrigins(state, 'SOV', soviet).filter(Boolean).length, 1);
   const after = processRegionalPolitics(state, 'SOV', soviet);
   for (const region of soviet) {
     assert.deepEqual(regionalProfile(state, region).popularity, [100, 0, 0, 0]);
     assert.deepEqual(regionalProfile(after, region).popularity, [100, 0, 0, 0]);
   }
-  assert.equal(ideologyOrigins(state, 'GER', regions)[1].id, capital.id);
+  const german = ideologyOrigins(state, 'GER', regions);
+  assert.equal(german[1]?.id, capital.id);
+  assert.equal(german[3], undefined);
+  const changed = setIdeologyOrigin(state, 'GER', distant, 3, regions);
+  assert.equal(ideologyOrigins(changed, 'GER', regions)[3]?.id, distant.id);
 });

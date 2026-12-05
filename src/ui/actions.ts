@@ -1,4 +1,4 @@
-import { applyRegionalAction } from '../engine/regional-politics';
+import { applyRegionalAction, setIdeologyOrigin } from '../engine/regional-politics';
 import { bindActionConfirmation } from './confirm-action';
 import { economyLaws } from '../engine/economy';
 import { TRADE_LAWS } from '../data/resources';
@@ -80,6 +80,18 @@ export function bindActions(app: AtlasApp) {
     const button = (event.target as Element).closest<HTMLButtonElement>('button');
     if (!button || button.disabled) return;
     const data = button.dataset;
+    if ('toggleOrigins' in data) {
+      ctx.ui.originPanel = !ctx.ui.originPanel;
+      renderList(ctx);
+    }
+    if (data.setOrigin !== undefined && store.nationId) {
+      const nation = store.nationId;
+      const region = ctx.index.states.get(ctx.ui.stateId ?? '');
+      if (region)
+        store.editGovernment((s) =>
+          setIdeologyOrigin(s, nation, region, Number(data.setOrigin), ctx.world.states),
+        );
+    }
     if (store.nationId) {
       const id = store.nationId;
       if (data.economyLaw) {

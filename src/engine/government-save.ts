@@ -58,6 +58,7 @@ export function restoreGovernment(
       ),
     );
     (state.politics ??= {})[id] = {
+      originVersion: p.originVersion === 1 ? 1 : undefined,
       origins:
         Array.isArray(p.origins) && p.origins.length === 4
           ? p.origins.map((origin) => (owned.has(origin) ? origin : ''))

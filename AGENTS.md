@@ -10,13 +10,13 @@
 - Read `ARCHITECTURE.md` and `DATA_SOURCES.md` before changing game data. Province construction now has a separate six-hour clock and economy outputs; combat, surrender, 3D and the general simulation clock remain deferred. Read CONSTRUCTION.md for the active rules.
 - Country/capital counts and named city exceptions live in data/layout_rules.json and scripts/scenario_layout.py. Provinces can be 2/3/4/6/10. Sparse African/Soviet interiors merge within the same owner/core; capital and land-frontier states are protected. Preserve actual city coordinates, capital names and core links. Use actual counts in the UI.
 
-## Default workflow: fast local changes
+## Default workflow: verify and publish updates
 
-- The user explicitly prefers fast local changes, relevant checks only, and deployment later. This supersedes earlier automatic publication preferences. Do not push or deploy unless the user explicitly requests publication again.
+- The user explicitly requests automatic deployment of each game update. Verify the change, push it to the canonical main branch, and confirm GitHub Pages and the live site. A later user instruction to keep a specific change local takes precedence.
 - For text, CSS and small UI changes, inspect only relevant files, check formatting of changed files, build the local application when executable code changes, and verify the affected screen when needed. Do not run unrelated full browser suites, geography validators or frame benchmarks.
 - For game calculations and persistence, run the affected engine/save tests and the local build. For geography/data edits, run the applicable spatial and migration checks. Run frame benchmarks only for rendering, camera, input-performance or cache changes, or a reported performance regression.
 - Documentation-only changes need a focused diff review, not an application build or test suite. Reuse passing checks unless subsequent changes affect what they verified.
-- When publication is explicitly requested, run the publication checks above and verify deployment. Until then, keep changes local and clearly report what was checked.
+- Run the publication checks above for game updates and verify deployment. Select additional checks based on the change.
 
 ## Small, independent changes
 

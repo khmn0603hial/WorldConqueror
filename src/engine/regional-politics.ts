@@ -39,21 +39,38 @@ export function ideologyOrigins(state: ConstructionState, nation: string, region
   const p = state.politics?.[nation];
   const ruling = rulingBloc(state, nation);
   const capital = own.find((r) => r.isCapital) ?? own[0];
-  const industrial = own
-    .map((r) => ({ region: r, count: stateIndustry(state, r.provinceIds) }))
-    .sort((a, b) => b.count - a.count || a.region.id.localeCompare(b.region.id));
-  const defaults = [
-    industrial[0].region,
-    ruling === 1 ? capital : industrial.at(-1)!.region,
-    capital,
-    ruling === 3 ? capital : (industrial[1]?.region ?? capital),
-  ];
-  return defaults.map((fallback, i) => {
-    if (i === 1 && ruling === 1) return capital;
-    const saved = i === 3 ? (p?.fascistOrigin ?? p?.origins?.[i]) : p?.origins?.[i];
-    return own.find((r) => r.id === saved) ?? fallback;
+  return [0, 1, 2, 3].map((i) => {
+    const saved = p?.originVersion === 1 ? p.origins?.[i] : i === 3 ? p?.fascistOrigin : undefined;
+    return own.find((r) => r.id === saved) ?? (i === ruling ? capital : undefined);
   });
 }
+
+export function setIdeologyOrigin(
+  state: ConstructionState,
+  nation: string,
+  region: State,
+  bloc: number,
+  regions: readonly State[],
+) {
+  if (
+    !Number.isInteger(bloc) ||
+    bloc < 0 ||
+    bloc > 3 ||
+    region.ownerId !== nation ||
+    region.controllerId !== nation ||
+    !regions.some((r) => r.id === region.id && r.ownerId === nation && r.controllerId === nation)
+  )
+    return state;
+  const politics = state.politics?.[nation] ?? initialPolitics(nation);
+  const origins = ideologyOrigins(state, nation, regions).map((origin, i) =>
+    i === bloc ? region.id : (origin?.id ?? ''),
+  );
+  return {
+    ...state,
+    politics: { ...state.politics, [nation]: { ...politics, originVersion: 1 as const, origins } },
+  };
+}
+
 function distance(a: State, b: State) {
   const [x, y] = a.center,
     [tx, ty] = b.center;
@@ -83,7 +100,10 @@ export function processRegionalPolitics(
   const ruling = rulingBloc(state, nation);
   const origins = ideologyOrigins(state, nation, regions);
   const influence = (index: number, region: State, radius: number) =>
-    origins[index] ? 1 / (1 + distance(origins[index], region) / radius) ** 2 : 0;
+    (() => {
+      const origin = origins[index];
+      return origin ? 1 / (1 + distance(origin, region) / radius) ** 2 : 0;
+    })();
   const regional: NonNullable<typeof politics.regional> = {};
   for (const region of own) {
     const profile = regionalProfile(state, region);
@@ -108,7 +128,8 @@ export function processRegionalPolitics(
       ...state.politics,
       [nation]: {
         ...politics,
-        origins: origins.map((r) => r.id),
+        originVersion: 1 as const,
+        origins: origins.map((r) => r?.id ?? ''),
         rulingBloc: ruling,
         regional,
         popularity: aggregate(regional),
@@ -128,7 +149,6 @@ export function regionalActionLock(
   const profile = regionalProfile(state, region);
   if (action === 'uprising' && profile.factories < UPRISING_MIN_FACTORIES)
     return `산업 시설 ${UPRISING_MIN_FACTORIES}개 필요`;
-  if (action === 'march' && p.fascistOrigin === region.id) return '이미 발원주입니다';
   if (profile.lastAction !== undefined && state.tick - profile.lastAction < 28)
     return '이 주에서 7일 후 다시 실행 가능';
   if (p.power < REGIONAL_ACTION_COST[action]) return '정치력 부족';
@@ -164,13 +184,9 @@ export function applyRegionalAction(
       ...state.politics,
       [nation]: {
         ...p,
-        origins: ideologyOrigins(state, nation, regions).map((r, i) =>
-          i === 3 && action === 'march' ? region.id : r.id,
-        ),
         regional,
         popularity: aggregate(regional),
         power: p.power - REGIONAL_ACTION_COST[action],
-        fascistOrigin: action === 'march' ? region.id : p.fascistOrigin,
       },
     },
   };

@@ -47,9 +47,21 @@ export function governmentPanel(ctx: UiContext, id: string, political: boolean) 
         ? `<h3>${escape(local.name)}</h3><p>산업 시설 ${profile.factories}개 · 소요 위험 ${profile.risk.toFixed(1)}%</p>${politicalSupport(ctx, id, profile.popularity)}${actions}`
         : '<p>지도에서 자국 주를 선택하세요.</p>';
     const origins = ideologyOrigins(s, id, ctx.world.states);
+    const labels = ['공산주의', '민주주의', '보수주의', '파시즘'];
+    const originPanel = ctx.ui.originPanel
+      ? `<section class="regional-origins" aria-label="발원지 설정"><h3>발원지 설정</h3>
+      <p>${local ? `선택 주 · ${escape(local.name)}` : '지도에서 자국 주를 선택하세요.'}</p>
+      ${labels
+        .map(
+          (label, i) => `<div><span>${label} · ${origins[i] ? escape(origins[i].name) : '미설정'}</span>
+        <button data-set-origin="${i}" ${!local || local.id === origins[i]?.id ? 'disabled' : ''}>선택 주로 지정</button></div>`,
+        )
+        .join('')}</section>`
+      : '';
     return `<h2>의회</h2>${politicalSupport(ctx, id)}<p>정당성 ${p.legitimacy}% · 정치력 ${p.power.toFixed(1)}</p>
       <p>집권 · ${parties[rulingBloc(s, id)]}</p>
-      ${origins.map((origin, i) => `<p>${['공산주의', '민주주의', '보수주의', '파시즘'][i]} 발원주 · ${escape(origin.name)}</p>`).join('')}
+      <button data-toggle-origins aria-expanded="${!!ctx.ui.originPanel}">발원지</button>
+      ${originPanel}
       <section class="regional-politics">${regional}</section>
       <svg class="hemicycle" viewBox="0 0 240 125" role="img" aria-label="의회 100석">${Array.from(
         { length: 100 },

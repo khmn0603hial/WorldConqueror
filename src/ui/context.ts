@@ -13,6 +13,7 @@ export interface UiState {
   constructionMap: boolean;
   resourceMap: boolean;
   civicMap?: boolean;
+  originPanel?: boolean;
   resourceType: ResourceType;
   cities: boolean;
   labels: boolean;
