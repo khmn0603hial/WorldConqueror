@@ -16,6 +16,7 @@ export interface TradeDeal {
 export interface ResourceNation {
   law: TradeLaw;
   treasury: number;
+  importPayments?: number;
   feeTotals?: Partial<
     Record<
       | 'construction'

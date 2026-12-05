@@ -1,5 +1,6 @@
 import { currentModel, equipmentCategoryLabel, inventoryByModel, modelLabel } from './production-models';
-import { researchDossier } from './research-dossier';
+import { refreshResearchMap, researchDossier } from './research-dossier';
+import { nationEffects } from './nation-effects';
 import { characterDossier } from './characters-dossier';
 import { legitimacyGrowth } from '../engine/regional-politics';
 import { historyPanel } from './political-events';
@@ -10,7 +11,7 @@ import { governmentPanel } from './government-dossier';
 import type { UiContext } from './context';
 import { emptyProduction, productionPlan, equipment } from '../engine/production';
 import { currencyIncome, effectiveTradeDeals } from '../engine/resources';
-import { TRADE_LAWS, RESOURCE_VISUALS } from '../data/resources';
+import { RESOURCE_VISUALS } from '../data/resources';
 import { EQUIPMENT, QUALITIES } from '../types/production';
 import { escape, icon } from './icons';
 const leaders: Record<string, string> = {
@@ -57,6 +58,7 @@ export function cashFlow(ctx: UiContext, id: string) {
   return lines;
 }
 export function refreshOffice(ctx: UiContext) {
+  refreshResearchMap(ctx);
   const root = document.querySelector<HTMLElement>('#office-dossier');
   const id = ctx.construction.nationId;
   if (!root || !id) return;
@@ -84,8 +86,9 @@ export function refreshOffice(ctx: UiContext) {
     const politics = game.construction.politics?.[id];
     const legitimacy = politics?.legitimacy ?? 75;
     const growth = Math.round((legitimacyGrowth(legitimacy) - 1) * 100);
+    const effects = nationEffects(ctx, id);
     const key = JSON.stringify([
-      nation.law,
+      effects,
       politics?.popularity,
       legitimacy,
       politics?.appointments,
@@ -94,10 +97,9 @@ export function refreshOffice(ctx: UiContext) {
     ]);
     if (root.dataset.law === key) return;
     root.dataset.law = key;
-    const law = TRADE_LAWS[nation.law];
     updateMarkup(
       root,
-      `<h2>${icon('flag')} 국가</h2>${politicalSupport(ctx, id)}<p>1930년 시작 지도자 · ${leaders[id] ?? '미등록'}</p><p>${icon('lever')} ${law.name} · 건설 +${law.construction * 100}% · 생산 효율 성장 +${law.production * 100}%</p><p>${icon('flag')} 정당성 ${legitimacy.toFixed(1)}/100 · 집권당 지지율 증가 ${growth >= 0 ? '+' : ''}${growth}%</p><h3>진행 중인 국가중점</h3><p>없음</p>`,
+      `<h2>${icon('flag')} 국가</h2>${politicalSupport(ctx, id)}<p>1930년 시작 지도자 · ${leaders[id] ?? '미등록'}</p>${effects}<p>${icon('flag')} 정당성 ${legitimacy.toFixed(1)}/100 · 집권당 지지율 증가 ${growth >= 0 ? '+' : ''}${growth}%</p><h3>진행 중인 국가중점</h3><p>없음</p>`,
     );
   } else if (tab === 'production') {
     const state = game.construction.production ?? emptyProduction();

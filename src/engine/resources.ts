@@ -1,6 +1,7 @@
 import { getScienceModifiers } from './science-tech.ts';
 import { assignedPeople } from './characters.ts';
-import { TAX_POLICIES } from './tax-policy.ts';
+import { currencyIncome, settleTradeCurrency } from './trade-currency.ts';
+export { currencyIncome } from './trade-currency.ts';
 import type {
   ResourceGameState,
   ResourceAmounts,
@@ -176,20 +177,7 @@ export function processResourceTick(
       if ((type === 'OIL' || type === 'RATIONS') && stockpile[type] === 0 && ledger[type].net < 0)
         depleted.push({ nationId: id, resourceType: type });
     }
-    const payments = deals.reduce(
-      (sum, d) =>
-        sum +
-        ((d.exporterId === id ? 1 : d.importerId === id ? -1 : 0) *
-          d.paidCurrencyPerDay *
-          d.efficiency) /
-          4,
-      0,
-    );
-    const treasury = Math.max(
-      0,
-      Math.min(1e9, nation.treasury + currencyIncome(id, game) / 4 + payments),
-    );
-    nations[id] = { ...nation, stockpile, treasury };
+    nations[id] = { ...nation, stockpile, ...settleTradeCurrency(game, nation, id, deals) };
   }
   return { state: { ...game.resources, nations, deals }, depleted };
 }
@@ -287,14 +275,5 @@ export function tradeCivilianIC(resources: ResourceState | undefined, nationId: 
     resources?.deals
       .filter((d) => d.importerId === nationId)
       .reduce((sum, d) => sum + d.paidCivilianIC, 0) ?? 0
-  );
-}
-
-export function currencyIncome(nationId: string, game: ResourceGameState) {
-  const { nations, economy } = game.construction;
-  return (
-    (nations[nationId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0) *
-    0.05 *
-    TAX_POLICIES[economy?.[nationId]?.taxLevel ?? 'STANDARD'].income
   );
 }

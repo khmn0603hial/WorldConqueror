@@ -1,3 +1,5 @@
+import { constructionClick } from './sound';
+
 /** Brief tactile feedback also survives a quick click on ordinary command buttons. */
 export function bindButtonFeedback() {
   let active: HTMLButtonElement | null = null,
@@ -14,6 +16,14 @@ export function bindButtonFeedback() {
     active = button;
     button.classList.add('is-pressed');
   };
+  document.addEventListener(
+    'click',
+    (event) => {
+      const button = (event.target as Element | null)?.closest<HTMLButtonElement>('button');
+      if (button && !button.disabled) constructionClick();
+    },
+    true,
+  );
   document.addEventListener('pointerdown', (event) => {
     if (event.button === 0) press(event.target);
   });

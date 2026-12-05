@@ -1,6 +1,6 @@
 import { currentModel } from './production-models';
 import { getScienceModifiers } from '../engine/science-tech';
-import { handleResearchAction } from './research-dossier';
+import { closeResearchMap, handleResearchAction } from './research-dossier';
 import { handleCharacterButton } from './characters-dossier';
 import { bindCashFeedback } from './cash-feedback';
 import { feeCost } from '../engine/treasury';
@@ -24,7 +24,6 @@ import type { EquipmentType, QualityTier } from '../types/production';
 import { refreshResourcesDossier } from './resources-dossier';
 import { bindTimeTelegraph } from './time-telegraph';
 import { renderFinder } from './finder';
-import { constructionClick } from './sound';
 import type { AtlasApp } from '../app';
 import type { BuildingType } from '../types/construction';
 import { isFeatureTab } from './context';
@@ -42,6 +41,12 @@ export function bindActions(app: AtlasApp) {
   window.addEventListener(
     'keydown',
     (event) => {
+      if (event.key === 'Escape' && ctx.ui.researchMap) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        closeResearchMap(ctx);
+        return;
+      }
       if (event.code !== 'Space' && event.key !== ' ') return;
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -190,8 +195,7 @@ export function bindActions(app: AtlasApp) {
       const { targetProvince, demolish } = data;
       confirm('건물을 철거하시겠습니까?', button.getAttribute('aria-label') ?? '', false, () => {
         const result = store.demolish(targetProvince, demolish);
-        if (result.ok) constructionClick();
-        else app.toast(result.reason!);
+        if (!result.ok) app.toast(result.reason!);
       });
       return;
     }
@@ -209,7 +213,6 @@ export function bindActions(app: AtlasApp) {
     if (data.provinceFocus) app.focusProvince(data.provinceFocus);
     if (data.build) {
       ctx.ui.constructionMap = true;
-      constructionClick();
     }
     if (data.build)
       store.setPlacement(
@@ -223,12 +226,10 @@ export function bindActions(app: AtlasApp) {
     if ('openConstruction' in data) app.setTab('construction');
     if (data.quickBuild && data.targetProvince) {
       const result = store.enqueue(data.targetProvince, data.quickBuild as BuildingType, event.shiftKey);
-      if (result.ok) constructionClick();
-      else app.toast(result.reason!);
+      if (!result.ok) app.toast(result.reason!);
     }
     if (data.placeHere && store.placement) {
       const result = store.enqueue(data.placeHere, store.placement, event.shiftKey);
-      if (result.ok) constructionClick();
       app.toast(
         result.ok ? '건설을 예약했습니다. 다른 프로빈스에도 계속 배치할 수 있습니다.' : result.reason!,
       );

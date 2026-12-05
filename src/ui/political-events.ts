@@ -27,7 +27,8 @@ const headlines = {
 };
 const headline = (kind: PoliticalEvent['kind']) =>
   isWeeklyEvent(kind) ? weeklyBriefs[kind].title : headlines[kind];
-let pausedNews = '';
+let newsSession = -1;
+const pausedNews = new Set<number>();
 function details(event: PoliticalEvent, electionCost: number) {
   if (event.kind === 'factory_sale')
     return [
@@ -142,21 +143,24 @@ export function refreshNewspaper(ctx: UiContext) {
     }
   });
   for (const old of current.values()) old.remove();
-  const urgent =
-    visible.find((e) => !e.status && e.kind === 'ai_vote') ??
-    visible.find((e) => !e.status && isWeeklyEvent(e.kind));
-  if (!urgent) return;
-  const key = `${ctx.construction.session}:${id}:${urgent.id}:${urgent.created}`;
-  if (pausedNews === key) return;
-  pausedNews = key;
-  const front = [...root.children].find(
-    (card) =>
-      (card as HTMLElement).dataset.eventWindow ===
-      `${ctx.construction.session}:${urgent.id}:${urgent.created}`,
-  ) as HTMLElement;
+  const session = ctx.construction.session;
+  if (newsSession !== session) {
+    newsSession = session;
+    pausedNews.clear();
+  }
+  const urgent = visible.filter(
+    (event) => !event.status && isChoiceEvent(event.kind) && !pausedNews.has(event.id),
+  );
+  const last = urgent.at(-1);
+  if (!last) return;
+  for (const event of urgent) pausedNews.add(event.id);
+  const front = Array.from(root.children).find(
+    (card): card is HTMLElement =>
+      (card as HTMLElement).dataset.eventWindow === `${session}:${last.id}:${last.created}`,
+  );
   if (front) raiseNewspaper(front);
   queueMicrotask(() => {
-    if (pausedNews === key && ctx.construction.running) ctx.construction.pause();
+    if (ctx.construction.session === session && ctx.construction.running) ctx.construction.pause();
   });
 }
 

@@ -1,26 +1,35 @@
-/** Synthesized local UI sound; no downloads, autoplay or continuous audio. */
 let context: AudioContext | null = null;
-export function constructionClick() {
+
+function playTone(start: number, end: number, duration: number, level: number, delay = 0) {
   try {
     context ??= new AudioContext();
-    if (context.state === 'suspended') void context.resume();
-    const time = context.currentTime;
-    const oscillator = context.createOscillator(),
-      volume = context.createGain();
+    if (context.state === 'suspended') void context.resume().catch(() => {});
+    const time = context.currentTime + delay;
+    const oscillator = context.createOscillator();
+    const volume = context.createGain();
     oscillator.type = 'triangle';
-    oscillator.frequency.setValueAtTime(680, time);
-    oscillator.frequency.exponentialRampToValueAtTime(220, time + 0.07);
-    volume.gain.setValueAtTime(0.065, time);
-    volume.gain.exponentialRampToValueAtTime(0.001, time + 0.09);
+    oscillator.frequency.setValueAtTime(start, time);
+    oscillator.frequency.exponentialRampToValueAtTime(end, time + duration * 0.8);
+    volume.gain.setValueAtTime(level, time);
+    volume.gain.exponentialRampToValueAtTime(0.001, time + duration);
     oscillator.connect(volume);
     volume.connect(context.destination);
-    oscillator.start(time);
-    oscillator.stop(time + 0.1);
     oscillator.onended = () => {
       oscillator.disconnect();
       volume.disconnect();
     };
+    oscillator.start(time);
+    oscillator.stop(time + duration);
   } catch {
-    /* Audio availability never blocks construction. */
+    // Audio is optional.
   }
+}
+
+export function constructionClick() {
+  playTone(155, 54, 0.09, 0.085);
+}
+
+export function researchStarted() {
+  playTone(420, 390, 0.13, 0.045, 0.07);
+  playTone(625, 590, 0.21, 0.05, 0.17);
 }

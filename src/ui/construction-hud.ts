@@ -1,3 +1,4 @@
+import { refreshCashSpending } from './cash-feedback';
 import { GAME_HOURS_PER_SECOND } from '../data/time-rates';
 import { refreshTopAlerts } from './top-alerts';
 import { refreshNewspaper } from './political-events';
@@ -19,6 +20,8 @@ let lastNation: string | null = null;
 
 export function refreshConstructionHud(ctx: UiContext) {
   const store = ctx.construction;
+  const id = store.nationId;
+  refreshCashSpending(`${store.session}:${id}`, id ? store.state.resources?.nations[id] : undefined);
   refreshNationalStatus(ctx);
   refreshTopAlerts(ctx);
   refreshResourcesDossier(ctx);

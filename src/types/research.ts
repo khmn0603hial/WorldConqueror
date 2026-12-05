@@ -50,5 +50,6 @@ export interface NationalResearch {
   slots: [ResearchSlot | null, ResearchSlot | null, ResearchSlot | null];
   unlockedTechLevel: Partial<Record<WeaponCategory, number>>;
   completed: string[];
+  lastAssigned?: string;
   lastCompleted?: { id: string; tick: number };
 }

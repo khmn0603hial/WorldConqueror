@@ -77,3 +77,80 @@
   color: #823428;
   font: bold 10px monospace;
 }
+
+#research-map {
+  position: fixed;
+  z-index: 22;
+  inset: 8vh 5vw;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  padding: 14px 20px 20px;
+  border: 2px solid #9c8150;
+  border-radius: 8px;
+  background: #e9dcbb;
+  color: #302419;
+  box-shadow: 0 14px 46px #000a;
+}
+#research-map[hidden] {
+  display: none;
+}
+#research-map header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#research-map h2 {
+  margin: 0;
+  font-size: clamp(18px, 2.5vw, 27px);
+}
+#research-map h2 svg,
+[data-research-close] svg,
+[data-research-open] svg {
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+}
+#research-map button {
+  color: #3d2d1a;
+  background-color: #efe3c8;
+  border: 1px solid #ae9568;
+}
+#research-map .research-tabs button[aria-pressed='true'] {
+  background: #d9c397;
+}
+#research-tree {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  border: 1px solid #ae9568;
+  background: repeating-linear-gradient(0deg, #f0e3c5 0 23px, #e9dbb8 23px 24px);
+  cursor: grab;
+  user-select: none;
+}
+#research-tree.is-panning,
+#research-tree.is-panning * {
+  cursor: grabbing;
+}
+#research-tree .research-node {
+  width: 146px;
+  flex-basis: 146px;
+}
+#research-tree .research-node button {
+  min-height: 110px;
+  font-size: 13px;
+}
+#research-tree .research-active {
+  justify-self: center;
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: #274c3b;
+  color: #fff2cf;
+  font-weight: bold;
+}
+@media (max-width: 650px) {
+  #research-map {
+    inset: 7vh 2vw;
+    padding: 12px 9px;
+  }
+}

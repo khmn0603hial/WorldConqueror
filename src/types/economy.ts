@@ -5,7 +5,15 @@ export const CRISIS_KINDS = ['arrears', 'food_crisis', 'strike'] as const;
 export type CrisisKind = (typeof CRISIS_KINDS)[number];
 export type CrisisIncident = { since: number; announced?: true; stateId?: string };
 export type InflationPoint = { day: number; rate: number };
+export type EconomyPoint = {
+  day: number;
+  unemployment: number;
+  treasury: number;
+  civilian: number;
+  military: number;
+};
 export interface EconomyState {
+  history?: EconomyPoint[];
   law: EconomyLaw;
   taxLevel?: TaxLevel;
   policies: FiscalPolicy[];

@@ -1,3 +1,4 @@
+import { recordEconomicHistory } from './economy-history.ts';
 import { processAppointmentRisk } from './characters.ts';
 import { processRegionalPolitics } from './regional-politics.ts';
 import { processPoliticsTick } from './politics-tick.ts';
@@ -19,5 +20,8 @@ export function processNationalCivics(
   state = processAppointmentRisk(state, id, regions);
   const current = { ...game, construction: state, resources: state.resources ?? game.resources };
   state = processEconomicCrises(current, id, regions, arrears);
-  return evaluateWeeklyEvents({ ...current, construction: state }, id, regions);
+  return recordEconomicHistory(
+    evaluateWeeklyEvents({ ...current, construction: state }, id, regions),
+    id,
+  );
 }

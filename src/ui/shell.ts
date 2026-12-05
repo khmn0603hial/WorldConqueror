@@ -40,6 +40,14 @@ export function mountShell() {
       <div id="news-ticker" class="news-ticker" role="log" aria-live="polite" hidden></div>
       <div id="toast" role="status" hidden></div>
     </main>
+    <section id="research-map" role="dialog" aria-labelledby="research-map-title" hidden>
+      <header><h2 id="research-map-title">${icon('research')} 기술 연구 계통도</h2><button data-research-close aria-label="계통도 닫기">${icon('close')}</button></header>
+      <nav class="research-tabs" aria-label="연구 분야">
+        <button data-research-view="equipment">병기 개발</button>
+        <button data-research-view="science">과학·산업</button>
+      </nav>
+      <div id="research-tree" class="research-tree" role="region" aria-label="드래그로 연구 계통도 탐색" tabindex="0"></div>
+    </section>
     ${helpDialog()}
     <div class="sr-only" aria-live="polite" id="selection-announcement"></div>`;
 }

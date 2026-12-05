@@ -1,0 +1,31 @@
+.nation-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 8px 16px;
+}
+.nation-effect {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  width: 88px;
+  padding: 7px 4px;
+  border: 1px solid #a58a58;
+  background: #eadcb8;
+  color: #392d1d;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.3;
+  cursor: help;
+}
+.nation-effect > svg {
+  width: 30px;
+  height: 30px;
+  color: #755328;
+}
+.nation-effect > svg.person-portrait {
+  width: 44px;
+  height: 50px;
+  border-radius: 3px;
+}

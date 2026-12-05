@@ -3,6 +3,7 @@ import { ResourceOverlay } from './render/resource-overlay';
 import { bindClockDisplay } from './ui/clock-display';
 import { STARTING_INDUSTRY } from './data/nation-industry';
 import { bindScrollRails } from './ui/scroll-rails';
+import { bindResearchPan } from './ui/research-pan';
 import { bindButtonFeedback } from './ui/button-feedback';
 import { bindIconHints } from './ui/icon-hints';
 import { renderFinder } from './ui/finder';
@@ -104,6 +105,7 @@ export class AtlasApp {
     bindPanelScroll();
     bindScrollRails();
     bindButtonFeedback();
+    bindResearchPan($('#research-tree'));
     bindIconHints();
     bindPieHints();
     bindMapControls(this);
@@ -179,6 +181,7 @@ export class AtlasApp {
   setTab(tab: UiState['tab']) {
     $('#tooltip').hidden = true;
     this.ctx.ui.tab = tab;
+    if (tab !== 'research') this.ctx.ui.researchMap = false;
     if (tab !== 'characters') this.ctx.ui.personPlacement = undefined;
     this.ctx.ui.constructionMap = tab === 'construction';
     this.ctx.ui.resourceMap = tab === 'resources';

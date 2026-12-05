@@ -70,7 +70,10 @@ export function assignResearch(
     return state;
   const slots = [...nation.slots] as NationalResearch['slots'];
   slots[index] = { id: projectId, progress: 0 };
-  return { ...state, research: { ...state.research, [id]: { ...nation, slots } } };
+  return {
+    ...state,
+    research: { ...state.research, [id]: { ...nation, slots, lastAssigned: projectId } },
+  };
 }
 export function cancelResearch(state: ConstructionState, id: string, index: number) {
   const nation = nationResearch(state, id);
@@ -136,6 +139,8 @@ export function restoreResearch(raw: ConstructionState['research'], nations: Set
         )
           nation.slots[i] = { id: slot.id, progress: slot.progress };
       });
+    if (typeof saved.lastAssigned === 'string' && researchProject(saved.lastAssigned))
+      nation.lastAssigned = saved.lastAssigned;
     const last = saved.lastCompleted;
     const completed = typeof last?.id === 'string' ? researchProject(last.id) : undefined;
     if (

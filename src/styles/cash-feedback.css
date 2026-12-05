@@ -16,3 +16,9 @@ button[data-cash-price][aria-disabled='true'] {
   opacity: 0.62;
   cursor: not-allowed;
 }
+
+.cash-spending {
+  color: #ff625b;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}

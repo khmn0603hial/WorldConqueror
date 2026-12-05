@@ -1,3 +1,4 @@
+import { restoreEconomicHistory } from './economy-history.ts';
 import { restoreWeeklyModifiers } from './weekly-save.ts';
 import { TAX_POLICIES } from './tax-policy.ts';
 import { CRISIS_KINDS } from '../types/economy.ts';
@@ -54,6 +55,7 @@ export function restoreEconomyDetails(
   return {
     taxLevel: e.taxLevel && Object.hasOwn(TAX_POLICIES, e.taxLevel) ? e.taxLevel : ('STANDARD' as const),
     inflationHistory,
+    history: restoreEconomicHistory(e.history, lastDay),
     financialCrisis: e.financialCrisis === true ? (true as const) : undefined,
     weeklyModifiers: restoreWeeklyModifiers(e.weeklyModifiers, tick),
     crises,

@@ -20,6 +20,8 @@ import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
 import { equipmentSilhouette } from './equipment-silhouette';
 import { escape, icon } from './icons';
+import { updateMarkup } from './update-markup';
+import { researchStarted } from './sound';
 import { renderList } from './sidebar';
 
 const effectLabels: Record<keyof ScienceModifiers, string> = {
@@ -46,7 +48,7 @@ const effectLabels: Record<keyof ScienceModifiers, string> = {
   strategicUnlock: '전략 병기 연구 해금',
 };
 
-function effectHint(effects: Partial<ScienceModifiers>) {
+export function effectHint(effects: Partial<ScienceModifiers>) {
   return (Object.entries(effects) as [keyof ScienceModifiers, number][])
     .map(([key, value]) => {
       if (key === 'radarRangeBonus') return `레이더 탐지 +${value} 프로빈스`;
@@ -61,8 +63,6 @@ export function researchDossier(ctx: UiContext, nation: string) {
   const research = nationResearch(state, nation);
   const year = gameYear(state.tick);
   const bonus = getScienceModifiers(state, nation).researchSpeedBonus ?? 0;
-  const science = ctx.ui.researchView === 'science';
-  const color = ctx.index.countries.get(nation)!.color;
   const slots = research.slots
     .map((slot, i) => {
       const project = slot ? researchProject(slot.id) : undefined;
@@ -76,10 +76,36 @@ export function researchDossier(ctx: UiContext, nation: string) {
       <small>현 속도 약 ${days.toLocaleString('ko-KR')}일</small></article>`;
     })
     .join('');
+  return `<section id="research-slots" aria-label="연구 진행 현황"><h2>${icon('research')} 연구</h2>${slots}<button data-research-open>${icon('research')} 기술 연구 계통도</button></section>`;
+}
+
+export function refreshResearchMap(ctx: UiContext) {
+  const map = document.querySelector<HTMLElement>('#research-map')!;
+  const root = document.querySelector<HTMLElement>('#research-tree')!;
+  const nation = ctx.construction.nationId;
+  map.hidden = !nation || ctx.ui.tab !== 'research' || !ctx.ui.researchMap;
+  if (map.hidden || !nation) return;
+  const year = gameYear(ctx.construction.state.tick);
+  const research = nationResearch(ctx.construction.state, nation);
+  const science = ctx.ui.researchView === 'science';
+  const color = ctx.index.countries.get(nation)!.color;
+  for (const button of map.querySelectorAll<HTMLButtonElement>('[data-research-view]'))
+    button.setAttribute('aria-pressed', String((button.dataset.researchView === 'science') === science));
+  const key = JSON.stringify([
+    nation,
+    year,
+    science,
+    research.completed,
+    research.unlockedTechLevel,
+    research.slots.map((slot) => slot?.id),
+  ]);
+  if (root.dataset.researchKey === key) return;
+  root.dataset.researchKey = key;
   const tile = (project: ResearchProject) => {
     const lock = researchLock(research, project);
     const ahead = Math.max(0, project.targetYear - year);
     const done = researchComplete(research, project);
+    const active = research.slots.some((slot) => slot?.id === project.id);
     const stats =
       'category' in project ? getEquipmentBaseStats(project.category, project.level) : undefined;
     const title = researchName(project, nation);
@@ -100,7 +126,7 @@ export function researchDossier(ctx: UiContext, nation: string) {
         ${'category' in project ? equipmentSilhouette(project.category, project.level, color) : icon('research')}
         <small>${project.targetYear} · ${project.baseDays}일</small>
         <b>${escape(title)}</b>
-        ${done ? '<span class="approved-stamp">APPROVED</span>' : ahead ? `<small class="negative">${ahead}년 앞서감</small>` : ''}
+        ${active ? '<span class="research-active">연구 중</span>' : done ? '<span class="approved-stamp">연구 완료</span>' : ahead ? `<small class="negative">${ahead}년 앞서감</small>` : ''}
       </button></div>`;
   };
   const rows = science
@@ -112,29 +138,49 @@ export function researchDossier(ctx: UiContext, nation: string) {
         title: weaponLabels[category],
         projects: weaponProjects.filter((node) => node.category === category),
       }));
-  return `<section id="research-slots" aria-label="연구 진행 현황"><h2>${icon('research')} 연구</h2>${slots}</section>
-    <nav class="research-tabs" aria-label="연구 분야">
-      <button data-research-view="equipment" aria-pressed="${!science}">병기 개발</button>
-      <button data-research-view="science" aria-pressed="${science}">과학·산업</button>
-    </nav>
-    <div id="research-tree" class="research-tree" role="region" aria-label="연구 계통도 가로 스크롤" tabindex="0">
-      ${rows.map(({ title, projects }) => `<section class="research-branch"><h3>${title}</h3><div>${projects.map(tile).join('')}</div></section>`).join('')}
-    </div>`;
+  updateMarkup(
+    root,
+    rows
+      .map(
+        ({ title, projects }) =>
+          `<section class="research-branch"><h3>${title}</h3><div>${projects.map(tile).join('')}</div></section>`,
+      )
+      .join(''),
+  );
+}
+
+export function closeResearchMap(ctx: UiContext) {
+  ctx.ui.researchMap = false;
+  ctx.ui.researchSlot = undefined;
+  renderList(ctx);
+  refreshResearchMap(ctx);
+  document.querySelector<HTMLButtonElement>('[data-research-open]')?.focus();
 }
 
 export function handleResearchAction(app: AtlasApp, data: DOMStringMap) {
   const { ui, construction } = app.ctx;
   const id = construction.nationId;
   if (!id) return false;
-  if (data.researchView === 'equipment' || data.researchView === 'science') {
-    ui.researchView = data.researchView;
-    renderList(app.ctx);
+  if ('researchClose' in data) {
+    closeResearchMap(app.ctx);
     return true;
   }
-  if (data.researchSlot !== undefined) {
-    ui.researchSlot = Number(data.researchSlot);
+  if ('researchOpen' in data || data.researchSlot !== undefined) {
+    ui.researchSlot = data.researchSlot === undefined ? undefined : Number(data.researchSlot);
+    const saved = nationResearch(construction.state, id);
+    const recent = saved.lastAssigned ?? saved.slots.find(Boolean)?.id ?? saved.lastCompleted?.id;
+    const project = recent ? researchProject(recent) : undefined;
+    if (project) ui.researchView = 'category' in project ? 'equipment' : 'science';
+    ui.researchMap = true;
     renderList(app.ctx);
-    document.querySelector('#research-tree')?.scrollIntoView({ block: 'nearest' });
+    refreshResearchMap(app.ctx);
+    document.querySelector<HTMLButtonElement>('[data-research-close]')?.focus();
+    return true;
+  }
+  if (data.researchView === 'equipment' || data.researchView === 'science') {
+    ui.researchView = data.researchView;
+    refreshResearchMap(app.ctx);
+    document.querySelector('#research-tree')?.scrollTo(0, 0);
     return true;
   }
   if (data.researchProject) {
@@ -142,6 +188,7 @@ export function handleResearchAction(app: AtlasApp, data: DOMStringMap) {
     if (next === construction.state) return true;
     ui.researchSlot = undefined;
     construction.editGovernment(() => next);
+    researchStarted();
     return true;
   }
   if (data.researchCancel !== undefined) {

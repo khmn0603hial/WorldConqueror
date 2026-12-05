@@ -14,6 +14,8 @@ const identity = [
   'data-parliament',
   'data-metric',
   'data-top-alert',
+  'data-nation-effect',
+  'data-research-project',
   'data-resource',
 ];
 function syncChildren(root: ParentNode, incoming: ParentNode) {

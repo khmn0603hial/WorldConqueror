@@ -24,6 +24,7 @@ export function restoreResources(raw: unknown, initial: ResourceState): Resource
     nations[id] = {
       law: n.law,
       treasury: finite(n.treasury) ? n.treasury : 1000,
+      ...(finite(n.importPayments) ? { importPayments: n.importPayments } : {}),
       stockpile: {
         OIL: n.stockpile.OIL,
         RATIONS: n.stockpile.RATIONS,

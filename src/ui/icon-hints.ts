@@ -42,7 +42,7 @@ export function bindIconHints() {
         return;
       }
       observer.observe(item, { attributes: true, attributeFilter: ['data-hint'] });
-      const container = item.closest('.left-panel, #national-status');
+      const container = item.closest('.left-panel, #national-status, #research-map');
       if (container) observer.observe(container, { childList: true, subtree: true });
       hint.append(symbol, description);
       hint.hidden = false;

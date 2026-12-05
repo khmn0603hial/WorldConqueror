@@ -15,6 +15,7 @@ export interface UiState {
   civicMap?: boolean;
   originPanel?: boolean;
   readEvents?: number[];
+  researchMap?: boolean;
   researchView?: 'equipment' | 'science';
   researchSlot?: number;
   researchSeen?: string;
