@@ -110,12 +110,14 @@ export function parliamentAction(s: ConstructionState, id: string, action: strin
 export function processPoliticsTick(s: ConstructionState, id: string) {
   const p = s.politics?.[id] ?? initialPolitics(id);
   const stress = Math.max(0, (s.nations[id]?.unemployment ?? 0) - 15);
-  const popularity = p.popularity ?? seats;
+  const popularity = p.popularity ?? initialPopularity(id);
   const shift = Math.min(popularity[1], popularity[2], stress * 0.002);
   const next = {
     ...p,
     power: Math.min(500, p.power + 0.25),
-    popularity: popularity.map((v, i) => v + ([0, 3].includes(i) ? shift : -shift)),
+    popularity: p.regional
+      ? popularity
+      : popularity.map((v, i) => v + ([0, 3].includes(i) ? shift : -shift)),
   };
   if (!p.bill) return put(s, id, next);
   if (p.bill.ticks <= 1) return finish(s, id, next, calculateBillSupport(p, war(s, id)) >= 51);
@@ -123,15 +125,3 @@ export function processPoliticsTick(s: ConstructionState, id: string) {
 }
 
 export const PARTY_COLORS = ['#b85e52', '#588bb7', '#aea05f', '#686573'];
-export function statePoliticalProfile(
-  state: ConstructionState,
-  controllerId: string,
-  provinceIds: readonly string[],
-) {
-  const popularity = state.politics?.[controllerId]?.popularity ?? initialPopularity(controllerId);
-  const unrest =
-    provinceIds.reduce((total, id) => total + (state.provinces[id]?.unrestRisk ?? 0), 0) /
-    Math.max(1, provinceIds.length);
-  const risk = Math.min(100, (state.nations[controllerId]?.unemployment ?? 0) * 2 + unrest * 100);
-  return { popularity, risk };
-}

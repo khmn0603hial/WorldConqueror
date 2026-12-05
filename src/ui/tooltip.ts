@@ -1,5 +1,6 @@
 import { stateIndustry } from '../engine/economy';
-import { parties, PARTY_COLORS, statePoliticalProfile } from '../engine/politics';
+import { parties, PARTY_COLORS } from '../engine/politics';
+import { regionalProfile } from '../engine/regional-politics';
 import { activePort } from '../engine/resource-routes';
 import { effectiveTradeDeals } from '../engine/resources';
 import { provinceProduction } from '../engine/resources';
@@ -52,13 +53,9 @@ export function bindTooltip(app: AtlasApp) {
       if (ctx.ui.constructionMap && province && store.nationId)
         tooltip.innerHTML += constructionTooltip(ctx, province.id);
       if (politics) {
-        const { popularity, risk } = statePoliticalProfile(
-          store.state,
-          state.controllerId,
-          state.provinceIds,
-        );
+        const { popularity, risk } = regionalProfile(store.state, state);
         tooltip.innerHTML +=
-          '<small>국가 정당 지지율</small>' +
+          '<small>주 정당 지지율</small>' +
           parties
             .map(
               (party, i) =>
@@ -68,7 +65,7 @@ export function bindTooltip(app: AtlasApp) {
           `<small>주 소요 위험 ${risk.toFixed(0)}%</small>`;
       }
       if (economy) {
-        const { risk } = statePoliticalProfile(store.state, state.controllerId, state.provinceIds);
+        const { risk } = regionalProfile(store.state, state);
         tooltip.innerHTML += `<small>주 산업 시설 ${stateIndustry(store.state, state.provinceIds)}개</small><small>주 소요 위험 ${risk.toFixed(0)}%</small>`;
       }
       if (!economy && !politics && (!ctx.ui.constructionMap || !province)) {

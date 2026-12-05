@@ -46,7 +46,10 @@ try {
   await page.mouse.move(box.x + (180 + 13.405) * camera.k + camera.tx, box.y + (90 - 52.52) * camera.k + camera.ty);
   await page.locator('#tooltip').getByText(/주 산업 시설/).waitFor();
   await page.locator('[data-tab=politics]').click();
-  assert.equal(await page.locator('.political-support-pie').count(),1);
+  assert.equal(await page.locator('.political-support-pie').count(),2);
+  assert.match(await page.locator('.regional-politics').innerText(), /소요 위험 10\.0%/);
+  await page.locator('[data-regional-action=march]').click();
+  assert.match(await page.locator('#office-dossier').innerText(), /파시즘 발원주 · 베를린/);
   await page.mouse.click(1000, 420, {button:'right'});
   assert.match(await page.locator('#office-dossier').innerText(), /의회/);
   console.log('PASS: country selector, resources and construction wheel/rail dragging; politics panel stays open on right-click.');

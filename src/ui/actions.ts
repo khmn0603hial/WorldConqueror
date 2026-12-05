@@ -1,3 +1,4 @@
+import { applyRegionalAction } from '../engine/regional-politics';
 import { bindActionConfirmation } from './confirm-action';
 import { economyLaws } from '../engine/economy';
 import { TRADE_LAWS } from '../data/resources';
@@ -89,6 +90,12 @@ export function bindActions(app: AtlasApp) {
       }
       if (data.fiscalPolicy)
         store.editGovernment((s) => toggleFiscalPolicy(s, id, data.fiscalPolicy as FiscalPolicy));
+      if (data.regionalAction === 'march' || data.regionalAction === 'uprising') {
+        const region = ctx.index.states.get(ctx.ui.stateId ?? '');
+        const action = data.regionalAction;
+        if (region)
+          store.editGovernment((s) => applyRegionalAction(s, id, region, action, ctx.world.states));
+      }
       if (data.parliament) store.editGovernment((s) => parliamentAction(s, id, data.parliament!));
       if (data.pickEquipment) {
         const form = document.querySelector<HTMLFormElement>('#production-add')!;

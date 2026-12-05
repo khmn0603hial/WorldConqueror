@@ -1,3 +1,9 @@
+import {
+  REGIONAL_ACTION_COST,
+  regionalActionLock,
+  regionalProfile,
+  rulingBloc,
+} from '../engine/regional-politics';
 import { politicalSupport } from './political-support';
 import type { UiContext } from './context';
 import {
@@ -25,7 +31,28 @@ export function governmentPanel(ctx: UiContext, id: string, political: boolean) 
     const support = calculateBillSupport(p, !!s.resources?.nations[id]?.atWarWith.length);
     const votes = bill ? partyVotes(p, bill, !!s.resources?.nations[id]?.atWarWith.length) : [];
     let lobby = bill?.lobby ?? 0;
+    const region = ctx.index.states.get(ctx.ui.stateId ?? '');
+    const local = region?.controllerId === id && region.ownerId === id ? region : undefined;
+    const profile = local && regionalProfile(s, local);
+    const actions = (['march', 'uprising'] as const)
+      .map((action) => {
+        const lock = regionalActionLock(s, id, local, action);
+        const label = action === 'march' ? '셔츠단 행진' : '공산주의 봉기';
+        return `<button data-regional-action="${action}" ${lock ? 'disabled' : ''}>${label} · 정치력 ${REGIONAL_ACTION_COST[action]}</button>${lock ? `<small>${escape(lock)}</small>` : ''}`;
+      })
+      .join(' ');
+    const regional =
+      local && profile
+        ? `<h3>${escape(local.name)}</h3><p>산업 시설 ${profile.factories}개 · 소요 위험 ${profile.risk.toFixed(1)}%</p>${politicalSupport(ctx, id, profile.popularity)}${actions}`
+        : '<p>지도에서 자국 주를 선택하세요.</p>';
+    const origin = ctx.index.states.get(p.fascistOrigin ?? '');
+    const capital = ctx.world.states.find((r) => r.controllerId === id && r.isCapital);
+    const activeOrigin = origin ?? (rulingBloc(s, id) === 3 ? capital : undefined);
     return `<h2>의회</h2>${politicalSupport(ctx, id)}<p>정당성 ${p.legitimacy}% · 정치력 ${p.power.toFixed(1)}</p>
+      <p>집권 · ${parties[rulingBloc(s, id)]}</p>
+      ${activeOrigin ? `<p>파시즘 발원주 · ${escape(activeOrigin.name)}</p>` : ''}
+      ${capital && rulingBloc(s, id) === 1 ? `<p>민주주의 발원주 · ${escape(capital.name)}</p>` : ''}
+      <section class="regional-politics">${regional}</section>
       <svg class="hemicycle" viewBox="0 0 240 125" role="img" aria-label="의회 100석">${Array.from(
         { length: 100 },
         (_, i) => {

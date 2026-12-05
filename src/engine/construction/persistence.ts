@@ -147,7 +147,7 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     .map((e) => ({ ...e, text: e.text.slice(0, 400) }));
   for (const event of state.events) state.nextId = Math.max(state.nextId, event.id + 1);
   if (data.production) state.production = restoreProduction(data.production, nations);
-  restoreGovernment(data, state, nations);
+  restoreGovernment(data, state, nations, context.politicalStates);
   if (!context.resourceGeography) return state;
   const initialized = initializeResources(
     {

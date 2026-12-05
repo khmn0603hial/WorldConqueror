@@ -90,6 +90,7 @@ export interface ConstructionState {
   events: ConstructionEvent[];
 }
 export interface ConstructionContext {
+  politicalStates?: readonly import('./world').State[];
   resourceGeography?: {
     population?: Readonly<Record<string, number>>;
     provinces: Readonly<Record<string, ResourceProvince>>;

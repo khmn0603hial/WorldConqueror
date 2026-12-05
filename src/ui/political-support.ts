@@ -1,7 +1,10 @@
 import { parties, PARTY_COLORS, initialPopularity } from '../engine/politics';
 import type { UiContext } from './context';
-export function politicalSupport(ctx: UiContext, id: string) {
-  const values = ctx.construction.state.politics?.[id]?.popularity ?? initialPopularity(id);
+export function politicalSupport(
+  ctx: UiContext,
+  id: string,
+  values = ctx.construction.state.politics?.[id]?.popularity ?? initialPopularity(id),
+) {
   let start = 0;
   const stops = values.map((v, i) => {
     const end = start + v;

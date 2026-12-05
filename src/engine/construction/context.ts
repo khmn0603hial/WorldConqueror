@@ -43,7 +43,11 @@ export function createConstructionContext(
       urbanTier: !city ? 'RURAL' : city.populationMinimum ? 'METROPOLIS' : 'TOWN',
     });
   }
-  const context: ConstructionContext = { profiles, provinceAliases: coastal.provinceAliases };
+  const context: ConstructionContext = {
+    profiles,
+    provinceAliases: coastal.provinceAliases,
+    politicalStates: world.states,
+  };
   context.resourceGeography = createResourceGeography(world, context);
   return context;
 }

@@ -12,6 +12,9 @@ export interface PoliticsState {
   militancy: number[];
   supportVersion?: 1;
   popularity?: number[];
+  rulingBloc?: number;
+  fascistOrigin?: string;
+  regional?: Record<string, { popularity: number[]; risk: number; lastAction?: number }>;
   bill?: Bill;
   result?: string;
 }

@@ -1,3 +1,4 @@
+import { processRegionalPolitics } from '../engine/regional-politics';
 import { processEconomyTick } from '../engine/economy';
 import { processPoliticsTick, proposeBill } from '../engine/politics';
 import { clampProductionFactories, emptyProduction, processProductionTick } from '../engine/production';
@@ -184,7 +185,11 @@ export class ConstructionStore {
     }
     this.state = processConstructionTick(this.state, this.context, this.allocation / 100);
     if (this.nationId)
-      this.state = processPoliticsTick(processEconomyTick(this.state, this.nationId), this.nationId);
+      this.state = processRegionalPolitics(
+        processPoliticsTick(processEconomyTick(this.state, this.nationId), this.nationId),
+        this.nationId,
+        this.context.politicalStates ?? [],
+      );
   }
   tick() {
     if (!this.nationId) return;

@@ -1,5 +1,6 @@
 import { stateIndustry } from '../engine/economy';
-import { PARTY_COLORS, statePoliticalProfile } from '../engine/politics';
+import { PARTY_COLORS } from '../engine/politics';
+import { regionalProfile } from '../engine/regional-politics';
 import { pathOf } from './geometry';
 import { canConstruct } from '../engine/construction/rules';
 import type { UiContext } from '../ui/context';
@@ -96,7 +97,7 @@ function drawStateOverlay(g: CanvasRenderingContext2D, camera: CameraFrame, ctx:
     const [left, south, right, north] = state.bounds;
     if ((90 - north) * camera.k + camera.ty > camera.height || (90 - south) * camera.k + camera.ty < 0)
       continue;
-    const { popularity, risk } = statePoliticalProfile(store.state, id, state.provinceIds);
+    const { popularity, risk } = regionalProfile(store.state, state);
     const total = popularity.reduce((sum, value) => sum + value, 0) || 1;
     const party = popularity.indexOf(Math.max(...popularity));
     const factories = economy ? stateIndustry(store.state, state.provinceIds) : 0;

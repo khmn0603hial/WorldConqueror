@@ -1,4 +1,5 @@
 import { initialPopularity } from './politics.ts';
+import type { State } from '../types/world';
 import type { ConstructionState } from '../types/construction';
 import { economyLaws, fiscalPolicies } from './economy.ts';
 import { TRADE_LAWS } from '../data/resources.ts';
@@ -7,6 +8,7 @@ export function restoreGovernment(
   data: ConstructionState,
   state: ConstructionState,
   nations: Set<string>,
+  regions: readonly State[] = [],
 ) {
   for (const id of nations) {
     const e = data.economy?.[id],
@@ -41,7 +43,27 @@ export function restoreGovernment(
         (b.category === 'economy' && Object.hasOwn(economyLaws, b.law)))
         ? b
         : undefined;
+    const owned = new Set(regions.filter((r) => r.controllerId === id).map((r) => r.id));
+    const regional = Object.fromEntries(
+      Object.entries(p.regional ?? {}).filter(
+        ([key, value]) =>
+          owned.has(key) &&
+          value &&
+          valid(value.risk, 100) &&
+          Array.isArray(value.popularity) &&
+          value.popularity.length === 4 &&
+          value.popularity.every((v) => valid(v, 100)) &&
+          Math.abs(value.popularity.reduce((sum, v) => sum + v, 0) - 100) < 0.01 &&
+          (value.lastAction === undefined || valid(value.lastAction, state.tick)),
+      ),
+    );
     (state.politics ??= {})[id] = {
+      regional: Object.keys(regional).length ? regional : undefined,
+      rulingBloc:
+        typeof p.rulingBloc === 'number' && Number.isInteger(p.rulingBloc) && valid(p.rulingBloc, 3)
+          ? p.rulingBloc
+          : undefined,
+      fascistOrigin: p.fascistOrigin && owned.has(p.fascistOrigin) ? p.fascistOrigin : undefined,
       power: p.power,
       parliamentAbolished: p.parliamentAbolished === true,
       legitimacy: p.legitimacy,
