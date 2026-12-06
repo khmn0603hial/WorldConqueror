@@ -1,3 +1,4 @@
+import { bindArmy, armyPick } from './ui/army';
 import { bindPieHints } from './ui/support-hints';
 import { ResourceOverlay } from './render/resource-overlay';
 import { bindClockDisplay } from './ui/clock-display';
@@ -90,6 +91,7 @@ export class AtlasApp {
     this.map = new WorldMap($('#world-map'), world);
     this.constructionOverlay = new ConstructionOverlay(this.ctx, this.map);
     this.resourceOverlay = new ResourceOverlay(this.ctx, this.map);
+    bindArmy(this);
     bindClockDisplay(this.ctx.construction);
     document.addEventListener('contextmenu', (event) => {
       if ((event.target as Element).closest('#app')) {
@@ -102,6 +104,7 @@ export class AtlasApp {
         this.selectCountry(state.ownerId, false);
         return;
       }
+      if (armyPick(this, province?.id)) return;
       if (placeSelectedPerson(this, state)) return;
       if (this.ctx.ui.constructionMap && construction.placement && province) {
         const result = construction.enqueue(province.id, construction.placement, maximum);

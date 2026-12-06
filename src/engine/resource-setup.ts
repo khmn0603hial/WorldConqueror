@@ -60,6 +60,7 @@ export function createResourceGeography(world: World, context: ConstructionConte
           insideRing(p.center, outer) && !holes.some((ring) => insideRing(p.center, ring)),
       );
     });
+    profile.mountain = mountain;
     const colonialFarmland =
       p.ownerId === 'JPN' &&
       (inBox([124, 34, 131, 43]) || inBox([120, 21.8, 122.2, 25.4])) &&

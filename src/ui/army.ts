@@ -1,0 +1,164 @@
+import { engagementMap } from './engagement-map';
+import { surrender } from '../engine/combat-geography';
+import type { AtlasApp } from '../app';
+import type { UiContext } from './context';
+import { battlefield, controller, emptyArmy, recruit, order } from '../engine/army';
+import { corpsTypes, supports, type CorpsType, type Support } from '../types/army';
+import { escape } from './icons';
+import { updateMarkup } from './update-markup';
+import './battle-detail.css';
+
+const names = {
+  infantry: '보병',
+  armor: '기갑',
+  mountain: '산악',
+  motor: '차량화',
+  artillery: '포병',
+  engineer: '공병',
+  flak: '방공',
+  scout: '정찰',
+};
+type Command = { type: CorpsType; support: Support[] } | { unit: number };
+let command: Command | undefined;
+export function armyPanel(ctx: UiContext, n: string) {
+  const units = ctx.construction.state.army?.corps.filter((u) => u.nation === n) ?? [];
+  return `<h2>⚔ 사단 · 군단 편성</h2>${ctx.construction.state.resources?.nations[n]?.atWarWith.length ? `<p>전쟁 중 · ${ctx.construction.state.resources.nations[n].atWarWith.map((id) => escape(ctx.index.countries.get(id)?.name ?? id)).join(', ')}</p>` : ''}<label>군단 <select id="corps-type">${corpsTypes.map((t) => `<option value="${t}">${names[t]}</option>`).join('')}</select></label>
+  <fieldset><legend>지원 대대 · 최대 2개</legend>${supports.map((t) => `<label><input type="checkbox" name="corps-support" value="${t}">${names[t]}</label>`).join(' ')}</fieldset>
+  <button data-recruit>＋ 군단 편성 · 배치 위치 선택</button><h3>군단 ${units.length}</h3>
+  ${units.map((u) => `<p><b>제${u.id} ${names[u.type]}군단</b> · ${escape(ctx.index.provinces.get(u.location)?.name ?? '')}<br>조직 ${Math.round(u.org)} · 내구 ${Math.round(u.strength)} · ${u.support.map((t) => names[t]).join(' / ')} <button data-order="${u.id}" ${u.target ? 'disabled' : ''}>${u.target ? '교전 중' : '이동 · 공격'}</button></p>`).join('')}`;
+}
+export function armyPick(app: AtlasApp, id?: string) {
+  if (!command || app.ctx.ui.tab !== 'army') return false;
+  if (!id) {
+    app.toast('확대해서 프로빈스를 선택하세요.');
+    return true;
+  }
+  const st = app.ctx.construction,
+    n = st.nationId!,
+    cmd = command;
+  const next =
+    'unit' in cmd
+      ? order(st.state, st.context, n, cmd.unit, id)
+      : recruit(st.state, st.context, n, id, cmd.type, cmd.support);
+  if (next === st.state) {
+    app.toast('배치는 아군 지역, 이동·공격은 인접 프로빈스를 선택하세요.');
+    return true;
+  }
+  command = undefined;
+  st.editGovernment(() => next, 'automatic');
+  return true;
+}
+export function bindArmy(app: AtlasApp) {
+  const store = app.ctx.construction,
+    canvas = document.querySelector<HTMLCanvasElement>('#world-map')!;
+  const markers = document.createElement('div');
+  markers.className = 'army-markers';
+  canvas.after(markers);
+  const detail = document.createElement('dialog');
+  detail.className = 'battle-detail';
+  document.body.append(detail);
+  let selected = '',
+    zoom = 1;
+  function draw() {
+    const a = store.state.army,
+      n = store.nationId;
+    if (!a || !n) {
+      markers.innerHTML = '';
+      detail.close();
+      return;
+    }
+    const targets = new Set(a.corps.flatMap((u) => (u.target ? [u.target] : [])));
+    const location = (id: string) => {
+      const p = app.ctx.index.provinces.get(id)!;
+      const [x, y] = app.map.screenPoint(p.center);
+      return `left:${x + canvas.offsetLeft}px;top:${y + canvas.offsetTop}px`;
+    };
+    const parts: string[] = [];
+    if (zoom >= 2) {
+      const stacks = new Map<string, typeof a.corps>();
+      for (const u of a.corps) {
+        const group = stacks.get(u.location) ?? [];
+        group.push(u);
+        stacks.set(u.location, group);
+      }
+      for (const [id, group] of stacks) {
+        const u = group[0],
+          color = app.ctx.index.countries.get(u.nation)?.color ?? '#aaa';
+        parts.push(
+          `<span class="corps-counter" style="${location(id)};border-top-color:${color}" title="${names[u.type]}군단"> ${{ infantry: '⊠', armor: '⬭', motor: '⊡', mountain: '△' }[u.type]} ${group.length}${zoom >= 5 ? `<small>조직 ${Math.round(u.org)} · 내구 ${Math.round(u.strength)}</small>` : ''}</span>`,
+        );
+      }
+    }
+    for (const id of targets) {
+      const b = battlefield(store.state, store.context, id);
+      if (![...b.left.units, ...b.right.units].some((u) => u.nation === n)) continue;
+      const chance = b.right.units[0]?.nation === n ? b.chance : 100 - b.chance;
+      parts.push(
+        `<button class="war-bubble" style="${location(id)};background:${chance > 55 ? '#34704c' : chance < 45 ? '#9e413a' : '#927322'}" data-battle="${id}" aria-label="교전 상세 · 아군 우세도 ${chance}%">${chance}%</button>`,
+      );
+      if (detail.open && selected === id) {
+        const column = (title: string, side: typeof b.left) =>
+          `<section><h3>${title}</h3>${(
+            [
+              ['방어력', side.defense],
+              ['내구도', side.strength],
+              ['돌파력', side.breakthrough],
+              [
+                '공격력',
+                side.soft * (1 - (side === b.left ? b.right : b.left).hardness) +
+                  side.hard * (side === b.left ? b.right : b.left).hardness,
+              ],
+            ] as const
+          )
+            .map(
+              ([label, v]) =>
+                `<label>${label}<progress max="${Math.max(100, b.left.strength, b.right.strength, b.left.defense, b.right.defense, b.left.breakthrough, b.right.breakthrough, b.left.soft, b.right.soft, b.left.hard, b.right.hard)}" value="${v}"></progress>${Math.round(v)}</label>`,
+            )
+            .join(
+              '',
+            )}${side.units.map((u) => `<p>제${u.id} ${names[u.type]}군단 · 조직 ${Math.round(u.org)} / 내구 ${Math.round(u.strength)}</p>`).join('')}</section>`;
+        const p = app.ctx.index.provinces.get(id)!;
+        updateMarkup(
+          detail,
+          `<header><b>${escape(p.name)} · 교전</b><button data-close-battle>×</button></header>${engagementMap(app.ctx, p, new Set(b.right.units.map((u) => u.location)))}<p>방어국 항복도 ${surrender(a, store.context, b.left.units[0]?.nation ?? p.ownerId)}% · 아군 우세도 ${chance}% · 밀도 한계 ${b.capacity} · ${{ NORMAL: '보통', FROZEN: '동결', MUD: '진창', SCORCHED: '초토화' }[b.environment]}</p><div class="battle-columns">${column('방어', b.left)}${column('공격', b.right)}</div>`,
+        );
+      }
+    }
+    updateMarkup(markers, parts.join(''));
+    if (detail.open && !targets.has(selected)) detail.close();
+  }
+  const before = app.map.onViewport;
+  app.map.onViewport = (frame) => {
+    before(frame);
+    zoom = frame.k / frame.baseScale;
+    draw();
+  };
+  store.subscribe(draw);
+  document.addEventListener('click', (e) => {
+    const button = (e.target as Element).closest('button');
+    if (!button) return;
+    if (button.hasAttribute('data-recruit')) {
+      const support = Array.from(
+        document.querySelectorAll<HTMLInputElement>('[name=corps-support]:checked'),
+        (i) => i.value as Support,
+      );
+      if (support.length > 2) {
+        app.toast('지원 대대는 2개까지 선택하세요.');
+        return;
+      }
+      command = {
+        type: document.querySelector<HTMLSelectElement>('#corps-type')!.value as CorpsType,
+        support,
+      };
+      app.toast('아군 프로빈스를 클릭하세요.');
+    } else if (button.dataset.order) {
+      command = { unit: Number(button.dataset.order) };
+      app.toast('인접 프로빈스를 클릭하세요.');
+    } else if (button.dataset.battle) {
+      selected = button.dataset.battle;
+      detail.showModal();
+      draw();
+    } else if (button.hasAttribute('data-close-battle')) detail.close();
+    else if (button.dataset.tab !== 'army') command = undefined;
+  });
+}

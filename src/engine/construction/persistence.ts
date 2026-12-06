@@ -45,6 +45,25 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     state.industrialSetupVersion = data.industrialSetupVersion;
   if (data.factoryEconomyVersion === 1) state.factoryEconomyVersion = 1;
   const nations = new Set([...context.profiles.values()].map((p) => p.ownerId));
+  if (
+    data.army &&
+    Array.isArray(data.army.corps) &&
+    data.army.control &&
+    Array.isArray(data.army.mobilized) &&
+    Number.isSafeInteger(data.army.next) &&
+    data.army.corps.every(
+      (u) =>
+        u &&
+        context.profiles.has(u.location) &&
+        (!u.target || context.profiles.has(u.target)) &&
+        ['infantry', 'armor', 'motor', 'mountain'].includes(u.type) &&
+        Array.isArray(u.support) &&
+        u.commander &&
+        Number.isFinite(u.strength) &&
+        Number.isFinite(u.org),
+    )
+  )
+    state.army = data.army;
   const research = restoreResearch(data.research, nations, state.tick);
   if (research) state.research = research;
   for (const [id, nation] of Object.entries(data.nations)) {

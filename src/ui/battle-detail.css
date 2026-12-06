@@ -29,3 +29,44 @@
   min-width: 4ch;
   text-align: right;
 }
+.army-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+.army-markers > * {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.war-bubble {
+  pointer-events: auto;
+  color: white;
+  border: 2px solid #eadab2;
+  border-radius: 100%;
+  padding: 5px;
+  font-weight: bold;
+}
+.corps-counter {
+  pointer-events: none;
+  background: #292e2b;
+  color: white;
+  border: 1px solid #141616;
+  border-top: 4px solid;
+  white-space: nowrap;
+  padding: 1px 4px;
+}
+.corps-counter small {
+  display: block;
+}
+.battle-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  max-height: 55vh;
+  overflow: auto;
+}
+.battle-columns progress {
+  width: 40px;
+}

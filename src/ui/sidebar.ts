@@ -22,7 +22,7 @@ export function renderSidebar(ctx: UiContext) {
     value="${escape(ui.search)}"></label>`;
   $('#left-tools').innerHTML = playing(ctx)
     ? `
-    <div class="binder-heading">${({ construction: '건설', resources: '자원 · 무역', economy: '경제', politics: '정치', nation: '국가', production: '생산', warehouse: '비축물', characters: '인물', research: '연구' } as Partial<Record<typeof ui.tab, string>>)[ui.tab] ?? '지역 정보'}</div>`
+    <div class="binder-heading">${({ construction: '건설', resources: '자원 · 무역', economy: '경제', politics: '정치', nation: '국가', production: '생산', warehouse: '비축물', characters: '인물', army: '사단', research: '연구' } as Partial<Record<typeof ui.tab, string>>)[ui.tab] ?? '지역 정보'}</div>`
     : `${search}
     <div class="list-caption"><span>플레이 가능한 국가</span><label class="region-filter">
       <select id="region" aria-label="대륙별 국가 필터">

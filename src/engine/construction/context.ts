@@ -28,6 +28,9 @@ export function createConstructionContext(
     profiles.set(p.id, {
       id: p.id,
       name: p.name,
+      latitude: p.center[1],
+      center: p.center,
+      victoryPoints: p.isCapital ? 5 : p.cityId ? 1 : 0,
       ownerId: p.ownerId,
       neighborIds: p.neighborIds,
       isCoastal: coast.has(p.id),
@@ -47,6 +50,7 @@ export function createConstructionContext(
     profiles,
     provinceAliases: coastal.provinceAliases,
     politicalStates: world.states,
+    rivers: world.terrain.rivers,
   };
   context.resourceGeography = createResourceGeography(world, context);
   return context;

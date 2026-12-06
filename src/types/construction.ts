@@ -37,6 +37,10 @@ export interface ProvinceConstruction {
   unrestRisk: number;
 }
 export interface ProvinceProfile {
+  latitude?: number;
+  center?: import('./world').Coordinate;
+  victoryPoints?: number;
+  mountain?: boolean;
   id: string;
   name: string;
   ownerId: string;
@@ -75,6 +79,7 @@ export interface ConstructionEvent {
   text: string;
 }
 export interface ConstructionState {
+  army?: import('./army').Army;
   research?: Record<string, import('./research').NationalResearch>;
   economy?: Record<string, import('./economy').EconomyState>;
   politics?: Record<string, import('./politics').PoliticsState>;
@@ -91,6 +96,7 @@ export interface ConstructionState {
   events: ConstructionEvent[];
 }
 export interface ConstructionContext {
+  rivers?: import('./world').World['terrain']['rivers'];
   politicalStates?: readonly import('./world').State[];
   resourceGeography?: {
     population?: Readonly<Record<string, number>>;

@@ -1,3 +1,4 @@
+import { addManchurianFront, type FrontPatch } from './engine/manchurian-front';
 import { correctNorthSakhalin, type SakhalinBorders } from './engine/sakhalin';
 import { withMinorCities } from './engine/settlements';
 import type { City } from './types/world';
@@ -13,13 +14,17 @@ async function load<T>(name: string): Promise<T> {
   return response.json();
 }
 async function boot() {
-  const [world, profiles, minor, borders] = await Promise.all([
+  const [world, profiles, minor, borders, front] = await Promise.all([
     load<World>('world.json'),
     load<ConstructionProfiles>('construction-profiles.json'),
     load<City[]>('minor-cities.json'),
     load<SakhalinBorders>('sakhalin-borders.json'),
+    load<FrontPatch>('manchurian-front.json'),
   ]);
-  new AtlasApp(correctNorthSakhalin(withMinorCities(world, minor), borders), profiles);
+  new AtlasApp(
+    addManchurianFront(correctNorthSakhalin(withMinorCities(world, minor), borders), front),
+    profiles,
+  );
 }
 boot().catch((error) => {
   console.error(error);

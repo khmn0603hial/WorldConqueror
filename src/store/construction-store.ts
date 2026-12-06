@@ -1,3 +1,4 @@
+import { startFront } from '../engine/manchurian-front';
 import { advanceWorldTick } from './world-tick';
 import { GAME_HOURS_PER_SECOND } from '../data/time-rates';
 import { enqueuePaidBuild } from '../engine/construction/paid-queue';
@@ -97,6 +98,7 @@ export class ConstructionStore {
         ensureScenarioIndustry(createConstructionState(), this.context, this.factoryTargets),
         this.context,
       );
+      this.state = startFront(this.state, this.context);
       this.elapsedHours = 0;
       this.speed = 3;
     }
