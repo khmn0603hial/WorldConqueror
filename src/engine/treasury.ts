@@ -1,7 +1,7 @@
 import { billCost, concessionActive } from './parliament.ts';
 import type { ConstructionState } from '../types/construction';
 import type { BillProposal } from '../types/politics';
-import type { ProductionState } from '../types/production';
+import type { ProductionLine, ProductionState } from '../types/production';
 export const fees = {
   construction: 40,
   constructionUpkeep: 0.025,
@@ -63,18 +63,16 @@ export function productionFee(before: ProductionState, after: ProductionState, i
     }
   return { opened, added };
 }
+export function lineMaintenancePerDay(state: ConstructionState, line: ProductionLine) {
+  const id = line.nationId;
+  const surcharge = line.equipmentType !== 'CONVOY' && concessionActive(state, id, 'MILITARY_BUDGET');
+  return line.assignedFactories * feeCost(state, id, 'maintenance') * (surcharge ? 1.05 : 1);
+}
 export function maintenancePerDay(state: ConstructionState, id: string) {
   return (
-    (state.production?.lines.reduce(
-      (sum, line) =>
-        sum +
-        (line.nationId === id
-          ? line.assignedFactories *
-            (line.equipmentType !== 'CONVOY' && concessionActive(state, id, 'MILITARY_BUDGET')
-              ? 1.05
-              : 1)
-          : 0),
+    state.production?.lines.reduce(
+      (sum, line) => sum + (line.nationId === id ? lineMaintenancePerDay(state, line) : 0),
       0,
-    ) ?? 0) * feeCost(state, id, 'maintenance')
+    ) ?? 0
   );
 }

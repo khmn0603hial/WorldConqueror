@@ -112,10 +112,22 @@ export class ConstructionStore {
     this.placement = type;
     this.emit();
   }
+  onSpending: (amount: number) => void = () => {};
+  private commitAction(next: ConstructionState) {
+    const id = this.nationId;
+    const fees = (state: ConstructionState) =>
+      Object.values(id ? (state.resources?.nations[id]?.feeTotals ?? {}) : {}).reduce(
+        (sum, cost) => sum + cost,
+        0,
+      );
+    const cost = fees(next) - fees(this.state);
+    this.state = next;
+    this.changed();
+    if (cost > 1e-6) this.onSpending(cost);
+  }
   private apply(result: ConstructionResult) {
     if (result.ok) {
-      this.state = result.state;
-      this.changed();
+      this.commitAction(result.state);
     }
     return result;
   }
@@ -165,16 +177,14 @@ export class ConstructionStore {
         Math.max(0, units - old) / 8,
       );
       if (!next) return { ok: false, reason: '무역 계약 수수료가 부족합니다.' };
-      this.state = next;
-      this.changed();
+      this.commitAction(next);
     }
     return result;
   }
   editGovernment(edit: (state: ConstructionState) => ConstructionState) {
     const next = edit(this.state);
     if (next !== this.state) {
-      this.state = next;
-      this.changed();
+      this.commitAction(next);
     }
   }
   editProduction(edit: (state: ProductionState) => ProductionState) {
@@ -186,8 +196,7 @@ export class ConstructionStore {
     const opened = chargeFee({ ...this.state, production }, id, 'line', cost.opened);
     const next = opened && chargeFee(opened, id, 'assignment', cost.added);
     if (!next) return false;
-    this.state = next;
-    this.changed();
+    this.commitAction(next);
     return true;
   }
   private advanceTick() {

@@ -5,6 +5,7 @@ import { STARTING_INDUSTRY } from './data/nation-industry';
 import { bindScrollRails } from './ui/scroll-rails';
 import { bindResearchPan } from './ui/research-pan';
 import { bindEconomyChartInput } from './ui/economy-chart-input';
+import { showActionSpending } from './ui/cash-feedback';
 import { bindButtonFeedback } from './ui/button-feedback';
 import { bindIconHints } from './ui/icon-hints';
 import { renderFinder } from './ui/finder';
@@ -105,6 +106,7 @@ export class AtlasApp {
     bindActions(this);
     bindPanelScroll();
     bindScrollRails();
+    construction.onSpending = showActionSpending;
     bindButtonFeedback();
     bindResearchPan($('#research-tree'));
     bindIconHints();

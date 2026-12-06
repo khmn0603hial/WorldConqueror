@@ -1,4 +1,3 @@
-import { refreshCashSpending } from './cash-feedback';
 import { GAME_HOURS_PER_SECOND } from '../data/time-rates';
 import { refreshTopAlerts } from './top-alerts';
 import { refreshNewspaper } from './political-events';
@@ -39,7 +38,6 @@ export function refreshConstructionHud(ctx: UiContext) {
   const month = new Date(Date.UTC(1930, 0, 1) + store.state.tick * 21_600_000).getUTCMonth();
   const season = id ? seasons[month] : '';
   if (workspace.dataset.season !== season) workspace.dataset.season = season;
-  refreshCashSpending(`${store.session}:${id}`, id ? store.state.resources?.nations[id] : undefined);
   refreshNationalStatus(ctx);
   refreshTopAlerts(ctx);
   refreshResourcesDossier(ctx);
