@@ -35,6 +35,18 @@ export function assignedFactories(
   const balance = new Map<string, number>();
   const stopped = new Map<string, ReadonlySet<string>>();
   const result = new Map<string, number>();
+  const controlled = context.resourceGeography?.provinces;
+  const totals = new Map<string, number>();
+  if (controlled && state.queue.length) {
+    for (const province of Object.values(state.provinces)) {
+      const id = controlled[province.id]?.controllerId;
+      if (!id) continue;
+      const count = province.factorySlots.filter(
+        (factory) => factory.type === 'CIVILIAN_COMPLEX',
+      ).length;
+      if (count) totals.set(id, (totals.get(id) ?? 0) + count);
+    }
+  }
   for (const job of state.queue) {
     if (!canProgressJob(state, context, job).ok) {
       result.set(job.id, 0);
@@ -43,8 +55,15 @@ export function assignedFactories(
     const remaining =
       available.get(job.nationId) ??
       Math.floor(
-        Math.max(0, economyAllocation(state, context, job.nationId).available) *
-          Math.max(0, Math.min(1, allocation)),
+        Math.max(
+          0,
+          economyAllocation(
+            state,
+            context,
+            job.nationId,
+            controlled ? (totals.get(job.nationId) ?? 0) : undefined,
+          ).available,
+        ) * Math.max(0, Math.min(1, allocation)),
       );
     const stoppage = state.economy?.[job.nationId]?.workStoppage;
     if (stoppage && stoppage.until > state.tick && !stopped.has(job.nationId))

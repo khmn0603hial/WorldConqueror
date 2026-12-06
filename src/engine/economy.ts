@@ -33,18 +33,25 @@ export function consumerGoodsShare(state: ConstructionState, id: string) {
   const concession = concessionActive(state, id, 'WELFARE_SUBSIDY') ? 0.005 : 0;
   return Math.max(0, Math.min(1, base + concession + eventModifier(economy, state.tick, 'goods')));
 }
-export function economyAllocation(state: ConstructionState, context: ConstructionContext, id: string) {
+export function economyAllocation(
+  state: ConstructionState,
+  context: ConstructionContext,
+  id: string,
+  totalFactories?: number,
+) {
   const economy = state.economy?.[id];
-  const total = context.resourceGeography
-    ? Object.values(state.provinces).reduce(
-        (n, p) =>
-          n +
-          (context.resourceGeography?.provinces[p.id]?.controllerId === id
-            ? p.factorySlots.filter((f) => f.type === 'CIVILIAN_COMPLEX').length
-            : 0),
-        0,
-      )
-    : (state.nations[id]?.buildingCounts.CIVILIAN_COMPLEX ?? 0);
+  const total =
+    totalFactories ??
+    (context.resourceGeography
+      ? Object.values(state.provinces).reduce(
+          (n, p) =>
+            n +
+            (context.resourceGeography?.provinces[p.id]?.controllerId === id
+              ? p.factorySlots.filter((f) => f.type === 'CIVILIAN_COMPLEX').length
+              : 0),
+          0,
+        )
+      : (state.nations[id]?.buildingCounts.CIVILIAN_COMPLEX ?? 0));
   const goods = Math.ceil(total * consumerGoodsShare(state, id));
   const rent =
     state.resources?.deals.reduce((sum, d) => sum + (d.importerId === id ? d.paidCivilianIC : 0), 0) ??

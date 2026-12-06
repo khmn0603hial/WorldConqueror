@@ -9,13 +9,18 @@ import type { State } from '../types/world';
 import type { PoliticalEvent } from '../types/political-events';
 import type { WeeklyEventKind } from '../types/weekly-events';
 
-export function evaluateWeeklyEvents(game: ResourceGameState, id: string, regions: readonly State[]) {
+export function evaluateWeeklyEvents(
+  game: ResourceGameState,
+  id: string,
+  regions: readonly State[],
+  phase = 0,
+) {
   const state = game.construction;
   const tick = state.tick;
   const politics = state.politics?.[id];
   const nation = game.resources.nations[id];
   const economy = state.economy?.[id];
-  if (!tick || tick % 28 !== 0 || tick >= 16 * 365.25 * 4 || !politics || !nation || !economy)
+  if (!tick || tick % 28 !== phase || tick >= 16 * 365.25 * 4 || !politics || !nation || !economy)
     return state;
   const saved = politics.weekly ?? {};
   const plan = state.production ? productionPlan(id, game, state.production) : undefined;

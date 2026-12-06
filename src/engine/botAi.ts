@@ -39,6 +39,7 @@ function dailyPlans(
   id: string,
   profiles: ProvinceProfile[],
   market: ReturnType<typeof prepareResourceEconomy>,
+  weekly: boolean,
 ) {
   const { construction: state } = game,
     nation = game.resources.nations[id];
@@ -99,7 +100,7 @@ function dailyPlans(
         reason: '비축 또는 자원 수지 보완',
       });
   }
-  if (state.tick % 28 === 0) {
+  if (weekly) {
     if (economy.inflation >= 45 && !economy.policies.includes('AUSTERITY'))
       candidates.push({ kind: 'policy', policy: 'AUSTERITY', score: 85, reason: '인플레이션 완화' });
     if (shortages.RATIONS && nation.law !== 'CLOSED_ECONOMY')
@@ -151,10 +152,13 @@ function botEvents(state: ConstructionState, context: ConstructionContext, id: s
 export function processBotTick(game: ResourceGameState, context: ConstructionContext, playerId: string) {
   let state = game.construction;
   const tick = state.tick;
-  const bots = Object.keys(game.resources.nations).filter((id) => id !== playerId);
+  const bots = Object.keys(game.resources.nations)
+    .map((id, index) => ({ id, phase: index % 28 }))
+    .filter(({ id }) => id !== playerId);
   const log: BotDecisionLog[] = [];
-  for (const id of bots) if (state.politics?.[id]?.bill) state = processPoliticsTick(state, id);
-  if (tick % 4 !== 0) return { state, log };
+  for (const { id } of bots) if (state.politics?.[id]?.bill) state = processPoliticsTick(state, id);
+  const daily = bots.filter(({ phase }) => tick % 4 === phase % 4);
+  if (!daily.length) return { state, log };
   const profiles = new Map<string, ProvinceProfile[]>();
   for (const profile of context.profiles.values()) {
     const owner = game.provinces[profile.id]?.controllerId ?? profile.ownerId;
@@ -162,18 +166,19 @@ export function processBotTick(game: ResourceGameState, context: ConstructionCon
     profiles.get(owner)!.push(profile);
   }
   const market = prepareResourceEconomy(game);
-  for (const id of bots) {
+  for (const { id, phase } of daily) {
     state = processEconomyTick(state, id);
-    if (tick % 28 === 0) {
+    const weekly = tick % 28 === phase;
+    if (weekly) {
       const regions = context.politicalStates ?? [];
       if (!state.politics?.[id]?.bill) state = processPoliticsTick(state, id);
       const current = { ...game, construction: state, resources: state.resources ?? game.resources };
       state = processEconomicCrises(current, id, regions, false);
-      state = evaluateWeeklyEvents({ ...current, construction: state }, id, regions);
+      state = evaluateWeeklyEvents({ ...current, construction: state }, id, regions, phase);
       state = botEvents(state, context, id);
     }
     const current = { ...game, construction: state, resources: state.resources ?? game.resources };
-    for (const action of dailyPlans(current, context, id, profiles.get(id) ?? [], market)) {
+    for (const action of dailyPlans(current, context, id, profiles.get(id) ?? [], market, weekly)) {
       const next = execute(current, context, id, action);
       if (next === state) continue;
       state = next;
