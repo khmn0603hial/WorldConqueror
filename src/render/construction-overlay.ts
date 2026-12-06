@@ -62,7 +62,12 @@ export class ConstructionOverlay {
     );
     this.canvas.hidden =
       !construction.nationId ||
-      (!ui.constructionMap && !hasHubs && !ui.civicMap && ui.tab !== 'characters');
+      (!ui.armyPlacement &&
+        !Object.keys(construction.state.army?.control ?? {}).length &&
+        !ui.constructionMap &&
+        !hasHubs &&
+        !ui.civicMap &&
+        ui.tab !== 'characters');
     if (this.canvas.hidden || !camera) {
       this.hits = [];
       return;
@@ -71,6 +76,8 @@ export class ConstructionOverlay {
       camera,
       construction.state.nextId,
       ui.constructionMap,
+      ui.armyPlacement,
+      construction.state.army?.control,
       ui.provinceId,
       ui.constructionMap ? construction.state.research?.[construction.nationId!]?.completed : undefined,
       construction.nationId,

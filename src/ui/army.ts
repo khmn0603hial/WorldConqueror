@@ -46,6 +46,7 @@ export function armyPick(app: AtlasApp, id?: string) {
     return true;
   }
   command = undefined;
+  app.ctx.ui.armyPlacement = false;
   st.editGovernment(() => next, 'automatic');
   return true;
 }
@@ -127,7 +128,7 @@ export function bindArmy(app: AtlasApp) {
         const p = app.ctx.index.provinces.get(id)!;
         updateMarkup(
           detail,
-          `<header><b>${escape(p.name)} · 교전</b><button data-close-battle>×</button></header>${engagementMap(app.ctx, p, new Set(b.right.units.map((u) => u.location)))}<p>방어국 항복도 ${surrender(a, store.context, b.left.units[0]?.nation ?? p.ownerId)}% · 아군 우세도 ${chance}% · 밀도 한계 ${b.capacity} · ${{ NORMAL: '보통', FROZEN: '동결', MUD: '진창', SCORCHED: '초토화' }[b.environment]}</p><div class="battle-columns">${column('방어', b.left)}${column('공격', b.right)}</div>`,
+          `<header><b>${escape(p.name)} · 교전</b><button data-close-battle>×</button></header><div class="battle-balance" aria-label="방어 우세 ${100 - b.chance}% · 공격 우세 ${b.chance}%"><span style="flex:${100 - b.chance}">방어 ${100 - b.chance}%</span><span style="flex:${b.chance}">공격 ${b.chance}%</span></div>${engagementMap(app.ctx, p, new Set(b.right.units.map((u) => u.location)))}<p>방어국 항복도 ${surrender(a, store.context, b.left.units[0]?.nation ?? p.ownerId)}% · 아군 우세도 ${chance}% · 밀도 한계 ${b.capacity} · ${{ NORMAL: '보통', FROZEN: '동결', MUD: '진창', SCORCHED: '초토화' }[b.environment]}</p><div class="battle-columns">${column('방어', b.left)}${column('공격', b.right)}</div>`,
         );
       }
     }
@@ -158,8 +159,12 @@ export function bindArmy(app: AtlasApp) {
         type: document.querySelector<HTMLSelectElement>('#corps-type')!.value as CorpsType,
         support,
       };
-      app.toast('아군 프로빈스를 클릭하세요.');
+      app.ctx.ui.armyPlacement = true;
+      app.constructionOverlay.invalidate();
+      app.toast('빗금으로 표시된 아군 프로빈스를 클릭하세요.');
     } else if (button.dataset.order) {
+      app.ctx.ui.armyPlacement = false;
+      app.constructionOverlay.invalidate();
       command = { unit: Number(button.dataset.order) };
       app.toast('인접 프로빈스를 클릭하세요.');
     } else if (button.dataset.battle) {
@@ -167,6 +172,10 @@ export function bindArmy(app: AtlasApp) {
       if (!detail.open) detail.show();
       draw();
     } else if (button.hasAttribute('data-close-battle')) detail.close();
-    else if (button.dataset.tab !== 'army') command = undefined;
+    else if (button.dataset.tab !== 'army' && command) {
+      command = undefined;
+      app.ctx.ui.armyPlacement = false;
+      app.constructionOverlay.invalidate();
+    }
   });
 }

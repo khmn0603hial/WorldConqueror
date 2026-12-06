@@ -106,3 +106,76 @@
 .commander-picker {
   z-index: 26;
 }
+.command-bar {
+  display: block;
+  background: #aaa055;
+  border: 1px solid #d7c87c;
+  overflow: visible;
+}
+.command-cards,
+.command-missions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.command-cards {
+  overflow-x: auto;
+}
+.command-card {
+  position: relative;
+  display: grid;
+  min-width: 64px;
+  text-align: center;
+  background: #383d36;
+  color: #fff;
+}
+.command-card > button:first-child,
+.command-new {
+  font-size: 30px;
+  min-width: 62px;
+  height: 56px;
+}
+.command-card .general-edit {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 11px;
+  padding: 2px;
+  background: #232b25;
+  color: #edd893;
+}
+.command-card b {
+  background: #282e28;
+}
+.command-card button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px #f1d75b;
+}
+.command-new {
+  background: #211e1b;
+  color: #ff9e8c;
+}
+.command-missions {
+  margin-bottom: 6px;
+  background: #262e29;
+  padding: 5px;
+}
+.command-missions button[aria-pressed='true'] {
+  outline: 2px solid #ebce78;
+}
+.battle-balance {
+  display: flex;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 12px;
+  color: white;
+  font-weight: bold;
+  text-align: center;
+}
+.battle-balance span {
+  padding: 8px 0;
+  min-width: 65px;
+  background: #24578e;
+}
+.battle-balance span + span {
+  background: #a33e37;
+}

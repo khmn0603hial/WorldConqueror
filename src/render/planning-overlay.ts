@@ -21,13 +21,35 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
   const { ui, construction: store } = ctx,
     id = store.nationId,
     type = ui.constructionMap ? store.placement : null;
-  if (!id || (!type && !ui.civicMap)) return;
-  if (!type) {
+  if (!id) return;
+  const deploying = !!ui.armyPlacement;
+  const control = store.state.army?.control ?? {};
+  for (const [pid, owner] of Object.entries(control)) {
+    const p = ctx.index.provinces.get(pid);
+    const country = ctx.index.countries.get(owner);
+    if (!p || !country) continue;
+    const mask = new Path2D();
+    const path = paths.get(p) ?? pathOf(p.geometry);
+    paths.set(p, path);
+    for (const offset of [-MAP_WIDTH, 0, MAP_WIDTH])
+      mask.addPath(path, { a: camera.k, d: camera.k, e: camera.tx + offset * camera.k, f: camera.ty });
+    g.save();
+    g.fillStyle = country.color;
+    g.fill(mask, 'evenodd');
+    if (!ctx.index.states.get(p.stateId)?.coreCountryIds.includes(owner)) {
+      g.strokeStyle = '#272d29';
+      g.setLineDash([4, 3]);
+      g.stroke(mask);
+    }
+    g.restore();
+  }
+  if (!type && !ui.civicMap && !deploying) return;
+  if (!type && !deploying) {
     drawStateOverlay(g, camera, ctx, id);
     return;
   }
   let checks = eligibility.get(store);
-  if (!checks || checks.state !== store.state || checks.type !== type || checks.nation !== id) {
+  if (!checks || checks.state !== store.state || checks.type !== (type ?? '') || checks.nation !== id) {
     checks = { state: store.state, type: type ?? '', nation: id, values: new Map() };
     eligibility.set(store, checks);
   }
@@ -53,7 +75,8 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
   }
   const masks = [new Path2D(), new Path2D()];
   for (const p of ctx.world.provinces) {
-    if (p.ownerId !== id || p.controllerId !== id) continue;
+    if (deploying ? (control[p.id] ?? p.ownerId) !== id : p.ownerId !== id || p.controllerId !== id)
+      continue;
     const [left, south, right, north] = p.bounds;
     if ((90 - north) * camera.k + camera.ty > camera.height || (90 - south) * camera.k + camera.ty < 0)
       continue;
@@ -62,7 +85,7 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
       if (left * camera.k + tx > camera.width || right * camera.k + tx < 0) continue;
       let allowed = checks.values.get(p.id);
       if (allowed === undefined) {
-        allowed = canConstruct(store.state, store.context, id, p.id, type).ok;
+        allowed = !type || canConstruct(store.state, store.context, id, p.id, type).ok;
         checks.values.set(p.id, allowed);
       }
       let path = paths.get(p);
@@ -70,7 +93,7 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
         path = pathOf(p.geometry);
         paths.set(p, path);
       }
-      masks[allowed ? 0 : 1].addPath(path, {
+      masks[deploying || allowed ? 0 : 1].addPath(path, {
         a: camera.k,
         d: camera.k,
         e: camera.tx + offset * camera.k,

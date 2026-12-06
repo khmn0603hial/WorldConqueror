@@ -1,4 +1,5 @@
 import type { AtlasApp } from '../app';
+import { order, controller } from '../engine/army';
 import { updateMarkup } from './update-markup';
 import type { Commander } from '../types/army';
 export function bindCommand(app: AtlasApp, markers: HTMLElement) {
@@ -10,6 +11,8 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement) {
   picker.className = 'battle-detail commander-picker';
   markers.after(bar);
   document.body.append(picker);
+  let activeGroup = 0;
+  let mission: string | undefined;
   let group = 0,
     from: [number, number] | undefined;
   function draw() {
@@ -18,9 +21,10 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement) {
     bar.hidden = !n;
     const groups = (army?.groups ?? []).filter((g) => g.nation === n);
     const ready = (army?.corps ?? []).filter((u) => u.nation === n && selected.has(u.id)).length;
+    const focused = groups.find((g) => g.id === activeGroup);
     updateMarkup(
       bar,
-      `<button data-form-group ${ready ? '' : 'disabled'}>＋ 군단 편성 · ${ready}</button>${groups.map((g) => `<button data-commander="${g.id}">${g.leader ? '♟ 장군 교체' : '♟＋ 장군 임명'} · 제${g.id}군단 (${army!.corps.filter((u) => u.group === g.id).length})</button>`).join('')}`,
+      `${focused ? `<div class="command-missions"><b>제${focused.id}군단${focused.leader ? ` · 장군 ${focused.leader}` : ''}</b>${['전선 배정', '공세선', '후퇴선'].map((m) => `<button data-mission="${m}" aria-pressed="${mission === m}">${m}</button>`).join('')}</div>` : ''}<div class="command-cards">${groups.map((g) => `<div class="command-card"><button data-focus-command="${g.id}" title="제${g.id}군단" aria-pressed="${activeGroup === g.id}">${g.leader ? '♟' : '＋'}</button><button class="general-edit" data-commander="${g.id}" title="장군 임명·교체">${g.leader ? '↻' : '♟＋'}</button><b>${army!.corps.filter((u) => u.group === g.id).length}</b></div>`).join('')}<button class="command-new" data-form-group title="선택한 사단으로 군단 편성" ${ready ? '' : 'disabled'}>＋</button></div>`,
     );
     const active = groups.find((g) => g.id === group);
     if (!picker.open || !active) return;
@@ -43,6 +47,27 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement) {
       );
     draw();
   }
+  app.ctx.ui.armyMissionPick = (id) => {
+    if (!mission) return false;
+    const n = store.nationId,
+      mode = mission;
+    if (!n || !store.state.army) return false;
+    const friendly = controller(store.state.army, store.context, id) === n;
+    if (friendly === (mode === '공세선')) {
+      app.toast(mode === '공세선' ? '적군 지역을 선택하세요.' : '아군 지역을 선택하세요.');
+      return true;
+    }
+    let next = store.state;
+    for (const u of store.state.army.corps)
+      if (u.group === activeGroup) next = order(next, store.context, n, u.id, id);
+    if (next === store.state) {
+      app.toast('군단에 인접한 프로빈스를 선택하세요.');
+      return true;
+    }
+    mission = undefined;
+    store.editGovernment(() => next, 'automatic');
+    return true;
+  };
   const canvas = document.querySelector('#world-map')!;
   canvas.addEventListener('pointerdown', (e) => {
     const p = e as PointerEvent;
@@ -70,6 +95,25 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement) {
     const b = (e.target as Element).closest('button');
     if (!b || !store.nationId) return;
     const d = b.dataset;
+    if (d.focusCommand) {
+      activeGroup = Number(d.focusCommand);
+      mission = undefined;
+      selected.clear();
+      for (const u of store.state.army?.corps ?? [])
+        if (u.group === activeGroup && u.nation === store.nationId) selected.add(u.id);
+      if (!store.state.army?.groups?.find((g) => g.id === activeGroup)?.leader) {
+        group = activeGroup;
+        if (!picker.open) picker.show();
+      }
+      refresh();
+      return;
+    }
+    if (d.mission) {
+      mission = d.mission;
+      app.toast('인접한 목표 프로빈스를 클릭하세요.');
+      refresh();
+      return;
+    }
     if (d.units) {
       if (!e.shiftKey) selected.clear();
       select(b);

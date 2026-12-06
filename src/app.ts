@@ -105,6 +105,7 @@ export class AtlasApp {
         return;
       }
       if (armyPick(this, province?.id)) return;
+      if (province && ui.armyMissionPick?.(province.id)) return;
       if (placeSelectedPerson(this, state)) return;
       if (this.ctx.ui.constructionMap && construction.placement && province) {
         const result = construction.enqueue(province.id, construction.placement, maximum);
@@ -206,6 +207,7 @@ export class AtlasApp {
     if (tab !== 'construction') setConstructionCatalog(false);
     $('#tooltip').hidden = true;
     this.ctx.ui.tab = tab;
+    if (tab !== 'army') this.ctx.ui.armyPlacement = false;
     if (tab !== 'research') this.ctx.ui.researchMap = false;
     if (tab !== 'characters') this.ctx.ui.personPlacement = undefined;
     this.ctx.ui.constructionMap = tab === 'construction';

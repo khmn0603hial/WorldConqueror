@@ -6,6 +6,8 @@ import type { WorldIndex } from '../engine/world-index';
 import type { ConstructionStore } from '../store/construction-store';
 
 export interface UiState {
+  armyMissionPick?: (id: string) => boolean;
+  armyPlacement?: boolean;
   game: GameState;
   saved: GameState | null;
   candidate: string;
