@@ -4,7 +4,7 @@ export function bindActionConfirmation(store: ConstructionStore) {
   dialog.className = 'action-confirmation';
   dialog.setAttribute('aria-labelledby', 'action-confirmation-title');
   dialog.innerHTML = `<h2 id="action-confirmation-title"></h2><p></p>
-    <form method="dialog"><button value="no" autofocus>취소 <kbd>Backspace</kbd></button><button value="yes">확인 <kbd>Enter</kbd></button></form>`;
+    <form method="dialog"><button value="no" autofocus>취소 <kbd>Backspace</kbd></button><button value="yes">확인 <kbd>Enter / D</kbd></button></form>`;
   document.body.append(dialog);
   let pending:
     | { apply: () => void; resume: boolean; pause: boolean; session: number; nation: string | null }
@@ -34,10 +34,11 @@ export function bindActionConfirmation(store: ConstructionStore) {
     (event) => {
       if (!dialog.open) return;
       const key = event.key;
-      if (key !== 'Enter' && key !== 'Backspace' && !(pending?.pause && event.code === 'Space')) return;
+      const accept = key === 'Enter' || event.code === 'KeyD' || key.toLowerCase() === 'd';
+      if (!accept && key !== 'Backspace' && !(pending?.pause && event.code === 'Space')) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (!event.repeat && key !== ' ') settle(key === 'Enter');
+      if (!event.repeat && (accept || key === 'Backspace')) settle(accept);
     },
     true,
   );
