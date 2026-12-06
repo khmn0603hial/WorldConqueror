@@ -19,7 +19,7 @@ test('Research saves progress and unlocks the next level without duplicating act
   for (let i = 0; i < 50; i++) state = processResearchTick(state);
   assert.equal(nationResearch(state, 'GER').slots[0]?.progress, 50);
   assert.deepEqual(restoreResearch(state.research, new Set(['GER']), state.tick), state.research);
-  for (let i = 0; i < 150; i++) state = processResearchTick(state);
+  for (let i = 0; i < 550; i++) state = processResearchTick(state);
   assert.equal(techLevel(state, 'GER', 'ARMOR'), 2);
   assert.equal(nationResearch(state, 'GER').slots[0], null);
   assert.notEqual(assignResearch(state, 'GER', next), state);

@@ -79,6 +79,7 @@ export function announce(
   party?: number,
   refusal?: PoliticalEvent['refusal'],
   crisis?: PoliticalEvent['crisis'],
+  billName?: string,
 ): PoliticsState {
   const events = eventState(p);
   const record = {
@@ -87,6 +88,7 @@ export function announce(
     party,
     refusal,
     crisis,
+    ...(billName ? { billName } : {}),
     created: tick,
     expires: tick + (kind === 'ai_vote' ? 28 : EVENT_LIFETIME),
   };

@@ -1,3 +1,4 @@
+import { joseonDisplayName } from '../data/joseon-city-names.ts';
 import type { City, World } from '../types/world.ts';
 /** Add zoom-only settlements without regenerating the frozen political map. */
 export function withMinorCities(world: World, minor: City[]): World {
@@ -10,9 +11,14 @@ export function withMinorCities(world: World, minor: City[]): World {
       provinces.get(c.provinceId)?.stateId === c.stateId &&
       !provinces.get(c.provinceId)?.cityId,
   );
-  const byProvince = new Map(valid.map((c) => [c.provinceId, c]));
+  const joseon = new Set(world.states.filter((state) => state.name === '조선').map((state) => state.id));
+  const displayed = valid.map((city) => {
+    const name = joseon.has(city.stateId) ? joseonDisplayName(city.name) : undefined;
+    return name ? { ...city, name, searchAlias: city.name } : city;
+  });
+  const byProvince = new Map(displayed.map((c) => [c.provinceId, c]));
   const capitals = new Map(valid.filter((c) => c.capital).map((c) => [c.ownerId, c.provinceId]));
-  const cities = [...world.cities, ...valid];
+  const cities = [...world.cities, ...displayed];
   const byState = new Map<string, string[]>();
   for (const city of cities) {
     const list = byState.get(city.stateId) ?? [];

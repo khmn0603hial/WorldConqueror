@@ -12,7 +12,13 @@ import type {
   TradeLaw,
   TradeResult,
 } from '../types/resources';
-import { RESOURCE_TYPES, TRADE_LAWS, TRADE_PRICE, emptyResources } from '../data/resources.ts';
+import {
+  FOOD_IMPORT_MULTIPLIER,
+  RESOURCE_TYPES,
+  TRADE_LAWS,
+  TRADE_PRICE,
+  emptyResources,
+} from '../data/resources.ts';
 import { routedDeals, tradeRoute } from './resource-routes.ts';
 export function provinceProduction(p: ResourceProvince, game: ResourceGameState, type: ResourceType) {
   const factories = game.construction.provinces[p.id]?.factorySlots ?? [];
@@ -21,6 +27,8 @@ export function provinceProduction(p: ResourceProvince, game: ResourceGameState,
   if (type === 'RATIONS' && p.location) {
     const [longitude, latitude] = p.location;
     const day = Math.floor(game.construction.tick / 4) + longitude / 360;
+    const month = new Date(Date.UTC(1930, 0, 1) + day * 86_400_000).getUTCMonth();
+    const winter = latitude >= 0 ? month === 11 || month < 2 : month >= 5 && month <= 7;
     const peak = latitude >= 0 ? 228 : 45;
     const summer = (1 + Math.cos((2 * Math.PI * (day - peak)) / 365.25)) / 2;
     const seasonality = Math.min(0.92, Math.abs(latitude) / 55);
@@ -28,7 +36,8 @@ export function provinceProduction(p: ResourceProvince, game: ResourceGameState,
       (p.base[type] +
         count('FARM') * (p.farmland ? 18 : 9) * (1 - seasonality + seasonality * summer ** 2)) *
       1.2 *
-      (1 + (science.foodOutputBonus ?? 0))
+      (1 + (science.foodOutputBonus ?? 0)) *
+      (winter ? 2 : 1)
     );
   }
   if (type === 'RATIONS') return p.base[type] * 1.2 * (1 + (science.foodOutputBonus ?? 0));
@@ -130,9 +139,11 @@ export function calculateNationalResources(
       const produced = base[type] * output;
       const added = bonus[type] * output;
       const exports = (produced + added) * (nation ? TRADE_LAWS[nation.law].exportShare : 0);
-      const imports = deals
-        .filter((d) => d.importerId === nationId && d.resourceType === type)
-        .reduce((sum, d) => sum + d.units * d.efficiency, 0);
+      const imports =
+        deals
+          .filter((d) => d.importerId === nationId && d.resourceType === type)
+          .reduce((sum, d) => sum + d.units * d.efficiency, 0) *
+        (type === 'RATIONS' ? FOOD_IMPORT_MULTIPLIER : 1);
       const population = game.population?.[nationId] ?? 0;
       const factories = game.construction.nations[nationId]?.buildingCounts;
       const industry = factories?.MILITARY_ARSENAL ?? 0;

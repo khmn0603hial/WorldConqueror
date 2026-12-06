@@ -120,7 +120,8 @@ export function processRegionalPolitics(
       0,
       Math.min(100, fullUnemployment ? 100 : 10 + profile.factories * 2.2 + unrest - military),
     );
-    const risk = profile.risk + (target - profile.risk) * (fullUnemployment ? 0.2 : 0.025);
+    const drift = (target - profile.risk) * (fullUnemployment ? 0.2 : 0.025);
+    const risk = profile.risk + (drift > 0 ? drift / 5 : drift);
     const democratOrigin = 0.1 * influence(1, region, 900);
     const growth = [
       0.018 * profile.factories + Math.max(0, risk - 10) * 0.009 + 0.08 * influence(0, region, 600),

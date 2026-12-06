@@ -11,6 +11,7 @@ import {
   researchLock,
   researchName,
   researchPoints,
+  researchDurationDays,
   researchProject,
   weaponProjects,
 } from '../engine/research';
@@ -124,7 +125,7 @@ export function refreshResearchMap(ctx: UiContext) {
     return `<div class="research-node ${ahead ? 'research-ahead' : ''} ${'isBreakthrough' in project && project.isBreakthrough ? 'research-breakthrough' : ''}" data-hint="${escape(hint)}" ${lock ? 'tabindex="0"' : ''}>
       <button data-research-project="${project.id}" ${lock ? 'disabled' : ''}>
         ${'category' in project ? equipmentSilhouette(project.category, project.level, color) : icon('research')}
-        <small>${project.targetYear} · ${project.baseDays}일</small>
+        <small>${project.targetYear} · ${researchDurationDays(project)}일</small>
         <b>${escape(title)}</b>
         ${active ? '<span class="research-active">연구 중</span>' : done ? '<span class="approved-stamp">연구 완료</span>' : ahead ? `<small class="negative">${ahead}년 앞서감</small>` : ''}
       </button></div>`;

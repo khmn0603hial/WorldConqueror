@@ -47,6 +47,7 @@ export function bindActions(app: AtlasApp) {
         closeResearchMap(ctx);
         return;
       }
+      if ((event.target as Element | null)?.closest?.('#bot-console')) return;
       if (event.code !== 'Space' && event.key !== ' ') return;
       event.preventDefault();
       event.stopImmediatePropagation();

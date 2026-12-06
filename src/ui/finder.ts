@@ -12,7 +12,7 @@ export function renderFinder(ctx: UiContext) {
     s.name.toLocaleLowerCase().includes(q),
   );
   const cities = (ctx.index.countryCities.get(nation!) ?? []).filter((c) =>
-    c.name.toLocaleLowerCase().includes(q),
+    `${c.name} ${c.searchAlias ?? ''}`.toLocaleLowerCase().includes(q),
   );
   root.querySelector('#finder-results')!.innerHTML =
     [

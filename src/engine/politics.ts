@@ -130,7 +130,15 @@ export function proposeBill(s: ConstructionState, id: string, target: BillPropos
   if (p.parliamentAbolished) return finishBill(s, id, proposed, true);
   if (sponsor === undefined) return updatePolitics(s, id, proposed);
   const voteEvent = eventState(p).nextId;
-  const notified = announce(proposed, 'ai_vote', s.tick, sponsor);
+  const notified = announce(
+    proposed,
+    'ai_vote',
+    s.tick,
+    sponsor,
+    undefined,
+    undefined,
+    target.category === 'trade' ? TRADE_LAWS[target.law].name : target.law,
+  );
   return updatePolitics(s, id, { ...notified, bill: { ...proposed.bill, voteEvent } });
 }
 export function finishBill(s: ConstructionState, id: string, p: PoliticsState, approved: boolean) {

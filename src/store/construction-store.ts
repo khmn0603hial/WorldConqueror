@@ -1,8 +1,5 @@
-import { processResearchTick } from '../engine/research';
-import { processNationalCivics } from '../engine/national-civics';
-import { constructionCashBlocked } from '../engine/economic-crises';
+import { advanceWorldTick } from './world-tick';
 import { GAME_HOURS_PER_SECOND } from '../data/time-rates';
-import { advanceResourceIndustry } from '../engine/industry-tick';
 import { enqueuePaidBuild } from '../engine/construction/paid-queue';
 import { chargeFee, productionFee } from '../engine/treasury';
 import { proposeBill } from '../engine/politics';
@@ -23,7 +20,6 @@ import type {
 
 import { createConstructionState } from '../engine/construction/state';
 import { cancelBuild, moveQueueItem } from '../engine/construction/queue';
-import { processConstructionTick } from '../engine/construction/tick';
 import { damageProvinceInfrastructure } from '../engine/construction/damage';
 import { restoreConstruction } from '../engine/construction/persistence';
 
@@ -181,10 +177,16 @@ export class ConstructionStore {
     }
     return result;
   }
-  editGovernment(edit: (state: ConstructionState) => ConstructionState) {
+  refresh() {
+    this.emit();
+  }
+  editGovernment(edit: (state: ConstructionState) => ConstructionState, manual = true) {
     const next = edit(this.state);
-    if (next !== this.state) {
-      this.commitAction(next);
+    if (next === this.state) return;
+    if (manual) this.commitAction(next);
+    else {
+      this.state = next;
+      this.changed();
     }
   }
   editProduction(edit: (state: ProductionState) => ProductionState) {
@@ -200,18 +202,13 @@ export class ConstructionStore {
     return true;
   }
   private advanceTick() {
-    const arrears = this.nationId ? constructionCashBlocked(this.state, this.nationId) : false;
-    this.state = processResearchTick(
-      processConstructionTick(this.state, this.context, this.allocation / 100),
+    this.state = advanceWorldTick(
+      this.state,
+      this.context,
+      this.allocation / 100,
+      this.nationId,
+      (state) => this.resourceCache.read(state, this.context),
     );
-    if (this.state.resources) this.state = advanceResourceIndustry(this.resourceGame);
-    if (this.nationId && this.state.resources)
-      this.state = processNationalCivics(
-        this.resourceGame,
-        this.nationId,
-        this.context.politicalStates ?? [],
-        arrears,
-      );
   }
   tick() {
     if (!this.nationId) return;

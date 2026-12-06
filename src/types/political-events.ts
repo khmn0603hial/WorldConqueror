@@ -33,6 +33,7 @@ export type PoliticalEvent = {
     | CrisisKind
     | WeeklyEventKind;
   party?: number;
+  billName?: string;
   crisis?: { stateId?: string; relief?: number; personId?: number; resource?: ResourceType };
   refusal?: { affinity: number; preference: number; legitimacyLoss: number };
   status?: 'acknowledged' | 'yes' | 'no';

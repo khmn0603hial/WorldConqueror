@@ -108,3 +108,5 @@
 재생성 순서는 scripts/import_city_populations.py로 기존 352개 도시 참고값(data/city-populations-reviewed.json)을 만든 다음 scripts/build_minor_cities.py를 실행하는 것이다. public/minor-cities.json, data/city-population-detail.json, src/data/national-population.json 및 중복 출처 문자열을 압축한 src/data/city-populations.json이 생성된다.
 
 오데사 국경은 같은 주 안의 인접 구획을 강을 넘지 않는 경우에만 통합했다. 오데사 주 18→8, 루마니아 4주 9→5이며 총 5,183개 프로빈스다. 국제 국경·주 경계·기존 도시 위치는 유지했다. scripts/simplify_odessa.py는 0.7.1 입력 해시만 받는 일회성 도구다. 기존 ID 14개의 승계표는 world.metadata.odessaSimplification과 지도 프로필에 남긴다.
+
+조선 주의 소도시 표시명은 [일본 국립국회도서관의 조선 외방도 목록](https://ndlsearch.ndl.go.jp/rnavi/maps/post_309)과 [아시아역사자료센터의 조선총독부 영림서 자료](https://www.jacar.go.jp/exhibition/glossary/term2/0050-0020-0020-0010-0190.html)를 참고해 한자 표기로 표시한다. 한국어 검색 별칭, 원본 도시 좌표와 ID를 유지한다.

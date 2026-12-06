@@ -1,3 +1,4 @@
+import { resourceLens } from './resource-lens';
 import { scrollRail } from './scroll-rails';
 import { timeTelegraph } from './time-telegraph';
 import { $ } from './dom';
@@ -9,7 +10,7 @@ export function mountShell() {
       <a href="#" class="wordmark" aria-label="IRON & INK 전체 세계지도"><span class="sr-only">IRON & INK</span></a>
       <button id="nation-medallion" aria-label="선택 국가 국기"></button><div id="national-status" aria-label="국가 현황"></div>
       <div id="top-alerts" aria-label="작전 알림" hidden></div>
-      <div class="date-box"><b id="game-date">1930 · 01 · 01</b></div>
+      <button id="open-help" aria-label="내정 도움말">${icon('help')}</button><div class="date-box"><b id="game-date">1930 · 01 · 01</b></div>
       ${timeTelegraph()}
     </header>
     <main class="workspace">
@@ -32,6 +33,7 @@ export function mountShell() {
           <button data-lens="terrain" aria-pressed="false">${icon('compass')}<span>지형</span></button><button data-lens="cores" aria-pressed="false">${icon('target')}<span>코어</span><kbd>4</kbd></button>
         </div>
         <span class="divider"></span>
+        ${resourceLens()}
         <button class="toggle-button" id="toggle-terrain" aria-pressed="true">${icon('layers')}<span>강</span></button>
         <button class="toggle-button" id="toggle-cities" aria-pressed="true">${icon('city')}<span>도시</span></button>
       </div>
@@ -49,6 +51,7 @@ export function mountShell() {
       </nav>
       <div id="research-tree" class="research-tree" role="region" aria-label="드래그로 연구 계통도 탐색" tabindex="0"></div>
     </section>
+    <form id="bot-console" hidden><label>치트 명령 <input aria-label="치트 명령" placeholder="tag GER" autocomplete="off"></label><output></output></form>
     ${helpDialog()}
     <div class="sr-only" aria-live="polite" id="selection-announcement"></div>`;
 }

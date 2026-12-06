@@ -1,0 +1,58 @@
+.domestic-arrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.45rem;
+  border-bottom: 1px solid #a78d57;
+}
+.domestic-arrow b {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+.domestic-arrow svg,
+#domestic-help p svg,
+#open-help svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+#bot-console {
+  position: fixed;
+  right: 12px;
+  top: 64px;
+  z-index: 27;
+  padding: 12px;
+  background: #232c26;
+  color: #fff1ca;
+  border: 1px solid #baa267;
+}
+#bot-console output {
+  display: block;
+}
+.auto-news {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-basis: 100%;
+}
+.resource-lens {
+  position: relative;
+  width: 100%;
+}
+#resource-lens-list {
+  position: absolute;
+  right: calc(100% + 8px);
+  bottom: 0;
+  min-width: 112px;
+  padding: 5px;
+  background: #202d26;
+}
+.resource-lens-active #resource-lens-button {
+  color: #ffe0a3;
+}
+#resource-lens-list button[aria-pressed='true'] {
+  background: #505e42;
+  color: #ffe0a3;
+}

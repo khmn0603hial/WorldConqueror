@@ -1,3 +1,5 @@
+import { autoScheduled, scheduleAutoAnswers } from './auto-resolution';
+import { autoNewsControl } from './newspaper-auto';
 import { bindNewspaperDrag, raiseNewspaper } from './newspaper-drag';
 import { weeklyBriefs } from '../data/weekly-events';
 import { characters } from '../data/characters';
@@ -35,7 +37,7 @@ function details(event: PoliticalEvent) {
   const name = event.party === undefined ? '' : parties[event.party];
   if (event.kind === 'ai_vote')
     return [
-      `${name}이 발의한 법안이 의회 심의에 들어갔다.`,
+      `${name}의 「${event.billName ?? '법안'}」이 의회 심의에 들어갔다.`,
       '집권당 표를 지시할 수 있다. 무시하거나 답변하지 않으면 반대로 집계된다. 발의 비용은 없으며 통과할 때 법안 비용이 든다.',
     ];
   if (event.kind === 'accepted')
@@ -93,6 +95,8 @@ export function refreshNewspaper(ctx: UiContext) {
   const events = id
     ? eventState(ctx.construction.state.politics?.[id] ?? initialPolitics(id)).history
     : [];
+  const store = ctx.construction;
+  if (id) scheduleAutoAnswers(ctx, id, events);
   const visible = events.filter((e) => !e.status || ctx.ui.readEvents?.includes(e.id));
   const current = new Map(
     Array.from(root.children, (card) => [
@@ -118,7 +122,6 @@ export function refreshNewspaper(ctx: UiContext) {
     }
   });
   for (const old of current.values()) old.remove();
-  const store = ctx.construction;
   const session = store.session;
   if (newsSession !== session) {
     newsSession = session;
@@ -134,7 +137,7 @@ export function refreshNewspaper(ctx: UiContext) {
         store.toggle();
     });
   }
-  const urgent = pending.filter((event) => !pausedNews.has(event.id));
+  const urgent = pending.filter((event) => !pausedNews.has(event.id) && !autoScheduled.has(event));
   const last = urgent.at(-1);
   if (!last) return;
   for (const event of urgent) pausedNews.add(event.id);
@@ -188,7 +191,7 @@ function renderNewspaper(ctx: UiContext, root: HTMLElement, event: PoliticalEven
     root,
     `<div class="newspaper-masthead">${brief || event.kind === 'ai_vote' ? '긴급 전신 결재' : 'The World Dispatch'}</div><p class="newspaper-date">제 ${event.id}호 · ${Math.floor(event.created / 4) + 1}일차 · ${isChoiceEvent(event.kind) ? '선택' : '공고'}</p>
     <h2 id="newspaper-title-${event.id}">${headline(event.kind)}</h2><p>${escape(body)}</p>${result ? `<p class="newspaper-effect">${escape(result)}</p>` : ''}
-    <p>${event.status ? `처리 결과 · ${status}` : `남은 기간 ${remaining}일`}</p><div class="newspaper-actions" data-current-event="${event.id}">${controls}</div>`,
+    <p>${event.status ? `처리 결과 · ${status}` : `남은 기간 ${remaining}일`}</p><div class="newspaper-actions" data-current-event="${event.id}">${controls}${!event.status && choices ? autoNewsControl(id, event.kind, !!choices[1]) : ''} </div>`,
   );
 }
 

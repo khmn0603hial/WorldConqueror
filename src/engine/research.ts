@@ -36,7 +36,8 @@ export const techLevel = (state: ConstructionState, id: string, category: Weapon
   nationResearch(state, id).unlockedTechLevel[category] ?? 1;
 export const gameYear = (tick: number) =>
   new Date(Date.UTC(1930, 0, 1) + tick * 21_600_000).getUTCFullYear();
-export const researchPoints = (project: ResearchProject) => project.baseDays * 4;
+export const researchDurationDays = (project: ResearchProject) => project.baseDays * 3;
+export const researchPoints = (project: ResearchProject) => researchDurationDays(project) * 4;
 export const projectedRate = (project: ResearchProject, year: number, bonus = 0) =>
   0.65 ** Math.max(0, project.targetYear - year) * (1 + bonus);
 export function researchComplete(research: NationalResearch, project: ResearchProject) {

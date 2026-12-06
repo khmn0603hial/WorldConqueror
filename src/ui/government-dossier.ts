@@ -14,6 +14,7 @@ import { politicalSupport } from './political-support';
 import type { UiContext } from './context';
 import {
   economyAllocation,
+  consumerGoodsShare,
   economyLaws,
   economyLock,
   fiscalEffects,
@@ -42,7 +43,7 @@ export function governmentPanel(ctx: UiContext, id: string, political: boolean) 
       .join(' ');
     const regional =
       local && profile
-        ? `<h3>${escape(local.name)}</h3><p>산업 시설 ${profile.factories}개 · 소요 위험 ${profile.risk.toFixed(1)}%</p>${politicalSupport(ctx, id, profile.popularity, local)}${actions}`
+        ? `<h3>${escape(local.name)}</h3><p>산업 시설 ${profile.factories}개 · 소요 위험 ${profile.risk.toFixed(1)}%</p>${local.coreCountryIds.includes(id) ? politicalSupport(ctx, id, profile.popularity, local) : ''}${actions}`
         : '<p>지도에서 자국 주를 선택하세요.</p>';
     const origins = ideologyOrigins(s, id, ctx.world.states);
     const labels = ['공산주의', '민주주의', '보수주의', '파시즘'];
@@ -60,7 +61,7 @@ export function governmentPanel(ctx: UiContext, id: string, political: boolean) 
   const e = s.economy?.[id] ?? initialEconomy(id),
     a = economyAllocation(s, store.context, id),
     d = fiscalEffects(e);
-  return `<h3>민수공장 배분</h3><p>소비재 ${a.goods} · 무역 ${a.trade} · 토목 ${a.works} · 동결 ${a.frozen} · 건설 ${a.available}/${a.total}</p>
+  return `<h3>민수공장 배분</h3><p>소비재 ${a.goods} (${(consumerGoodsShare(s, id) * 100).toFixed(1)}%) · 무역 ${a.trade} · 토목 ${a.works} · 동결 ${a.frozen} · 건설 ${a.available}/${a.total}</p>
     <div class="economy-bar">${[a.goods, a.trade, a.works, a.frozen, a.available].map((v, i) => `<i style="flex:${v};background-color:${['#79766d', '#d9af4d', '#8e7052', '#923e30', '#567445'][i]}"></i>`).join('')}</div>
     ${economyCharts(s, id, ctx.ui.economyChartRange ?? 60)}<p>현재 자원 생산량 · 기본 산출의 ${(resourceOutputMultiplier(store.resourceGame, id) * 100).toFixed(1)}%</p>${e.financialCrisis ? '<p class="negative">화폐 붕괴 · 긴급 결재 대기</p>' : e.crashTicks ? `<p class="negative">재정 위기 ${(e.crashTicks / 4).toFixed(1)}일</p>` : ''}
     <section id="tax-laws"><h3>세율</h3>

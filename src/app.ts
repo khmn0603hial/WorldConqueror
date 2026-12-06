@@ -6,6 +6,9 @@ import { bindScrollRails } from './ui/scroll-rails';
 import { bindResearchPan } from './ui/research-pan';
 import { bindEconomyChartInput } from './ui/economy-chart-input';
 import { showActionSpending } from './ui/cash-feedback';
+import { bindResourceLens, syncResourceLens } from './ui/resource-lens';
+import { bindAutoNews } from './ui/newspaper-auto';
+import { bindBotConsole } from './ui/bot-console';
 import { bindButtonFeedback } from './ui/button-feedback';
 import { bindIconHints } from './ui/icon-hints';
 import { renderFinder } from './ui/finder';
@@ -103,7 +106,11 @@ export class AtlasApp {
       this.inspect(state.id, province?.id ?? null);
     };
     bindTooltip(this);
+    bindBotConsole(this);
+    bindAutoNews(this.ctx);
+    bindResourceLens(this);
     bindActions(this);
+    $('#open-help').addEventListener('click', () => $<HTMLDialogElement>('#info-dialog').showModal());
     bindPanelScroll();
     bindScrollRails();
     construction.onSpending = showActionSpending;
@@ -124,6 +131,7 @@ export class AtlasApp {
   }
   updateMap() {
     const ui = this.ctx.ui;
+    syncResourceLens(this);
     $('#open-construction').setAttribute(
       'aria-pressed',
       String(ui.tab === 'construction' && playing(this.ctx)),

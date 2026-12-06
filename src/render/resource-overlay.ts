@@ -68,7 +68,7 @@ export class ResourceOverlay {
       world.countries.map((country) => [country.id, resourceOutputMultiplier(game, country.id)]),
     );
     for (const province of world.provinces) {
-      const port = construction.state.provinces[province.id]?.works.NAVAL_PORT ?? 0;
+      const port = zoom >= 2 && (construction.state.provinces[province.id]?.works.NAVAL_PORT ?? 0) > 0;
       const resource = game.provinces[province.id];
       const amount =
         showResources && resource
@@ -82,7 +82,7 @@ export class ResourceOverlay {
         const y = (90 - province.center[1]) * camera.k + camera.ty;
         if (x < -30 || y < -20 || x > camera.width + 30 || y > camera.height + 20) continue;
         if (port) {
-          const r = zoom < 2 ? 6 : 9;
+          const r = 9;
           g.fillStyle = '#142f3b';
           g.strokeStyle = '#e6d2a4';
           g.lineWidth = 1.3;
@@ -114,7 +114,7 @@ export class ResourceOverlay {
     g.lineWidth = 1.7;
     g.setLineDash([6, 5]);
     for (const deal of effectiveTradeDeals(construction.resourceGame)) {
-      if (deal.importerId !== construction.nationId) continue;
+      if (deal.importerId !== construction.nationId || deal.resourceType !== type) continue;
       const point = (nation: string) => {
         if (deal.routeType === 'SEA') {
           const port = activePort(game, nation);

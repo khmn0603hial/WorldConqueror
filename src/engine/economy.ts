@@ -27,6 +27,12 @@ export const initialEconomy = (id: string): EconomyState => ({
   inflationHistory: [{ day: 0, rate: startingInflation[id] ?? 0 }],
   crashTicks: 0,
 });
+export function consumerGoodsShare(state: ConstructionState, id: string) {
+  const economy = state.economy?.[id];
+  const base = economy ? economyLaws[economy.law].goods : 0;
+  const concession = concessionActive(state, id, 'WELFARE_SUBSIDY') ? 0.005 : 0;
+  return Math.max(0, Math.min(1, base + concession + eventModifier(economy, state.tick, 'goods')));
+}
 export function economyAllocation(state: ConstructionState, context: ConstructionContext, id: string) {
   const economy = state.economy?.[id];
   const total = context.resourceGeography
@@ -39,18 +45,7 @@ export function economyAllocation(state: ConstructionState, context: Constructio
         0,
       )
     : (state.nations[id]?.buildingCounts.CIVILIAN_COMPLEX ?? 0);
-  const goods = Math.ceil(
-    total *
-      Math.max(
-        0,
-        Math.min(
-          1,
-          (economy ? economyLaws[economy.law].goods : 0) +
-            (concessionActive(state, id, 'WELFARE_SUBSIDY') ? 0.005 : 0) +
-            eventModifier(economy, state.tick, 'goods'),
-        ),
-      ),
-  );
+  const goods = Math.ceil(total * consumerGoodsShare(state, id));
   const rent =
     state.resources?.deals.reduce((sum, d) => sum + (d.importerId === id ? d.paidCivilianIC : 0), 0) ??
     0;

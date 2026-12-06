@@ -49,6 +49,7 @@ export interface Province {
 export interface City {
   id: string;
   name: string;
+  searchAlias?: string;
   ownerId: string;
   stateId: string;
   provinceId: string;

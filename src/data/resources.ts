@@ -16,4 +16,5 @@ export const TRADE_LAWS: Record<
 };
 export const emptyResources = (): ResourceAmounts => ({ STEEL: 0, OIL: 0, RARE_METALS: 0, RATIONS: 0 });
 
+export const FOOD_IMPORT_MULTIPLIER = 30;
 export const TRADE_PRICE = { units: 8, civilianFactories: 2, currencyPerDay: 2 };

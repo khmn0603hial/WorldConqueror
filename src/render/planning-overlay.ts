@@ -136,6 +136,7 @@ function drawStateOverlay(g: CanvasRenderingContext2D, camera: CameraFrame, ctx:
         g.fillText(label, x, y + 4);
         continue;
       }
+      if (!state.coreCountryIds.includes(id)) continue;
       const radius = Math.max(4, Math.min(23, Math.min(right - left, north - south) * camera.k * 0.37));
       let angle = -Math.PI / 2;
       popularity.forEach((value, i) => {

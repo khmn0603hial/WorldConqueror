@@ -1,0 +1,34 @@
+import { resolveGovernmentEvent } from '../engine/politics';
+import { eventState } from '../engine/coalitions';
+import { isChoiceEvent } from '../types/political-events';
+import type { PoliticalEvent } from '../types/political-events';
+import { weeklyBriefs } from '../data/weekly-events';
+import { isWeeklyEvent } from '../types/weekly-events';
+import type { UiContext } from './context';
+import { autoAnswer, manualChoices } from './newspaper-auto';
+
+export const autoScheduled = new WeakSet<PoliticalEvent>();
+const attempted = new WeakSet<PoliticalEvent>();
+
+export function scheduleAutoAnswers(ctx: UiContext, id: string, events: readonly PoliticalEvent[]) {
+  const store = ctx.construction;
+  const session = store.session;
+  for (const event of events) {
+    if (event.status || !isChoiceEvent(event.kind) || attempted.has(event) || manualChoices.has(event))
+      continue;
+    const answer = autoAnswer(id, event.kind);
+    if (!answer || (answer === 'no' && isWeeklyEvent(event.kind) && !weeklyBriefs[event.kind].no))
+      continue;
+    attempted.add(event);
+    autoScheduled.add(event);
+    queueMicrotask(() => {
+      if (store.session !== session || store.nationId !== id) return;
+      autoScheduled.delete(event);
+      const politics = store.state.politics?.[id];
+      if (!politics || !eventState(politics).history.includes(event)) return;
+      const next = resolveGovernmentEvent(store.state, id, event.id, answer, store.context);
+      if (next === store.state) store.refresh();
+      else store.editGovernment(() => next, false);
+    });
+  }
+}

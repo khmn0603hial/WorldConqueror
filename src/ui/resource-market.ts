@@ -1,5 +1,11 @@
 import type { UiContext } from './context';
-import { RESOURCE_TYPES, RESOURCE_VISUALS, TRADE_LAWS, TRADE_PRICE } from '../data/resources';
+import {
+  RESOURCE_TYPES,
+  RESOURCE_VISUALS,
+  TRADE_LAWS,
+  TRADE_PRICE,
+  FOOD_IMPORT_MULTIPLIER,
+} from '../data/resources';
 import {
   allDomesticResources,
   effectiveTradeDeals,
@@ -13,7 +19,7 @@ export function resourceMarket(ctx: UiContext) {
     nation = ctx.construction.nationId!;
   const production = allDomesticResources(game);
   const contractFee = feeCost(game.construction, nation, 'trade').toFixed(1);
-  const importHint = `자원 ${TRADE_PRICE.units}단위 · 민간공장 ${TRADE_PRICE.civilianFactories} · 계약 ¤${contractFee} · ¤${TRADE_PRICE.currencyPerDay}/일 · 해로는 수송선 1척`;
+  const importHint = `${ctx.ui.resourceType === 'RATIONS' ? `식량 실제 입고 ×${FOOD_IMPORT_MULTIPLIER} · ` : ''}계약 기준 자원 ${TRADE_PRICE.units}단위 · 민간공장 ${TRADE_PRICE.civilianFactories} · 계약 ¤${contractFee} · ¤${TRADE_PRICE.currencyPerDay}/일 · 해로는 수송선 1척`;
   const type = ctx.ui.resourceType,
     deals = effectiveTradeDeals(game);
   const rows = ctx.world.countries
