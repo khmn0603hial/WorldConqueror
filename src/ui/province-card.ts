@@ -1,3 +1,4 @@
+import { battleDetail } from './battle-detail';
 import { provinceEffects } from '../engine/construction/effects';
 import { cityPopulationDescription } from '../engine/city-population';
 import type { UiContext } from './context';
@@ -30,7 +31,7 @@ export function provinceCard(ctx: UiContext, id: string) {
     ? canConstruct(store.state, store.context, store.nationId!, id, selected.id)
     : null;
   return `<section class="province-card" aria-label="프로빈스 건설 정보"><header><b>${escape(profile.name)}</b><span>${profile.isCoastal ? '⚓' : ''}</span></header>
-    ${population}${radar ? `<p>레이더 감시 · ${radar}칸</p>` : ''}${constructionTooltip(ctx, id, true)}
+    ${battleDetail(ctx, id, province.works.FORTIFICATIONS)}${population}${radar ? `<p>레이더 감시 · ${radar}칸</p>` : ''}${constructionTooltip(ctx, id, true)}
     <div class="works-chips">${WORK_BUILDINGS.map((building) => {
       const level =
         building.id === 'INFRASTRUCTURE'

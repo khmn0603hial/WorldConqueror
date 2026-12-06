@@ -1,0 +1,31 @@
+.battle-detail {
+  width: min(480px, 90vw);
+  background: #efe0be;
+  color: #302b21;
+  border: 2px solid #817052;
+  padding: 18px;
+}
+.battle-detail header,
+.battle-detail label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.battle-detail svg {
+  width: 100%;
+  height: 190px;
+  background: #294048;
+  margin-top: 12px;
+}
+.battle-detail label {
+  margin: 8px 0;
+}
+.battle-detail progress {
+  flex: 1;
+  accent-color: #99533e;
+}
+.battle-detail label b {
+  min-width: 4ch;
+  text-align: right;
+}
