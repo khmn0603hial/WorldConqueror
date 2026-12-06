@@ -21,9 +21,12 @@ export interface Corps {
   org: number;
   strength: number;
   commander: Commander;
+  group?: number;
   target?: string;
 }
 export interface Army {
+  groups?: { id: number; nation: string; leader?: number }[];
+  generals?: { id: number; nation: string; stats: Commander }[];
   corps: Corps[];
   control: Record<string, string>;
   mobilized: string[];

@@ -128,24 +128,28 @@ export function battlefield(s: ConstructionState, c: ConstructionContext, target
       strength = 0,
       org = 0;
     for (const u of units) {
+      const group = army.groups?.find((g) => g.id === u.group);
+      const commander =
+        army.generals?.find((l) => l.id === group?.leader)?.stats ??
+        (group ? { attack: 1, defense: 1, maneuver: 1, logistics: 1 } : u.commander);
       const [sa, ha, d, b, h] = base[u.type];
-      const supply = Math.min(1, 0.55 + p.infrastructure * 0.07 + u.commander.logistics * 0.025);
+      const supply = Math.min(1, 0.55 + p.infrastructure * 0.07 + commander.logistics * 0.025);
       const weather = environment === 'NORMAL' ? 1 : u.type === 'mountain' ? 0.95 : 0.8;
       const factor = (density * supply * weather * u.strength) / 100;
       const crossing =
         attacking &&
         !u.support.includes('engineer') &&
         crossesRiver(c.profiles.get(u.location)?.center, profile.center, c.rivers);
-      const fire = factor * (1 + u.commander.attack * 0.03) * (crossing ? 0.65 : 1);
+      const fire = factor * (1 + commander.attack * 0.03) * (crossing ? 0.65 : 1);
       soft += (sa + (u.support.includes('artillery') ? 5 * density : 0)) * fire;
       hard += (ha + (u.support.includes('flak') ? 2 : 0)) * fire;
       defense +=
         d *
         factor *
-        (1 + u.commander.defense * 0.03) *
+        (1 + commander.defense * 0.03) *
         (attacking ? 1 : 1 + p.works.FORTIFICATIONS * 0.12);
       breakthrough +=
-        b * factor * (1 + u.commander.maneuver * 0.03 + (u.support.includes('scout') ? 0.1 : 0));
+        b * factor * (1 + commander.maneuver * 0.03 + (u.support.includes('scout') ? 0.1 : 0));
       strength += u.strength;
       org += u.org;
       hardness += h;

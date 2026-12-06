@@ -75,3 +75,34 @@
 .battle-columns progress {
   width: 40px;
 }
+.corps-counter[data-units] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.corps-counter[aria-pressed='true'] {
+  outline: 2px solid #ebce78;
+}
+.command-bar {
+  position: fixed;
+  z-index: 12;
+  left: 50%;
+  bottom: 52px;
+  transform: translateX(-50%);
+  display: flex;
+  max-width: 55vw;
+  overflow: auto;
+  gap: 6px;
+  padding: 5px;
+  background: #202c25;
+  color: #efe6ca;
+}
+.command-bar[hidden] {
+  display: none;
+}
+.command-bar button {
+  white-space: nowrap;
+  padding: 6px;
+}
+.commander-picker {
+  z-index: 26;
+}
