@@ -4,19 +4,26 @@ import type { PoliticalEvent } from '../types/political-events';
 import type { UiContext } from './context';
 
 export const manualChoices = new WeakSet<PoliticalEvent>();
-const preferences = new Map<string, string>();
+const preferences = new Map<string, string | null>();
 const keyFor = (id: string, kind: PoliticalEvent['kind']) => `iron-and-ink:auto-news:${id}:${kind}`;
 
-export function autoAnswer(id: string, kind: PoliticalEvent['kind']) {
+function preference(id: string, kind: PoliticalEvent['kind']) {
   const key = keyFor(id, kind);
   if (!preferences.has(key)) {
     try {
-      preferences.set(key, localStorage.getItem(key) ?? '');
+      preferences.set(key, localStorage.getItem(key));
     } catch {
-      preferences.set(key, '');
+      preferences.set(key, null);
     }
   }
-  const answer = preferences.get(key);
+  return preferences.get(key) ?? null;
+}
+
+export const hasAutoPreference = (id: string, kind: PoliticalEvent['kind']) =>
+  preference(id, kind) !== null;
+
+export function autoAnswer(id: string, kind: PoliticalEvent['kind']) {
+  const answer = preference(id, kind);
   return answer === 'yes' || answer === 'no' ? answer : undefined;
 }
 
@@ -37,6 +44,7 @@ export function bindAutoNews(ctx: UiContext) {
     } catch {
       /* Session setting remains available. */
     }
+    if (input.closest('#auto-news-settings')) ctx.construction.refresh();
   });
 }
 

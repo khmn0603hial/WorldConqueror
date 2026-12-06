@@ -168,7 +168,12 @@ export function restoreGovernment(
                         : undefined,
                   }
                 : undefined;
-            return { ...e, refusal, crisis };
+            return {
+              ...e,
+              automatic: e.automatic === true && !!e.status ? (true as const) : undefined,
+              refusal,
+              crisis,
+            };
           })
       : [];
     const relations =

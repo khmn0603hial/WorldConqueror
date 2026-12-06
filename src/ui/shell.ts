@@ -51,6 +51,7 @@ export function mountShell() {
         <button data-research-view="equipment">병기 개발</button>
         <button data-research-view="science">과학·산업</button>
       </nav>
+      <nav id="research-branches" class="research-tabs" aria-label="연구 세부 분야"></nav>
       <div id="research-tree" class="research-tree" role="region" aria-label="드래그로 연구 계통도 탐색" tabindex="0"></div>
     </section>
     <form id="bot-console" hidden><label>치트 명령 <input aria-label="치트 명령" placeholder="tag GER" autocomplete="off"></label><output></output></form>

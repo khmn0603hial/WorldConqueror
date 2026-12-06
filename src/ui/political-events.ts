@@ -1,5 +1,5 @@
 import { autoScheduled, scheduleAutoAnswers } from './auto-resolution';
-import { autoNewsControl } from './newspaper-auto';
+import { hasAutoPreference, autoNewsControl } from './newspaper-auto';
 import { bindNewspaperDrag, raiseNewspaper } from './newspaper-drag';
 import { weeklyBriefs } from '../data/weekly-events';
 import { characters } from '../data/characters';
@@ -63,6 +63,34 @@ function crisisCopy(event: PoliticalEvent, region?: string) {
   if (event.kind === 'food_crisis') return '쓸 수 있는 식량이 10일분 미만인 상태가 5일간 이어졌다.';
   return `${region ?? '산업 지역'}에서 7일간 누적된 긴장이 총파업으로 이어졌다.`;
 }
+function autoPreferencesPanel(id: string) {
+  const kinds = Object.keys({ ...headlines, ...weeklyBriefs }) as PoliticalEvent['kind'][];
+  const rows = kinds.flatMap((kind) => {
+    if (!isChoiceEvent(kind) || !hasAutoPreference(id, kind)) return [];
+    const choices = newspaperChoices({ kind, id: 0, created: 0, expires: 0 }, 0, 0, true);
+    if (!choices) return [];
+    return [
+      `<div><b>${escape(headline(kind))}</b>${autoNewsControl(id, kind, choices[0].label, choices[1]?.label)}</div>`,
+    ];
+  });
+  return `<section id="auto-news-settings"><h3>자동 응답 설정</h3>${rows.length ? rows.join('') : '<p>자동 응답으로 설정한 이벤트 없음</p>'}</section>`;
+}
+
+export function automaticNewsAlerts(ctx: UiContext, id: string) {
+  const store = ctx.construction;
+  const politics = store.state.politics?.[id];
+  const seen = ctx.ui.autoNewsSeen;
+  const shown = seen?.session === store.session && seen.nation === id ? seen.id : 0;
+  return politics
+    ? eventState(politics).history.flatMap((event) => {
+        if (!event.automatic || event.id <= shown) return [];
+        const choices = newspaperChoices(event, 0, 0, true);
+        const choice = choices?.[event.status === 'yes' ? 0 : 1];
+        return choice ? [{ id: event.id, text: `${headline(event.kind)} · ${choice.label}` }] : [];
+      })
+    : [];
+}
+
 export function historyPanel(ctx: UiContext, id: string) {
   const politics = ctx.construction.state.politics?.[id] ?? initialPolitics(id);
   const entries = eventState(politics).history;
@@ -74,13 +102,13 @@ export function historyPanel(ctx: UiContext, id: string) {
         `<p>${alertLabels[kind]} · ${Math.floor(tick / 4) + 1}일차 · ${resolved ? '해결' : '무시'}</p>`,
     )
     .join('');
-  return `<h2>${icon('book')} 이벤트 기록</h2>${
+  return `<h2>${icon('book')} 이벤트 기록</h2>${autoPreferencesPanel(id)}${
     entries.length
       ? [...entries]
           .reverse()
           .map(
             (e) =>
-              `<p><button data-read-event="${e.id}">${headline(e.kind)}</button> · ${Math.floor(e.created / 4) + 1}일차${e.status ? '' : ' · 미처리'}</p>`,
+              `<p id="news-history-event-${e.id}"><button data-read-event="${e.id}">${headline(e.kind)}</button>${e.automatic ? ' · 자동 처리' : ''} · ${Math.floor(e.created / 4) + 1}일차${e.status ? '' : ' · 미처리'}</p>`,
           )
           .join('')
       : ignored

@@ -50,3 +50,38 @@
   background: #505e42;
   color: #ffe0a3;
 }
+.resource-lens > button,
+#resource-lens-list button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.resource-lens svg,
+.map-resource-detail svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+}
+#resource-lens-list {
+  width: 126px;
+  border-color: #82734f;
+}
+#resource-lens-list button {
+  justify-content: flex-start;
+  padding: 5px 8px;
+  border-radius: 3px;
+  color: #e4ddc1;
+}
+#resource-lens-list button span {
+  display: inline;
+  white-space: nowrap;
+}
+.workspace:has(#resource-lens-list:not([hidden])) #tooltip {
+  display: none;
+}
+.map-tooltip .map-resource-detail {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}

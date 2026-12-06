@@ -79,3 +79,13 @@
   color: #30251a;
   background: #f5e8ca;
 }
+#auto-news-settings {
+  margin-bottom: 14px;
+}
+#auto-news-settings > div {
+  padding-block: 8px;
+  border-bottom: 1px solid #b49c71;
+}
+#auto-news-settings .auto-news {
+  margin-top: 5px;
+}

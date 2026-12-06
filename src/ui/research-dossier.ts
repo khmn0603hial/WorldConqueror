@@ -16,7 +16,7 @@ import {
   weaponProjects,
 } from '../engine/research';
 import type { ResearchProject } from '../engine/research';
-import type { ScienceModifiers } from '../types/research';
+import type { ScienceBranch, ScienceModifiers, WeaponCategory } from '../types/research';
 import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
 import { equipmentSilhouette } from './equipment-silhouette';
@@ -90,18 +90,31 @@ export function refreshResearchMap(ctx: UiContext) {
   const research = nationResearch(ctx.construction.state, nation);
   const science = ctx.ui.researchView === 'science';
   const color = ctx.index.countries.get(nation)!.color;
+  const scienceBranch = ctx.ui.researchScienceBranch ?? 'CONSTRUCTION_TECH';
+  const weaponCategory = ctx.ui.researchWeaponCategory ?? 'INFANTRY_EQ';
+  const branch = science ? scienceBranch : weaponCategory;
   for (const button of map.querySelectorAll<HTMLButtonElement>('[data-research-view]'))
     button.setAttribute('aria-pressed', String((button.dataset.researchView === 'science') === science));
   const key = JSON.stringify([
     nation,
     year,
-    science,
+    branch,
     research.completed,
     research.unlockedTechLevel,
     research.slots.map((slot) => slot?.id),
   ]);
   if (root.dataset.researchKey === key) return;
   root.dataset.researchKey = key;
+  const labels = science ? SCIENCE_LABELS : weaponLabels;
+  updateMarkup(
+    map.querySelector('#research-branches')!,
+    Object.entries(labels)
+      .map(
+        ([id, name]) =>
+          `<button data-research-branch="${id}" aria-pressed="${id === branch}">${name}</button>`,
+      )
+      .join(''),
+  );
   const tile = (project: ResearchProject) => {
     const lock = researchLock(research, project);
     const ahead = Math.max(0, project.targetYear - year);
@@ -130,23 +143,13 @@ export function refreshResearchMap(ctx: UiContext) {
         ${active ? '<span class="research-active">연구 중</span>' : done ? '<span class="approved-stamp">연구 완료</span>' : ahead ? `<small class="negative">${ahead}년 앞서감</small>` : ''}
       </button></div>`;
   };
-  const rows = science
-    ? (Object.keys(SCIENCE_LABELS) as (keyof typeof SCIENCE_LABELS)[]).map((branch) => ({
-        title: SCIENCE_LABELS[branch],
-        projects: SCIENCE_TREE.filter((node) => node.branch === branch),
-      }))
-    : RESEARCH_WEAPONS.map((category) => ({
-        title: weaponLabels[category],
-        projects: weaponProjects.filter((node) => node.category === category),
-      }));
+  const title = science ? SCIENCE_LABELS[scienceBranch] : weaponLabels[weaponCategory];
+  const projects = science
+    ? SCIENCE_TREE.filter((node) => node.branch === scienceBranch)
+    : weaponProjects.filter((node) => node.category === weaponCategory);
   updateMarkup(
     root,
-    rows
-      .map(
-        ({ title, projects }) =>
-          `<section class="research-branch"><h3>${title}</h3><div>${projects.map(tile).join('')}</div></section>`,
-      )
-      .join(''),
+    `<section class="research-branch"><h3>${title}</h3><div>${projects.map(tile).join('')}</div></section>`,
   );
 }
 
@@ -171,7 +174,13 @@ export function handleResearchAction(app: AtlasApp, data: DOMStringMap) {
     const saved = nationResearch(construction.state, id);
     const recent = saved.lastAssigned ?? saved.slots.find(Boolean)?.id ?? saved.lastCompleted?.id;
     const project = recent ? researchProject(recent) : undefined;
-    if (project) ui.researchView = 'category' in project ? 'equipment' : 'science';
+    if (project && 'category' in project) {
+      ui.researchView = 'equipment';
+      ui.researchWeaponCategory = project.category;
+    } else if (project) {
+      ui.researchView = 'science';
+      ui.researchScienceBranch = project.branch;
+    }
     ui.researchMap = true;
     renderList(app.ctx);
     refreshResearchMap(app.ctx);
@@ -180,6 +189,16 @@ export function handleResearchAction(app: AtlasApp, data: DOMStringMap) {
   }
   if (data.researchView === 'equipment' || data.researchView === 'science') {
     ui.researchView = data.researchView;
+    refreshResearchMap(app.ctx);
+    document.querySelector('#research-tree')?.scrollTo(0, 0);
+    return true;
+  }
+  if (data.researchBranch) {
+    const branch = data.researchBranch;
+    if (ui.researchView === 'science' && Object.hasOwn(SCIENCE_LABELS, branch))
+      ui.researchScienceBranch = branch as ScienceBranch;
+    else if (ui.researchView !== 'science' && RESEARCH_WEAPONS.includes(branch as WeaponCategory))
+      ui.researchWeaponCategory = branch as WeaponCategory;
     refreshResearchMap(app.ctx);
     document.querySelector('#research-tree')?.scrollTo(0, 0);
     return true;

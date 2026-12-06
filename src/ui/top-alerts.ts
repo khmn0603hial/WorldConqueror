@@ -1,3 +1,4 @@
+import { automaticNewsAlerts } from './political-events';
 import { setConstructionCatalog } from './construction-catalog';
 import { nationResearch, researchName, researchProject } from '../engine/research';
 import { characters } from '../data/characters';
@@ -113,7 +114,9 @@ export function refreshTopAlerts(ctx: UiContext) {
   const visible = [...conditions].filter(
     ([kind]) => !ignored.some((entry) => entry.kind === kind && !entry.resolved),
   );
-  root.hidden = visible.length === 0;
+  const news = automaticNewsAlerts(ctx, id);
+  const latest = news.at(-1);
+  root.hidden = visible.length === 0 && !latest;
   updateMarkup(
     root,
     visible
@@ -121,13 +124,31 @@ export function refreshTopAlerts(ctx: UiContext) {
         ([kind, detail]) =>
           `<button data-top-alert="${kind}" aria-label="${alertLabels[kind]}" data-hint="${escape([alertLabels[kind], detail, '우클릭 · 이벤트 기록으로 이동'].filter(Boolean).join('\n'))}">${symbols[kind]}<b aria-hidden="true">!</b></button>`,
       )
-      .join(''),
+      .join('') +
+      (latest
+        ? `<button data-auto-news-alert="${latest.id}" aria-label="자동 처리된 이벤트 ${news.length}건" data-hint="${escape(
+            news
+              .slice(-3)
+              .map((item) => item.text)
+              .join('\n'),
+          )}">${icon('book')}<b aria-hidden="true">${news.length}</b></button>`
+        : ''),
   );
 }
 
 export function bindTopAlerts(app: AtlasApp) {
   const root = document.querySelector<HTMLElement>('#top-alerts')!;
   root.addEventListener('click', (event) => {
+    const automatic = (event.target as Element).closest<HTMLButtonElement>('[data-auto-news-alert]');
+    const nation = app.ctx.construction.nationId;
+    if (automatic && nation) {
+      const id = Number(automatic.dataset.autoNewsAlert);
+      app.ctx.ui.autoNewsSeen = { id, session: app.ctx.construction.session, nation };
+      app.setTab('events');
+      document.querySelector(`#news-history-event-${id}`)?.scrollIntoView({ block: 'nearest' });
+      refreshTopAlerts(app.ctx);
+      return;
+    }
     const kind = (event.target as Element).closest<HTMLButtonElement>('[data-top-alert]')?.dataset
       .topAlert as AlertKind | undefined;
     if (!kind) return;
@@ -146,6 +167,19 @@ export function bindTopAlerts(app: AtlasApp) {
     });
   });
   root.addEventListener('contextmenu', (event) => {
+    const automatic = (event.target as Element).closest<HTMLButtonElement>('[data-auto-news-alert]');
+    const nation = app.ctx.construction.nationId;
+    if (automatic && nation) {
+      event.preventDefault();
+      event.stopPropagation();
+      app.ctx.ui.autoNewsSeen = {
+        id: Number(automatic.dataset.autoNewsAlert),
+        session: app.ctx.construction.session,
+        nation,
+      };
+      refreshTopAlerts(app.ctx);
+      return;
+    }
     const button = (event.target as Element).closest<HTMLButtonElement>('[data-top-alert]');
     const id = app.ctx.construction.nationId;
     if (!button || !id) return;

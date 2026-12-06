@@ -1,4 +1,5 @@
 import type { ChartRange } from './economy-charts';
+import type { ScienceBranch, WeaponCategory } from '../types/research';
 import type { ResourceType } from '../types/resources';
 import type { GameState, Lens, World } from '../types';
 import type { WorldIndex } from '../engine/world-index';
@@ -17,8 +18,11 @@ export interface UiState {
   economyChartRange?: ChartRange;
   originPanel?: boolean;
   readEvents?: number[];
+  autoNewsSeen?: { session: number; id: number; nation: string };
   researchMap?: boolean;
   researchView?: 'equipment' | 'science';
+  researchScienceBranch?: ScienceBranch;
+  researchWeaponCategory?: WeaponCategory;
   researchSlot?: number;
   researchSeen?: string;
   personPlacement?: number;

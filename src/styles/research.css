@@ -83,7 +83,7 @@
   z-index: 22;
   inset: 8vh 5vw;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
   padding: 14px 20px 20px;
   border: 2px solid #9c8150;
   border-radius: 8px;
@@ -153,4 +153,12 @@
     inset: 7vh 2vw;
     padding: 12px 9px;
   }
+}
+
+#research-branches {
+  flex-wrap: wrap;
+  margin-block: 0 12px;
+}
+#research-branches button {
+  padding: 4px 9px;
 }

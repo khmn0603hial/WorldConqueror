@@ -3,8 +3,8 @@ import { parties, PARTY_COLORS } from '../engine/politics';
 import { regionalProfile } from '../engine/regional-politics';
 import { activePort } from '../engine/resource-routes';
 import { effectiveTradeDeals } from '../engine/resources';
-import { provinceProduction } from '../engine/resources';
-import { RESOURCE_TYPES, RESOURCE_VISUALS } from '../data/resources';
+import { provinceProduction, resourceOutputMultiplier } from '../engine/resources';
+import { RESOURCE_VISUALS } from '../data/resources';
 import { icon } from './icons';
 import { constructionTooltip } from './construction-tooltip';
 import type { AtlasApp } from '../app';
@@ -45,7 +45,7 @@ export function bindTooltip(app: AtlasApp) {
       type = store.placement;
     const politics = ctx.ui.civicMap && ctx.ui.tab === 'politics';
     const economy = ctx.ui.civicMap && ctx.ui.tab === 'economy';
-    const key = `${state.id}|${province?.id}|${ctx.ui.lens}|${store.nationId}|${type}|${store.state.nextId}|${store.state.tick}|${ctx.ui.constructionMap}|${ctx.ui.resourceMap}|${politics}|${economy}|${store.state.resources?.nations[store.nationId ?? '']?.law}`;
+    const key = `${state.id}|${province?.id}|${ctx.ui.lens}|${store.nationId}|${type}|${store.state.nextId}|${store.state.tick}|${ctx.ui.constructionMap}|${ctx.ui.resourceMap ? ctx.ui.resourceType : ''}|${politics}|${economy}|${store.state.resources?.nations[store.nationId ?? '']?.law}`;
     if (key !== lastKey) {
       lastKey = key;
       tooltip.innerHTML = `<b>${escape(politics || economy ? state.name : (province?.name ?? state.name))}</b>
@@ -87,9 +87,12 @@ export function bindTooltip(app: AtlasApp) {
         }
         const resource = store.context.resourceGeography?.provinces[province.id];
         if (ctx.ui.resourceMap && resource) {
-          tooltip.innerHTML += RESOURCE_TYPES.map((r) => {
-            return `<small>${icon(r.toLowerCase())} ${RESOURCE_VISUALS[r].name} ${provinceProduction(resource, store.resourceGame, r).toFixed(1)}/일</small>`;
-          }).join('');
+          const resourceType = ctx.ui.resourceType;
+          const game = store.resourceGame;
+          const daily =
+            provinceProduction(resource, game, resourceType) *
+            resourceOutputMultiplier(game, resource.controllerId);
+          tooltip.innerHTML += `<small class="map-resource-detail">${icon(resourceType.toLowerCase())} ${RESOURCE_VISUALS[resourceType].name} ${daily.toFixed(1)}/일</small>`;
         }
       }
       tipHeight = tooltip.offsetHeight;
