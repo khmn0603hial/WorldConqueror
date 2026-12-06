@@ -28,7 +28,7 @@ export function scheduleAutoAnswers(ctx: UiContext, id: string, events: readonly
       if (!politics || !eventState(politics).history.includes(event)) return;
       const next = resolveGovernmentEvent(store.state, id, event.id, answer, store.context);
       if (next === store.state) store.refresh();
-      else store.editGovernment(() => next, false);
+      else store.editGovernment(() => next, 'automatic');
     });
   }
 }

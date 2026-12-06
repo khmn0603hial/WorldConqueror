@@ -50,7 +50,7 @@ export function bindActionConfirmation(store: ConstructionStore) {
       session: store.session,
       nation: store.nationId,
     };
-    if (pending.resume) store.pause();
+    if (pending.resume) store.pause(false);
     dialog.querySelector('h2')!.textContent = title;
     dialog.querySelector('p')!.textContent = detail;
     dialog.showModal();

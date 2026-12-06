@@ -80,6 +80,7 @@
 }
 .action-confirmation::backdrop {
   background: transparent;
+  backdrop-filter: none;
 }
 .action-confirmation h2 {
   font-size: 20px;

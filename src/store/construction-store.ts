@@ -1,7 +1,7 @@
 import { advanceWorldTick } from './world-tick';
 import { GAME_HOURS_PER_SECOND } from '../data/time-rates';
 import { enqueuePaidBuild } from '../engine/construction/paid-queue';
-import { chargeFee, productionFee } from '../engine/treasury';
+import { chargeFee, productionFee, spentByAction } from '../engine/treasury';
 import { proposeBill } from '../engine/politics';
 import { clampProductionFactories, emptyProduction } from '../engine/production';
 import type { ProductionState } from '../types/production';
@@ -109,26 +109,29 @@ export class ConstructionStore {
     this.emit();
   }
   onSpending: (amount: number) => void = () => {};
-  private commitAction(next: ConstructionState) {
-    const id = this.nationId;
-    const fees = (state: ConstructionState) =>
-      Object.values(id ? (state.resources?.nations[id]?.feeTotals ?? {}) : {}).reduce(
-        (sum, cost) => sum + cost,
-        0,
-      );
-    const cost = fees(next) - fees(this.state);
-    this.state = next;
-    this.changed();
-    if (cost > 1e-6) this.onSpending(cost);
+  confirmSpending?: (amount: number, apply: () => void) => void;
+  private commitAction(next: ConstructionState, confirm = true) {
+    const before = this.state;
+    const cost = spentByAction(before, next, this.nationId);
+    const spending = cost > 1e-6;
+    const apply = () => {
+      if (this.state !== before) return;
+      this.state = next;
+      this.changed();
+      if (spending) this.onSpending(cost);
+    };
+    if (confirm && spending && this.confirmSpending) {
+      this.confirmSpending(cost, apply);
+      return false;
+    }
+    apply();
+    return true;
   }
   private apply(result: ConstructionResult) {
-    if (result.ok) {
-      this.commitAction(result.state);
-    }
-    return result;
+    return result.ok && !this.commitAction(result.state) ? { ...result, pending: true } : result;
   }
-  enqueue(provinceId: string, type: BuildingType, maximum = false) {
-    if (!this.nationId) return { ok: false, reason: '먼저 국가를 선택하세요.' };
+  enqueue(provinceId: string, type: BuildingType, maximum = false): ConstructionResult {
+    if (!this.nationId) return { state: this.state, ok: false, reason: '먼저 국가를 선택하세요.' };
     return this.apply(
       enqueuePaidBuild(this.state, this.context, this.nationId, provinceId, type, maximum),
     );
@@ -180,10 +183,13 @@ export class ConstructionStore {
   refresh() {
     this.emit();
   }
-  editGovernment(edit: (state: ConstructionState) => ConstructionState, manual = true) {
+  editGovernment(
+    edit: (state: ConstructionState) => ConstructionState,
+    mode: 'manual' | 'automatic' | 'event' = 'manual',
+  ) {
     const next = edit(this.state);
     if (next === this.state) return;
-    if (manual) this.commitAction(next);
+    if (mode !== 'automatic') this.commitAction(next, mode !== 'event');
     else {
       this.state = next;
       this.changed();
@@ -256,9 +262,9 @@ export class ConstructionStore {
       this.elapsedHours -= 6;
     }
   }
-  pause() {
+  pause(settleClock = true) {
     const wasRunning = this.running;
-    if (this.running) this.updateClock();
+    if (this.running && settleClock) this.updateClock();
     clearInterval(this.timer);
     this.running = false;
     if (wasRunning) this.changed();

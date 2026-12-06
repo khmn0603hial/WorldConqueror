@@ -20,7 +20,7 @@ import {
   removeProductionLine,
   retoolLine,
 } from '../engine/production';
-import type { EquipmentType, QualityTier } from '../types/production';
+import type { EquipmentType } from '../types/production';
 import { refreshResourcesDossier } from './resources-dossier';
 import { bindTimeTelegraph } from './time-telegraph';
 import { renderFinder } from './finder';
@@ -38,6 +38,8 @@ export function bindActions(app: AtlasApp) {
     store.nationId ? store.state.resources?.nations[store.nationId]?.treasury : undefined,
   );
   const confirm = bindActionConfirmation(store);
+  store.confirmSpending = (amount, apply) =>
+    confirm('지출을 확인하시겠습니까?', `국고에서 ¤${amount.toFixed(2)}가 차감됩니다.`, true, apply);
   window.addEventListener(
     'keydown',
     (event) => {
@@ -72,19 +74,20 @@ export function bindActions(app: AtlasApp) {
       const previous = store.state.production?.lines.find(
         (line) => line.id === Number(target.dataset.retool),
       );
+      const equipment = target.value as EquipmentType;
+      if (previous) target.value = previous.equipmentType;
       if (
         !store.editProduction((state) =>
           retoolLine(
             state,
             nation,
             Number(target.dataset.retool),
-            target.value as EquipmentType,
-            currentModel(store.state, nation, target.value as EquipmentType),
+            equipment,
+            currentModel(store.state, nation, equipment),
             0.3 + (getScienceModifiers(store.state, nation).efficiencyRetentionBonus ?? 0),
           ),
         )
       ) {
-        if (previous) target.value = previous.equipmentType;
         app.toast('화폐 부족');
       }
     }
@@ -120,15 +123,12 @@ export function bindActions(app: AtlasApp) {
       }
       if (data.parliament) store.editGovernment((s) => parliamentAction(s, id, data.parliament!));
       if (data.pickEquipment) {
-        const form = document.querySelector<HTMLFormElement>('#production-add')!;
-        const tier = String(new FormData(form).get('quality')) as QualityTier;
         if (
           !store.editProduction((s) =>
             addProductionLine(
               s,
               id,
               data.pickEquipment as EquipmentType,
-              tier,
               currentModel(store.state, id, data.pickEquipment as EquipmentType),
             ),
           )
@@ -231,13 +231,14 @@ export function bindActions(app: AtlasApp) {
     }
     if (data.placeHere && store.placement) {
       const result = store.enqueue(data.placeHere, store.placement, event.shiftKey);
-      app.toast(
-        result.ok ? '건설을 예약했습니다. 다른 프로빈스에도 계속 배치할 수 있습니다.' : result.reason!,
-      );
+      if (!result.pending)
+        app.toast(
+          result.ok ? '건설을 예약했습니다. 다른 프로빈스에도 계속 배치할 수 있습니다.' : result.reason!,
+        );
     }
     if (data.upgrade) {
       const result = store.enqueue(data.upgrade, 'INFRASTRUCTURE');
-      app.toast(result.ok ? '기반시설 증설을 예약했습니다.' : result.reason!);
+      if (!result.pending) app.toast(result.ok ? '기반시설 증설을 예약했습니다.' : result.reason!);
     }
     if (data.damage) store.damage(data.damage);
     if (data.queueUp) store.move(data.queueUp, -1);

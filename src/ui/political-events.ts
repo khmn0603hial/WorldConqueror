@@ -218,7 +218,10 @@ export function handleNewspaperAction(ctx: UiContext, button: HTMLButtonElement)
   if (store.nationId && (answer === 'yes' || answer === 'no' || answer === 'acknowledged')) {
     const nation = store.nationId;
     ctx.ui.readEvents = ctx.ui.readEvents?.filter((id) => id !== event);
-    store.editGovernment((s) => resolveGovernmentEvent(s, nation, event, answer, store.context));
+    store.editGovernment(
+      (s) => resolveGovernmentEvent(s, nation, event, answer, store.context),
+      'event',
+    );
     return true;
   }
   return false;

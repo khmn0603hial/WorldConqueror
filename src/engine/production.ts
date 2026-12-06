@@ -3,9 +3,7 @@ import { getScienceModifiers } from './science-tech.ts';
 import { economySpeed } from './economy.ts';
 import {
   EQUIPMENT,
-  QUALITIES,
   type EquipmentType,
-  type QualityTier,
   type ProductionLine,
   type ProductionState,
 } from '../types/production.ts';
@@ -21,11 +19,6 @@ export const equipment = {
   FIGHTER: { name: '전투기', cost: 12, needs: [0, 1, 2] },
   CONVOY: { name: '수송선', cost: 8, needs: [2, 0, 0] },
   BOMBER: { name: '폭격기', cost: 18, needs: [0, 2, 2] },
-};
-export const qualityFactors = {
-  CHEAP: { cost: 0.75, stats: 0.85 },
-  STANDARD: { cost: 1, stats: 1 },
-  ELITE: { cost: 1.3, stats: 1.2 },
 };
 const inputs = ['STEEL', 'OIL', 'RARE_METALS'] as const;
 export const emptyProduction = (): ProductionState => ({ nextId: 1, lines: [], equipmentStockpile: {} });
@@ -72,11 +65,10 @@ export function productionPlan(nation: string, game: ResourceGameState, state: P
         consumed[r] += requested[i] * coverage;
         supply[i] -= requested[i] * coverage;
       });
-      const baseCost =
+      const cost =
         line.equipmentType === 'CONVOY'
           ? equipment.CONVOY.cost
           : getEquipmentBaseStats(line.equipmentType, line.modelLevel ?? 1).costIC;
-      const cost = baseCost * qualityFactors[line.quality].cost;
       const efficiency = line.efficiency * factoryEfficiency(assignedFactories);
       return {
         efficiency,
@@ -133,7 +125,7 @@ export function processProductionTick(
     for (const { line, cost, daily } of plan.lines) {
       const progress = line.progressIC + (daily * cost) / 4;
       const completed = Math.floor(progress / cost);
-      const key = `${line.equipmentType}:${line.quality}` as const;
+      const key = line.equipmentType;
       warehouse[key] = (warehouse[key] ?? 0) + completed;
       if (completed > 0 && line.equipmentType !== 'CONVOY') {
         const model = `${key}:${line.modelLevel ?? 1}` as const;
@@ -165,11 +157,9 @@ export function addProductionLine(
   state: ProductionState,
   nationId: string,
   equipmentType: EquipmentType,
-  quality: QualityTier,
   modelLevel = 1,
 ) {
-  if (!EQUIPMENT.includes(equipmentType) || !QUALITIES.includes(quality) || state.lines.length >= 500)
-    return state;
+  if (!EQUIPMENT.includes(equipmentType) || state.lines.length >= 500) return state;
   return {
     ...state,
     nextId: state.nextId + 1,
@@ -179,7 +169,6 @@ export function addProductionLine(
         id: state.nextId,
         nationId,
         equipmentType,
-        quality,
         modelLevel: equipmentType === 'CONVOY' ? 1 : modelLevel,
         assignedFactories: 0,
         efficiency: 0.1,

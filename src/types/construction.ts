@@ -101,6 +101,7 @@ export interface ConstructionContext {
   profiles: ReadonlyMap<string, ProvinceProfile>;
 }
 export interface ConstructionResult {
+  pending?: boolean;
   state: ConstructionState;
   ok: boolean;
   reason?: string;

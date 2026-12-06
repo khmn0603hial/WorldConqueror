@@ -100,8 +100,9 @@ export class AtlasApp {
       if (placeSelectedPerson(this, state)) return;
       if (this.ctx.ui.constructionMap && construction.placement && province) {
         const result = construction.enqueue(province.id, construction.placement, maximum);
-        if (result.ok) constructionClick();
-        this.toast(result.ok ? `${province.name}에 건설을 예약했습니다.` : result.reason!);
+        if (result.ok && !result.pending) constructionClick();
+        if (!result.pending)
+          this.toast(result.ok ? `${province.name}에 건설을 예약했습니다.` : result.reason!);
       }
       this.inspect(state.id, province?.id ?? null);
     };

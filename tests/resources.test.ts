@@ -221,8 +221,8 @@ test('Convoy production uses a coastal shipyard pool separate from military fact
     { id: 'yard', type: 'SHIPYARD', costIC: 180, completedAt: 0 },
     { id: 'arsenal', type: 'MILITARY_ARSENAL', costIC: 100, completedAt: 0 },
   ];
-  let production = addProductionLine(emptyProduction(), 'A', 'CONVOY', 'STANDARD');
-  production = addProductionLine(production, 'A', 'INFANTRY_EQ', 'STANDARD');
+  let production = addProductionLine(emptyProduction(), 'A', 'CONVOY');
+  production = addProductionLine(production, 'A', 'INFANTRY_EQ');
   for (const line of production.lines) {
     line.assignedFactories = 2;
     line.efficiency = 1;
@@ -269,14 +269,17 @@ test('Sea contracts reserve and release convoys and unfunded production stays pa
   game.construction.provinces.A.factorySlots = [
     { id: 'factory', type: 'MILITARY_ARSENAL', costIC: 100, completedAt: 0 },
   ];
-  game.construction.production = addProductionLine(emptyProduction(), 'A', 'INFANTRY_EQ', 'STANDARD');
+  game.construction.production = addProductionLine(emptyProduction(), 'A', 'INFANTRY_EQ');
   game.construction.production.lines[0].assignedFactories = 1;
-  game.resources.nations.A.treasury = 0;
+  game.construction.production.lines[0].progressIC = 1;
+  const initialEquipment = game.construction.production.equipmentStockpile;
+  game.resources.nations.A.treasury = 0.49;
   const paused = advanceResourceIndustry(game);
-  assert.equal(paused.production?.lines[0].progressIC, 0);
+  assert.deepEqual(paused.production?.lines[0], game.construction.production.lines[0]);
+  assert.deepEqual(paused.production?.equipmentStockpile, initialEquipment);
   game.resources.nations.A.treasury = 10;
   const next = advanceResourceIndustry(game);
-  assert.ok((next.production?.lines[0].progressIC ?? 0) > 0);
+  assert.ok((next.production?.lines[0].progressIC ?? 0) > 1);
   assert.equal(next.resources?.nations.A.feeTotals?.maintenance, 0.5);
 });
 
@@ -327,7 +330,7 @@ test('Inflation increases fees and removing the last assigned factory stops all 
   game.construction.economy = { A: initialEconomy('GER') };
   assert.equal(initialEconomy('USA').inflation, 78);
   assert.equal(initialEconomy('SOV').inflation, 0);
-  const production = addProductionLine(emptyProduction(), 'A', 'INFANTRY_EQ', 'STANDARD');
+  const production = addProductionLine(emptyProduction(), 'A', 'INFANTRY_EQ');
   game.construction.production = production;
   assert.equal(maintenancePerDay(game.construction, 'A'), 0);
   production.lines[0].assignedFactories = 1;

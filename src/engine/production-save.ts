@@ -1,16 +1,23 @@
-import { EQUIPMENT, QUALITIES, type ProductionState } from '../types/production.ts';
+import { EQUIPMENT, type ProductionState } from '../types/production.ts';
+
+const legacyCost = { CHEAP: 0.75, STANDARD: 1, ELITE: 1.3 };
+type LegacyQuality = keyof typeof legacyCost;
+const count = (value: number | undefined) =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : 0;
+
 export function restoreProduction(
   raw: ProductionState,
   nations: Set<string>,
 ): ProductionState | undefined {
   if (!raw || !Array.isArray(raw.lines)) return;
   const ids = new Set<number>();
-  const lines = raw.lines.slice(0, 500).filter((l) => {
+  const lines = raw.lines.slice(0, 500).flatMap((line) => {
+    const l = line as (typeof line & { quality?: LegacyQuality }) | undefined;
     if (
       !l ||
       !nations.has(l.nationId) ||
       !EQUIPMENT.includes(l.equipmentType) ||
-      !QUALITIES.includes(l.quality) ||
+      (l.quality !== undefined && !Object.hasOwn(legacyCost, l.quality)) ||
       !Number.isSafeInteger(l.id) ||
       l.id < 1 ||
       l.id > 1e9 ||
@@ -26,40 +33,36 @@ export function restoreProduction(
       l.progressIC < 0 ||
       l.progressIC > 100
     )
-      return false;
+      return [];
     ids.add(l.id);
-    return true;
+    const { quality, ...rest } = l;
+    return [{ ...rest, progressIC: quality ? l.progressIC / legacyCost[quality] : l.progressIC }];
   });
   const equipmentStockpile: ProductionState['equipmentStockpile'] = {};
-  for (const id of nations) {
-    const saved = raw.equipmentStockpile?.[id];
-    if (!saved) continue;
-    const stock = (equipmentStockpile[id] = {} as ProductionState['equipmentStockpile'][string]);
-    for (const item of EQUIPMENT)
-      for (const tier of QUALITIES) {
-        const key = `${item}:${tier}` as const,
-          count = saved[key];
-        if (typeof count === 'number' && Number.isSafeInteger(count) && count >= 0) stock[key] = count;
-      }
-  }
   const variantStockpile: NonNullable<ProductionState['variantStockpile']> = {};
   for (const id of nations) {
-    const variants = raw.variantStockpile?.[id];
-    if (!variants) continue;
-    const clean = (variantStockpile[id] = {} as NonNullable<
-      ProductionState['variantStockpile']
-    >[string]);
-    for (const type of EQUIPMENT)
-      for (const quality of QUALITIES) {
-        let remaining = equipmentStockpile[id]?.[`${type}:${quality}`] ?? 0;
+    const source = raw.equipmentStockpile?.[id] as Record<string, number> | undefined;
+    const variants = raw.variantStockpile?.[id] as Record<string, number> | undefined;
+    if (!source) continue;
+    const stock: ProductionState['equipmentStockpile'][string] = {};
+    const models: NonNullable<ProductionState['variantStockpile']>[string] = {};
+    for (const type of EQUIPMENT) {
+      const suffixes = ['', ...Object.keys(legacyCost).map((quality) => `:${quality}`)];
+      for (const suffix of suffixes) {
+        const key = type + suffix;
+        let remaining = count(source[key]);
+        if (!remaining) continue;
+        stock[type] = (stock[type] ?? 0) + remaining;
         for (let level = 10; level >= 1 && remaining > 0; level--) {
-          const key = `${type}:${quality}:${level}` as const;
-          const value = variants[key];
-          if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) continue;
-          clean[key] = Math.min(remaining, value);
-          remaining -= clean[key]!;
+          const model = `${type}:${level}` as const;
+          const amount = Math.min(remaining, count(variants?.[`${key}:${level}`]));
+          if (amount) models[model] = (models[model] ?? 0) + amount;
+          remaining -= amount;
         }
       }
+    }
+    equipmentStockpile[id] = stock;
+    variantStockpile[id] = models;
   }
   return { lines, nextId: Math.max(0, ...ids) + 1, equipmentStockpile, variantStockpile };
 }

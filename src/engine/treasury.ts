@@ -76,3 +76,10 @@ export function maintenancePerDay(state: ConstructionState, id: string) {
     ) ?? 0
   );
 }
+
+export function spentByAction(before: ConstructionState, after: ConstructionState, id: string | null) {
+  if (!id) return 0;
+  const fees = (state: ConstructionState) =>
+    Object.values(state.resources?.nations[id]?.feeTotals ?? {}).reduce((sum, cost) => sum + cost, 0);
+  return fees(after) - fees(before);
+}
