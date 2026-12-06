@@ -1,0 +1,64 @@
+#toggle-building-catalog {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  margin-block: 8px;
+}
+#construction-catalog-popout {
+  position: absolute;
+  left: calc(var(--binder-right, 413px) + 6px);
+  top: 112px;
+  width: min(335px, calc(100% - var(--binder-right, 413px) - 14px));
+  z-index: 7;
+  margin: 0;
+  padding: 10px;
+  border: 2px solid #8d744d;
+  border-radius: 0 8px 8px 0;
+  color: #453721;
+  background: #ebddbc;
+  box-shadow: 6px 7px 20px #0006;
+}
+#construction-catalog-popout:not([hidden]) {
+  animation: catalog-open 180ms ease-out both;
+}
+#construction-catalog-popout header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#close-building-catalog {
+  margin-left: auto;
+}
+#close-building-catalog svg,
+#toggle-building-catalog svg {
+  width: 18px;
+  height: 18px;
+}
+#construction-catalog-popout .catalog-scroll-region {
+  height: clamp(170px, 48vh, 400px);
+}
+@keyframes catalog-open {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 700px) {
+  #construction-catalog-popout {
+    left: auto;
+    right: 10px;
+    top: 92px;
+    width: min(330px, calc(100% - 65px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #construction-catalog-popout:not([hidden]) {
+    animation: none;
+  }
+}

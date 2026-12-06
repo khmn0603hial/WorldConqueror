@@ -64,3 +64,18 @@
 .political-newspaper.dragging .newspaper-masthead {
   cursor: grabbing;
 }
+.newspaper-actions {
+  flex-wrap: wrap;
+}
+.auto-news {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex-basis: 100%;
+}
+.auto-news select {
+  max-width: 100%;
+  color: #30251a;
+  background: #f5e8ca;
+}

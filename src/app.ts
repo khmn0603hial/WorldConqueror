@@ -13,6 +13,11 @@ import { bindButtonFeedback } from './ui/button-feedback';
 import { bindIconHints } from './ui/icon-hints';
 import { renderFinder } from './ui/finder';
 import { constructionClick } from './ui/sound';
+import {
+  animateFeatureTab,
+  bindConstructionCatalog,
+  setConstructionCatalog,
+} from './ui/construction-catalog';
 import { bindPanelScroll } from './ui/panel-scroll';
 import { ConstructionOverlay } from './render/construction-overlay';
 import type { Lens, World } from './types';
@@ -113,6 +118,7 @@ export class AtlasApp {
     bindActions(this);
     $('#open-help').addEventListener('click', () => $<HTMLDialogElement>('#info-dialog').showModal());
     bindPanelScroll();
+    bindConstructionCatalog();
     bindScrollRails();
     construction.onSpending = showActionSpending;
     bindButtonFeedback();
@@ -173,6 +179,7 @@ export class AtlasApp {
     ui.provinceId = null;
     ui.readEvents = undefined;
     ui.tab = 'states';
+    setConstructionCatalog(false);
     ui.constructionMap = false;
     ui.resourceMap = false;
     ui.civicMap = false;
@@ -192,6 +199,8 @@ export class AtlasApp {
     this.map.focusCountry(ui.candidate);
   }
   setTab(tab: UiState['tab']) {
+    const changed = this.ctx.ui.tab !== tab;
+    if (tab !== 'construction') setConstructionCatalog(false);
     $('#tooltip').hidden = true;
     this.ctx.ui.tab = tab;
     if (tab !== 'research') this.ctx.ui.researchMap = false;
@@ -205,6 +214,7 @@ export class AtlasApp {
     this.ctx.ui.search = '';
     renderSidebar(this.ctx);
     renderDossier(this.ctx);
+    if (changed) animateFeatureTab();
     this.updateMap();
   }
   closeConstruction() {

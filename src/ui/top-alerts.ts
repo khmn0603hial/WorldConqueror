@@ -1,3 +1,4 @@
+import { setConstructionCatalog } from './construction-catalog';
 import { nationResearch, researchName, researchProject } from '../engine/research';
 import { characters } from '../data/characters';
 import { assignedPeople, canPlaceInState } from '../engine/characters';
@@ -133,6 +134,7 @@ export function bindTopAlerts(app: AtlasApp) {
     const [tab, selector] = destinations[kind];
     if (kind === 'appointment') app.ctx.ui.characterView = 'appointment';
     app.setTab(tab);
+    if (kind === 'construction') setConstructionCatalog(true);
     const target = document.querySelector<HTMLElement>(selector);
     if (!target) return;
     target.scrollIntoView({ block: 'nearest' });

@@ -1,4 +1,5 @@
 import { resourceLens } from './resource-lens';
+import { constructionCatalog } from './construction-catalog';
 import { scrollRail } from './scroll-rails';
 import { timeTelegraph } from './time-telegraph';
 import { $ } from './dom';
@@ -24,6 +25,7 @@ export function mountShell() {
         <div class="scroll-region shared-panel-scroll"><div id="left-content" class="rail-viewport"><div id="dossier" class="left-inspector"></div><div id="territory-list" class="scroll-list"></div></div>${scrollRail('left-content', '패널 스크롤')}</div>
         <div id="left-footer"></div>
       </aside>
+      ${constructionCatalog()}
       <section id="scenario-launch" aria-label="게임 시작"></section>
       <div class="map-toolbar panel" aria-label="지도 표시 모드">
         <div class="lens-buttons" role="group" aria-label="지도 모드">

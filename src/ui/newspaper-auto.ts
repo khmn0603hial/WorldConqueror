@@ -1,3 +1,4 @@
+import { escape } from './icons';
 import { eventState } from '../engine/coalitions';
 import type { PoliticalEvent } from '../types/political-events';
 import type { UiContext } from './context';
@@ -39,11 +40,16 @@ export function bindAutoNews(ctx: UiContext) {
   });
 }
 
-export function autoNewsControl(id: string, kind: PoliticalEvent['kind'], hasNo: boolean) {
+export function autoNewsControl(
+  id: string,
+  kind: PoliticalEvent['kind'],
+  yesLabel: string,
+  noLabel?: string,
+) {
   const current = autoAnswer(id, kind);
   return `<label class="auto-news">앞으로 이 종류는 <select data-auto-news="${kind}">
     <option value="">직접 선택</option>
-    <option value="yes" ${current === 'yes' ? 'selected' : ''}>자동 승낙</option>
-    ${hasNo ? `<option value="no" ${current === 'no' ? 'selected' : ''}>자동 거절</option>` : ''}
+    <option value="yes" ${current === 'yes' ? 'selected' : ''}>자동 · ${escape(yesLabel)}</option>
+    ${noLabel ? `<option value="no" ${current === 'no' ? 'selected' : ''}>자동 · ${escape(noLabel)}</option>` : ''}
   </select></label>`;
 }

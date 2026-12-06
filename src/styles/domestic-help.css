@@ -31,12 +31,6 @@
 #bot-console output {
   display: block;
 }
-.auto-news {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  flex-basis: 100%;
-}
 .resource-lens {
   position: relative;
   width: 100%;

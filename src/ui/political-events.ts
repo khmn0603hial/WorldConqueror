@@ -191,7 +191,7 @@ function renderNewspaper(ctx: UiContext, root: HTMLElement, event: PoliticalEven
     root,
     `<div class="newspaper-masthead">${brief || event.kind === 'ai_vote' ? '긴급 전신 결재' : 'The World Dispatch'}</div><p class="newspaper-date">제 ${event.id}호 · ${Math.floor(event.created / 4) + 1}일차 · ${isChoiceEvent(event.kind) ? '선택' : '공고'}</p>
     <h2 id="newspaper-title-${event.id}">${headline(event.kind)}</h2><p>${escape(body)}</p>${result ? `<p class="newspaper-effect">${escape(result)}</p>` : ''}
-    <p>${event.status ? `처리 결과 · ${status}` : `남은 기간 ${remaining}일`}</p><div class="newspaper-actions" data-current-event="${event.id}">${controls}${!event.status && choices ? autoNewsControl(id, event.kind, !!choices[1]) : ''} </div>`,
+    <p>${event.status ? `처리 결과 · ${status}` : `남은 기간 ${remaining}일`}</p><div class="newspaper-actions" data-current-event="${event.id}">${controls}${!event.status && choices ? autoNewsControl(id, event.kind, choices[0].label, choices[1]?.label) : ''} </div>`,
   );
 }
 
