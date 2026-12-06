@@ -156,7 +156,7 @@ export function bindArmy(app: AtlasApp) {
       app.toast('인접 프로빈스를 클릭하세요.');
     } else if (button.dataset.battle) {
       selected = button.dataset.battle;
-      detail.showModal();
+      if (!detail.open) detail.show();
       draw();
     } else if (button.hasAttribute('data-close-battle')) detail.close();
     else if (button.dataset.tab !== 'army') command = undefined;

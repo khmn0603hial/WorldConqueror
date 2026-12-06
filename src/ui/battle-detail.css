@@ -1,4 +1,9 @@
 .battle-detail {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  z-index: 25;
   width: min(480px, 90vw);
   background: #efe0be;
   color: #302b21;
