@@ -123,9 +123,12 @@ export function restoreGovernment(
               valid(e.expires, state.tick + EVENT_LIFETIME) &&
               state.tick - e.created < EVENT_LIFETIME &&
               (isChoiceEvent(e.kind) ||
-                ['accepted', 'rejected', 'withdrawn', 'person_lost'].includes(e.kind)) &&
+                ['accepted', 'rejected', 'withdrawn', 'person_lost', 'import_stopped'].includes(
+                  e.kind,
+                )) &&
               (isChoiceEvent(e.kind) ||
                 e.kind === 'person_lost' ||
+                e.kind === 'import_stopped' ||
                 (Number.isInteger(e.party) && valid(e.party!, 3))) &&
               (!e.status ||
                 (isChoiceEvent(e.kind)
@@ -144,7 +147,10 @@ export function restoreGovernment(
                 ? r
                 : undefined;
             const crisis =
-              isCrisisEvent(e.kind) || e.kind === 'person_lost' || isWeeklyEvent(e.kind)
+              isCrisisEvent(e.kind) ||
+              e.kind === 'person_lost' ||
+              e.kind === 'import_stopped' ||
+              isWeeklyEvent(e.kind)
                 ? {
                     stateId:
                       typeof e.crisis?.stateId === 'string' &&
@@ -154,6 +160,10 @@ export function restoreGovernment(
                           (r.controllerId === id || e.kind === 'person_lost'),
                       )
                         ? e.crisis?.stateId
+                        : undefined,
+                    exporterId:
+                      e.kind === 'import_stopped' && nations.has(e.crisis?.exporterId ?? '')
+                        ? e.crisis?.exporterId
                         : undefined,
                     resource: RESOURCE_TYPES.includes(e.crisis?.resource!)
                       ? e.crisis?.resource
@@ -188,7 +198,15 @@ export function restoreGovernment(
         : defaults.lastProposal;
     (state.politics ??= {})[id] = {
       events: raw
-        ? { history, relations, lastProposal, nextId: Math.max(0, ...history.map((e) => e.id)) + 1 }
+        ? {
+            history,
+            relations,
+            lastProposal,
+            handledChoices: Array.isArray(raw.handledChoices)
+              ? [...new Set(raw.handledChoices.filter(isChoiceEvent))]
+              : undefined,
+            nextId: Math.max(0, ...history.map((e) => e.id)) + 1,
+          }
         : undefined,
       parliament,
       appointments: restoreAppointments(p.appointments, id, regions),

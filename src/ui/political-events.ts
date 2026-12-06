@@ -1,3 +1,4 @@
+import { RESOURCE_VISUALS } from '../data/resources';
 import { autoScheduled, scheduleAutoAnswers } from './auto-resolution';
 import { hasAutoPreference, autoNewsControl } from './newspaper-auto';
 import { bindNewspaperDrag, raiseNewspaper } from './newspaper-drag';
@@ -22,6 +23,7 @@ const headlines = {
   election: '총선 특별판',
   ai_vote: '야당 발의안에 대한 집권당 표결',
   factory_sale: '공장 매각 처분',
+  import_stopped: '자원 수입 중단',
   person_lost: '소요 현장에서 인물 사망',
   arrears: '공사대금 체불',
   food_crisis: '도시 식량난',
@@ -198,7 +200,12 @@ function renderNewspaper(ctx: UiContext, root: HTMLElement, event: PoliticalEven
         ]
       : isCrisisEvent(event.kind)
         ? [crisisCopy(event, region), '']
-        : details(event);
+        : event.kind === 'import_stopped'
+          ? [
+              `${ctx.index.countries.get(event.crisis?.exporterId ?? '')?.name ?? '수출국'}의 ${event.crisis?.resource ? RESOURCE_VISUALS[event.crisis.resource].name : '자원'} 공급이 바닥나 수입 계약이 종료됐다.`,
+              '이 계약에 배정했던 민간공장과 수송선이 반환됐다.',
+            ]
+          : details(event);
   const remaining = Math.max(0, Math.ceil((event.expires - ctx.construction.state.tick) / 4));
   const status = event.status === 'yes' ? '예' : event.status === 'no' ? '아니오' : '확인';
   const treasury = id ? (ctx.construction.state.resources?.nations[id]?.treasury ?? Infinity) : 0;

@@ -169,7 +169,14 @@ export function decideEvent(p: PoliticsState, id: number, answer: 'yes' | 'no' |
     ...p,
     legitimacy: Math.min(100, p.legitimacy + (event.kind === 'election' && answer === 'yes' ? 3 : 0)),
     power: Math.max(0, p.power - (event.kind === 'election' && answer === 'yes' ? 5 : 0)),
-    events: { ...e, history: e.history.map((x) => (x === event ? { ...x, status: answer } : x)) },
+    events: {
+      ...e,
+      handledChoices:
+        answer === 'acknowledged'
+          ? e.handledChoices
+          : [...new Set([...(e.handledChoices ?? []), event.kind])],
+      history: e.history.map((x) => (x === event ? { ...x, status: answer } : x)),
+    },
   };
 }
 export function expireEvents(p: PoliticsState, tick: number) {

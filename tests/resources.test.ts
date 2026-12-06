@@ -384,3 +384,27 @@ test('Full unemployment triggers the weekly national strike and choice has persi
     1,
   );
 });
+test('Imports end once the exporter is depleted and release capacity with a notice', () => {
+  let game = fixture();
+  game.landBorders = {};
+  const trade = adjustTradeDeal('A', 'B', 'STEEL', 16, game);
+  assert.equal(trade.ok, true);
+  game = adopt(game, trade.state);
+  game.resources.nations.A.seaEfficiency = 0;
+  assert.equal(advanceResourceIndustry(game).resources?.deals.length, 1);
+  game.resources.nations.B.stockpile.STEEL = 0;
+  const stopped = advanceResourceIndustry(game);
+  assert.equal(stopped.resources?.deals.length, 0);
+  assert.equal(tradeCivilianIC(stopped.resources, 'A'), 0);
+  const notices = eventState(stopped.politics!.A).history;
+  assert.equal(notices.length, 1);
+  assert.equal(notices[0].kind, 'import_stopped');
+  assert.deepEqual(notices[0].crisis, { exporterId: 'B', resource: 'STEEL' });
+  assert.equal(resolveGovernmentEvent(stopped, 'A', notices[0].id, 'yes'), stopped);
+  const later = advanceResourceIndustry({
+    ...game,
+    construction: stopped,
+    resources: stopped.resources!,
+  });
+  assert.equal(eventState(later.politics!.A).history.length, 1);
+});

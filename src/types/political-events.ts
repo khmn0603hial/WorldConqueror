@@ -29,13 +29,20 @@ export type PoliticalEvent = {
     | 'election'
     | 'ai_vote'
     | 'person_lost'
+    | 'import_stopped'
     | 'factory_sale'
     | CrisisKind
     | WeeklyEventKind;
   party?: number;
   billName?: string;
   automatic?: true;
-  crisis?: { stateId?: string; relief?: number; personId?: number; resource?: ResourceType };
+  crisis?: {
+    stateId?: string;
+    relief?: number;
+    personId?: number;
+    resource?: ResourceType;
+    exporterId?: string;
+  };
   refusal?: { affinity: number; preference: number; legitimacyLoss: number };
   status?: 'acknowledged' | 'yes' | 'no';
 };
@@ -52,4 +59,5 @@ export interface PoliticalEvents {
   history: PoliticalEvent[];
   relations: number[];
   lastProposal: number[];
+  handledChoices?: PoliticalEvent['kind'][];
 }

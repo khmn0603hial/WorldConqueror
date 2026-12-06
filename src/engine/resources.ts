@@ -233,6 +233,7 @@ export function adjustTradeDeal(
       },
       ok: true,
     };
+  if (game.resources.nations[exporterId]?.stockpile[resourceType] === 0) return fail('수출국 자원 고갈');
   const route = tradeRoute(game, importerId, exporterId);
   if (!route.efficiency) return fail(route.reason || '수입로 차단');
   const committed = others
