@@ -1,3 +1,4 @@
+import { deployFallback } from './fallback-line.ts';
 import type { FrontPlan } from '../types/army';
 import { overlords } from '../data/subjects.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
@@ -96,6 +97,10 @@ export function refreshFronts(s: ConstructionState, c: ConstructionContext) {
 export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) {
   let next = s;
   for (const group of s.army?.groups ?? []) {
+    if (group.fallback?.length) {
+      next = deployFallback(next, c, group.id, group.nation, group.fallback);
+      continue;
+    }
     const plan = group.plan;
     if (!plan?.front.length) continue;
     const holder = (id: string) => s.army?.control[id] ?? c.profiles.get(id)?.ownerId;
@@ -154,6 +159,8 @@ export function editCorpsPlan(
             : u,
         )
       : s.army.corps;
-  const groups = s.army.groups?.map((g) => (g.id === id ? { ...g, ...patch } : g));
+  const groups = s.army.groups?.map((g) =>
+    g.id === id ? { ...g, ...('plan' in patch ? { fallback: undefined } : {}), ...patch } : g,
+  );
   return { ...s, army: { ...s.army, corps, groups } };
 }

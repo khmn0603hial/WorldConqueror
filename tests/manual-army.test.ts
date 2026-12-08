@@ -1,3 +1,4 @@
+import { assignFallback } from '../src/engine/fallback-line.ts';
 import { advanceFrontPlans, frontage, refreshFronts } from '../src/engine/front-plans.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -250,4 +251,22 @@ test('A Japanese front spans home and subject provinces, follows captures and cl
   const plan = refreshFronts(s, c).army!.groups![0].plan!;
   assert.deepEqual(plan.front, ['subject', 'left']);
   assert.deepEqual(plan.route, []);
+});
+
+test('Fallback lines require contiguous owned controlled provinces, stage divisions and respect manual orders', () => {
+  let s = setup();
+  s.army!.corps[0].group = 2;
+  s.army!.groups = [
+    { id: 2, nation: 'X', plan: { opponent: 'Y', front: ['D'], route: ['D', 'E'], running: true } },
+  ];
+  assert.equal(assignFallback(s, ctx, 2, ['D', 'E']), s);
+  assert.equal(assignFallback(s, ctx, 2, ['A', 'D']), s);
+  s = assignFallback(s, ctx, 2, ['C', 'D']);
+  assert.deepEqual(s.army!.groups![0].fallback, ['C', 'D']);
+  assert.equal(s.army!.groups![0].plan, undefined);
+  s = advanceFrontPlans(s, ctx);
+  assert.deepEqual(s.army!.corps[0].march?.path, ['C']);
+  s = manualOrder(s, ctx, 'X', new Set([1]), 'B', false);
+  assert.equal(advanceFrontPlans(s, ctx), s);
+  assert.deepEqual(assignFallback(s, ctx, 2, []).army!.corps[0].march?.path, ['B']);
 });

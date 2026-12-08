@@ -1,3 +1,4 @@
+import { fallbackSite } from '../engine/fallback-line';
 import type { AtlasApp } from '../app';
 import type { FrontPlan } from '../types/army';
 
@@ -7,6 +8,12 @@ export function planningArea(
   borders: Map<string, string[]>,
   plan?: FrontPlan,
 ) {
+  if (mode === 'fallback') {
+    const store = app.ctx.construction;
+    return [...store.context.profiles.keys()].filter((id) =>
+      fallbackSite(store.state, store.context, store.nationId!, id),
+    );
+  }
   if (mode === 'front' || mode === 'trace') return [...new Set([...borders.values()].flat())];
   if (!plan || (mode !== 'advance' && mode !== 'offensive')) return [];
   const result = new Set<string>();

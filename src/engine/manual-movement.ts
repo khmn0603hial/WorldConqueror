@@ -36,6 +36,7 @@ export function fastestRoute(
   u: Corps,
   from: string,
   goal: string,
+  friendlyOnly = false,
 ) {
   if (!c.profiles.has(goal) || relation(s, c, u.nation, goal) === 'neutral') return null;
   const costs = new Map([[from, 0]]),
@@ -50,7 +51,8 @@ export function fastestRoute(
         return route.reverse();
       }
       for (const id of c.profiles.get(here)!.neighborIds) {
-        if (!c.profiles.has(id) || relation(s, c, u.nation, id) === 'neutral') continue;
+        const side = relation(s, c, u.nation, id);
+        if (!c.profiles.has(id) || side === 'neutral' || (friendlyOnly && side === 'enemy')) continue;
         const cost = t + travelTicks(c, u, here, id);
         if (cost >= (costs.get(id) ?? Infinity)) continue;
         costs.set(id, cost);
@@ -67,7 +69,7 @@ export function manualOrder(
   ids: Set<number>,
   goal: string,
   append: boolean,
-  source: 'manual' | 'plan' = 'manual',
+  source: 'manual' | 'plan' | 'fallback' = 'manual',
 ) {
   if (!s.army) return s;
   let changed = false;
@@ -78,7 +80,9 @@ export function manualOrder(
         ? []
         : (u.march?.path ?? (u.target ? [u.target] : []));
     const from = append ? (existing.at(-1) ?? u.location) : u.location;
-    const route = fastestRoute(s, c, u, from, goal) ?? seaRoute(s, c, u, from, goal);
+    const route =
+      fastestRoute(s, c, u, from, goal, source === 'fallback') ??
+      (source === 'fallback' ? null : seaRoute(s, c, u, from, goal));
     if (!route) return u;
     const path = append ? [...existing, ...route] : route;
     const same = path[0] === existing[0];
@@ -95,7 +99,7 @@ export function manualOrder(
       target,
       march: path.length ? { path, elapsed: same ? (u.march?.elapsed ?? 0) : 0 } : undefined,
     };
-    if (source === 'plan') updated.planOrder = true;
+    if (source !== 'manual') updated.planOrder = true;
     else delete updated.planOrder;
     return updated;
   });

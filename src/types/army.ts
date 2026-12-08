@@ -40,7 +40,14 @@ export interface Army {
   mechanizedPreset?: true;
   formations?: Record<string, import('./formation').Formation[]>;
   training?: import('./formation').TrainingJob[];
-  groups?: { id: number; nation: string; leader?: number; name?: string; plan?: FrontPlan }[];
+  groups?: {
+    id: number;
+    nation: string;
+    leader?: number;
+    name?: string;
+    plan?: FrontPlan;
+    fallback?: string[];
+  }[];
   generals?: { id: number; nation: string; stats: Commander }[];
   corps: Corps[];
   peace?: { winner: string; loser: string; subjects?: string[]; conference?: Conference }[];

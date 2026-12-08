@@ -1,3 +1,5 @@
+import { operationRunner } from './front-trace';
+import { bindFallback } from './fallback-editor';
 import { bindFrontHandles } from './front-handles';
 import { planningArea, hatchPath } from './front-hatch';
 import {
@@ -42,6 +44,7 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
     (plan) => change({ plan }),
     draw,
   );
+  const fallback = bindFallback(app, svg, map, () => mode, groupId, draw, reset);
   function draw() {
     Object.assign(svg.style, {
       left: map.offsetLeft + 'px',
@@ -51,7 +54,12 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
     });
     const g = group(),
       nodes: string[] = [];
-    if (!mode && !store.state.army?.groups?.some((u) => u.nation === store.nationId && u.plan)) {
+    if (
+      !mode &&
+      !store.state.army?.groups?.some(
+        (u) => u.nation === store.nationId && (u.plan || u.fallback?.length),
+      )
+    ) {
       if (svg.childNodes.length) svg.replaceChildren();
       svg.style.pointerEvents = 'none';
       return;
@@ -91,17 +99,7 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
           `<circle cx="${endX}" cy="${endY}" r="16" fill="transparent" data-remove-route="${unit.id}"/>`,
         );
       }
-      if (
-        f.running &&
-        f.route.length > 1 &&
-        store.state.resources?.nations[g?.nation ?? unit.nation]?.atWarWith.includes(f.opponent)
-      ) {
-        const d = 'M' + f.route.map((id) => point(id).join(',')).join(' L');
-        const phase = -(performance.now() % 1800);
-        nodes.push(
-          `<path class="front-runner" d="M-9 -6L5 0L-9 6L-5 0Z" style="offset-path:path('${d}');animation-delay:${phase}ms"/>`,
-        );
-      }
+      nodes.push(operationRunner(app, unit.nation, f));
     }
     nodes.push(tracePreview(app, mode, borders, anchor, trail, enemy, g ? corpsColor(g.id) : 'white'));
     if (hatchIds.length) {
@@ -115,7 +113,7 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
       );
     }
     const grips = handles.markup();
-    nodes.push(grips);
+    nodes.push(fallback.markup(), grips);
     svg.classList.toggle('editing', Boolean(mode || grips));
     svg.innerHTML =
       '<defs><marker id="front-wide" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L12 6L0 12L4 6Z" fill="context-stroke"/></marker><marker id="front-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker><pattern id="front-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#ffd383"/></pattern></defs>' +
@@ -124,6 +122,7 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
     svg.classList.toggle('front-pulse', mode === 'delete');
   }
   function reset() {
+    fallback.clear();
     handles.reset();
     mode = '';
     hatchIds = [];
@@ -154,6 +153,7 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
       reset();
       return;
     }
+    fallback.clear();
     mode = value;
     anchor = '';
     trail = [];

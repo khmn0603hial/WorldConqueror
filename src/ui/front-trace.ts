@@ -136,3 +136,18 @@ export function tracePreview(
   }
   return nodes.join('');
 }
+
+export function operationRunner(app: AtlasApp, nation: string, plan: import('../types/army').FrontPlan) {
+  if (
+    !plan.running ||
+    plan.route.length < 2 ||
+    !app.ctx.construction.state.resources?.nations[nation]?.atWarWith.includes(plan.opponent)
+  )
+    return '';
+  const d =
+    'M' +
+    plan.route
+      .map((id) => app.map.screenPoint(app.ctx.index.provinces.get(id)!.center).join(','))
+      .join(' L');
+  return `<path class="front-runner" d="M-9 -6L5 0L-9 6L-5 0Z" style="offset-path:path('${d}');animation-delay:${-(performance.now() % 1800)}ms"/>`;
+}

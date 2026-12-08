@@ -20,7 +20,7 @@ export function planBotFronts(s: ConstructionState, c: ConstructionContext, play
       changed = true;
     }
     for (const [i, g] of groups.entries()) {
-      if (g.nation !== nation || g.plan?.route.length) continue;
+      if (g.nation !== nation || g.fallback?.length || g.plan?.route.length) continue;
       borders ??= frontage(s, c, nation);
       const opponent = relations.atWarWith.find((n) => borders!.get(n)?.length);
       if (!opponent) continue;
