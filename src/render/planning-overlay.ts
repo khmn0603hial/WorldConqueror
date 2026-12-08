@@ -1,3 +1,4 @@
+import { supplyAccess } from '../engine/railway';
 import { stateIndustry } from '../engine/economy';
 import { PARTY_COLORS } from '../engine/politics';
 import { regionalProfile } from '../engine/regional-politics';
@@ -103,7 +104,13 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
   }
   const masks = [new Path2D(), new Path2D()];
   for (const p of ctx.world.provinces) {
-    if (deploying ? (control[p.id] ?? p.ownerId) !== id : p.ownerId !== id || p.controllerId !== id)
+    if (
+      deploying
+        ? (control[p.id] ?? p.ownerId) !== id
+        : type === 'SUPPLY_DEPOT'
+          ? !supplyAccess(store.state, store.context, id, p.id)
+          : p.ownerId !== id || p.controllerId !== id
+    )
       continue;
     const [left, south, right, north] = p.bounds;
     if ((90 - north) * camera.k + camera.ty > camera.height || (90 - south) * camera.k + camera.ty < 0)

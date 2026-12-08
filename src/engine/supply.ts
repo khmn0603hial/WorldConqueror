@@ -8,31 +8,50 @@ import {
   pathsFrom,
   railwayTick,
   supplyTech,
+  supplyAccess,
   territory,
 } from './railway.ts';
 
 export function supplyTick(s: ConstructionState, c: ConstructionContext) {
   const net = railwayTick(s, c),
     deliveries: typeof net.deliveries = {};
-  const active = new Set(
-    (s.army?.corps ?? []).map((u) => c.profiles.get(u.location)?.stateId ?? u.location),
-  );
+  const active = new Map<string, Set<string>>();
+  for (const u of s.army?.corps ?? []) {
+    const id = c.profiles.get(u.location)?.stateId ?? u.location;
+    const nations = active.get(id) ?? new Set<string>();
+    nations.add(u.nation);
+    active.set(id, nations);
+  }
   const hubs = [...c.profiles.values()].filter(
     (p) =>
       active.has(p.stateId ?? p.id) &&
       (majorHub(p) || s.provinces[p.id]?.factorySlots.some((f) => f.type === 'SUPPLY_DEPOT')),
   );
   const nations = new Map<string, ReturnType<typeof pathsFrom>>();
-  for (const [n, capital] of capitals(c))
-    if (territory(s, c, capital) === n && hubs.some((p) => territory(s, c, p.id) === n))
-      nations.set(
-        n,
-        pathsFrom(c, capital, (id) => territory(s, c, id) === n, net.rails),
-      );
+  const seats = capitals(c);
   for (const p of hubs) {
-    const n = territory(s, c, p.id);
+    const holder = territory(s, c, p.id);
+    const candidates = [...active.get(p.stateId ?? p.id)!].sort(
+      (a, b) => Number(b === holder) - Number(a === holder),
+    );
+    let n: string | undefined, route: string[] | undefined;
+    for (const candidate of candidates) {
+      const capital = seats.get(candidate);
+      if (!capital || territory(s, c, capital) !== candidate || !supplyAccess(s, c, candidate, p.id))
+        continue;
+      if (!nations.has(candidate))
+        nations.set(
+          candidate,
+          pathsFrom(c, capital, (id) => supplyAccess(s, c, candidate, id), net.rails),
+        );
+      const candidateRoute = nations.get(candidate)!(p.id);
+      if (candidateRoute.length) {
+        n = candidate;
+        route = candidateRoute;
+        break;
+      }
+    }
     if (!n) continue;
-    const route = nations.get(n)?.(p.id);
     if (!route?.length) continue;
     const previous = net.deliveries[p.id];
     const same = previous?.nation === n && previous.route.join('|') === route.join('|');
@@ -64,7 +83,7 @@ export function supplyField(s: ConstructionState, c: ConstructionContext) {
   const rates = new Map<string, number>();
   const falloff = [100, 100, 100, 60, 30, 12, 4];
   for (const [id, d] of Object.entries(s.supply.deliveries)) {
-    if (!d.stock || territory(s, c, id) !== d.nation) continue;
+    if (!d.stock || !supplyAccess(s, c, d.nation, id)) continue;
     const queue: [string, number][] = [[id, 0]],
       seen = new Set([id]);
     for (let i = 0; i < queue.length; i++) {
@@ -73,7 +92,7 @@ export function supplyField(s: ConstructionState, c: ConstructionContext) {
       rates.set(p, Math.max(rates.get(p) ?? 0, (falloff[dist] * d.stock) / 100));
       if (dist + 1 === falloff.length) continue;
       for (const q of c.profiles.get(p)?.neighborIds ?? []) {
-        if (seen.has(q) || territory(s, c, q) !== d.nation) continue;
+        if (seen.has(q) || !supplyAccess(s, c, d.nation, q)) continue;
         seen.add(q);
         queue.push([q, dist + 1]);
       }
@@ -84,7 +103,7 @@ export function supplyField(s: ConstructionState, c: ConstructionContext) {
 }
 export function unitSupply(s: ConstructionState, c: ConstructionContext, u: Corps) {
   if (!s.supply) return 100;
-  const raw = territory(s, c, u.location) === u.nation ? (supplyField(s, c).get(u.location) ?? 0) : 0;
+  const raw = supplyAccess(s, c, u.nation, u.location) ? (supplyField(s, c).get(u.location) ?? 0) : 0;
   return (
     raw + (100 - raw) * Math.min(1, u.support.includes('logistics') ? supplyTech(s, u.nation) * 0.1 : 0)
   );

@@ -28,6 +28,15 @@ export function bindManualInput(
     parts.clear();
     redrawCounters();
   }
+  function clearSelection() {
+    if (!selected.size && !parts.size) return;
+    selected.clear();
+    resetParts();
+    refresh();
+  }
+  document.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('.left-feature-rail button,[data-tab]')) clearSelection();
+  }, true);
   function sync() {
     const key = store.nationId + '-' + store.session;
     if (session !== key) {
@@ -131,11 +140,7 @@ export function bindManualInput(
       return;
     }
     if (e.button === 0) {
-      if (e.target === canvas) {
-        selected.clear();
-        resetParts();
-        refresh();
-      }
+      if (e.target === canvas) clearSelection();
       return;
     }
     ignoreMenu = true;

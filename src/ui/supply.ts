@@ -1,13 +1,13 @@
 import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
-import { network, majorHub, queueRail, railPlan, territory } from '../engine/railway';
+import { queueRail, supplyAccess } from '../engine/railway';
 import { escape } from './icons';
 import { updateMarkup } from './update-markup';
 export function railPanel(ctx: UiContext) {
   const n = ctx.construction.nationId;
   const stops = ctx.ui.railStops;
   const label = (id: string) => escape(ctx.index.provinces.get(id)?.name ?? id);
-  return `<button data-start-rail>▰ 철도 건설</button>${stops ? `<p>도시 클릭 · Shift+클릭으로 경유지 추가</p><ol>${stops.map((id) => `<li>${label(id)}</li>`).join('')}</ol><button data-submit-rail ${stops.length < 2 ? 'disabled' : ''}>경로 건설</button><button data-cancel-rail>취소</button>` : ''}
+  return `${stops ? `<p>도시 클릭 · Shift+클릭으로 경유지 추가</p><ol>${stops.map((id) => `<li>${label(id)}</li>`).join('')}</ol><button data-submit-rail ${stops.length < 2 ? 'disabled' : ''}>경로 건설</button><button data-cancel-rail>취소</button>` : ''}
  ${(ctx.construction.state.supply?.jobs ?? [])
    .filter((j) => j.nation === n)
    .map(
@@ -35,7 +35,7 @@ export function bindSupply(app: AtlasApp) {
   ui.railPick = (id, shift) => {
     if (!ui.railStops || ui.tab !== 'construction' || !s.nationId) return false;
     const p = s.context.profiles.get(id);
-    if (!p || territory(s.state, s.context, id) !== s.nationId || (!shift && !p.victoryPoints)) {
+    if (!p || !supplyAccess(s.state, s.context, s.nationId, id) || (!shift && !p.victoryPoints)) {
       app.toast('빗금 친 도시를 선택하세요. 일반 프로빈스는 Shift+클릭으로 추가합니다.');
       return true;
     }
@@ -62,7 +62,7 @@ export function bindSupply(app: AtlasApp) {
     if ('submitRail' in d && ui.railStops) {
       const next = queueRail(s.state, s.context, s.nationId, ui.railStops);
       if (next === s.state) {
-        app.toast('철도로 연결할 수 있는 자국 경로가 없습니다.');
+        app.toast('철도로 연결할 수 있는 아군·통행 허가 경로가 없습니다.');
         return;
       }
       cancel();

@@ -262,3 +262,23 @@
 #rail-panel progress {
   max-width: 9rem;
 }
+.construction-book-header .rail-construction-button {
+  margin-left: auto;
+  background: #304a50;
+  color: #fff5db;
+  border: 1px solid #778b85;
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+.panel.map-toolbar {
+  right: 18px;
+  bottom: 18px;
+  top: auto;
+}
+@media (max-width: 760px) {
+  .panel.map-toolbar {
+    right: 8px;
+    bottom: 8px;
+    top: auto;
+  }
+}

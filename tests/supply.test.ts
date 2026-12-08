@@ -1,3 +1,5 @@
+import { newResourceNation } from '../src/engine/resource-setup.ts';
+import { canConstruct } from '../src/engine/construction/rules.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { ConstructionContext, ProvinceProfile } from '../src/types/construction.ts';
@@ -43,4 +45,30 @@ test('Rail shipments travel before delivering, feed two adjacent provinces, and 
   repair = { ...repair, army: { ...repair.army!, control: { middle: 'B' } } };
   repair = supplyTick(supplyTick(repair, c), c);
   assert.equal(repair.supply?.deliveries.hub.stock, 50);
+});
+test('Expeditionary logistics may build and use supply infrastructure with transit permission', () => {
+  const profiles = [
+    profile('home', ['foreign'], { victoryPoints: 5 }),
+    profile('foreign', ['home'], { ownerId: 'B', urbanTier: 'METROPOLIS' }),
+  ];
+  const c: ConstructionContext = { profiles: new Map(profiles.map((p) => [p.id, p])) };
+  const source = createConstructionState();
+  const own = recruit(source, c, 'A', 'home', 'infantry', []);
+  own.army!.corps[0].location = 'foreign';
+  assert.equal(queueRail(own, c, 'A', ['home', 'foreign']), own);
+  const granted = {
+    ...own,
+    resources: {
+      version: 1 as const,
+      nextId: 1,
+      deals: [],
+      nations: { A: { ...newResourceNation(), transitAllies: ['B'] } },
+    },
+  };
+  assert.ok(canConstruct(granted, c, 'A', 'foreign', 'SUPPLY_DEPOT').ok);
+  assert.equal(canConstruct(granted, c, 'A', 'foreign', 'CIVILIAN_COMPLEX').ok, false);
+  let state = queueRail(granted, c, 'A', ['home', 'foreign']);
+  for (let i = 0; i < 4; i++) state = supplyTick(state, c);
+  assert.equal(state.supply?.deliveries.foreign.stock, 50);
+  assert.equal(unitSupply(state, c, state.army!.corps[0]), 100);
 });

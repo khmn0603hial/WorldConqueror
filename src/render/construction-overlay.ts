@@ -1,3 +1,4 @@
+import { drawOccupiedCities } from './occupied-cities';
 import { drawSupplyMap } from './supply-overlay';
 import { drawRadarCoverage } from './radar-coverage';
 import { drawCharacterMarkers } from './character-markers';
@@ -82,6 +83,8 @@ export class ConstructionOverlay {
       ui.constructionMap,
       ui.armyPlacement,
       ui.supplyMap,
+      ui.cities,
+      ui.labels,
       ui.railStops,
       ui.railShift,
       ui.supplyMap ? construction.state.tick : 0,
@@ -113,6 +116,7 @@ export class ConstructionOverlay {
     }
     drawPlanning(ctx, camera, this.context);
     drawSupplyMap(ctx, camera, this.context);
+    drawOccupiedCities(ctx, camera, this.context);
     drawRadarCoverage(ctx, camera, this.context);
     const jobsByProvince = new Map<string, ConstructionJob[]>();
     for (const job of construction.state.queue) {

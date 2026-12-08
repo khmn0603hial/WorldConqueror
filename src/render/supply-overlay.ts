@@ -1,7 +1,7 @@
 import type { UiContext } from '../ui/context';
 import type { CameraFrame } from './types';
 import { pathOf } from './geometry';
-import { network, majorHub, territory } from '../engine/railway';
+import { network, majorHub, supplyAccess } from '../engine/railway';
 import { supplyField } from '../engine/supply';
 import { getShortestDeltaX, MAP_WIDTH } from '../utils/mapWrap';
 const paths = new WeakMap<object, Path2D>();
@@ -27,7 +27,7 @@ export function drawSupplyMap(g: CanvasRenderingContext2D, f: CameraFrame, ctx: 
     patterns.set(g, hatch);
   }
   for (const p of ctx.world.provinces) {
-    if (territory(s.state, s.context, p.id) !== n) continue;
+    if (!supplyAccess(s.state, s.context, n, p.id)) continue;
     const [w, south, e, north] = p.bounds;
     if ((90 - north) * f.k + f.ty > f.height || (90 - south) * f.k + f.ty < 0) continue;
     const score = supply.get(p.id) ?? 0;
@@ -61,7 +61,7 @@ export function drawSupplyMap(g: CanvasRenderingContext2D, f: CameraFrame, ctx: 
     return [x + Math.round((f.width / 2 - x) / period) * period, (90 - p.center[1]) * f.k + f.ty];
   };
   for (const { a, b, level } of Object.values(net.rails)) {
-    if (territory(s.state, s.context, a) !== n && territory(s.state, s.context, b) !== n) continue;
+    if (!supplyAccess(s.state, s.context, n, a) && !supplyAccess(s.state, s.context, n, b)) continue;
     const start = xy(a),
       end = xy(b);
     if (!start || !end) continue;
@@ -74,7 +74,7 @@ export function drawSupplyMap(g: CanvasRenderingContext2D, f: CameraFrame, ctx: 
     )
       continue;
     g.strokeStyle =
-      territory(s.state, s.context, a) === n && territory(s.state, s.context, b) === n
+      supplyAccess(s.state, s.context, n, a) && supplyAccess(s.state, s.context, n, b)
         ? '#daebfc'
         : '#591b23';
     g.lineWidth = Math.min(4, 1 + level * 0.5);
@@ -85,7 +85,7 @@ export function drawSupplyMap(g: CanvasRenderingContext2D, f: CameraFrame, ctx: 
   }
   if (!ui.supplyMap) return;
   for (const p of s.context.profiles.values()) {
-    if (territory(s.state, s.context, p.id) !== n || (!majorHub(p) && !net.deliveries[p.id])) continue;
+    if (!supplyAccess(s.state, s.context, n, p.id) || (!majorHub(p) && !net.deliveries[p.id])) continue;
     const point = xy(p.id);
     if (!point || point[0] < 0 || point[0] > f.width || point[1] < 0 || point[1] > f.height) continue;
     const d = net.deliveries[p.id];

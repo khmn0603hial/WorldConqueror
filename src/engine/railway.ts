@@ -4,6 +4,14 @@ const initialCache = new WeakMap<ConstructionContext, SupplyState>();
 export const edgeKey = (a: string, b: string) => (a < b ? a + '|' + b : b + '|' + a);
 export const territory = (s: ConstructionState, c: ConstructionContext, id: string) =>
   s.army?.control[id] ?? c.profiles.get(id)?.ownerId;
+export function supplyAccess(s: ConstructionState, c: ConstructionContext, n: string, id: string) {
+  const owner = territory(s, c, id),
+    nation = s.resources?.nations[n];
+  return (
+    owner === n ||
+    !!(owner && nation?.transitAllies.includes(owner) && !nation.atWarWith.includes(owner))
+  );
+}
 export function pathsFrom(
   c: ConstructionContext,
   start: string,
@@ -66,7 +74,7 @@ export function railPlan(s: ConstructionState, c: ConstructionContext, n: string
   const paths: string[][] = [];
   // Keep manual waypoints in click order and use the fewest province crossings per leg.
   for (let i = 1; i < stops.length; i++) {
-    const path = pathsFrom(c, stops[i - 1], (id) => territory(s, c, id) === n)(stops[i]);
+    const path = pathsFrom(c, stops[i - 1], (id) => supplyAccess(s, c, n, id))(stops[i]);
     if (path.length < 2) return [];
     paths.push(path);
   }
@@ -76,7 +84,7 @@ const tech = (s: ConstructionState, n: string, branch: string) =>
   (s.research?.[n]?.completed ?? []).filter((id) => id.startsWith('science:' + branch + ':')).length;
 export const supplyTech = (s: ConstructionState, n: string) => tech(s, n, 'LOGISTICS_TECH');
 export function queueRail(s: ConstructionState, c: ConstructionContext, n: string, stops: string[]) {
-  if (stops.length < 2 || stops.some((id) => territory(s, c, id) !== n)) return s;
+  if (stops.length < 2 || stops.some((id) => !supplyAccess(s, c, n, id))) return s;
   const paths = railPlan(s, c, n, stops);
   if (!paths.length) return s;
   const cost = paths.reduce((sum, p) => sum + p.length - 1, 0) * 4;
@@ -99,7 +107,7 @@ export function railwayTick(s: ConstructionState, c: ConstructionContext) {
   for (const j of net.jobs) {
     if (
       worked.has(j.nation) ||
-      j.paths.some((p) => p.some((id) => territory(s, c, id) !== j.nation)) ||
+      j.paths.some((p) => p.some((id) => !supplyAccess(s, c, j.nation, id))) ||
       (s.resources?.nations[j.nation]?.treasury ?? 1) <= 0
     ) {
       jobs.push(j);
