@@ -1,12 +1,13 @@
+import { planningArea, hatchPath } from './front-hatch';
+import { cursorBorder, extendTrace, borderPath, frontLayers } from './front-trace';
 import '../styles/front-editor.css';
-import { frontEdges } from '../render/front-edges';
 import type { AtlasApp } from '../app';
 import type { FrontPlan } from '../types/army';
-import { frontage, invasionRoute } from '../engine/front-plans';
+import { editCorpsPlan, frontage, invasionRoute } from '../engine/front-plans';
 import { corpsColor } from './corps-color';
 import { escape } from './icons';
 
-export function bindFrontEditor(app: AtlasApp, groupId: () => number) {
+export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMenu: () => void) {
   const store = app.ctx.construction;
   const map = document.querySelector<HTMLCanvasElement>('#world-map')!;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -16,31 +17,14 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number) {
     anchor = '',
     enemy = '',
     trail: string[] = [];
+  let hatchIds: string[] = [],
+    hatchFrame = '',
+    hatch = '';
   let borders = new Map<string, string[]>();
   const group = () =>
     store.state.army?.groups?.find((g) => g.id === groupId() && g.nation === store.nationId);
   const change = (patch: { name?: string; plan?: FrontPlan }) =>
-    store.editGovernment(
-      (s) =>
-        s.army
-          ? {
-              ...s,
-              army: {
-                ...s.army,
-                corps:
-                  'plan' in patch
-                    ? s.army.corps.map((u) =>
-                        u.group === groupId() && u.planOrder
-                          ? { ...u, target: undefined, march: undefined, planOrder: undefined }
-                          : u,
-                      )
-                    : s.army.corps,
-                groups: s.army.groups?.map((g) => (g.id === groupId() ? { ...g, ...patch } : g)),
-              },
-            }
-          : s,
-      'automatic',
-    );
+    store.editGovernment((state) => editCorpsPlan(state, groupId(), patch), 'automatic');
   const point = (id: string) => app.map.screenPoint(app.ctx.index.provinces.get(id)!.center);
   function draw() {
     Object.assign(svg.style, {
@@ -50,7 +34,6 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number) {
       height: map.offsetHeight + 'px',
     });
     const g = group(),
-      plan = g?.plan,
       nodes: string[] = [];
     if (!mode && !store.state.army?.groups?.some((u) => u.nation === store.nationId && u.plan)) {
       if (svg.childNodes.length) svg.replaceChildren();
@@ -61,26 +44,8 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number) {
       ids.length
         ? `<polyline points="${ids.map((id) => point(id).join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" ${attrs}/>`
         : '';
-    const seam = (id: string, other: string) => {
-      const p = app.ctx.index.provinces.get(id)!;
-      return p.neighborIds
-        .filter(
-          (q) => (store.state.army?.control[q] ?? store.context.profiles.get(q)?.ownerId) === other,
-        )
-        .flatMap((q) => frontEdges(p, app.ctx.index.provinces.get(q)!))
-        .map(([a, b]) => 'M' + app.map.screenPoint(a).join(',') + 'L' + app.map.screenPoint(b).join(','))
-        .join('');
-    };
-    const layers = new Map<string, number[]>();
-    for (const u of store.state.army?.groups ?? []) {
-      if (u.nation !== store.nationId || !u.plan) continue;
-      for (const id of u.plan.front) {
-        const key = id + ':' + u.plan.opponent;
-        const stack = layers.get(key) ?? [];
-        stack.push(u.id);
-        layers.set(key, stack);
-      }
-    }
+    const seam = (id: string, other: string) => borderPath(app, id, other);
+    const layers = frontLayers(app);
     for (const unit of store.state.army?.groups ?? []) {
       if (unit.nation !== store.nationId || !unit.plan) continue;
       const color = corpsColor(unit.id),
@@ -120,7 +85,7 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number) {
         );
       }
     }
-    if (mode === 'front')
+    if (mode === 'front' || mode === 'trace')
       for (const [other, ids] of borders)
         for (const id of ids)
           nodes.push(
@@ -129,23 +94,26 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number) {
     if (anchor) {
       const [x, y] = point(anchor);
       nodes.push(
-        path(trail, g ? corpsColor(g.id) : 'white', 8),
-        `<circle cx="${x}" cy="${y}" r="5" fill="white"/>`,
+        mode === 'front' || mode === 'trace'
+          ? trail
+              .map(
+                (id) =>
+                  `<path d="${seam(id, enemy)}" stroke="#fff3af" stroke-width="6" stroke-dasharray=".1 8" stroke-linecap="round" fill="none" pointer-events="none"/>`,
+              )
+              .join('')
+          : path(trail, g ? corpsColor(g.id) : 'white', 8),
+        mode === 'trace' ? '' : `<circle cx="${x}" cy="${y}" r="5" fill="white"/>`,
       );
-      if (plan && mode !== 'front')
-        for (const p of app.ctx.world.provinces) {
-          if ((store.state.army?.control[p.id] ?? p.ownerId) !== plan.opponent) continue;
-          const polys =
-            p.geometry.type === 'Polygon' ? [p.geometry.coordinates] : p.geometry.coordinates;
-          const d = polys
-            .flatMap((poly) =>
-              poly.map(
-                (ring) => 'M' + ring.map((pt) => app.map.screenPoint(pt).join(',')).join('L') + 'Z',
-              ),
-            )
-            .join('');
-          nodes.unshift(`<path d="${d}" fill="url(#front-hatch)" fill-rule="evenodd"/>`);
-        }
+    }
+    if (hatchIds.length) {
+      const frame = [...app.map.screenPoint([0, 0]), ...app.map.screenPoint([10, 10])].join(',');
+      if (frame !== hatchFrame) {
+        hatchFrame = frame;
+        hatch = hatchPath(app, hatchIds);
+      }
+      nodes.unshift(
+        `<path data-planning-area="" d="${hatch}" fill="url(#front-hatch)" fill-rule="evenodd" pointer-events="none"/>`,
+      );
     }
     svg.classList.toggle('editing', Boolean(mode));
     svg.innerHTML =
@@ -156,13 +124,21 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number) {
   }
   function reset() {
     mode = '';
+    hatchIds = [];
+    hatchFrame = '';
+    hatch = '';
     anchor = '';
     trail = [];
     draw();
+    refreshMenu();
   }
   function command(value: string) {
     const g = group();
     if (!g) return;
+    if (value === 'cancel') {
+      reset();
+      return;
+    }
     if (value === 'rename') {
       const name = window.prompt('군단명', g.name ?? '제' + g.id + '군단')?.trim();
       if (name) change({ name: name.slice(0, 48) });
@@ -180,6 +156,8 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number) {
     anchor = '';
     trail = [];
     borders = frontage(store.state, store.context, g.nation);
+    hatchIds = planningArea(app, mode, borders, g.plan);
+    hatchFrame = '';
     draw();
   }
   const province = (e: PointerEvent) => {
@@ -203,6 +181,38 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number) {
       reset();
       return;
     }
+    if (mode === 'trace') {
+      if (e.button === 2) {
+        reset();
+        return;
+      }
+      const r = map.getBoundingClientRect();
+      const hit = cursorBorder(
+        app,
+        province(e),
+        e.clientX - r.left,
+        e.clientY - r.top,
+        borders,
+        anchor ? enemy : '',
+      );
+      if (!hit) return;
+      if (!anchor) {
+        anchor = hit.id;
+        enemy = hit.enemy;
+        trail = [anchor];
+        draw();
+        return;
+      }
+      trail = extendTrace(
+        trail,
+        hit.id,
+        borders.get(enemy)!,
+        (id) => app.ctx.index.provinces.get(id)!.neighborIds,
+      );
+      change({ plan: { opponent: enemy, front: trail, route: [], running: false } });
+      reset();
+      return;
+    }
     const el = (e.target as Element).closest<SVGElement>('[data-front]');
     if (mode === 'front' && el) {
       enemy = el.dataset.other!;
@@ -223,6 +233,20 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number) {
   };
   svg.onpointermove = (e) => {
     if (!anchor) return;
+    if (mode === 'trace') {
+      const r = map.getBoundingClientRect();
+      const snap = cursorBorder(app, province(e), e.clientX - r.left, e.clientY - r.top, borders, enemy);
+      if (snap && snap.id !== trail.at(-1)) {
+        trail = extendTrace(
+          trail,
+          snap.id,
+          borders.get(enemy)!,
+          (id) => app.ctx.index.provinces.get(id)!.neighborIds,
+        );
+        draw();
+      }
+      return;
+    }
     const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<SVGElement>('[data-front]');
     const id = mode === 'front' && hit?.dataset.other === enemy ? hit.dataset.front : province(e);
     if (!id) return;
@@ -235,7 +259,7 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number) {
     draw();
   };
   svg.onpointerup = () => {
-    if (!anchor) return;
+    if (mode === 'trace' || !anchor) return;
     if (mode === 'front') change({ plan: { opponent: enemy, front: trail, route: [], running: false } });
     else if (group()?.plan && trail.length > 1)
       change({
@@ -250,7 +274,12 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number) {
   };
   svg.onpointercancel = reset;
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && mode) reset();
+    if (
+      mode &&
+      (e.key === 'Escape' ||
+        (e.code === 'KeyX' && !(e.target as Element)?.closest('input,textarea,[contenteditable=true]')))
+    )
+      reset();
   });
   document.addEventListener('click', (e) => {
     if (mode && (e.target as Element).closest('[data-units]')) reset();

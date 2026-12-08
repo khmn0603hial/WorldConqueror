@@ -16,7 +16,7 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
   markers.after(bar);
   document.body.append(picker);
   let activeGroup = 0;
-  const editor = bindFrontEditor(app, () => activeGroup);
+  const editor = bindFrontEditor(app, () => activeGroup, draw);
   let group = 0;
   function draw() {
     const army = store.state.army,
@@ -32,6 +32,7 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
           ? `<div class="command-missions"><b>${escape(focused.name ?? '제' + focused.id + '군단')}</b>${[
               ['rename', '이름 변경'],
               ['front', '전선 배치'],
+              ['trace', '점선 그리기'],
               ['advance', '진격선'],
               ['offensive', '공세선'],
               ['execute', '작전 실행'],
@@ -39,9 +40,11 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
             ]
               .map(
                 ([id, label]) =>
-                  `<button aria-pressed="${id === 'execute' ? !!focused.plan?.running : id === editor.mode()}" data-plan="${id}" ${!focused.plan && !['front', 'rename'].includes(id) ? 'disabled' : ''}>${id === 'execute' && focused.plan?.running ? (store.state.resources?.nations[n!]?.atWarWith.includes(focused.plan.opponent) ? '작전 실행 중' : '개전 대기') : label}</button>`,
+                  `<button aria-pressed="${id === 'execute' ? !!focused.plan?.running : id === editor.mode()}" data-plan="${id}" ${!focused.plan && !['front', 'trace', 'rename'].includes(id) ? 'disabled' : ''}>${id === 'execute' && focused.plan?.running ? (store.state.resources?.nations[n!]?.atWarWith.includes(focused.plan.opponent) ? '작전 실행 중' : '개전 대기') : label}</button>`,
               )
-              .join('')}</div>`
+              .join(
+                '',
+              )}${editor.mode() ? '<button data-plan="cancel" aria-label="작전 편집 취소" title="편집 취소 (X)">×</button>' : ''}</div>`
           : ''
       }<div class="command-cards">${groups.map((g) => `<div class="command-card"><button style="background:${corpsColor(g.id)};color:white" data-focus-command="${g.id}" title="제${g.id}군단" aria-pressed="${activeGroup === g.id}">${g.leader ? '♟' : '＋'}</button><button class="general-edit" data-commander="${g.id}" title="장군 임명·교체">${g.leader ? '↻' : '♟＋'}</button><b>${army!.corps.filter((u) => u.group === g.id).length}</b></div>`).join('')}<button class="command-new" data-form-group title="선택한 사단으로 군단 편성" ${ready ? '' : 'disabled'}>＋</button></div>`,
     );

@@ -1,3 +1,4 @@
+import type { FrontPlan } from '../types/army';
 import { overlords } from '../data/subjects.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import { manualOrder } from './manual-movement.ts';
@@ -137,4 +138,22 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
     }
   }
   return next;
+}
+
+export function editCorpsPlan(
+  s: ConstructionState,
+  id: number,
+  patch: { name?: string; plan?: FrontPlan },
+) {
+  if (!s.army) return s;
+  const corps =
+    'plan' in patch
+      ? s.army.corps.map((u) =>
+          u.group === id && u.planOrder
+            ? { ...u, target: undefined, march: undefined, planOrder: undefined }
+            : u,
+        )
+      : s.army.corps;
+  const groups = s.army.groups?.map((g) => (g.id === id ? { ...g, ...patch } : g));
+  return { ...s, army: { ...s.army, corps, groups } };
 }
