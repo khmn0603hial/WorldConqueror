@@ -1,9 +1,13 @@
 import { overlords } from '../data/subjects';
 import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
-import { declareWar, eliminated } from '../engine/diplomacy';
-import { escape } from './icons';
-export function diplomacyPanel(ctx: UiContext, n: string) {
+import { declareWar, eliminated, warDeclarationBlock } from '../engine/diplomacy';
+import { escape, icon } from './icons';
+import { flag } from './nation';
+import { updateMarkup } from './update-markup';
+import '../styles/diplomacy.css';
+
+export function refreshDiplomacy(ctx: UiContext, root: HTMLElement, n: string) {
   const store = ctx.construction,
     me = store.state.resources?.nations[n];
   const name = (id: string) => escape(ctx.index.countries.get(id)?.name ?? id);
@@ -22,7 +26,44 @@ export function diplomacyPanel(ctx: UiContext, n: string) {
         !eliminated(store.state, store.context, c.id),
     )
     .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-  return `<h2>⚑ 외교</h2>${parent ? `<p>종주국 · ${name(parent)}</p>` : ''}${subjects.length ? `<p>종속국 · ${subjects.join(' · ')}</p>` : ''}<p>현재 교전국 ${me?.atWarWith.map((id) => escape(ctx.index.countries.get(id)?.name ?? id)).join(' · ') || '없음'}</p><label>대상국 <select id="diplomacy-country">${options.map((c) => `<option value="${c.id}">${escape(c.name)}${me?.atWarWith.includes(c.id) ? ' (교전 중)' : ''}</option>`).join('')}</select></label> <button data-declare-war ${options.length ? '' : 'disabled'}>선전포고</button>`;
+  const target = options.find((country) => country.id === ctx.ui.diplomacyCountry);
+  const block = target && warDeclarationBlock(store.state, store.context, n, target.id);
+  updateMarkup(
+    root,
+    `<h2>${icon('flag')} 외교</h2>
+    ${parent ? `<p>종주국 · ${name(parent)}</p>` : ''}${subjects.length ? `<p>종속국 · ${subjects.join(' · ')}</p>` : ''}
+    <p>현재 교전국 ${me?.atWarWith.map(name).join(' · ') || '없음'}</p>
+    <label>상대국 <select id="diplomacy-country"><option value="">국가 선택</option>${options.map((c) => `<option value="${c.id}">${escape(c.name)}${me?.atWarWith.includes(c.id) ? ' (교전 중)' : ''}</option>`).join('')}</select></label>
+    ${
+      target
+        ? `<section class="diplomacy-target" aria-label="상대국 정보">
+      <header>${flag(target, true)}<h3>${escape(target.name)}</h3></header>
+      <button data-declare-war="${target.id}" ${block ? 'disabled' : ''}>⚔ 선전포고</button>
+      ${block ? `<p>${escape(block)}</p>` : ''}
+    </section>`
+        : ''
+    }`,
+  );
+  const select = root.querySelector<HTMLSelectElement>('#diplomacy-country')!;
+  const value = target?.id ?? '';
+  if (select.value !== value) select.value = value;
+}
+
+export function openTerritoryDiplomacy(app: AtlasApp, id: string, withSelectedUnits: boolean) {
+  const { construction: store, ui, index } = app.ctx;
+  const n = store.nationId;
+  const target = store.state.army?.control[id] ?? index.provinces.get(id)?.controllerId;
+  if (!n || !target || n === target || store.peacePaused || !index.countries.has(target)) return false;
+  const resources = store.state.resources?.nations;
+  if (!resources?.[target] || eliminated(store.state, store.context, target)) return false;
+  if (
+    withSelectedUnits &&
+    (resources[n]?.atWarWith.includes(target) || resources[n]?.transitAllies.includes(target))
+  )
+    return false;
+  ui.diplomacyCountry = target;
+  app.setTab('diplomacy');
+  return true;
 }
 export function bindDiplomacy(app: AtlasApp) {
   const store = app.ctx.construction,
@@ -33,19 +74,31 @@ export function bindDiplomacy(app: AtlasApp) {
   document.body.append(over);
   over.querySelector('button')!.onclick = () => location.reload();
   over.addEventListener('cancel', (e) => e.preventDefault());
+  let session = store.session;
   store.subscribe(() => {
+    if (session !== store.session) {
+      session = store.session;
+      app.ctx.ui.diplomacyCountry = undefined;
+    }
     if (!store.nationId || !eliminated(store.state, store.context, store.nationId) || over.open) return;
     over.showModal();
     store.pause(false);
   });
+  document.addEventListener('change', (event) => {
+    const select = event.target as HTMLSelectElement;
+    if (select.id !== 'diplomacy-country' || !store.nationId) return;
+    app.ctx.ui.diplomacyCountry = select.value || undefined;
+    const root = select.closest<HTMLElement>('#office-dossier');
+    if (root) refreshDiplomacy(app.ctx, root, store.nationId);
+  });
   document.addEventListener('click', (e) => {
-    const btn = (e.target as Element).closest('[data-declare-war]'),
+    const btn = (e.target as Element).closest<HTMLButtonElement>('[data-declare-war]'),
       n = store.nationId;
-    const target = document.querySelector<HTMLSelectElement>('#diplomacy-country')?.value;
+    const target = btn?.dataset.declareWar;
     if (!btn || !n || !target) return;
     const next = declareWar(store.state, store.context, n, target);
     if (next === store.state) {
-      app.toast('이 국가에는 선전포고할 수 없습니다.');
+      app.toast(warDeclarationBlock(store.state, store.context, n, target) ?? '선전포고할 수 없습니다.');
       return;
     }
     store.editGovernment(() => next, 'automatic');

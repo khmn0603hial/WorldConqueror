@@ -5,25 +5,31 @@ export function eliminated(s: ConstructionState, c: ConstructionContext, id: str
   const owns = (p: { id: string; ownerId: string }) => (s.army!.annexed?.[p.id] ?? p.ownerId) === id;
   return ![...c.profiles.values()].some(owns);
 }
-export function declareWar(s: ConstructionState, c: ConstructionContext, from: string, to: string) {
+export function warDeclarationBlock(
+  s: ConstructionState,
+  c: ConstructionContext,
+  from: string,
+  to: string,
+) {
   const r = s.resources,
     a = r?.nations[from],
     b = r?.nations[to];
+  if (!a || !b || from === to || eliminated(s, c, from) || eliminated(s, c, to))
+    return '선전포고할 수 없는 국가입니다.';
+  if (a.atWarWith.includes(to)) return '이미 교전 중입니다.';
+  if (a.transitAllies.includes(to) || b.transitAllies.includes(from)) return '동맹국입니다.';
   if (
-    !r ||
-    !a ||
-    !b ||
-    from === to ||
-    a.atWarWith.includes(to) ||
-    a.transitAllies.includes(to) ||
-    b.transitAllies.includes(from) ||
-    eliminated(s, c, from) ||
-    eliminated(s, c, to) ||
     s.army?.peace?.some(
       (p) => [from, to].includes(p.loser) || p.subjects?.some((id) => id === from || id === to),
     )
   )
-    return s;
+    return '강화 협정이 진행 중입니다.';
+}
+export function declareWar(s: ConstructionState, c: ConstructionContext, from: string, to: string) {
+  if (warDeclarationBlock(s, c, from, to)) return s;
+  const r = s.resources!,
+    a = r.nations[from],
+    b = r.nations[to];
   return joinWars(
     {
       ...s,

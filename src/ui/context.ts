@@ -6,6 +6,7 @@ import type { WorldIndex } from '../engine/world-index';
 import type { ConstructionStore } from '../store/construction-store';
 
 export interface UiState {
+  diplomacyCountry?: string;
   seaSupplyHits?: {
     key: string;
     from: string;

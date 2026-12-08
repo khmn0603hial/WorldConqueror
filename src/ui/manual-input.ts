@@ -1,4 +1,5 @@
 import { unitStock } from '../engine/supply';
+import { openTerritoryDiplomacy } from './diplomacy';
 import { disbandDivisions } from '../engine/disband';
 import { changeDivisionFormation } from '../engine/formation-change';
 import { escape } from './icons';
@@ -191,19 +192,21 @@ export function bindManualInput(
       return;
     }
     ignoreMenu = true;
-    if (!selected.size || !store.nationId) {
-      app.basicMap();
-      return;
-    }
     const r = canvas.getBoundingClientRect();
     const marker = (e.target as HTMLElement).closest<HTMLElement>('[data-location],[data-battle]');
     const dest =
       marker?.dataset.location ??
       marker?.dataset.battle ??
       app.map.provinceAt(e.clientX - r.left, e.clientY - r.top)?.id;
+    if (!selected.size || !store.nationId) {
+      app.basicMap();
+      if (dest) openTerritoryDiplomacy(app, dest, false);
+      return;
+    }
     if (!dest) return;
     const next = manualOrder(store.state, store.context, store.nationId, selected, dest, e.shiftKey);
     if (next === store.state) {
+      if (!e.shiftKey && openTerritoryDiplomacy(app, dest, true)) return;
       app.toast('이동 가능한 육로가 없습니다.');
       return;
     }

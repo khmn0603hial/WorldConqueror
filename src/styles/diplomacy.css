@@ -1,0 +1,14 @@
+.diplomacy-target {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid #aa9160;
+}
+.diplomacy-target header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.diplomacy-target h3 {
+  margin: 0;
+}
