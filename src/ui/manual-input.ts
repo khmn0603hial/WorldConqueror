@@ -1,0 +1,151 @@
+import type { AtlasApp } from '../app';
+import { manualOrder } from '../engine/manual-movement';
+import { updateMarkup } from './update-markup';
+
+export function bindManualInput(
+  app: AtlasApp,
+  markers: HTMLElement,
+  selected: Set<number>,
+  refresh: () => void,
+) {
+  const store = app.ctx.construction,
+    canvas = document.querySelector<HTMLCanvasElement>('#world-map')!;
+  const list = document.createElement('aside'),
+    box = document.createElement('div');
+  list.className = 'selected-divisions';
+  box.className = 'division-rubberband';
+  list.hidden = box.hidden = true;
+  markers.after(list, box);
+  const parts = new Map<number, number>();
+  let serial = 0,
+    session = '',
+    drag: { x: number; y: number; button: number } | undefined,
+    ignoreMenu = false;
+  function resetParts() {
+    parts.clear();
+    app.map.requestDraw();
+  }
+  function sync() {
+    const key = store.nationId + '-' + store.session;
+    if (session !== key) {
+      session = key;
+      selected.clear();
+      parts.clear();
+    }
+    const units =
+      store.state.army?.corps.filter((u) => u.nation === store.nationId && selected.has(u.id)) ?? [];
+    for (const id of selected) if (!units.some((u) => u.id === id)) selected.delete(id);
+    list.hidden = !units.length;
+    if (units.length)
+      updateMarkup(
+        list,
+        `<b>선택 사단 · ${units.length}</b>${units.map((u) => `<button data-units="${u.id}">제${u.id}사단 <small>조직 ${Math.round(u.org)} · 내구 ${Math.round(u.strength)}</small></button>`).join('')}`,
+      );
+  }
+  window.addEventListener('keydown', (e) => {
+    if (
+      e.code !== 'KeyS' ||
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey ||
+      e.repeat ||
+      e.isComposing ||
+      document.querySelector('dialog:modal') ||
+      (e.target as Element)?.closest('input,textarea,select,[contenteditable=true]') ||
+      selected.size < 2
+    )
+      return;
+    e.preventDefault();
+    const ids = [...selected].sort((a, b) => a - b),
+      half = Math.floor(ids.length / 2);
+    selected.clear();
+    for (let i = 0; i < ids.length; i++) {
+      if (i % half === 0) serial++;
+      parts.set(ids[i], serial);
+      if (i < half) selected.add(ids[i]);
+    }
+    app.map.requestDraw();
+    refresh();
+  });
+  function isMap(e: Event) {
+    return e.target instanceof Element && (e.target === canvas || !!e.target.closest('.army-markers'));
+  }
+  document.addEventListener('pointerdown', (e) => {
+    if (!isMap(e) || ![0, 2].includes(e.button)) return;
+    drag = { x: e.clientX, y: e.clientY, button: e.button };
+    ignoreMenu = false;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    box.hidden = false;
+    Object.assign(box.style, {
+      left: Math.min(e.clientX, drag.x) + 'px',
+      top: Math.min(e.clientY, drag.y) + 'px',
+      width: Math.abs(e.clientX - drag.x) + 'px',
+      height: Math.abs(e.clientY - drag.y) + 'px',
+    });
+  });
+  document.addEventListener(
+    'contextmenu',
+    (e) => {
+      if (isMap(e) && (selected.size || drag || ignoreMenu)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    },
+    true,
+  );
+  window.addEventListener('pointercancel', () => {
+    drag = undefined;
+    box.hidden = true;
+  });
+  window.addEventListener('pointerup', (e) => {
+    const start = drag;
+    if (!start || e.button !== start.button) return;
+    drag = undefined;
+    box.hidden = true;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) >= 6) {
+      if (!e.shiftKey) selected.clear();
+      for (const el of markers.querySelectorAll<HTMLElement>('[data-units]')) {
+        const r = el.getBoundingClientRect();
+        if (
+          r.right >= Math.min(start.x, e.clientX) &&
+          r.left <= Math.max(start.x, e.clientX) &&
+          r.bottom >= Math.min(start.y, e.clientY) &&
+          r.top <= Math.max(start.y, e.clientY)
+        )
+          for (const id of el.dataset.units!.split(',')) selected.add(Number(id));
+      }
+      ignoreMenu = true;
+      refresh();
+      return;
+    }
+    if (e.button === 0) {
+      if (e.target === canvas) {
+        selected.clear();
+        resetParts();
+        refresh();
+      }
+      return;
+    }
+    ignoreMenu = true;
+    if (!selected.size || !store.nationId) {
+      app.basicMap();
+      return;
+    }
+    const r = canvas.getBoundingClientRect();
+    const marker = (e.target as HTMLElement).closest<HTMLElement>('[data-location],[data-battle]');
+    const dest =
+      marker?.dataset.location ??
+      marker?.dataset.battle ??
+      app.map.provinceAt(e.clientX - r.left, e.clientY - r.top)?.id;
+    if (!dest) return;
+    const next = manualOrder(store.state, store.context, store.nationId, selected, dest, e.shiftKey);
+    if (next === store.state) {
+      app.toast('이동 가능한 육로가 없습니다.');
+      return;
+    }
+    store.editGovernment(() => next, 'automatic');
+  });
+  return { sync, parts, resetParts };
+}

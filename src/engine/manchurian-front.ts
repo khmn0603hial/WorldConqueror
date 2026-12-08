@@ -101,6 +101,7 @@ export function frontOrders(s: ConstructionState, c: ConstructionContext, player
       (u) =>
         u.nation === nation &&
         !u.target &&
+        !u.march &&
         u.org >= 35 &&
         c.profiles
           .get(u.location)

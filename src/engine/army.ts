@@ -1,3 +1,5 @@
+import { formationStats } from './formation-stats.ts';
+import { advanceMarches, travelTicks, arrive } from './manual-movement.ts';
 import { crossesRiver, retreatRoute } from './combat-geography.ts';
 import {
   corpsTypes,
@@ -118,7 +120,10 @@ export function battlefield(s: ConstructionState, c: ConstructionContext, target
     (u) => u.location === target && u.nation === controller(army, c, target),
   );
   function side(units: Corps[], attacking: boolean) {
-    const excess = Math.max(0, units.length / capacity - 1),
+    const excess = Math.max(
+        0,
+        units.reduce((sum, u) => sum + (u.formation?.line.length ?? 1), 0) / capacity - 1,
+      ),
       density = Math.exp(-excess);
     let soft = 0,
       hard = 0,
@@ -132,8 +137,17 @@ export function battlefield(s: ConstructionState, c: ConstructionContext, target
       const commander =
         army.generals?.find((l) => l.id === group?.leader)?.stats ??
         (group ? { attack: 1, defense: 1, maneuver: 1, logistics: 1 } : u.commander);
-      const [sa, ha, d, b, h] = base[u.type];
-      const supply = Math.min(1, 0.55 + p.infrastructure * 0.07 + commander.logistics * 0.025);
+      const spec = u.formation && formationStats(u.formation);
+      const [sa, ha, d, b, h] = spec
+        ? [spec.soft, spec.hard, spec.defense, spec.breakthrough, spec.hardness]
+        : base[u.type];
+      const supply = Math.min(
+        1,
+        0.55 +
+          p.infrastructure * 0.07 +
+          commander.logistics * 0.025 +
+          (u.support.includes('logistics') ? 0.12 : 0),
+      );
       const weather = environment === 'NORMAL' ? 1 : u.type === 'mountain' ? 0.95 : 0.8;
       const factor = (density * supply * weather * u.strength) / 100;
       const crossing =
@@ -191,6 +205,7 @@ export function resolveCombatTick(s: ConstructionState, c: ConstructionContext) 
   if (!s.army?.corps.length) return s;
   const army = structuredClone(s.army),
     next = { ...s, army };
+  advanceMarches(next, c);
   const targets = new Set(army.corps.flatMap((u) => (u.target ? [u.target] : [])));
   for (const u of army.corps)
     if (!u.target && !targets.has(u.location)) u.org = Math.min(100, u.org + 2);
@@ -209,19 +224,22 @@ export function resolveCombatTick(s: ConstructionState, c: ConstructionContext) 
           continue;
         }
         if (u.org > 0) continue;
+        delete u.march;
         if (side === b.left) {
           const route = retreatRoute(next, c, army, target, u.nation, targets);
-          if (route) u.location = route;
-          else army.corps = army.corps.filter((x) => x !== u);
+          if (route) {
+            u.retreat = { from: target, tick: s.tick };
+            u.location = route;
+          } else army.corps = army.corps.filter((x) => x !== u);
         }
         delete u.target;
       }
     }
     if (!army.corps.some((u) => u.location === target && u.nation === controller(army, c, target))) {
       for (const u of army.corps.filter((u) => u.target === target)) {
+        if (u.march && u.march.elapsed < travelTicks(c, u, u.location, target)) continue;
         army.control[target] = u.nation;
-        u.location = target;
-        delete u.target;
+        arrive(u, target);
         u.commander.victories++;
         if (u.commander.victories % 3 === 0) u.commander.attack = Math.min(10, u.commander.attack + 1);
       }

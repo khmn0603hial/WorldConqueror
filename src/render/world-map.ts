@@ -136,6 +136,12 @@ export class WorldMap {
     this.camera.pan(dx, dy);
     this.requestDraw();
   }
+  wrappedScreenDelta(from: number, to: number) {
+    return this.camera.k * getShortestDeltaX(from / this.camera.k, to / this.camera.k);
+  }
+  provinceAt(x: number, y: number) {
+    return this.picker.hit(x, y, this.camera, this.ctx, false)?.province;
+  }
   screenPoint(coordinate: Coordinate) {
     return this.camera.screenPoint(coordinate);
   }

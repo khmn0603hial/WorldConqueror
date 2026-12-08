@@ -1,5 +1,5 @@
 export const corpsTypes = ['infantry', 'armor', 'mountain', 'motor'] as const;
-export const supports = ['artillery', 'engineer', 'flak', 'scout'] as const;
+export const supports = ['artillery', 'engineer', 'flak', 'scout', 'logistics'] as const;
 export type CorpsType = (typeof corpsTypes)[number];
 export type Support = (typeof supports)[number];
 export interface Commander {
@@ -23,8 +23,14 @@ export interface Corps {
   commander: Commander;
   group?: number;
   target?: string;
+  formation?: import('./formation').Formation;
+  modelKey?: string;
+  march?: { path: string[]; elapsed: number };
+  retreat?: { from: string; tick: number };
 }
 export interface Army {
+  formations?: Record<string, import('./formation').Formation[]>;
+  training?: import('./formation').TrainingJob[];
   groups?: { id: number; nation: string; leader?: number }[];
   generals?: { id: number; nation: string; stats: Commander }[];
   corps: Corps[];

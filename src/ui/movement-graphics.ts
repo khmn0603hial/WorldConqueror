@@ -1,0 +1,70 @@
+import type { AtlasApp } from '../app';
+import type { Corps } from '../types/army';
+import { travelTicks } from '../engine/manual-movement';
+function point(app: AtlasApp, canvas: HTMLCanvasElement, id: string) {
+  const p = app.ctx.index.provinces.get(id);
+  if (!p) return;
+  const [x, y] = app.map.screenPoint(p.center);
+  return [x + canvas.offsetLeft, y + canvas.offsetTop];
+}
+export function bubblePlacement(
+  app: AtlasApp,
+  canvas: HTMLCanvasElement,
+  id: string,
+  attackers: Corps[],
+) {
+  const [x, y] = point(app, canvas, id)!;
+  const origin = attackers[0] && point(app, canvas, attackers[0].location);
+  const dx = origin ? app.map.wrappedScreenDelta(x, origin[0]) : 0,
+    dy = origin ? origin[1] - y : 0;
+  return `left:${x + dx * 0.45}px;top:${y + dy * 0.45}px;--tail:${Math.atan2(-dy, -dx)}rad`;
+}
+export function movementGraphics(app: AtlasApp, canvas: HTMLCanvasElement) {
+  const store = app.ctx.construction,
+    army = store.state.army;
+  if (!army) return '';
+  const output: string[] = [],
+    painted = new Set<string>();
+  for (const u of army.corps) {
+    const retreat = u.retreat && store.state.tick - u.retreat.tick < 2;
+    if (u.nation !== store.nationId && !retreat) continue;
+    const path = retreat ? [u.location] : (u.march?.path ?? (u.target ? [u.target] : []));
+    let from = retreat ? u.retreat!.from : u.location;
+    for (let i = 0; i < path.length; i++) {
+      const to = path[i],
+        a = point(app, canvas, from),
+        b = point(app, canvas, to);
+      if (!a || !b) break;
+      const dx = app.map.wrappedScreenDelta(a[0], b[0]),
+        dy = b[1] - a[1],
+        len = Math.hypot(dx, dy);
+      const holder = army.control[to] ?? store.context.profiles.get(to)?.ownerId;
+      const color = retreat
+        ? '#9dabb2'
+        : holder === u.nation
+          ? '#f9cd55'
+          : store.state.resources?.nations[u.nation]?.transitAllies.includes(holder ?? '')
+            ? '#61c882'
+            : '#e65f51';
+      const fraction = retreat
+        ? 1
+        : i === 0
+          ? u.march
+            ? u.march.elapsed / travelTicks(store.context, u, from, to)
+            : 1
+          : 0;
+      const key = [from, to, color, fraction].join('/');
+      from = to;
+      if (len < 4 || painted.has(key)) continue;
+      painted.add(key);
+      const head = Math.min(14, len * 0.35),
+        w = Math.min(4, len * 0.13);
+      const d = `M0,${-w}H${len - head}V${-2 * w}L${len},0 L${len - head},${2 * w}V${w}H0Z`,
+        clip = 'march-arrow-' + output.length;
+      output.push(
+        `<g transform="translate(${a[0]} ${a[1]}) rotate(${(Math.atan2(dy, dx) * 180) / Math.PI})"><clipPath id="${clip}"><rect x="0" y="-10" width="${len * Math.min(1, fraction)}" height="20"/></clipPath><path d="${d}" fill="#eee9d8" stroke="#252d31" stroke-width="2"/><path d="${d}" fill="${color}" clip-path="url(#${clip})"/></g>`,
+      );
+    }
+  }
+  return output.length ? `<svg class="march-orders" aria-hidden="true">${output.join('')}</svg>` : '';
+}

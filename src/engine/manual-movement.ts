@@ -1,0 +1,131 @@
+import type { ConstructionContext, ConstructionState } from '../types/construction';
+import type { Corps } from '../types/army';
+import { crossesRiver } from './combat-geography.ts';
+
+const crossingCache = new WeakMap<ConstructionContext, Map<string, boolean>>();
+export function travelTicks(c: ConstructionContext, u: Corps, from: string, to: string) {
+  const a = c.profiles.get(from)!,
+    b = c.profiles.get(to)!;
+  let crossings = crossingCache.get(c);
+  if (!crossings) {
+    crossings = new Map();
+    crossingCache.set(c, crossings);
+  }
+  const key = [from, to].sort().join('|');
+  if (!crossings.has(key)) crossings.set(key, crossesRiver(a.center, b.center, c.rivers));
+  const speed = u.type === 'motor' ? 2 : u.type === 'armor' ? 1.5 : 1;
+  return Math.ceil(
+    (3 +
+      (b.mountain && u.type !== 'mountain' ? 4 : 0) +
+      (crossings.get(key) && !u.support.includes('engineer') ? 2 : 0)) /
+      speed,
+  );
+}
+function relation(s: ConstructionState, c: ConstructionContext, n: string, id: string) {
+  const holder = s.army?.control[id] ?? c.profiles.get(id)?.ownerId;
+  const foreign = s.resources?.nations[n];
+  if (holder === n) return 'home';
+  if (holder && foreign?.transitAllies.includes(holder)) return 'ally';
+  return holder && foreign?.atWarWith.includes(holder) ? 'enemy' : 'neutral';
+}
+export function fastestRoute(
+  s: ConstructionState,
+  c: ConstructionContext,
+  u: Corps,
+  from: string,
+  goal: string,
+) {
+  if (!c.profiles.has(goal) || relation(s, c, u.nation, goal) === 'neutral') return null;
+  const costs = new Map([[from, 0]]),
+    parent = new Map<string, string>(),
+    buckets: string[][] = [[from]];
+  for (let t = 0; t < buckets.length; t++)
+    for (const here of buckets[t] ?? []) {
+      if (costs.get(here) !== t) continue;
+      if (here === goal) {
+        const route: string[] = [];
+        for (let p = goal; p !== from; p = parent.get(p)!) route.push(p);
+        return route.reverse();
+      }
+      for (const id of c.profiles.get(here)!.neighborIds) {
+        if (!c.profiles.has(id) || relation(s, c, u.nation, id) === 'neutral') continue;
+        const cost = t + travelTicks(c, u, here, id);
+        if (cost >= (costs.get(id) ?? Infinity)) continue;
+        costs.set(id, cost);
+        parent.set(id, here);
+        (buckets[cost] ??= []).push(id);
+      }
+    }
+  return null;
+}
+export function manualOrder(
+  s: ConstructionState,
+  c: ConstructionContext,
+  n: string,
+  ids: Set<number>,
+  goal: string,
+  append: boolean,
+) {
+  if (!s.army) return s;
+  let changed = false;
+  const corps = s.army.corps.map((u) => {
+    if (u.nation !== n || !ids.has(u.id) || u.retreat?.tick === s.tick) return u;
+    const existing = u.march?.path ?? (u.target ? [u.target] : []);
+    const from = append ? (existing.at(-1) ?? u.location) : u.location;
+    const route = fastestRoute(s, c, u, from, goal);
+    if (!route) return u;
+    const path = append ? [...existing, ...route] : route;
+    const same = path[0] === existing[0];
+    changed = true;
+    const target =
+      path[0] &&
+      relation(s, c, n, path[0]) === 'enemy' &&
+      s.army!.corps.some((d) => d.location === path[0] && d.nation !== n)
+        ? path[0]
+        : undefined;
+    return {
+      ...u,
+      target,
+      march: path.length ? { path, elapsed: same ? (u.march?.elapsed ?? 0) : 0 } : undefined,
+    };
+  });
+  return changed ? { ...s, army: { ...s.army, corps } } : s;
+}
+
+// Called on the tick's private army copy. Enemy entry waits for combat resolution.
+export function advanceMarches(s: ConstructionState, c: ConstructionContext) {
+  const a = s.army!;
+  for (const u of a.corps) {
+    if (!u.march) continue;
+    const id = u.march.path[0];
+    if (
+      !c.profiles.get(u.location)?.neighborIds.includes(id) ||
+      relation(s, c, u.nation, id) === 'neutral'
+    ) {
+      delete u.march;
+      delete u.target;
+      continue;
+    }
+    const duration = travelTicks(c, u, u.location, id);
+    u.march.elapsed = Math.min(duration, u.march.elapsed + 1);
+    if (relation(s, c, u.nation, id) === 'enemy') {
+      const holder = a.control[id] ?? c.profiles.get(id)?.ownerId;
+      if (a.corps.some((d) => d.location === id && d.nation === holder)) {
+        u.target = id;
+        continue;
+      }
+      if (u.march.elapsed === duration) a.control[id] = u.nation;
+    }
+    delete u.target;
+    if (u.march.elapsed === duration) arrive(u, id);
+  }
+}
+export function arrive(u: Corps, id: string) {
+  u.location = id;
+  delete u.target;
+  if (u.march) {
+    u.march.path.shift();
+    u.march.elapsed = 0;
+    if (!u.march.path.length) delete u.march;
+  }
+}

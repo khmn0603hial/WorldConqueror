@@ -1,3 +1,4 @@
+import { trainingTick } from '../engine/recruitment';
 import { frontOrders } from '../engine/manchurian-front';
 import { resolveCombatTick } from '../engine/army';
 import { processResearchTick } from '../engine/research';
@@ -18,6 +19,7 @@ export function advanceWorldTick(
 ) {
   const arrears = playerId ? constructionCashBlocked(state, playerId) : false;
   let next = processResearchTick(processConstructionTick(state, context, allocation));
+  next = trainingTick(next, context);
   next = resolveCombatTick(frontOrders(next, context, playerId), context);
   if (next.resources) next = advanceResourceIndustry(resources(next));
   if (playerId && next.resources) {
