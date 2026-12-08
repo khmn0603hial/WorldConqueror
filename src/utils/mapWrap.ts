@@ -9,6 +9,14 @@ export function getShortestDeltaX(fromX: number, toX: number): number {
 export function getWrappedDistance(x1: number, z1: number, x2: number, z2: number): number {
   return Math.hypot(getShortestDeltaX(x1, x2), z2 - z1);
 }
+export function getGreatCircleDistanceKm(from: [number, number], to: [number, number]) {
+  const radians = Math.PI / 180;
+  const longitude = Math.sin((getShortestDeltaX(from[0], to[0]) * radians) / 2);
+  const latitude = Math.sin(((to[1] - from[1]) * radians) / 2);
+  const haversine =
+    latitude ** 2 + Math.cos(from[1] * radians) * Math.cos(to[1] * radians) * longitude ** 2;
+  return 12742 * Math.asin(Math.sqrt(Math.min(1, haversine)));
+}
 export function wrappedTarget(fromX: number, targetX: number): number {
   return fromX + getShortestDeltaX(fromX, targetX);
 }

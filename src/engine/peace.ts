@@ -1,6 +1,7 @@
 import { overlords } from '../data/subjects.ts';
 import type { ConstructionState, ConstructionContext, ProvinceProfile } from '../types/construction';
 import { controller } from './army.ts';
+import { getGreatCircleDistanceKm } from '../utils/mapWrap.ts';
 type SurrenderCities = { cities: ProvinceProfile[]; weights: Map<string, number> };
 const cityProfiles = new WeakMap<ConstructionContext, Map<string, SurrenderCities>>();
 export function cityLoss(s: ConstructionState, c: ConstructionContext, n: string) {
@@ -110,6 +111,47 @@ export function finishPeace(
         army.control[id] = agreement.winner;
         army.annexed[id] = agreement.winner;
       }
+  const destinations = new Map<string, ProvinceProfile[]>();
+  const relocated = new Map<string, string>();
+  for (const unit of army.corps) {
+    const holder = controller(army, c, unit.location) ?? '';
+    if (holder === unit.nation || !members.includes(holder) || members.includes(unit.nation)) continue;
+    const former = controller(s.army!, c, unit.location);
+    if (unit.nation !== agreement.winner && former !== unit.nation && former !== agreement.winner)
+      continue;
+    if (!destinations.has(unit.nation)) {
+      destinations.set(
+        unit.nation,
+        [...c.profiles.values()].filter((p) => controller(army, c, p.id) === unit.nation),
+      );
+    }
+    const candidates = destinations.get(unit.nation)!;
+    if (!candidates.length) continue;
+    const key = unit.nation + ':' + unit.location;
+    if (!relocated.has(key)) {
+      const origin = c.profiles.get(unit.location);
+      const distance = (p: ProvinceProfile) =>
+        origin?.center && p.center
+          ? getGreatCircleDistanceKm(origin.center, p.center)
+          : origin?.neighborIds.includes(p.id)
+            ? 0
+            : Infinity;
+      let nearest = candidates[0],
+        best = distance(nearest);
+      for (const candidate of candidates.slice(1)) {
+        const value = distance(candidate);
+        if (value < best) {
+          nearest = candidate;
+          best = value;
+        }
+      }
+      relocated.set(key, nearest.id);
+    }
+    unit.location = relocated.get(key)!;
+    delete unit.target;
+    delete unit.march;
+    delete unit.retreat;
+  }
   army.peace = army.peace!.filter((p) => p.loser !== loser);
   return { ...s, army };
 }

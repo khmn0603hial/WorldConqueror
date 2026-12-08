@@ -14,6 +14,9 @@ import { addManchurianFront, startFront } from '../src/engine/manchurian-front.t
 import { addSubject } from '../src/engine/war-setup.ts';
 import { peaceTick, finishPeace, cityLoss } from '../src/engine/peace.ts';
 import { manualOrder, isSeaLeg } from '../src/engine/manual-movement.ts';
+import { recruit } from '../src/engine/army.ts';
+import type { ConstructionContext, ProvinceProfile } from '../src/types/construction.ts';
+import type { State } from '../src/types/world.ts';
 const read = (f: string) =>
   JSON.parse(readFileSync(new URL('../public/' + f + '.json', import.meta.url), 'utf8'));
 test('Scenario forces, puppet war, overseas route and state annexation', () => {
@@ -137,4 +140,76 @@ test('A defeated subject is settled only in the overlord conference', () => {
   const territory = world.countries.find((c) => c.id === 'KGG')!.ownedStateIds;
   const ended = finishPeace(peace, ctx, 'JPN', territory);
   assert.ok(eliminated(ended, ctx, 'KGG'));
+});
+test('A peace treaty evacuates divisions from returned provinces after applying annexations', () => {
+  function province(id: string, ownerId: string, longitude: number): ProvinceProfile {
+    return {
+      id,
+      name: id,
+      ownerId,
+      center: [longitude, 20],
+      urbanTier: 'RURAL',
+      isCoastal: true,
+      neighborIds: [],
+    };
+  }
+  const profiles = [
+    province('home-across-seam', 'winner', 179.75),
+    province('distant-home', 'winner', -140),
+    province('returned', 'loser', -179.75),
+    province('annexed', 'loser', -177),
+    province('ally-home', 'ally', -178.5),
+    province('ally-returned', 'subject', -178),
+    province('neutral', 'neutral', -169),
+  ];
+  const retained: State = {
+    id: 'annexed-state',
+    name: 'Annexed',
+    ownerId: 'loser',
+    controllerId: 'winner',
+    coreCountryIds: ['loser'],
+    provinceIds: ['annexed'],
+    cityIds: [],
+    geometry: { type: 'Polygon', coordinates: [] },
+    center: [-177, 20],
+    bounds: [-178, 19, -176, 21],
+    boundaryBasis: 'generated-strategic',
+    provinceDensity: { count: 1, ruleId: 'test', label: 'test' },
+    isCapital: false,
+    isFrontier: true,
+    historicalRegion: null,
+  };
+  const c: ConstructionContext = {
+    profiles: new Map(profiles.map((p) => [p.id, p])),
+    politicalStates: [retained],
+  };
+  let s = createConstructionState();
+  for (const [n, p] of [
+    ['winner', 'home-across-seam'],
+    ['winner', 'distant-home'],
+    ['ally', 'ally-home'],
+    ['neutral', 'neutral'],
+  ])
+    s = recruit(s, c, n, p, 'infantry', []);
+  const army = s.army!;
+  const [returning, staying, ally, neutral] = army.corps;
+  returning.location = 'returned';
+  returning.target = 'annexed';
+  returning.march = { path: ['annexed'], elapsed: 1 };
+  returning.retreat = { from: 'annexed', tick: 0 };
+  staying.location = 'annexed';
+  ally.location = 'ally-returned';
+  army.control = { returned: 'winner', annexed: 'winner', 'ally-returned': 'ally' };
+  army.peace = [{ winner: 'winner', loser: 'loser', subjects: ['subject'] }];
+  const settled = finishPeace(s, c, 'loser', ['annexed-state']);
+  const [evacuated, retainedUnit, allyUnit, neutralUnit] = settled.army!.corps;
+  assert.equal(evacuated.location, 'home-across-seam');
+  assert.equal(evacuated.target, undefined);
+  assert.equal(evacuated.march, undefined);
+  assert.equal(evacuated.retreat, undefined);
+  assert.equal(retainedUnit.location, 'annexed');
+  assert.equal(allyUnit.location, 'ally-home');
+  assert.deepEqual(neutralUnit, neutral);
+  assert.equal(s.army!.corps[0].location, 'returned');
+  assert.equal(finishPeace(settled, c, 'loser', ['annexed-state']), settled);
 });
