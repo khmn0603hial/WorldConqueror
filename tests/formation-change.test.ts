@@ -13,7 +13,7 @@ import { manpowerBalance } from '../src/engine/manpower.ts';
 import { emptyArmy, recruit } from '../src/engine/army.ts';
 import type { ConstructionContext, ProvinceProfile } from '../src/types/construction.ts';
 
-test('Saving and deleting an edited template affect only the exact catalog ID', () => {
+test('Saving updates deployed divisions by template ID and deleting the entry preserves those units', () => {
   const a = { ...basicFormation(), id: 1, name: '보병사단 1' };
   const b = { ...basicFormation(), id: 2, name: '보병사단 2' };
   const initial = createConstructionState();
@@ -26,8 +26,11 @@ test('Saving and deleting an edited template affect only the exact catalog ID', 
     neighborIds: [],
   };
   let s = recruit(initial, { profiles: new Map([[home.id, home]]) }, 'A', 'home', 'infantry', []);
+  s = recruit(s, { profiles: new Map([[home.id, home]]) }, 'A', 'home', 'infantry', []);
   s.army!.formations = { A: [a, b] };
   s.army!.corps[0].formation = a;
+  s.army!.corps[1].formation = b;
+  s.army!.corps[0].org = 47;
   const line = [
     ...a.line,
     { weapon: 'ARMOR' as const, level: 1 },
@@ -41,10 +44,53 @@ test('Saving and deleting an edited template affect only the exact catalog ID', 
       [2, '보병사단 2', 'infantry'],
     ],
   );
+  const [updated, untouched] = s.army!.corps;
+  assert.deepEqual(updated.formation, s.army!.formations!.A[0]);
+  assert.equal(updated.type, 'armor');
+  assert.equal(updated.org, 47);
+  assert.deepEqual(updated.equipment, { 'INFANTRY_EQ:1': 20, 'ARMOR:1': 0 });
+  assert.equal(updated.personnel, 100 / 3);
+  assert.equal(updated.location, home.id);
+  assert.deepEqual(untouched.formation, b);
   assert.equal(saveFormation(s, 'A', { ...a, id: 99 }), s);
   s = deleteFormation(s, 'A', a.id);
   assert.deepEqual(s.army?.formations?.A, [b]);
-  assert.deepEqual(s.army?.corps[0].formation, a);
+  assert.deepEqual(s.army?.corps[0].formation, updated.formation);
+});
+
+test('Downsizing a deployed template returns excess weapons and drafted personnel', () => {
+  const home: ProvinceProfile = {
+    id: 'A',
+    name: 'A',
+    ownerId: 'A',
+    urbanTier: 'RURAL',
+    isCoastal: false,
+    neighborIds: [],
+  };
+  const c: ConstructionContext = { profiles: new Map([[home.id, home]]) };
+  const s = recruit(createConstructionState(), c, 'A', home.id, 'infantry', []);
+  const form = {
+    ...basicFormation(),
+    id: 2,
+    line: [...basicFormation().line, ...basicFormation().line],
+  };
+  const unit = s.army!.corps[0];
+  unit.formation = form;
+  unit.manpowerReserved = true;
+  unit.personnel = 75;
+  unit.equipment = { 'INFANTRY_EQ:1': 30 };
+  s.army!.formations = { A: [form] };
+  s.resources = {
+    version: 1,
+    deals: [],
+    nextId: 1,
+    nations: { A: { ...newResourceNation(), militaryManpower: 600 } },
+  };
+  const next = saveFormation(s, 'A', { ...form, line: basicFormation().line });
+  assert.deepEqual(next.army?.corps[0].equipment, { 'INFANTRY_EQ:1': 20 });
+  assert.equal(next.army?.corps[0].personnel, 100);
+  assert.equal(next.production?.variantStockpile?.A['INFANTRY_EQ:1'], 10);
+  assert.equal(next.resources?.nations.A.militaryManpower, 400);
 });
 
 test('Changing a division uses exact equipment models and recruitable personnel atomically', () => {

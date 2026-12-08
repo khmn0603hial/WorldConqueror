@@ -235,7 +235,7 @@ export function resolveCombatTick(s: ConstructionState, c: ConstructionContext) 
           u.strength - damage * 0.2 * (unitSupply(next, c, u) <= 50 ? 2.5 : 1) - side.excess,
         );
         reduceDivisionEquipment(u, oldStrength);
-        if (u.strength === 0) {
+        if (u.personnel === 0 || (oldStrength > 0 && u.strength === 0)) {
           army.corps = army.corps.filter((x) => x !== u);
           continue;
         }

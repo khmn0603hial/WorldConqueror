@@ -1,7 +1,13 @@
 import { unitStock } from '../engine/supply';
 import type { CameraFrame } from '../render/types';
 import { divisionVisible } from '../engine/diplomacy';
-import { recruitmentPanel, chosenFormation, bindDesigner, troopNames as names } from './recruitment';
+import {
+  recruitmentPanel,
+  chosenFormation,
+  bindDesigner,
+  divisionEmblems,
+  troopNames as names,
+} from './recruitment';
 import { enqueueTraining } from '../engine/recruitment';
 import type { Formation } from '../types/formation';
 import { bindWarReport } from './war-report';
@@ -98,6 +104,7 @@ export function bindArmy(app: AtlasApp) {
           u.location,
           u.nation,
           u.type,
+          u.formation?.id ?? '',
           u.modelKey ?? '',
           commandView.parts.get(u.id) ?? 0,
         ].join('|');
@@ -113,7 +120,7 @@ export function bindArmy(app: AtlasApp) {
         const u = group[0],
           color = app.ctx.index.countries.get(u.nation)?.color ?? '#aaa';
         parts.push(
-          `<button class="corps-counter ${store.state.resources?.nations[n]?.atWarWith.includes(u.nation) ? 'hostile-counter' : ''}" data-location="${id}" ${u.nation === n ? `data-units="${group.map((unit) => unit.id).join(',')}"` : 'disabled'} style="${location(id)};margin-top:-${row * (zoom >= 10 ? 47 : 37)}px;border-top-color:${color}" title="${escape(u.formation?.name ?? names[u.type] + '사단')}"> ${{ infantry: '⊠', armor: '⬭', motor: '⊡', mechanized: '⊞', mountain: '△' }[u.type]} ${group.length}${zoom >= 10 ? ` <small>${escape(u.formation?.name ?? names[u.type] + '사단')}</small>` : ''} <i class="unit-meter org"><i style="width:${group.reduce((v, u) => v + u.org, 0) / group.length}%"></i></i><i class="unit-meter hp" title="내구도 · 편제 대비 장비 충족률 ${Math.round(group.reduce((v, u) => v + u.strength, 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + u.strength, 0) / group.length}%"></i></i><i class="unit-meter logistics" title="보급 ${Math.round(group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length}%"></i></i></button>`,
+          `<button class="corps-counter ${store.state.resources?.nations[n]?.atWarWith.includes(u.nation) ? 'hostile-counter' : ''}" data-location="${id}" ${u.nation === n ? `data-units="${group.map((unit) => unit.id).join(',')}"` : 'disabled'} style="${location(id)};margin-top:-${row * (zoom >= 10 ? 47 : 37)}px;border-top-color:${color}" title="${escape(u.formation?.name ?? names[u.type] + '사단')}"> ${divisionEmblems[u.type]} ${group.length}${zoom >= 10 ? ` <small>${escape(u.formation?.name ?? names[u.type] + '사단')}</small>` : ''} <i class="unit-meter org"><i style="width:${group.reduce((v, u) => v + u.org, 0) / group.length}%"></i></i><i class="unit-meter hp" title="내구도 · 편제 대비 장비 충족률 ${Math.round(group.reduce((v, u) => v + u.strength, 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + u.strength, 0) / group.length}%"></i></i><i class="unit-meter logistics" title="보급 ${Math.round(group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length}%"></i></i></button>`,
         );
       }
     }

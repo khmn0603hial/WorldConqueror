@@ -6,6 +6,7 @@ import { supports, corpsTypes, type Army } from '../types/army.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import { manpowerBalance } from './manpower.ts';
 import { equipmentLedger } from './equipment-ledger.ts';
+import { updateDeployedFormation } from './formation-update.ts';
 import type { EquipmentType } from '../types/production';
 export const basicFormation = (): Formation => ({
   id: 0,
@@ -102,7 +103,8 @@ export function saveFormation(s: ConstructionState, n: string, f: Formation) {
   if (found < 0) forms.push(copy);
   else forms[found] = copy;
   army.formations[n] = forms;
-  return { ...s, army };
+  const next = { ...s, army };
+  return found < 0 ? next : updateDeployedFormation(next, n, copy);
 }
 export function deleteFormation(s: ConstructionState, n: string, id: number) {
   const army = s.army;
