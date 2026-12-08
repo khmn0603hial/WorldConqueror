@@ -19,7 +19,7 @@ let command: Command | undefined;
 export function armyPanel(ctx: UiContext, n: string) {
   const units = ctx.construction.state.army?.corps.filter((u) => u.nation === n) ?? [];
   return `<h2>⚔ 사단 · 군단 편성</h2>${ctx.construction.state.resources?.nations[n]?.atWarWith.length ? `<p>전쟁 중 · ${ctx.construction.state.resources.nations[n].atWarWith.map((id) => escape(ctx.index.countries.get(id)?.name ?? id)).join(', ')}</p>` : ''}${recruitmentPanel(ctx, n)}<h3>야전 사단 ${units.length}</h3>
-  ${units.map((u) => `<p><b>제${u.id} ${escape(u.formation?.name ?? names[u.type] + '사단')}</b> · ${escape(ctx.index.provinces.get(u.location)?.name ?? '')}<br>조직 ${Math.round(u.org)} · 내구 ${Math.round(u.strength)} · ${u.support.map((t) => names[t]).join(' / ')} <button data-units="${u.id}">선택</button> <button data-order="${u.id}" ${u.target ? 'disabled' : ''}>${u.target ? '교전 중' : '이동 · 공격'}</button></p>`).join('')}`;
+  ${units.map((u) => `<p><b>제${u.id} ${escape(u.formation?.name ?? names[u.type] + '사단')}</b> · ${escape(ctx.index.provinces.get(u.location)?.name ?? '')}<br>조직 ${Math.round(u.org)} · 장비 ${Math.round(u.strength)}% · ${u.support.map((t) => names[t]).join(' / ')} <button data-units="${u.id}">선택</button> <button data-order="${u.id}" ${u.target ? 'disabled' : ''}>${u.target ? '교전 중' : '이동 · 공격'}</button></p>`).join('')}`;
 }
 export function armyPick(app: AtlasApp, id?: string) {
   if (!command || app.ctx.ui.tab !== 'army') return false;
@@ -94,7 +94,7 @@ export function bindArmy(app: AtlasApp) {
         const u = group[0],
           color = app.ctx.index.countries.get(u.nation)?.color ?? '#aaa';
         parts.push(
-          `<button class="corps-counter" data-location="${id}" ${u.nation === n ? `data-units="${group.map((unit) => unit.id).join(',')}"` : 'disabled'} style="${location(id)};margin-top:-${row * (zoom >= 10 ? 43 : 33)}px;border-top-color:${color}" title="${escape(u.formation?.name ?? names[u.type] + '사단')}"> ${{ infantry: '⊠', armor: '⬭', motor: '⊡', mountain: '△' }[u.type]} ${group.length}${zoom >= 10 ? ` <small>${escape(u.formation?.name ?? names[u.type] + '사단')}</small>` : ''} <i class="unit-meter org"><i style="width:${group.reduce((v, u) => v + u.org, 0) / group.length}%"></i></i><i class="unit-meter hp"><i style="width:${group.reduce((v, u) => v + u.strength, 0) / group.length}%"></i></i></button>`,
+          `<button class="corps-counter" data-location="${id}" ${u.nation === n ? `data-units="${group.map((unit) => unit.id).join(',')}"` : 'disabled'} style="${location(id)};margin-top:-${row * (zoom >= 10 ? 43 : 33)}px;border-top-color:${color}" title="${escape(u.formation?.name ?? names[u.type] + '사단')}"> ${{ infantry: '⊠', armor: '⬭', motor: '⊡', mountain: '△' }[u.type]} ${group.length}${zoom >= 10 ? ` <small>${escape(u.formation?.name ?? names[u.type] + '사단')}</small>` : ''} <i class="unit-meter org"><i style="width:${group.reduce((v, u) => v + u.org, 0) / group.length}%"></i></i><i class="unit-meter hp" title="내구도 · 편제 대비 장비 충족률 ${Math.round(group.reduce((v, u) => v + u.strength, 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + u.strength, 0) / group.length}%"></i></i></button>`,
         );
       }
     }
@@ -111,7 +111,7 @@ export function bindArmy(app: AtlasApp) {
           `<section><h3>${title}</h3>${(
             [
               ['방어력', side.defense],
-              ['내구도', side.strength],
+              ['내구도 · 장비', side.strength / Math.max(1, side.units.length)],
               ['돌파력', side.breakthrough],
               [
                 '공격력',
@@ -122,11 +122,11 @@ export function bindArmy(app: AtlasApp) {
           )
             .map(
               ([label, v]) =>
-                `<label>${label}<progress max="${Math.max(100, b.left.strength, b.right.strength, b.left.defense, b.right.defense, b.left.breakthrough, b.right.breakthrough, b.left.soft, b.right.soft, b.left.hard, b.right.hard)}" value="${v}"></progress>${Math.round(v)}</label>`,
+                `<label>${label}<progress max="${label === '내구도 · 장비' ? 100 : Math.max(100, b.left.strength, b.right.strength, b.left.defense, b.right.defense, b.left.breakthrough, b.right.breakthrough, b.left.soft, b.right.soft, b.left.hard, b.right.hard)}" value="${v}"></progress>${Math.round(v)}${label === '내구도 · 장비' ? '%' : ''}</label>`,
             )
             .join(
               '',
-            )}${side.units.map((u) => `<p>제${u.id} ${names[u.type]}군단 · 조직 ${Math.round(u.org)} / 내구 ${Math.round(u.strength)}</p>`).join('')}</section>`;
+            )}${side.units.map((u) => `<p>제${u.id} ${names[u.type]}군단 · 조직 ${Math.round(u.org)} / 장비 ${Math.round(u.strength)}%</p>`).join('')}</section>`;
         const p = app.ctx.index.provinces.get(id)!;
         updateMarkup(
           detail,

@@ -40,7 +40,7 @@ export function bindManualInput(
     if (units.length)
       updateMarkup(
         list,
-        `<header><b>선택 사단 · ${units.length}</b><button data-disband-selected title="선택 사단 해산 · 남은 장비와 인력 반환">삭제</button></header>${units.map((u) => `<button data-units="${u.id}">제${u.id}사단 <small>조직 ${Math.round(u.org)} · 내구 ${Math.round(u.strength)}</small></button>`).join('')}`,
+        `<header><b>선택 사단 · ${units.length}</b><button data-disband-selected title="선택 사단 해산 · 남은 장비와 인력 반환">삭제</button></header>${units.map((u) => `<button data-units="${u.id}">제${u.id}사단 <small>조직 ${Math.round(u.org)} · 장비 ${Math.round(u.strength)}%</small></button>`).join('')}`,
       );
   }
   list.addEventListener('click', (e) => {
