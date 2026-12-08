@@ -32,10 +32,13 @@ export function cityLoss(s: ConstructionState, c: ConstructionContext, n: string
   const lost = cities.filter((p) =>
     s.resources?.nations[n]?.atWarWith.includes(s.army?.control[p.id] ?? ''),
   );
+  const weight = lost.reduce((sum, p) => sum + (weights.get(p.id) ?? 0), 0);
   const percent =
     lost.length && lost.length === cities.length
       ? 100
-      : Math.min(99, Math.floor(lost.reduce((sum, p) => sum + (weights.get(p.id) ?? 0), 0) + 1e-8));
+      : weight > 0
+        ? Math.max(0.01, Math.min(99.99, Math.floor(weight * 100 + 1e-8) / 100))
+        : 0;
   return { cities, lost, percent, weights };
 }
 export function peaceTick(s: ConstructionState, c: ConstructionContext, player: string | null) {

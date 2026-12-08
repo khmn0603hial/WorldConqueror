@@ -101,9 +101,14 @@ test('Scenario forces, puppet war, overseas route and state annexation', () => {
   const invasion = declareWar(state, ctx, 'USA', 'FRA');
   const french = cityLoss(invasion, ctx, 'FRA');
   const paris = french.cities.find((p) => p.victoryPoints === 5)!;
+  const metz = french.cities.find((p) => p.name === '메츠')!;
+  invasion.army!.control[metz.id] = 'USA';
+  assert.equal(cityLoss(invasion, ctx, 'FRA').percent, 0.75);
   invasion.army!.control[paris.id] = 'USA';
-  assert.equal(cityLoss(invasion, ctx, 'FRA').percent, 70);
+  assert.equal(cityLoss(invasion, ctx, 'FRA').percent, 70.75);
   assert.equal(peaceTick(invasion, ctx, 'USA'), invasion);
+  for (const city of french.cities) invasion.army!.control[city.id] = 'USA';
+  assert.equal(cityLoss(invasion, ctx, 'FRA').percent, 100);
   const profiles = [...ctx.profiles.values()];
   const coastal = new Set(profiles.filter((p) => p.isCoastal).map((p) => p.ownerId));
   const ports = new Set(
