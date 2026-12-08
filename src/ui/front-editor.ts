@@ -1,5 +1,13 @@
+import { bindFrontHandles } from './front-handles';
 import { planningArea, hatchPath } from './front-hatch';
-import { cursorBorder, extendTrace, borderPath, frontLayers } from './front-trace';
+import {
+  tracePreview,
+  cursorBorder,
+  extendTrace,
+  borderPath,
+  frontLayers,
+  provinceUnderPointer,
+} from './front-trace';
 import '../styles/front-editor.css';
 import type { AtlasApp } from '../app';
 import type { FrontPlan } from '../types/army';
@@ -26,6 +34,14 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
   const change = (patch: { name?: string; plan?: FrontPlan }) =>
     store.editGovernment((state) => editCorpsPlan(state, groupId(), patch), 'automatic');
   const point = (id: string) => app.map.screenPoint(app.ctx.index.provinces.get(id)!.center);
+  const handles = bindFrontHandles(
+    app,
+    svg,
+    group,
+    () => !mode,
+    (plan) => change({ plan }),
+    draw,
+  );
   function draw() {
     Object.assign(svg.style, {
       left: map.offsetLeft + 'px',
@@ -54,10 +70,12 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
       const stack = (id: string) => layers.get(id + ':' + f.opponent)!;
       const width = (id: string) => 8 + 6 * (stack(id).length - 1 - stack(id).indexOf(unit.id));
       nodes.push(
-        ...f.front.map(
-          (id) =>
-            `<path data-remove-front="${unit.id}" d="${seam(id, f.opponent)}" fill="none" stroke="${color}" stroke-width="${width(id)}" stroke-linecap="round"/>`,
-        ),
+        ...f.front
+          .filter((id) => !handles.hidden(unit.id, id))
+          .map(
+            (id) =>
+              `<path data-remove-front="${unit.id}" d="${seam(id, f.opponent)}" fill="none" stroke="${color}" stroke-width="${width(id)}" stroke-linecap="round"/>`,
+          ),
         `<text x="${x}" y="${y - 8 - stack(f.front[0]).indexOf(unit.id) * 16}" fill="white" stroke="#222" paint-order="stroke" stroke-width="3">${escape(unit.name ?? '제' + unit.id + '군단')}</text>`,
         path(
           f.route,
@@ -85,26 +103,7 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
         );
       }
     }
-    if (mode === 'front' || mode === 'trace')
-      for (const [other, ids] of borders)
-        for (const id of ids)
-          nodes.push(
-            `<path d="${seam(id, other)}" fill="none" stroke="#88ffe0" stroke-width="7" stroke-dasharray="6 3" class="front-pulse" data-front="${id}" data-other="${other}"/>`,
-          );
-    if (anchor) {
-      const [x, y] = point(anchor);
-      nodes.push(
-        mode === 'front' || mode === 'trace'
-          ? trail
-              .map(
-                (id) =>
-                  `<path d="${seam(id, enemy)}" stroke="#fff3af" stroke-width="6" stroke-dasharray=".1 8" stroke-linecap="round" fill="none" pointer-events="none"/>`,
-              )
-              .join('')
-          : path(trail, g ? corpsColor(g.id) : 'white', 8),
-        mode === 'trace' ? '' : `<circle cx="${x}" cy="${y}" r="5" fill="white"/>`,
-      );
-    }
+    nodes.push(tracePreview(app, mode, borders, anchor, trail, enemy, g ? corpsColor(g.id) : 'white'));
     if (hatchIds.length) {
       const frame = [...app.map.screenPoint([0, 0]), ...app.map.screenPoint([10, 10])].join(',');
       if (frame !== hatchFrame) {
@@ -115,7 +114,9 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
         `<path data-planning-area="" d="${hatch}" fill="url(#front-hatch)" fill-rule="evenodd" pointer-events="none"/>`,
       );
     }
-    svg.classList.toggle('editing', Boolean(mode));
+    const grips = handles.markup();
+    nodes.push(grips);
+    svg.classList.toggle('editing', Boolean(mode || grips));
     svg.innerHTML =
       '<defs><marker id="front-wide" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L12 6L0 12L4 6Z" fill="context-stroke"/></marker><marker id="front-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker><pattern id="front-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#ffd383"/></pattern></defs>' +
       nodes.join('');
@@ -123,6 +124,7 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
     svg.classList.toggle('front-pulse', mode === 'delete');
   }
   function reset() {
+    handles.reset();
     mode = '';
     hatchIds = [];
     hatchFrame = '';
@@ -160,10 +162,6 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
     hatchFrame = '';
     draw();
   }
-  const province = (e: PointerEvent) => {
-    const r = map.getBoundingClientRect();
-    return app.map.provinceAt(e.clientX - r.left, e.clientY - r.top)?.id;
-  };
   svg.oncontextmenu = (e) => e.preventDefault();
   svg.onpointerdown = (e) => {
     const g = group();
@@ -189,7 +187,7 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
       const r = map.getBoundingClientRect();
       const hit = cursorBorder(
         app,
-        province(e),
+        provinceUnderPointer(app, map, e),
         e.clientX - r.left,
         e.clientY - r.top,
         borders,
@@ -235,7 +233,14 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
     if (!anchor) return;
     if (mode === 'trace') {
       const r = map.getBoundingClientRect();
-      const snap = cursorBorder(app, province(e), e.clientX - r.left, e.clientY - r.top, borders, enemy);
+      const snap = cursorBorder(
+        app,
+        provinceUnderPointer(app, map, e),
+        e.clientX - r.left,
+        e.clientY - r.top,
+        borders,
+        enemy,
+      );
       if (snap && snap.id !== trail.at(-1)) {
         trail = extendTrace(
           trail,
@@ -248,7 +253,10 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
       return;
     }
     const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<SVGElement>('[data-front]');
-    const id = mode === 'front' && hit?.dataset.other === enemy ? hit.dataset.front : province(e);
+    const id =
+      mode === 'front' && hit?.dataset.other === enemy
+        ? hit.dataset.front
+        : provinceUnderPointer(app, map, e);
     if (!id) return;
     if (mode === 'front') {
       if (borders.get(enemy)?.includes(id) && !trail.includes(id)) trail.push(id);

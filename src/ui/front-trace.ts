@@ -96,3 +96,43 @@ export function frontLayers(app: AtlasApp) {
   }
   return layers;
 }
+
+export function provinceUnderPointer(app: AtlasApp, map: HTMLCanvasElement, e: PointerEvent) {
+  const r = map.getBoundingClientRect();
+  return app.map.provinceAt(e.clientX - r.left, e.clientY - r.top)?.id;
+}
+
+export function tracePreview(
+  app: AtlasApp,
+  mode: string,
+  borders: Map<string, string[]>,
+  anchor: string,
+  trail: string[],
+  enemy: string,
+  color: string,
+) {
+  const nodes: string[] = [];
+  const point = (id: string) => app.map.screenPoint(app.ctx.index.provinces.get(id)!.center);
+  const seam = (id: string, other: string) => borderPath(app, id, other);
+  if (mode === 'front' || mode === 'trace')
+    for (const [other, ids] of borders)
+      for (const id of ids)
+        nodes.push(
+          `<path d="${seam(id, other)}" fill="none" stroke="#88ffe0" stroke-width="7" stroke-dasharray="6 3" class="front-pulse" data-front="${id}" data-other="${other}"/>`,
+        );
+  if (anchor) {
+    const [x, y] = point(anchor);
+    nodes.push(
+      mode === 'front' || mode === 'trace'
+        ? trail
+            .map(
+              (id) =>
+                `<path d="${seam(id, enemy)}" stroke="#fff3af" stroke-width="6" stroke-dasharray=".1 8" stroke-linecap="round" fill="none" pointer-events="none"/>`,
+            )
+            .join('')
+        : `<polyline points="${trail.map((id) => point(id).join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="8"/>`,
+      mode === 'trace' ? '' : `<circle cx="${x}" cy="${y}" r="5" fill="white"/>`,
+    );
+  }
+  return nodes.join('');
+}
