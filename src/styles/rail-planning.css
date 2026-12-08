@@ -1,0 +1,39 @@
+#rail-panel:not([hidden]) {
+  padding: 7px 9px;
+  background: #213439;
+  color: #f8eed0;
+  border: 1px solid #7d8f80;
+}
+#rail-panel p {
+  color: inherit;
+  margin: 0 0 6px;
+}
+#rail-panel ol {
+  max-height: 75px;
+  overflow: auto;
+  margin: 4px 0 7px;
+}
+.rail-selection-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.rail-selection-actions button {
+  min-height: 35px;
+  padding: 5px 9px;
+  background: #38484a;
+  color: #fff2d0;
+}
+.rail-selection-actions .rail-confirm {
+  flex: 1;
+  background: #f0cc70;
+  color: #211d14;
+  border: 2px solid #87601f;
+  font-weight: 800;
+}
+.rail-selection-actions .rail-confirm:disabled {
+  opacity: 1;
+  background: #555853;
+  color: #e3e1d6;
+  border-color: #71756e;
+}

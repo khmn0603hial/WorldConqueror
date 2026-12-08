@@ -1,3 +1,4 @@
+import { subjectTrade } from '../data/subjects';
 import type { UiContext } from './context';
 import {
   RESOURCE_TYPES,
@@ -25,6 +26,7 @@ export function resourceMarket(ctx: UiContext) {
   const rows = ctx.world.countries
     .filter((c) => c.id !== nation && game.resources.nations[c.id])
     .flatMap((country) => {
+      const free = subjectTrade(nation, country.id);
       const domestic = production[country.id];
       if (!domestic) return [];
       const capacity =
@@ -42,7 +44,7 @@ export function resourceMarket(ctx: UiContext) {
       const route = tradeRoute(game, nation, country.id),
         units = deal?.units ?? 0;
       const left = stock === 0 ? 0 : Math.max(0, capacity - committed);
-      const html = `<article class="trade-row" data-exporter="${country.id}"><div><b>${escape(country.name)}</b><span class="trade-route" data-hint="${escape(route.reason || (route.routeType === 'LAND' ? '육로' : '해로'))}">${route.routeType === 'LAND' ? '↔' : '⚓'} ${Math.round((deal?.efficiency ?? route.efficiency) * 100)}%</span><small>수출 여유 ${left.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}</small></div><div class="trade-quantity"><button data-trade-exporter="${country.id}" data-trade-units="${Math.max(0, units - 8)}" data-hint="8단위 감소 · 배정 공장과 수송선 반환" aria-label="${escape(country.name)} 수입 감소" ${!units ? 'disabled' : ''}>−</button><output>${units}</output><button data-trade-exporter="${country.id}" data-trade-units="${units + 8}" data-hint="${escape(route.reason || importHint)}" aria-label="${escape(country.name)} 수입 증가" ${left < 8 || !route.efficiency ? 'disabled' : ''}>+</button>${deal ? `<small>⚙ ${deal.paidCivilianIC} · ¤ ${deal.paidCurrencyPerDay}/일</small>` : ''}</div></article>`;
+      const html = `<article class="trade-row" data-exporter="${country.id}"><div><b>${escape(country.name)}</b><span class="trade-route" data-hint="${escape(route.reason || (route.routeType === 'LAND' ? '육로' : '해로'))}">${route.routeType === 'LAND' ? '↔' : '⚓'} ${Math.round((deal?.efficiency ?? route.efficiency) * 100)}%</span>${free ? '<small>무역비 무료</small>' : ''}<small>수출 여유 ${left.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}</small></div><div class="trade-quantity"><button data-trade-exporter="${country.id}" data-trade-units="${Math.max(0, units - 8)}" data-hint="8단위 감소 · 배정 공장과 수송선 반환" aria-label="${escape(country.name)} 수입 감소" ${!units ? 'disabled' : ''}>−</button><output>${units}</output><button data-trade-exporter="${country.id}" data-trade-units="${units + 8}" data-hint="${escape(route.reason || (free ? '종속국 무역 · 계약 및 유지비 무료' : importHint))}" aria-label="${escape(country.name)} 수입 증가" ${left < 8 || !route.efficiency ? 'disabled' : ''}>+</button>${deal ? `<small>⚙ ${deal.paidCivilianIC} · ¤ ${deal.paidCurrencyPerDay}/일</small>` : ''}</div></article>`;
       return [{ left, name: country.name, html }];
     })
     .sort((a, b) => b.left - a.left || a.name.localeCompare(b.name, 'ko'))

@@ -139,3 +139,46 @@ test('River crossings halve attack fire, with terrain and engineers evaluated pe
   };
   assert.ok(Math.abs(battlefield(state, mountain, 'B').right.soft - plain * 0.8) < 1e-9);
 });
+test('An enemy port can be landed on after a sea trip, while inland targets without routes cannot', () => {
+  const coast = (id: string, ownerId: string, x: number) => ({
+    ...make(id, ownerId, []),
+    isCoastal: true,
+    center: [x, 0] as [number, number],
+  });
+  const origin = coast('origin', 'X', 0),
+    port = coast('port', 'Y', 3);
+  const c: ConstructionContext = {
+    profiles: new Map([
+      ['origin', origin],
+      ['port', port],
+      ['inland', make('inland', 'Y', [])],
+    ]),
+  };
+  let s: ConstructionState = {
+    ...createConstructionState(),
+    resources: {
+      version: 1,
+      nextId: 1,
+      deals: [],
+      nations: { X: { ...newResourceNation(), atWarWith: ['Y'] }, Y: newResourceNation() },
+    },
+  };
+  for (const id of ['origin', 'port'])
+    s.provinces[id] = {
+      id,
+      infrastructure: 1,
+      deposits: [],
+      unrestRisk: 0,
+      factorySlots: [],
+      works: { FORTIFICATIONS: 0, FLAK_BATTERY: 0, AIRBASE: 0, RADAR_TOWER: 0, NAVAL_PORT: 1 },
+    };
+  s = recruit(s, c, 'X', 'origin', 'infantry', []);
+  assert.equal(manualOrder(s, c, 'X', new Set([1]), 'inland', false), s);
+  s = manualOrder(s, c, 'X', new Set([1]), 'port', false);
+  assert.deepEqual(s.army!.corps[0].march?.path, ['port']);
+  s = resolveCombatTick(s, c);
+  assert.equal(s.army!.corps[0].location, 'origin');
+  s = resolveCombatTick(s, c);
+  assert.equal(s.army!.corps[0].location, 'port');
+  assert.equal(s.army!.control.port, 'X');
+});

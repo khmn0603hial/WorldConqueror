@@ -1,3 +1,4 @@
+import { subjectTrade } from '../data/subjects.ts';
 import { fees } from './treasury.ts';
 import type { ResourceState, ResourceNation, TradeDeal } from '../types/resources';
 import { RESOURCE_TYPES, TRADE_LAWS, TRADE_PRICE } from '../data/resources.ts';
@@ -71,14 +72,15 @@ export function restoreResources(raw: unknown, initial: ResourceState): Resource
     if (seen.has(key)) continue;
     seen.add(key);
     ids.add(d.id);
+    const price = subjectTrade(d.importerId, d.exporterId) ? 0 : d.units / 8;
     deals.push({
       id: d.id,
       importerId: d.importerId,
       exporterId: d.exporterId,
       resourceType: d.resourceType,
       units: d.units,
-      paidCivilianIC: (d.units / 8) * TRADE_PRICE.civilianFactories,
-      paidCurrencyPerDay: (d.units / 8) * TRADE_PRICE.currencyPerDay,
+      paidCivilianIC: price * TRADE_PRICE.civilianFactories,
+      paidCurrencyPerDay: price * TRADE_PRICE.currencyPerDay,
       routeType: d.routeType,
       efficiency: d.efficiency,
     });

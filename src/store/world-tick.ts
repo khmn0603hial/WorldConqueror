@@ -1,7 +1,7 @@
 import { replenishPersonnel } from '../engine/personnel';
 import { supplyTick } from '../engine/supply';
 import { peaceTick } from '../engine/peace';
-import { joinWars } from '../engine/war-setup';
+import { joinWars } from '../engine/subject-wars';
 import { trainingTick } from '../engine/recruitment';
 import { frontOrders } from '../engine/manchurian-front';
 import { resolveCombatTick } from '../engine/army';
@@ -25,7 +25,7 @@ export function advanceWorldTick(
   let next = processResearchTick(processConstructionTick(state, context, allocation));
   next = supplyTick(next, context);
   next = peaceTick(
-    resolveCombatTick(frontOrders(joinWars(next), context, playerId), context),
+    resolveCombatTick(frontOrders(joinWars(next, playerId), context, playerId), context),
     context,
     playerId,
   );

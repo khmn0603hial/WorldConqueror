@@ -1,7 +1,7 @@
 import type { Coordinate, World } from '../types';
-import type { Scene } from './scene';
 
-interface CountryLabel {
+export interface CountryLabel {
+  nation: string;
   name: string;
   start: Coordinate;
   end: Coordinate;
@@ -84,6 +84,7 @@ export function layoutCountryLabels(world: World): CountryLabel[] {
       if (to - from < 0.55) continue;
       layouts.push({
         name: country.name,
+        nation: country.id,
         start: [from, onLine(from)],
         end: [to, onLine(to)],
         depth: pivot.depth,
@@ -93,20 +94,40 @@ export function layoutCountryLabels(world: World): CountryLabel[] {
   return layouts;
 }
 
-export function drawCountryLabels(scene: Scene, zoom: number) {
-  if (zoom >= 9) return;
-  const ctx = scene.ctx;
+export function paintCountryLabels(
+  ctx: CanvasRenderingContext2D,
+  labels: CountryLabel[],
+  point: (p: Coordinate) => Coordinate,
+  width: number,
+  height: number,
+  k: number,
+  zoom: number,
+) {
   ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   ctx.globalAlpha = Math.min(1, (9 - zoom) / 2);
-  for (const label of scene.countryLabels) {
-    const [x, y] = scene.screenPoint(label.start);
-    const [tx, ty] = scene.screenPoint(label.end);
-    if (tx < 0 || x > scene.width || Math.max(y, ty) < 0 || Math.min(y, ty) > scene.height) continue;
+  const placed: number[][] = [];
+  const longest = [...labels].sort((a, b) => b.end[0] - b.start[0] - (a.end[0] - a.start[0]));
+  for (const label of longest) {
+    const [x, y] = point(label.start),
+      [tx, ty] = point(label.end);
+    if (tx < x || tx < 0 || x > width || Math.max(y, ty) < 0 || Math.min(y, ty) > height) continue;
     const letters = Array.from(label.name);
     const length = Math.hypot(tx - x, ty - y);
-    const size = Math.min(34, label.depth * scene.k * 0.34, length / (letters.length * 1.36));
+    const size = Math.min(34, label.depth * k * 0.34, length / (letters.length * 1.36));
     if (size < 9) continue;
     const spacing = Math.min(size * 2.4, length / letters.length);
+    const midpointX = (x + tx) / 2,
+      midpointY = (y + ty) / 2;
+    const angle = Math.atan2(ty - y, tx - x),
+      text = (letters.length - 1) * spacing + size;
+    const w = (Math.abs(Math.cos(angle)) * text + Math.abs(Math.sin(angle)) * size) / 2 + 4;
+    const h = (Math.abs(Math.sin(angle)) * text + Math.abs(Math.cos(angle)) * size) / 2 + 4;
+    const bounds = [midpointX - w, midpointY - h, midpointX + w, midpointY + h];
+    if (placed.some((a) => a[0] < bounds[2] && a[2] > bounds[0] && a[1] < bounds[3] && a[3] > bounds[1]))
+      continue;
+    placed.push(bounds);
     ctx.save();
     ctx.translate((x + tx) / 2, (y + ty) / 2);
     ctx.rotate(Math.atan2(ty - y, tx - x));

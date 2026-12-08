@@ -6,14 +6,13 @@ import {
   majorHub,
   network,
   pathsFrom,
-  railwayTick,
   supplyTech,
   supplyAccess,
   territory,
 } from './railway.ts';
 
 export function supplyTick(s: ConstructionState, c: ConstructionContext) {
-  const net = railwayTick(s, c),
+  const net = network(s, c),
     deliveries: typeof net.deliveries = {};
   const active = new Map<string, Set<string>>();
   for (const u of s.army?.corps ?? []) {

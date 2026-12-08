@@ -1,3 +1,4 @@
+import { subjectTrade } from '../data/subjects.ts';
 import { getScienceModifiers } from './science-tech.ts';
 import { assignedPeople } from './characters.ts';
 import { currencyIncome, settleTradeCurrency } from './trade-currency.ts';
@@ -107,7 +108,7 @@ export function effectiveTradeDeals(game: ResourceGameState, production = allDom
       factories.get(deal.importerId) ??
       game.construction.nations[deal.importerId]?.buildingCounts.CIVILIAN_COMPLEX ??
       0;
-    const factoryRatio = Math.min(1, availableFactories / deal.paidCivilianIC);
+    const factoryRatio = deal.paidCivilianIC ? Math.min(1, availableFactories / deal.paidCivilianIC) : 1;
     factories.set(deal.importerId, Math.max(0, availableFactories - deal.paidCivilianIC));
     const requested =
       (deal.paidCurrencyPerDay * deal.efficiency * delivered * factoryRatio) / deal.units / 4;
@@ -218,6 +219,7 @@ export function adjustTradeDeal(
     (d) => d.importerId === importerId && d.exporterId === exporterId && d.resourceType === resourceType,
   );
   const others = game.resources.deals.filter((d) => d !== old);
+  const price = subjectTrade(importerId, exporterId) ? 0 : units / 8;
   if (!units) return { state: { ...game.resources, deals: others }, ok: true };
   if (old && units < old.units)
     return {
@@ -228,8 +230,8 @@ export function adjustTradeDeal(
             ? {
                 ...d,
                 units,
-                paidCivilianIC: (units / 8) * TRADE_PRICE.civilianFactories,
-                paidCurrencyPerDay: (units / 8) * TRADE_PRICE.currencyPerDay,
+                paidCivilianIC: price * TRADE_PRICE.civilianFactories,
+                paidCurrencyPerDay: price * TRADE_PRICE.currencyPerDay,
               }
             : d,
         ),
@@ -248,10 +250,11 @@ export function adjustTradeDeal(
     .filter((d) => d.importerId === importerId)
     .reduce((sum, d) => sum + d.paidCivilianIC, 0);
   const available = game.construction.nations[importerId]?.buildingCounts.CIVILIAN_COMPLEX ?? 0;
-  if (paid + (units / 8) * TRADE_PRICE.civilianFactories > available) return fail('민간공장 부족');
+  if (price && paid + price * TRADE_PRICE.civilianFactories > available) return fail('민간공장 부족');
   if (
+    price &&
     game.resources.nations[importerId].treasury + currencyIncome(importerId, game) / 4 <
-    ((units / 8) * TRADE_PRICE.currencyPerDay) / 4
+      (price * TRADE_PRICE.currencyPerDay) / 4
   )
     return fail('화폐 부족');
   if (route.routeType === 'SEA') {
@@ -272,8 +275,8 @@ export function adjustTradeDeal(
     exporterId,
     resourceType,
     units,
-    paidCivilianIC: (units / 8) * TRADE_PRICE.civilianFactories,
-    paidCurrencyPerDay: (units / 8) * TRADE_PRICE.currencyPerDay,
+    paidCivilianIC: price * TRADE_PRICE.civilianFactories,
+    paidCurrencyPerDay: price * TRADE_PRICE.currencyPerDay,
     ...route,
   };
   return {

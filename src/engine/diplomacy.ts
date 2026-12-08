@@ -1,5 +1,5 @@
 import type { ConstructionState, ConstructionContext } from '../types/construction';
-import { joinWars } from './war-setup.ts';
+import { joinWars } from './subject-wars.ts';
 export function eliminated(s: ConstructionState, c: ConstructionContext, id: string) {
   if (!s.army?.annexed || !s.army.defeated?.includes(id)) return false;
   const owns = (p: { id: string; ownerId: string }) => (s.army!.annexed?.[p.id] ?? p.ownerId) === id;
@@ -22,17 +22,20 @@ export function declareWar(s: ConstructionState, c: ConstructionContext, from: s
     s.army?.peace?.some((p) => [from, to].includes(p.loser))
   )
     return s;
-  return joinWars({
-    ...s,
-    resources: {
-      ...r,
-      nations: {
-        ...r.nations,
-        [from]: { ...a, atWarWith: [...a.atWarWith, to] },
-        [to]: { ...b, atWarWith: [...b.atWarWith, from] },
+  return joinWars(
+    {
+      ...s,
+      resources: {
+        ...r,
+        nations: {
+          ...r.nations,
+          [from]: { ...a, atWarWith: [...a.atWarWith, to] },
+          [to]: { ...b, atWarWith: [...b.atWarWith, from] },
+        },
       },
     },
-  });
+    from,
+  );
 }
 export function divisionVisible(
   s: ConstructionState,

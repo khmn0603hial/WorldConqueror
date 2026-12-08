@@ -38,6 +38,7 @@ export interface Army {
   generals?: { id: number; nation: string; stats: Commander }[];
   corps: Corps[];
   peace?: { winner: string; loser: string }[];
+  subjectCalls?: string[];
   defeated?: string[];
   annexed?: Record<string, string>;
   control: Record<string, string>;

@@ -1,4 +1,5 @@
-import { seedArmies, joinWars } from './war-setup.ts';
+import { seedArmies } from './war-setup.ts';
+import { enterWar, joinWars } from './subject-wars.ts';
 import type { World, Geometry, Coordinate, Province } from '../types/world';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import { recruit, order } from './army.ts';
@@ -60,20 +61,16 @@ export function addManchurianFront(world: World, patch: FrontPatch) {
   });
   return world;
 }
-export function startFront(s: ConstructionState, c: ConstructionContext) {
+export function startFront(s: ConstructionState, c: ConstructionContext, player: string | null = null) {
   const home = c.profiles.get(provinceId),
     r = s.resources;
   if (!home || !r?.nations.KIA || !r.nations.JPN) return s;
-  let next = seedArmies(s, c);
+  const constituent = r.nations.KGG ? 'KGG' : 'JPN';
+  const next = joinWars(enterWar(seedArmies(s, c), side, constituent), player);
   const lead = next.army!.corps.find((u) => u.nation === 'JPN' && home.neighborIds.includes(u.location));
-  if (lead) next = order(next, c, 'JPN', lead.id, home.id);
-  const nations = { ...next.resources!.nations };
-  for (const [id, enemy] of [
-    [side, 'JPN'],
-    ['JPN', side],
-  ])
-    nations[id] = { ...nations[id], atWarWith: [...new Set([...nations[id].atWarWith, enemy])] };
-  return joinWars({ ...next, resources: { ...next.resources!, nations } });
+  return lead && next.resources!.nations.JPN.atWarWith.includes(side)
+    ? order(next, c, 'JPN', lead.id, home.id)
+    : next;
 }
 export function frontOrders(s: ConstructionState, c: ConstructionContext, player: string | null) {
   if (s.tick % 4 !== 0 || !s.army || !s.resources) return s;

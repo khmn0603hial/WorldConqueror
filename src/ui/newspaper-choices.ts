@@ -23,6 +23,11 @@ export function newspaperChoices(
     ];
   }
   switch (kind) {
+    case 'subject_call':
+      return [
+        { label: '참전', effect: '괴뢰국을 지원해 상대국과 전쟁에 들어갑니다.' },
+        { label: '참전 거부', effect: '종주국은 이 전쟁에 참여하지 않습니다.' },
+      ];
     case 'arrears':
       return [
         { label: '긴급 국채 발행', effect: '국고 +¤600\n인플레이션 최대 +10%p' },

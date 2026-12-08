@@ -16,9 +16,10 @@ import { nationalEffects } from '../engine/construction/effects';
 export const constructionPanel = () => `
   <section id="construction-panel" class="construction-dossier">
     <header class="construction-book-header">${icon('city')}<b>건설</b><small id="available-factories" title="보유 민간공장"></small><button data-start-rail class="rail-construction-button">▰ 철도 건설</button></header>
+    <div id="rail-panel" hidden></div>
     <div class="scroll-region construction-document-region">
       <div id="construction-document" class="rail-viewport">
-        <div id="construction-inspector"></div><div id="rail-panel"></div>
+        <div id="construction-inspector"></div>
         <section class="construction-totals"><h3>국가 건설 현황</h3><div id="construction-summary"></div></section>
         <button id="toggle-building-catalog" class="secondary" aria-controls="construction-catalog-popout" aria-expanded="false">${icon('city')} 건설 종류 <span aria-hidden="true">›</span></button>
       </div>${scrollRail('construction-document', '건설 문서 스크롤')}

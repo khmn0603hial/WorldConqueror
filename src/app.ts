@@ -197,7 +197,7 @@ export class AtlasApp {
     clearTimeout(this.toastTimer);
     $('#toast').hidden = true;
     $('#tooltip').hidden = true;
-    construction.beginSession(resume && !!ui.saved);
+    construction.beginSession(resume && !!ui.saved, ui.candidate);
     construction.setNation(ui.candidate);
     try {
       localStorage.setItem(SCENARIO_KEY, JSON.stringify(ui.game));

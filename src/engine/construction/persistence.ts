@@ -1,3 +1,4 @@
+import { validRailPaths } from '../railway.ts';
 import { getScienceModifiers } from '../science-tech.ts';
 import { restoreResearch } from '../research.ts';
 import { restoreGovernment } from '../government-save.ts';
@@ -148,14 +149,20 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
       continue;
     if (
       (job.factoryLimit !== undefined && !integer(job.factoryLimit, 0, 15)) ||
-      (job.operation !== undefined && !['build', 'demolish'].includes(job.operation)) ||
+      (job.operation !== undefined && !['build', 'demolish', 'rail'].includes(job.operation)) ||
       (job.operation === 'demolish' &&
         (typeof job.targetId !== 'string' ||
           !(/^factory-job-\d+$/.test(job.targetId) || job.targetId === job.buildingType))) ||
       !/^job-\d+$/.test(job.id) ||
       jobs.has(job.id) ||
       factoryIds.has(`factory-${job.id}`) ||
-      context.profiles.get(job.provinceId)?.ownerId !== job.nationId ||
+      !context.profiles.has(job.provinceId) ||
+      !nations.has(job.nationId) ||
+      (job.operation === 'rail' && !validRailPaths(context, job.railPaths)) ||
+      (job.operation !== 'rail' &&
+        job.buildingType !== 'SUPPLY_DEPOT' &&
+        (state.army?.annexed?.[job.provinceId] ?? context.profiles.get(job.provinceId)?.ownerId) !==
+          job.nationId) ||
       !BUILDING_CATALOG[job.buildingType] ||
       !finite(job.totalCostIC, 1, 1e6) ||
       !finite(job.investedIC, 0, job.totalCostIC)

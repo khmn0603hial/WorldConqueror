@@ -1,4 +1,3 @@
-import { drawCountryLabels } from './country-labels';
 import { isCityVisible } from './city-visibility';
 import { drawCityMarker } from './city-marker';
 import type { Scene } from './scene';
@@ -21,7 +20,6 @@ export function drawLabels(scene: Scene, zoom: number) {
       ctx.fillText(name, x, y);
     }
   }
-  drawCountryLabels(scene, zoom);
   if (zoom > 6 && scene.view.lens !== 'political') {
     const visibleCityStates = new Set(
       scene.world.cities.filter((c) => isCityVisible(c, zoom)).map((c) => c.stateId),

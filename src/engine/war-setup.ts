@@ -95,35 +95,3 @@ export function seedArmies(s: ConstructionState, c: ConstructionContext) {
   }
   return next;
 }
-export function joinWars(s: ConstructionState) {
-  const r = s.resources,
-    parent = r?.nations.JPN,
-    child = r?.nations.KGG;
-  if (!r || !parent || !child || s.army?.defeated?.some((id) => id === 'JPN' || id === 'KGG')) return s;
-  if (
-    parent.transitAllies.includes('KGG') &&
-    child.transitAllies.includes('JPN') &&
-    parent.atWarWith.length === child.atWarWith.length &&
-    parent.atWarWith.every((id) => child.atWarWith.includes(id))
-  )
-    return s;
-  const enemies = [...new Set([...parent.atWarWith, ...child.atWarWith])].filter(
-    (n) => !['JPN', 'KGG'].includes(n),
-  );
-  const nations: typeof r.nations = {
-    ...r.nations,
-    JPN: {
-      ...parent,
-      atWarWith: enemies,
-      transitAllies: [...new Set([...parent.transitAllies, 'KGG'])],
-    },
-    KGG: { ...child, atWarWith: enemies, transitAllies: [...new Set([...child.transitAllies, 'JPN'])] },
-  };
-  for (const id of enemies)
-    if (nations[id])
-      nations[id] = {
-        ...nations[id],
-        atWarWith: [...new Set([...nations[id].atWarWith, 'JPN', 'KGG'])],
-      };
-  return { ...s, resources: { ...r, nations } };
-}

@@ -82,6 +82,7 @@ export function manualOrder(
     changed = true;
     const target =
       path[0] &&
+      !isSeaLeg(c, u.location, path[0]) &&
       relation(s, c, n, path[0]) === 'enemy' &&
       s.army!.corps.some((d) => d.location === path[0] && d.nation !== n)
         ? path[0]
@@ -113,6 +114,7 @@ export function advanceMarches(s: ConstructionState, c: ConstructionContext) {
     const duration = travelTicks(c, u, u.location, id);
     u.march.elapsed = Math.min(duration, u.march.elapsed + (0.35 + (0.65 * unitSupply(s, c, u)) / 100));
     if (relation(s, c, u.nation, id) === 'enemy') {
+      if (isSeaLeg(c, u.location, id) && u.march.elapsed < duration) continue;
       const holder = a.control[id] ?? c.profiles.get(id)?.ownerId;
       if (a.corps.some((d) => d.location === id && d.nation === holder)) {
         u.target = id;
@@ -139,16 +141,21 @@ function distance(a?: [number, number], b?: [number, number]) {
 }
 export const isSeaLeg = (c: ConstructionContext, from: string, to: string) =>
   !c.profiles.get(from)?.neighborIds.includes(to);
+function portOpen(s: ConstructionState, c: ConstructionContext, id: string) {
+  return !!c.profiles.get(id)?.isCoastal && (s.provinces[id]?.works.NAVAL_PORT ?? 0) > 0;
+}
 function usableSeaLeg(s: ConstructionState, c: ConstructionContext, u: Corps, from: string, to: string) {
-  return [from, to].every(
-    (id) =>
-      c.profiles.get(id)?.isCoastal &&
-      (s.provinces[id]?.works.NAVAL_PORT ?? 0) > 0 &&
-      ['home', 'ally'].includes(relation(s, c, u.nation, id)),
+  return (
+    portOpen(s, c, from) &&
+    portOpen(s, c, to) &&
+    ['home', 'ally'].includes(relation(s, c, u.nation, from)) &&
+    relation(s, c, u.nation, to) !== 'neutral'
   );
 }
 function seaRoute(s: ConstructionState, c: ConstructionContext, u: Corps, from: string, goal: string) {
-  if (!['home', 'ally'].includes(relation(s, c, u.nation, goal))) return null;
+  const landing = relation(s, c, u.nation, goal) === 'enemy';
+  if (landing ? !portOpen(s, c, goal) : !['home', 'ally'].includes(relation(s, c, u.nation, goal)))
+    return null;
   const ports = [...c.profiles.values()].filter(
     (p) =>
       p.isCoastal &&
@@ -167,6 +174,8 @@ function seaRoute(s: ConstructionState, c: ConstructionContext, u: Corps, from: 
   for (const departure of nearest(from)) {
     const first = land(from, departure.id);
     if (!first) continue;
+    if (landing && isSeaLeg(c, departure.id, goal)) return [...first, goal];
+    if (landing) continue;
     for (const arrival of nearest(goal)) {
       if (arrival === departure || !isSeaLeg(c, departure.id, arrival.id)) continue;
       const end = land(arrival.id, goal);

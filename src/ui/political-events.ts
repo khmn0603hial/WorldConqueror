@@ -23,6 +23,7 @@ const headlines = {
   election: '총선 특별판',
   ai_vote: '야당 발의안에 대한 집권당 표결',
   factory_sale: '공장 매각 처분',
+  subject_call: '괴뢰국의 참전 요청',
   import_stopped: '자원 수입 중단',
   person_lost: '소요 현장에서 인물 사망',
   arrears: '공사대금 체불',
@@ -191,21 +192,28 @@ function renderNewspaper(ctx: UiContext, root: HTMLElement, event: PoliticalEven
   const region = event.crisis?.stateId ? ctx.index.states.get(event.crisis.stateId)?.name : undefined;
   const brief = isWeeklyEvent(event.kind) ? weeklyBriefs[event.kind] : undefined;
   const person = id ? characters(id).find((p) => p.id === event.crisis?.personId) : undefined;
-  const [body, effect] = brief
-    ? [brief.copy, '']
-    : event.kind === 'person_lost'
+  const countryName = (id?: string) => ctx.index.countries.get(id ?? '')?.name ?? id ?? '';
+  const [body, effect] =
+    event.kind === 'subject_call'
       ? [
-          `${person?.name ?? '배치된 인물'}이 ${region ?? '배치 지역'}의 소요에 휘말려 사망했다.`,
-          '임명 명부에서 제거됐다.',
+          `${countryName(event.warCall?.child)}이(가) ${countryName(event.warCall?.opponent)}와(과) 전쟁에 들어가 종주국에 지원을 요청했다.`,
+          '',
         ]
-      : isCrisisEvent(event.kind)
-        ? [crisisCopy(event, region), '']
-        : event.kind === 'import_stopped'
+      : brief
+        ? [brief.copy, '']
+        : event.kind === 'person_lost'
           ? [
-              `${ctx.index.countries.get(event.crisis?.exporterId ?? '')?.name ?? '수출국'}의 ${event.crisis?.resource ? RESOURCE_VISUALS[event.crisis.resource].name : '자원'} 공급이 바닥나 수입 계약이 종료됐다.`,
-              '이 계약에 배정했던 민간공장과 수송선이 반환됐다.',
+              `${person?.name ?? '배치된 인물'}이 ${region ?? '배치 지역'}의 소요에 휘말려 사망했다.`,
+              '임명 명부에서 제거됐다.',
             ]
-          : details(event);
+          : isCrisisEvent(event.kind)
+            ? [crisisCopy(event, region), '']
+            : event.kind === 'import_stopped'
+              ? [
+                  `${ctx.index.countries.get(event.crisis?.exporterId ?? '')?.name ?? '수출국'}의 ${event.crisis?.resource ? RESOURCE_VISUALS[event.crisis.resource].name : '자원'} 공급이 바닥나 수입 계약이 종료됐다.`,
+                  '이 계약에 배정했던 민간공장과 수송선이 반환됐다.',
+                ]
+              : details(event);
   const remaining = Math.max(0, Math.ceil((event.expires - ctx.construction.state.tick) / 4));
   const status = event.status === 'yes' ? '예' : event.status === 'no' ? '아니오' : '확인';
   const treasury = id ? (ctx.construction.state.resources?.nations[id]?.treasury ?? Infinity) : 0;
@@ -226,7 +234,7 @@ function renderNewspaper(ctx: UiContext, root: HTMLElement, event: PoliticalEven
     root,
     `<div class="newspaper-masthead">${brief || event.kind === 'ai_vote' ? '긴급 전신 결재' : 'The World Dispatch'}</div><p class="newspaper-date">제 ${event.id}호 · ${Math.floor(event.created / 4) + 1}일차 · ${isChoiceEvent(event.kind) ? '선택' : '공고'}</p>
     <h2 id="newspaper-title-${event.id}">${headline(event.kind)}</h2><p>${escape(body)}</p>${result ? `<p class="newspaper-effect">${escape(result)}</p>` : ''}
-    <p>${event.status ? `처리 결과 · ${status}` : `남은 기간 ${remaining}일`}</p><div class="newspaper-actions" data-current-event="${event.id}">${controls}${!event.status && choices ? autoNewsControl(id, event.kind, choices[0].label, choices[1]?.label) : ''} </div>`,
+    <p>${event.status ? `처리 결과 · ${status}` : `남은 기간 ${remaining}일`}</p><div class="newspaper-actions" data-current-event="${event.id}">${controls}${!event.status && choices && event.kind !== 'subject_call' ? autoNewsControl(id, event.kind, choices[0].label, choices[1]?.label) : ''} </div>`,
   );
 }
 

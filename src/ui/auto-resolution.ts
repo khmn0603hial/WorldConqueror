@@ -14,7 +14,13 @@ export function scheduleAutoAnswers(ctx: UiContext, id: string, events: readonly
   const store = ctx.construction;
   const session = store.session;
   for (const event of events) {
-    if (event.status || !isChoiceEvent(event.kind) || attempted.has(event) || manualChoices.has(event))
+    if (
+      event.kind === 'subject_call' ||
+      event.status ||
+      !isChoiceEvent(event.kind) ||
+      attempted.has(event) ||
+      manualChoices.has(event)
+    )
       continue;
     const politics = store.state.politics?.[id];
     if (

@@ -1,3 +1,4 @@
+import { supplyAccess } from '../railway.ts';
 import type {
   BuildingType,
   ConstructionContext,
@@ -75,6 +76,10 @@ export function canProgressJob(
   context: ConstructionContext,
   job: ConstructionJob,
 ) {
+  if (job.operation === 'rail')
+    return job.railPaths?.every((p) => p.every((id) => supplyAccess(state, context, job.nationId, id)))
+      ? { ok: true }
+      : { ok: false, reason: '철도 경로 통행 불가' };
   if (job.operation === 'demolish')
     return demolitionTarget(state, context, job.nationId, job.provinceId, job.targetId ?? '')
       ? { ok: true }

@@ -1,3 +1,4 @@
+import { answerSubjectCall } from './subject-wars.ts';
 import { settleWeeklyEvent } from './weekly-effects.ts';
 import { isWeeklyEvent } from '../types/weekly-events.ts';
 import { billPrice, chargeFee, feeCost } from './treasury.ts';
@@ -271,6 +272,8 @@ export function resolveGovernmentEvent(
   const next = decideEvent(politics, eventId, answer);
   if (next === politics) return state;
   const event = eventState(politics).history.find((entry) => entry.id === eventId)!;
+  if (event.kind === 'subject_call')
+    return answerSubjectCall(updatePolitics(state, id, next), id, event.warCall, answer === 'yes');
   if (event.kind === 'factory_sale') {
     if (answer === 'no') return updatePolitics(state, id, next);
     const sold = context ? sellFactory(state, context, id, event.id) : state;

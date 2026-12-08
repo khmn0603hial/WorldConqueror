@@ -30,9 +30,11 @@ export type PoliticalEvent = {
     | 'ai_vote'
     | 'person_lost'
     | 'import_stopped'
+    | 'subject_call'
     | 'factory_sale'
     | CrisisKind
     | WeeklyEventKind;
+  warCall?: { child: string; opponent: string };
   party?: number;
   billName?: string;
   automatic?: true;
@@ -51,6 +53,7 @@ export const isCrisisEvent = (kind: PoliticalEvent['kind']): kind is CrisisKind 
 export const isChoiceEvent = (kind: PoliticalEvent['kind']) =>
   kind === 'election' ||
   kind === 'ai_vote' ||
+  kind === 'subject_call' ||
   kind === 'factory_sale' ||
   isCrisisEvent(kind) ||
   isWeeklyEvent(kind);

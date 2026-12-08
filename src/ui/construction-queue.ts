@@ -24,7 +24,8 @@ export function constructionQueue(ctx: UiContext) {
     `<div class="trade-factory-allocation" aria-label="무역에 사용 중인 민간공장">${icon('globe')}<span>무역에 사용 중인 민간공장</span><output class="assigned-factory-count">${trade}</output><button data-tab="resources" aria-label="무역 계약 보기">↗</button></div>` +
     (jobs
       .map((job, i) => {
-        const building = BUILDING_CATALOG[job.buildingType];
+        const rail = job.operation === 'rail';
+        const building = rail ? { name: '철도' } : BUILDING_CATALOG[job.buildingType];
         const percent = Math.floor((job.investedIC / job.totalCostIC) * 100);
         const demolition = job.operation === 'demolish';
         const allowed = canProgressJob(store.state, store.context, job);
@@ -40,7 +41,7 @@ export function constructionQueue(ctx: UiContext) {
         const totalMultiplier = (1 + bonus / 100) * (1 + tradeBonus) * economic;
         const hint = `건설 속도\n민간공장 ${factories}/15 · 투입률 ${((factories / 15) * 100).toFixed(0)}%\n기반시설 Lv.${infrastructure} · +${bonus}%${job.buildingType === 'INFRASTRUCTURE' ? ' (기반시설 공사에는 미적용)' : ''}\n무역 법안 · +${tradeBonus * 100}%\n경제 정책 · ${((economic - 1) * 100).toFixed(1)}%\n속도 보너스 합계 ${((totalMultiplier - 1) * 100).toFixed(1)}%\n기초 ${(factories * B.factoryICPerTick).toFixed(2)} × ${totalMultiplier.toFixed(3)} = ${speed.toFixed(2)} IC/6시간`;
         return `<article class="construction-job queue-strip ${demolition ? 'job-demolition' : ''}" data-operation="${job.operation ?? 'build'}" data-job="${job.id}">
-      <span class="queue-building" style="color:${BUILDING_VISUALS[job.buildingType].color}" title="${building.name}">${buildingIcon(job.buildingType)}</span>
+      <span class="queue-building" style="color:${BUILDING_VISUALS[job.buildingType].color}" title="${building.name}">${rail ? '▰' : buildingIcon(job.buildingType)}</span>
       <div class="queue-body"><button class="queue-location" data-province-focus="${job.provinceId}">${escape(ctx.index.provinces.get(job.provinceId)!.name)}</button>
         <span class="queue-name">${demolition ? '✕ 철거 · ' : ''}${building.name}</span>
         <div class="striped-progress" role="progressbar" aria-label="${building.name} ${demolition ? '철거 ' : ''}진행률" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100"><i style="width:${percent}%"></i><b>${percent}%</b></div>

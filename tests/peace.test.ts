@@ -1,3 +1,8 @@
+import { controlledCountryLabels } from '../src/render/controlled-country-labels.ts';
+import { layoutCountryLabels } from '../src/render/country-labels.ts';
+import { addColonialSubjects } from '../src/engine/colonial-subjects.ts';
+import { joinWars } from '../src/engine/subject-wars.ts';
+import { resolveGovernmentEvent } from '../src/engine/politics.ts';
 import { declareWar, divisionVisible, eliminated } from '../src/engine/diplomacy.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -59,4 +64,26 @@ test('Scenario forces, puppet war, overseas route and state annexation', () => {
   for (const city of germanCities.slice(1)) control[city.id] = 'USA';
   assert.equal(cityLoss(atWar, ctx, 'GER').percent, 100);
   assert.ok(peaceTick(atWar, ctx, 'USA').army?.peace?.some((p) => p.loser === 'GER'));
+});
+test('A player overlord decides a subject call once; AI overlords enter immediately', () => {
+  const world = addColonialSubjects(
+    addSubject(addManchurianFront(read('world'), read('manchurian-front'))),
+  );
+  const ctx = createConstructionContext(world, read('construction-profiles'));
+  const fresh = initializeResources(createConstructionState(), ctx);
+  const human = startFront(fresh, ctx, 'JPN');
+  assert.ok(human.resources!.nations.KGG.atWarWith.includes('KIA'));
+  assert.equal(human.resources!.nations.JPN.atWarWith.includes('KIA'), false);
+  const call = human.politics!.JPN.events!.history.find((e) => e.kind === 'subject_call')!;
+  assert.equal(call.warCall!.child, 'KGG');
+  const refused = resolveGovernmentEvent(human, 'JPN', call.id, 'no', ctx);
+  assert.equal(joinWars(refused, 'JPN'), refused);
+  const joined = resolveGovernmentEvent(human, 'JPN', call.id, 'yes', ctx);
+  assert.ok(joined.resources!.nations.KIA.atWarWith.includes('JPN'));
+  assert.ok(startFront(fresh, ctx, 'KIA').resources!.nations.JPN.atWarWith.includes('KIA'));
+  const labels = controlledCountryLabels(world, layoutCountryLabels(world), { 'KIA-front-1': 'JPN' });
+  assert.ok(!labels.some((l) => l.nation === 'KIA'));
+  assert.ok(labels.some((l) => l.nation === 'JPN'));
+  for (const id of ['PHI', 'VIN', 'ISM'])
+    assert.ok(world.countries.some((c) => c.id === id && c.ownedStateIds.length));
 });

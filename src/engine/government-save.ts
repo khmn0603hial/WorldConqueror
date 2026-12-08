@@ -183,6 +183,12 @@ export function restoreGovernment(
               automatic: e.automatic === true && !!e.status ? (true as const) : undefined,
               refusal,
               crisis,
+              warCall:
+                e.kind === 'subject_call' &&
+                nations.has(e.warCall?.child ?? '') &&
+                nations.has(e.warCall?.opponent ?? '')
+                  ? e.warCall
+                  : undefined,
             };
           })
       : [];

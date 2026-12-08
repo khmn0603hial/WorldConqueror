@@ -282,3 +282,10 @@
     top: auto;
   }
 }
+.corps-counter.hostile-counter:disabled {
+  opacity: 1;
+  border: 2px solid #e94e48 !important;
+  background: #3b2528;
+  color: #fff4e7;
+  filter: none;
+}

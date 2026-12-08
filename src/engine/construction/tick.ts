@@ -1,3 +1,4 @@
+import { completeRail, migrateRailJobs } from '../railway.ts';
 import { chargeFee } from '../treasury.ts';
 import { assignedFactories, jobSpeed } from './factory-economy.ts';
 import type {
@@ -18,6 +19,7 @@ export function processConstructionTick(
   context: ConstructionContext,
   allocation = 1,
 ): ConstructionState {
+  state = migrateRailJobs(state);
   let next: ConstructionState = { ...state, tick: state.tick + 1 };
   const assignments = assignedFactories(state, context, allocation);
   const active =
@@ -55,6 +57,14 @@ export function processConstructionTick(
       queue: next.queue.map((j) => (j.id === job.id ? { ...j, investedIC: progress } : j)),
     };
     if (progress < job.totalCostIC) continue;
+    if (job.operation === 'rail') {
+      next = {
+        ...next,
+        supply: completeRail(next, context, job.railPaths!),
+        queue: next.queue.filter((j) => j.id !== job.id),
+      };
+      continue;
+    }
     if (job.operation === 'demolish') {
       next = { ...next, queue: next.queue.filter((j) => j.id !== job.id) };
       next = demolishBuilding(next, context, nationId, job.provinceId, job.targetId!).state;

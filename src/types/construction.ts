@@ -59,7 +59,8 @@ export interface ConstructionNation {
   buildingCounts: Record<SlotBuildingType, number>;
 }
 export interface ConstructionJob {
-  operation?: 'build' | 'demolish';
+  operation?: 'build' | 'demolish' | 'rail';
+  railPaths?: string[][];
   targetId?: string;
   factoryLimit?: number;
   id: string;

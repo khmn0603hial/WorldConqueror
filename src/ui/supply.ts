@@ -1,24 +1,20 @@
+import { setConstructionCatalog } from './construction-catalog';
 import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
 import { queueRail, supplyAccess } from '../engine/railway';
 import { escape } from './icons';
 import { updateMarkup } from './update-markup';
 export function railPanel(ctx: UiContext) {
-  const n = ctx.construction.nationId;
   const stops = ctx.ui.railStops;
   const label = (id: string) => escape(ctx.index.provinces.get(id)?.name ?? id);
-  return `${stops ? `<p>도시 클릭 · Shift+클릭으로 경유지 추가</p><ol>${stops.map((id) => `<li>${label(id)}</li>`).join('')}</ol><button data-submit-rail ${stops.length < 2 ? 'disabled' : ''}>경로 건설</button><button data-cancel-rail>취소</button>` : ''}
- ${(ctx.construction.state.supply?.jobs ?? [])
-   .filter((j) => j.nation === n)
-   .map(
-     (j) =>
-       `<p>▰ 철도 <progress max="${j.total}" value="${j.total - j.remaining}"></progress> ${Math.floor(100 * (1 - j.remaining / j.total))}%</p>`,
-   )
-   .join('')}`;
+  return `${stops ? `<p>도시 클릭 · Shift+클릭으로 경유지 추가</p><ol>${stops.map((id) => `<li>${label(id)}</li>`).join('')}</ol><div class="rail-selection-actions"><button class="rail-confirm" data-submit-rail ${stops.length < 2 ? 'disabled' : ''}>▰ 경로 건설</button><button data-cancel-rail>취소</button></div>` : ''}`;
 }
 export function refreshRail(ctx: UiContext) {
-  const target = document.querySelector('#rail-panel');
-  if (target) updateMarkup(target, railPanel(ctx));
+  const target = document.querySelector<HTMLElement>('#rail-panel');
+  if (target) {
+    target.hidden = !ctx.ui.railStops;
+    updateMarkup(target, railPanel(ctx));
+  }
 }
 export function bindSupply(app: AtlasApp) {
   const { ui, construction: s } = app.ctx;
@@ -53,6 +49,7 @@ export function bindSupply(app: AtlasApp) {
       redraw();
     }
     if ('startRail' in d) {
+      setConstructionCatalog(false);
       s.setPlacement(null);
       ui.railStops = [];
       ui.supplyMap = true;
@@ -92,3 +89,5 @@ export function bindSupply(app: AtlasApp) {
     }
   });
 }
+
+import '../styles/rail-planning.css';

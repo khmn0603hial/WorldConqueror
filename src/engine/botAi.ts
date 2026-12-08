@@ -1,3 +1,4 @@
+import { subjectTrade } from '../data/subjects.ts';
 import { BUILDING_CATALOG } from '../data/buildings.ts';
 import { RESOURCE_TYPES, TRADE_PRICE } from '../data/resources.ts';
 import type { AIPersonality, BotActionPlan, BotDecisionLog } from '../types/ai';
@@ -123,7 +124,14 @@ function execute(
   if (plan.kind === 'law') return proposeBill(state, id, { category: 'trade', law: plan.law });
   if (plan.kind === 'policy') return toggleFiscalPolicy(state, id, plan.policy);
   const trade = adjustTradeDeal(id, plan.exporterId, plan.resource, TRADE_PRICE.units, game);
-  return trade.ok ? (chargeFee({ ...state, resources: trade.state }, id, 'trade', 1) ?? state) : state;
+  return trade.ok
+    ? (chargeFee(
+        { ...state, resources: trade.state },
+        id,
+        'trade',
+        subjectTrade(id, plan.exporterId) ? 0 : 1,
+      ) ?? state)
+    : state;
 }
 
 function botEvents(state: ConstructionState, context: ConstructionContext, id: string) {

@@ -1,3 +1,4 @@
+import { subjectTrade } from '../data/subjects';
 import { eliminated } from '../engine/diplomacy';
 import { startFront } from '../engine/manchurian-front';
 import { advanceWorldTick } from './world-tick';
@@ -77,7 +78,7 @@ export class ConstructionStore {
     this.placement = null;
     this.emit();
   }
-  beginSession(resume: boolean) {
+  beginSession(resume: boolean, player: string | null = null) {
     this.pause();
     clearTimeout(this.saveTimer);
     if (!resume) {
@@ -85,7 +86,7 @@ export class ConstructionStore {
         ensureScenarioIndustry(createConstructionState(), this.context, this.factoryTargets),
         this.context,
       );
-      this.state = startFront(this.state, this.context);
+      this.state = startFront(this.state, this.context, player);
       this.elapsedHours = 0;
       this.speed = 3;
     }
@@ -162,7 +163,7 @@ export class ConstructionStore {
         { ...this.state, resources: result.state },
         this.nationId,
         'trade',
-        Math.max(0, units - old) / 8,
+        subjectTrade(this.nationId, exporterId) ? 0 : Math.max(0, units - old) / 8,
       );
       if (!next) return { ok: false, reason: '무역 계약 수수료가 부족합니다.' };
       this.commitAction(next);

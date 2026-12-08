@@ -57,7 +57,7 @@ export function cancelBuild(
       nationId,
       provinceId: job.provinceId,
       count: 1,
-      text: `${job.operation === 'demolish' ? '철거 ' : ''}${BUILDING_CATALOG[job.buildingType].name} 취소 · ${refund.toFixed(1)} IC 환불`,
+      text: `${job.operation === 'demolish' ? '철거 ' : ''}${job.operation === 'rail' ? '철도' : BUILDING_CATALOG[job.buildingType].name} 취소 · ${refund.toFixed(1)} IC 환불`,
     }),
   };
 }

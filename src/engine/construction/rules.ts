@@ -54,7 +54,9 @@ export function canConstruct(
   if (building.requires === 'deposits' && !province.deposits.length)
     return { ok: false, reason: '자원 매장 정보가 없습니다.' };
   const queued = reserveQueue
-    ? state.queue.filter((j) => j.provinceId === provinceId && j.operation !== 'demolish')
+    ? state.queue.filter(
+        (j) => j.provinceId === provinceId && j.operation !== 'demolish' && j.operation !== 'rail',
+      )
     : [];
   const reservedLevel = queued.filter((j) => j.buildingType === type).length;
   if (buildingLevel(province, type) + reservedLevel >= building.maxLevel) {

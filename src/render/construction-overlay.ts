@@ -1,3 +1,4 @@
+import { LiveCountryLabels } from './live-country-labels';
 import { drawOccupiedCities } from './occupied-cities';
 import { drawSupplyMap } from './supply-overlay';
 import { drawRadarCoverage } from './radar-coverage';
@@ -27,9 +28,11 @@ export class ConstructionOverlay {
     this.canvas.id = 'construction-map';
     this.canvas.setAttribute('aria-hidden', 'true');
     document.querySelector('#world-map')!.after(this.canvas);
+    const labels = new LiveCountryLabels(context);
     map.onViewport = (camera) => {
       this.camera = camera;
       this.draw();
+      labels.draw(camera);
     };
     map.markerHit = (x, y) => {
       let best: (typeof this.hits)[number] | null = null,
@@ -125,7 +128,9 @@ export class ConstructionOverlay {
       jobsByProvince.set(job.provinceId, list);
     }
     const queued = new Set(
-      construction.state.queue.filter((j) => j.operation !== 'demolish').map((job) => job.provinceId),
+      construction.state.queue
+        .filter((j) => j.operation !== 'demolish' && j.operation !== 'rail')
+        .map((job) => job.provinceId),
     );
     this.hits = [];
     const demolitions = new Set(
@@ -146,12 +151,13 @@ export class ConstructionOverlay {
               (j) =>
                 j.provinceId === province.id &&
                 j.buildingType === 'SUPPLY_DEPOT' &&
-                j.operation !== 'demolish',
+                j.operation !== 'demolish' &&
+                j.operation !== 'rail',
             ).length,
         ),
         factories = state.factorySlots.filter((f) => f.type !== 'SUPPLY_DEPOT');
       const hubPending = provinceJobs.some(
-        (j) => j.buildingType === 'SUPPLY_DEPOT' && j.operation !== 'demolish',
+        (j) => j.buildingType === 'SUPPLY_DEPOT' && j.operation !== 'demolish' && j.operation !== 'rail',
       );
       const span = Math.min(
         province.bounds[2] - province.bounds[0],
@@ -196,6 +202,7 @@ export class ConstructionOverlay {
           (j) =>
             j.provinceId === province.id &&
             j.operation !== 'demolish' &&
+            j.operation !== 'rail' &&
             [
               'CIVILIAN_COMPLEX',
               'MILITARY_ARSENAL',

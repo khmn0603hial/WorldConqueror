@@ -408,3 +408,19 @@ test('Imports end once the exporter is depleted and release capacity with a noti
   });
   assert.equal(eventState(later.politics!.A).history.length, 1);
 });
+test('Direct subject trade delivers with no factories or treasury and stays free after restore', () => {
+  const g = fixture();
+  g.resources.nations = { JPN: { ...newResourceNation(), treasury: 0 }, KGG: newResourceNation() };
+  g.construction.nations = {};
+  g.landBorders = { JPN: ['KGG'], KGG: ['JPN'] };
+  g.provinces = { B: { ...g.provinces.B, controllerId: 'KGG' } };
+  const result = adjustTradeDeal('JPN', 'KGG', 'STEEL', 8, g);
+  assert.ok(result.ok);
+  const deal = result.state.deals[0];
+  assert.equal(deal.paidCurrencyPerDay, 0);
+  assert.equal(deal.paidCivilianIC, 0);
+  const restored = restoreResources(result.state, g.resources);
+  assert.equal(restored.deals[0].paidCurrencyPerDay, 0);
+  assert.equal(restored.deals[0].paidCivilianIC, 0);
+  assert.equal(effectiveTradeDeals(adopt(g, restored))[0].efficiency, 1);
+});

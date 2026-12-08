@@ -4,6 +4,7 @@ import { scrollRail } from './scroll-rails';
 export const constructionCatalog = () => `
   <aside id="construction-catalog-popout" class="construction-catalog-box panel" aria-label="건설 종류" hidden>
     <header class="book-section-title">${icon('city')}<b>건설 종류</b><button id="close-building-catalog" aria-label="건설 종류 닫기">${icon('close')}</button></header>
+    <button data-start-rail class="rail-construction-button">▰ 철도 건설</button>
     <div class="scroll-region catalog-scroll-region"><div id="building-catalog" class="rail-viewport"></div>${scrollRail('building-catalog', '건물 목록 스크롤')}</div>
   </aside>`;
 

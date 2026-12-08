@@ -83,50 +83,79 @@ export function railPlan(s: ConstructionState, c: ConstructionContext, n: string
 const tech = (s: ConstructionState, n: string, branch: string) =>
   (s.research?.[n]?.completed ?? []).filter((id) => id.startsWith('science:' + branch + ':')).length;
 export const supplyTech = (s: ConstructionState, n: string) => tech(s, n, 'LOGISTICS_TECH');
-export function queueRail(s: ConstructionState, c: ConstructionContext, n: string, stops: string[]) {
+export function queueRail(
+  s: ConstructionState,
+  c: ConstructionContext,
+  n: string,
+  stops: string[],
+): ConstructionState {
   if (stops.length < 2 || stops.some((id) => !supplyAccess(s, c, n, id))) return s;
   const paths = railPlan(s, c, n, stops);
   if (!paths.length) return s;
   const cost = paths.reduce((sum, p) => sum + p.length - 1, 0) * 4;
-  const net = network(s, c);
   return {
     ...s,
     nextId: s.nextId + 1,
-    supply: {
-      ...net,
-      jobs: [...net.jobs, { id: s.nextId, nation: n, paths, remaining: cost, total: cost }],
-    },
+    queue: [
+      ...s.queue,
+      {
+        id: 'job-' + s.nextId,
+        nationId: n,
+        provinceId: stops[0],
+        operation: 'rail',
+        buildingType: 'INFRASTRUCTURE',
+        railPaths: paths,
+        totalCostIC: cost,
+        investedIC: 0,
+      },
+    ],
   };
 }
-export function railwayTick(s: ConstructionState, c: ConstructionContext) {
-  const net = network(s, c);
-  if (!net.jobs.length) return net;
-  const rails = { ...net.rails },
-    jobs: SupplyState['jobs'] = [];
-  const worked = new Set<string>();
-  for (const j of net.jobs) {
-    if (
-      worked.has(j.nation) ||
-      j.paths.some((p) => p.some((id) => !supplyAccess(s, c, j.nation, id))) ||
-      (s.resources?.nations[j.nation]?.treasury ?? 1) <= 0
-    ) {
-      jobs.push(j);
-      continue;
+export function completeRail(s: ConstructionState, c: ConstructionContext, paths: string[][]) {
+  const net = network(s, c),
+    rails = { ...net.rails },
+    done = new Set<string>();
+  for (const p of paths)
+    for (let i = 1; i < p.length; i++) {
+      const key = edgeKey(p[i - 1], p[i]);
+      if (done.has(key)) continue;
+      done.add(key);
+      add(rails, [p[i - 1], p[i]], true);
     }
-    worked.add(j.nation);
-    const remaining = j.remaining - 1 - 0.15 * tech(s, j.nation, 'CONSTRUCTION_TECH');
-    if (remaining > 0) {
-      jobs.push({ ...j, remaining });
-      continue;
-    }
-    const done = new Set<string>();
-    for (const p of j.paths)
-      for (let i = 1; i < p.length; i++) {
-        const key = edgeKey(p[i - 1], p[i]);
-        if (done.has(key)) continue;
-        done.add(key);
-        add(rails, [p[i - 1], p[i]], true);
-      }
-  }
-  return { ...net, jobs, rails };
+  return { ...net, rails };
+}
+export function migrateRailJobs(s: ConstructionState) {
+  const past = s.supply?.jobs;
+  if (!past?.length) return s;
+  const queue = [
+    ...s.queue,
+    ...past.map((j) => ({
+      id: 'job-' + j.id,
+      provinceId: j.paths[0][0],
+      nationId: j.nation,
+      operation: 'rail' as const,
+      buildingType: 'INFRASTRUCTURE' as const,
+      railPaths: j.paths,
+      totalCostIC: j.total,
+      investedIC: Math.max(0, j.total - j.remaining),
+    })),
+  ];
+  return { ...s, queue, supply: { ...s.supply!, jobs: [] } };
+}
+export function validRailPaths(c: ConstructionContext, paths: unknown) {
+  return (
+    Array.isArray(paths) &&
+    paths.length > 0 &&
+    paths.every(
+      (path) =>
+        Array.isArray(path) &&
+        path.length >= 2 &&
+        path.every(
+          (id, i) =>
+            typeof id === 'string' &&
+            c.profiles.has(id) &&
+            (i === 0 || c.profiles.get(path[i - 1])?.neighborIds.includes(id)),
+        ),
+    )
+  );
 }

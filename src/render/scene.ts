@@ -1,3 +1,4 @@
+import { colonialSubjectIds } from '../engine/colonial-subjects';
 import { drawWorldChunks } from './world-chunk';
 import type { Coordinate } from '../types';
 import type { MapView, RenderRequest } from './types';
@@ -89,7 +90,11 @@ export class Scene extends SceneData {
           : this.view.lens === 'terrain'
             ? '#8a9670'
             : this.countries.get(state.ownerId)!.color;
-      if (this.view.lens !== 'political' || state.ownerId === 'KGG')
+      if (
+        this.view.lens !== 'political' ||
+        state.ownerId === 'KGG' ||
+        colonialSubjectIds.has(state.ownerId)
+      )
         ctx.fill(this.statePaths[i], 'evenodd');
       if (this.view.lens === 'states' || zoom > 2.3) {
         ctx.strokeStyle = '#17211e70';
