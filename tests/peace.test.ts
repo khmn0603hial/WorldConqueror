@@ -50,4 +50,13 @@ test('Scenario forces, puppet war, overseas route and state annexation', () => {
   const atWar = declareWar(state, ctx, 'USA', 'GER');
   assert.ok(atWar.resources?.nations.USA.atWarWith.includes('GER'));
   assert.ok(atWar.resources?.nations.GER.atWarWith.includes('USA'));
+  const germanCities = cityLoss(atWar, ctx, 'GER').cities;
+  assert.ok(germanCities.length > 1);
+  const control = atWar.army!.control;
+  control[germanCities[0].id] = 'USA';
+  assert.ok(cityLoss(atWar, ctx, 'GER').percent < 100);
+  assert.equal(peaceTick(atWar, ctx, 'USA'), atWar);
+  for (const city of germanCities.slice(1)) control[city.id] = 'USA';
+  assert.equal(cityLoss(atWar, ctx, 'GER').percent, 100);
+  assert.ok(peaceTick(atWar, ctx, 'USA').army?.peace?.some((p) => p.loser === 'GER'));
 });

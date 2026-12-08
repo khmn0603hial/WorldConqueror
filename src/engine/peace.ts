@@ -7,7 +7,7 @@ export function cityLoss(s: ConstructionState, c: ConstructionContext, n: string
   const lost = cities.filter((p) =>
     s.resources?.nations[n]?.atWarWith.includes(s.army?.control[p.id] ?? ''),
   );
-  return { cities, lost, percent: cities.length ? Math.round((100 * lost.length) / cities.length) : 0 };
+  return { cities, lost, percent: cities.length ? Math.floor((100 * lost.length) / cities.length) : 0 };
 }
 export function peaceTick(s: ConstructionState, c: ConstructionContext, player: string | null) {
   if (!s.resources || !s.army || !Object.keys(s.army.control).length) return s;
@@ -15,8 +15,9 @@ export function peaceTick(s: ConstructionState, c: ConstructionContext, player: 
   for (const [loser, r] of Object.entries(s.resources.nations)) {
     if (!r.atWarWith.length || s.army.peace?.some((p) => p.loser === loser)) continue;
     if (next.army?.defeated?.includes(loser)) continue;
-    const lost = cityLoss(next, c, loser).lost;
-    const winner = lost.length ? next.army!.control[lost[0].id] : undefined;
+    const { cities, lost } = cityLoss(next, c, loser);
+    if (!cities.length || lost.length !== cities.length) continue;
+    const winner = next.army!.control[lost[0].id];
     if (!winner) continue;
     const army = structuredClone(next.army!),
       nations = { ...next.resources!.nations };
