@@ -52,7 +52,7 @@ export function bindArmy(app: AtlasApp) {
   canvas.after(markers);
   bindWarReport(app);
   bindDesigner(app);
-  const commandView = bindCommand(app, markers);
+  const commandView = bindCommand(app, markers, draw);
   const detail = document.createElement('dialog');
   detail.className = 'battle-detail';
   document.body.append(detail);

@@ -5,7 +5,7 @@ import { manualOrder } from '../engine/manual-movement';
 import { controller } from '../engine/army';
 import { updateMarkup } from './update-markup';
 import type { Commander } from '../types/army';
-export function bindCommand(app: AtlasApp, markers: HTMLElement) {
+export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters: () => void) {
   const store = app.ctx.construction,
     selected = new Set<number>();
   const bar = document.createElement('aside'),
@@ -70,7 +70,7 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement) {
     store.editGovernment(() => next, 'automatic');
     return true;
   };
-  const manual = bindManualInput(app, markers, selected, refresh);
+  const manual = bindManualInput(app, markers, selected, refresh, redrawCounters);
   document.addEventListener('click', (e) => {
     const b = (e.target as Element).closest('button');
     if (!b || !store.nationId) return;

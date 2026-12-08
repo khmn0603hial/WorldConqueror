@@ -9,6 +9,7 @@ export function bindManualInput(
   markers: HTMLElement,
   selected: Set<number>,
   refresh: () => void,
+  redrawCounters: () => void,
 ) {
   const store = app.ctx.construction,
     canvas = document.querySelector<HTMLCanvasElement>('#world-map')!;
@@ -25,7 +26,7 @@ export function bindManualInput(
     ignoreMenu = false;
   function resetParts() {
     parts.clear();
-    app.map.requestDraw();
+    redrawCounters();
   }
   function sync() {
     const key = store.nationId + '-' + store.session;
@@ -73,7 +74,7 @@ export function bindManualInput(
       parts.set(ids[i], serial);
       if (i < half) selected.add(ids[i]);
     }
-    app.map.requestDraw();
+    redrawCounters();
     refresh();
   });
   function isMap(e: Event) {
