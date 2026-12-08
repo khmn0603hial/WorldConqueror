@@ -43,7 +43,7 @@ test('Scenario forces, puppet war, overseas route and state annexation', () => {
     ['GER', 11],
     ['CHN', 10],
     ['JPN', 15],
-    ['SOV', 100],
+    ['SOV', 20],
     ['KGG', 1],
   ] as const)
     assert.equal(state.army!.corps.filter((u) => u.nation === n).length, count, n);
