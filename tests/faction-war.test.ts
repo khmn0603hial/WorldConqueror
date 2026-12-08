@@ -5,7 +5,7 @@ import { emptyArmy } from '../src/engine/army.ts';
 import { newResourceNation } from '../src/engine/resource-setup.ts';
 import { manageFaction } from '../src/engine/factions.ts';
 import { declareWar } from '../src/engine/diplomacy.ts';
-import { currentDelegate, negotiate } from '../src/engine/conference.ts';
+import { createConference, currentDelegate, negotiate } from '../src/engine/conference.ts';
 import { engagementMap } from '../src/ui/engagement-map.ts';
 import type { ConstructionState } from '../src/types/construction.ts';
 import type { Conference } from '../src/types/army.ts';
@@ -38,4 +38,16 @@ test('Engagement map displays rivers in the battle viewport',()=>{
   const p={id:'P',center:[0,0],bounds:[-1,-1,1,1],neighborIds:[],geometry:{type:'Polygon',coordinates:[]}} as unknown as Province;
   const ctx={index:{provinces:new Map([['P',p]])},world:{terrain:{rivers:[{bounds:[0,-1,0,1],rank:1,geometry:{type:'LineString',coordinates:[[0,-1],[0,1]]}}]}}} as unknown as UiContext;
   assert.match(engagementMap(ctx,p,new Set()),/M0 1 L0 -1.*stroke-width="3"/);
+});
+
+test('Soviets lead their subject and can reclaim a Polish state after Mongolia spends its last point', () => {
+  const state = {...createConstructionState(), army:emptyArmy()};
+  state.army.casualties = {MON:10000};
+  assert.deepEqual(createConference(state,{profiles:new Map()},['MON','SOV'],['POL']).order,['SOV','MON']);
+  let v: Conference = {order:['MON','SOV'],turn:0,points:{MON:1,SOV:3},claims:{},satisfied:[]};
+  v=negotiate(v,'MON','claim','warsaw');
+  assert.ok(v.satisfied.includes('MON'));
+  v=negotiate(v,'SOV','claim','warsaw');
+  assert.equal(v.claims.warsaw,'SOV');
+  assert.equal(v.points.SOV,2);
 });

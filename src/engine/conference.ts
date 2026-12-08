@@ -1,5 +1,6 @@
 import type { Conference } from '../types/army';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
+import { overlords } from '../data/subjects.ts';
 import { factionLeader } from './factions.ts';
 
 export function createConference(
@@ -12,12 +13,17 @@ export function createConference(
   for (const id of winners) points[id] = 1 + Math.floor((s.army?.casualties?.[id] ?? 0) / 1000);
   for (const [id, n] of Object.entries(s.army?.control ?? {}))
     if (n in points && losers.includes(c.profiles.get(id)?.ownerId ?? '')) points[n] += 2;
-  const order = [...winners].sort(
+  const ranked = [...winners].sort(
     (a, b) =>
       Number(factionLeader(s, b) === b) - Number(factionLeader(s, a) === a) ||
       points[b] - points[a] ||
       a.localeCompare(b),
   );
+  const order: string[] = [];
+  while (ranked.length) {
+    const i = ranked.findIndex((id) => !ranked.includes(overlords[id]));
+    order.push(...ranked.splice(i < 0 ? 0 : i, 1));
+  }
   return { order, turn: 0, points, claims: {}, satisfied: [] };
 }
 export const currentDelegate = (v: Conference) => v.dispute?.next ?? v.order[v.turn % v.order.length];
@@ -54,7 +60,7 @@ export function negotiate(v: Conference, n: string, action: string, region = '')
       next.dispute = { region, bidders: [owner, n], next: owner, high: n, bid: 1 };
       return next;
     }
-    if (owner) return v;
+    // A delegate who has finished cannot counterbid. Its provisional claims remain contestable.
     next.claims[region] = n;
     next.points[n]--;
   } else return v;
