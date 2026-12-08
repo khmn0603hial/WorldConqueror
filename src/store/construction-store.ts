@@ -1,3 +1,4 @@
+import { eliminated } from '../engine/diplomacy';
 import { startFront } from '../engine/manchurian-front';
 import { advanceWorldTick } from './world-tick';
 import { GAME_HOURS_PER_SECOND } from '../data/time-rates';
@@ -235,7 +236,7 @@ export class ConstructionStore {
       this.pause();
       return;
     }
-    if (!this.nationId) return;
+    if (!this.nationId || eliminated(this.state, this.context, this.nationId)) return;
     this.running = true;
     this.clockAnchor = performance.now();
     this.timer = window.setInterval(() => {

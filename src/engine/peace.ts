@@ -42,7 +42,8 @@ export function peaceTick(s: ConstructionState, c: ConstructionContext, player: 
     next = { ...next, army, resources: { ...next.resources!, nations } };
     (army.defeated ??= []).push(loser);
     (army.peace ??= []).push({ winner, loser });
-    if (player !== winner && player !== loser) next = finishPeace(next, c, loser, []);
+    if (player !== winner && player !== loser)
+      next = finishPeace(next, c, loser, occupiedDemands(next, c, loser, winner));
   }
   return next;
 }
@@ -66,4 +67,15 @@ export function finishPeace(
       }
   army.peace = army.peace!.filter((p) => p.loser !== loser);
   return { ...s, army };
+}
+
+export function occupiedDemands(
+  s: ConstructionState,
+  c: ConstructionContext,
+  loser: string,
+  winner: string,
+) {
+  return (c.politicalStates ?? [])
+    .filter((r) => r.ownerId === loser && r.provinceIds.some((id) => s.army?.control[id] === winner))
+    .map((r) => r.id);
 }

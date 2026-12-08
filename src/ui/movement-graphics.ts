@@ -1,3 +1,4 @@
+import { divisionVisible } from '../engine/diplomacy';
 import type { AtlasApp } from '../app';
 import type { Corps } from '../types/army';
 import { travelTicks, isSeaLeg } from '../engine/manual-movement';
@@ -27,7 +28,14 @@ export function movementGraphics(app: AtlasApp, canvas: HTMLCanvasElement) {
     painted = new Set<string>();
   for (const u of army.corps) {
     const retreat = u.retreat && store.state.tick - u.retreat.tick < 2;
-    if (u.nation !== store.nationId && !retreat) continue;
+    if (
+      u.nation !== store.nationId &&
+      (!retreat ||
+        !store.nationId ||
+        !divisionVisible(store.state, store.context, store.nationId, u.location) ||
+        !divisionVisible(store.state, store.context, store.nationId, u.retreat!.from))
+    )
+      continue;
     const path = retreat ? [u.location] : (u.march?.path ?? (u.target ? [u.target] : []));
     let from = retreat ? u.retreat!.from : u.location;
     for (let i = 0; i < path.length; i++) {

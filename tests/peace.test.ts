@@ -1,3 +1,4 @@
+import { declareWar, divisionVisible, eliminated } from '../src/engine/diplomacy.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -43,4 +44,10 @@ test('Scenario forces, puppet war, overseas route and state annexation', () => {
   assert.ok(state.army!.peace?.some((p) => p.loser === 'KIA'));
   state = finishPeace(state, ctx, 'KIA', ['KIA-front']);
   assert.equal(state.army!.annexed?.['KIA-front-1'], 'JPN');
+  assert.ok(eliminated(state, ctx, 'KIA'));
+  assert.equal(declareWar(state, ctx, 'JPN', 'KIA'), state);
+  assert.equal(divisionVisible(state, ctx, 'USA', home.id), false);
+  const atWar = declareWar(state, ctx, 'USA', 'GER');
+  assert.ok(atWar.resources?.nations.USA.atWarWith.includes('GER'));
+  assert.ok(atWar.resources?.nations.GER.atWarWith.includes('USA'));
 });

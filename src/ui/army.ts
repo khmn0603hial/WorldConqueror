@@ -1,3 +1,5 @@
+import type { CameraFrame } from '../render/types';
+import { divisionVisible } from '../engine/diplomacy';
 import { recruitmentPanel, chosenFormation, bindDesigner, troopNames as names } from './recruitment';
 import { enqueueTraining } from '../engine/recruitment';
 import type { Formation } from '../types/formation';
@@ -55,11 +57,16 @@ export function bindArmy(app: AtlasApp) {
   document.body.append(detail);
   let selected = '',
     zoom = 1;
+  let viewport: CameraFrame | undefined;
+  let lastMarkers = '';
   function draw() {
     const a = store.state.army,
       n = store.nationId;
     if (!a || !n) {
-      markers.innerHTML = '';
+      if (lastMarkers) {
+        markers.replaceChildren();
+        lastMarkers = '';
+      }
       detail.close();
       return;
     }
@@ -69,10 +76,23 @@ export function bindArmy(app: AtlasApp) {
       const [x, y] = app.map.screenPoint(p.center);
       return `left:${x + canvas.offsetLeft}px;top:${y + canvas.offsetTop}px`;
     };
+    const visible = new Map<string, boolean>();
+    const canSee = (id: string) => {
+      const known = visible.get(id);
+      if (known !== undefined) return known;
+      const province = app.ctx.index.provinces.get(id);
+      if (!province || !viewport) return false;
+      const [x, y] = app.map.screenPoint(province.center);
+      const result = x >= -64 && x <= viewport.width + 64 && y >= -64 && y <= viewport.height + 220;
+      visible.set(id, result);
+      return result;
+    };
     const parts: string[] = [movementGraphics(app, canvas)];
     if (zoom >= 2) {
       const stacks = new Map<string, typeof a.corps>();
       for (const u of a.corps) {
+        if (!canSee(u.location)) continue;
+        if (u.nation !== n && !divisionVisible(store.state, store.context, n, u.location)) continue;
         const key = [
           u.location,
           u.nation,
@@ -97,6 +117,7 @@ export function bindArmy(app: AtlasApp) {
       }
     }
     for (const id of targets) {
+      if (!canSee(id) && !(detail.open && selected === id)) continue;
       const b = battlefield(store.state, store.context, id);
       if (!b.left.units.length || ![...b.left.units, ...b.right.units].some((u) => u.nation === n))
         continue;
@@ -132,13 +153,25 @@ export function bindArmy(app: AtlasApp) {
         );
       }
     }
-    updateMarkup(markers, parts.join(''));
-    commandView.refresh();
+    const markup = parts.join('');
+    if (markup !== lastMarkers) {
+      lastMarkers = markup;
+      updateMarkup(markers, markup);
+      commandView.refresh();
+    }
     if (detail.open && !targets.has(selected)) detail.close();
   }
   const before = app.map.onViewport;
   app.map.onViewport = (frame) => {
     before(frame);
+    if (
+      viewport &&
+      Object.keys(frame).every(
+        (k) => frame[k as keyof CameraFrame] === viewport![k as keyof CameraFrame],
+      )
+    )
+      return;
+    viewport = frame;
     zoom = frame.k / frame.baseScale;
     draw();
   };

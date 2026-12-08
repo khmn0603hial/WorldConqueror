@@ -1,3 +1,4 @@
+import { bindDiplomacy } from './ui/diplomacy';
 import { bindPeace } from './ui/peace';
 import { bindArmy, armyPick } from './ui/army';
 import { bindPieHints } from './ui/support-hints';
@@ -94,6 +95,7 @@ export class AtlasApp {
     this.resourceOverlay = new ResourceOverlay(this.ctx, this.map);
     bindArmy(this);
     bindPeace(this);
+    bindDiplomacy(this);
     bindClockDisplay(this.ctx.construction);
     document.addEventListener('contextmenu', (event) => {
       if ((event.target as Element).closest('#app')) {

@@ -1,3 +1,4 @@
+import { diplomacyPanel } from './diplomacy';
 import { armyPanel } from './army';
 import { currentModel, equipmentCategoryLabel, inventoryByModel, modelLabel } from './production-models';
 import { refreshResearchMap, researchDossier } from './research-dossier';
@@ -66,7 +67,8 @@ export function refreshOffice(ctx: UiContext) {
   const game = ctx.construction.resourceGame;
   const nation = game.resources.nations[id];
   const tab = ctx.ui.tab;
-  if (tab === 'army') updateMarkup(root, armyPanel(ctx, id));
+  if (tab === 'diplomacy') updateMarkup(root, diplomacyPanel(ctx, id));
+  else if (tab === 'army') updateMarkup(root, armyPanel(ctx, id));
   else if (tab === 'research') {
     updateMarkup(root, researchDossier(ctx, id));
   } else if (tab === 'characters') {

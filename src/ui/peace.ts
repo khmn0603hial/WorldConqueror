@@ -1,5 +1,5 @@
 import type { AtlasApp } from '../app';
-import { finishPeace } from '../engine/peace';
+import { finishPeace, occupiedDemands } from '../engine/peace';
 import { escape } from './icons';
 import { updateMarkup } from './update-markup';
 export function bindPeace(app: AtlasApp) {
@@ -23,6 +23,9 @@ export function bindPeace(app: AtlasApp) {
     if (loser !== accord.loser) {
       loser = accord.loser;
       demands.clear();
+      if (accord.winner !== store.nationId)
+        for (const id of occupiedDemands(store.state, store.context, loser, accord.winner))
+          demands.add(id);
     }
     const can = accord.winner === store.nationId,
       states = app.ctx.world.states.filter((s) => s.ownerId === loser);

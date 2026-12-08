@@ -76,10 +76,10 @@ export function startFront(s: ConstructionState, c: ConstructionContext) {
   return joinWars({ ...next, resources: { ...next.resources!, nations } });
 }
 export function frontOrders(s: ConstructionState, c: ConstructionContext, player: string | null) {
-  if (s.tick % 4 !== 0 || !s.army || !s.resources?.nations.KIA?.atWarWith.includes('JPN')) return s;
+  if (s.tick % 4 !== 0 || !s.army || !s.resources) return s;
   let next = s;
-  for (const nation of ['KIA', 'JPN', 'KGG']) {
-    if (player === nation) continue;
+  for (const [nation, relations] of Object.entries(s.resources.nations)) {
+    if (player === nation || !relations.atWarWith.length) continue;
     const enemies = next.resources?.nations[nation]?.atWarWith ?? [];
     const unit = next.army!.corps.find(
       (u) =>
