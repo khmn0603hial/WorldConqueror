@@ -9,33 +9,31 @@ import { bindCommand } from './army-command';
 import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
 import { battlefield } from '../engine/army';
-import { manualOrder } from '../engine/manual-movement';
+import { refreshOffice } from './office-dossiers';
 import { escape } from './icons';
 import { updateMarkup } from './update-markup';
 import './battle-detail.css';
 
-type Command = { formation: Formation } | { unit: number };
-let command: Command | undefined;
+let command: Formation | undefined;
 export function armyPanel(ctx: UiContext, n: string) {
-  const units = ctx.construction.state.army?.corps.filter((u) => u.nation === n) ?? [];
-  return `<h2>⚔ 사단 · 군단 편성</h2>${ctx.construction.state.resources?.nations[n]?.atWarWith.length ? `<p>전쟁 중 · ${ctx.construction.state.resources.nations[n].atWarWith.map((id) => escape(ctx.index.countries.get(id)?.name ?? id)).join(', ')}</p>` : ''}${recruitmentPanel(ctx, n)}<h3>야전 사단 ${units.length}</h3>
-  ${units.map((u) => `<p><b>제${u.id} ${escape(u.formation?.name ?? names[u.type] + '사단')}</b> · ${escape(ctx.index.provinces.get(u.location)?.name ?? '')}<br>조직 ${Math.round(u.org)} · 장비 ${Math.round(u.strength)}% · ${u.support.map((t) => names[t]).join(' / ')} <button data-units="${u.id}">선택</button> <button data-order="${u.id}" ${u.target ? 'disabled' : ''}>${u.target ? '교전 중' : '이동 · 공격'}</button></p>`).join('')}`;
+  return `<h2>⚔ 사단 · 모병</h2>${recruitmentPanel(ctx, n)}`;
+}
+function cancelPlacement(app: AtlasApp) {
+  command = undefined;
+  app.ctx.ui.armyPlacement = false;
+  app.constructionOverlay.invalidate();
+  refreshOffice(app.ctx);
 }
 export function armyPick(app: AtlasApp, id?: string) {
-  if (!command || app.ctx.ui.tab !== 'army') return false;
+  if (!command || !app.ctx.ui.armyPlacement || app.ctx.ui.tab !== 'army') return false;
   if (!id) {
     app.toast('확대해서 프로빈스를 선택하세요.');
     return true;
   }
-  const st = app.ctx.construction,
-    n = st.nationId!,
-    cmd = command;
-  const next =
-    'unit' in cmd
-      ? manualOrder(st.state, st.context, n, new Set([cmd.unit]), id, false)
-      : enqueueTraining(st.state, st.context, n, id, cmd.formation);
+  const st = app.ctx.construction;
+  const next = enqueueTraining(st.state, st.context, st.nationId!, id, command);
   if (next === st.state) {
-    app.toast('집결지는 아군 지역, 이동 목표는 육로로 연결된 지역을 선택하세요.');
+    app.toast('빗금으로 표시된 아군 프로빈스를 선택하세요.');
     return true;
   }
   command = undefined;
@@ -145,29 +143,35 @@ export function bindArmy(app: AtlasApp) {
     draw();
   };
   store.subscribe(draw);
+  canvas.addEventListener('contextmenu', () => {
+    if (app.ctx.ui.armyPlacement) cancelPlacement(app);
+  });
   document.addEventListener('click', (e) => {
     const button = (e.target as Element).closest('button');
     if (!button) return;
     if (button.hasAttribute('data-recruit')) {
-      command = { formation: chosenFormation(app.ctx) };
+      command = chosenFormation(app.ctx);
       app.ctx.ui.armyPlacement = true;
       app.constructionOverlay.invalidate();
-      app.toast('빗금으로 표시된 아군 프로빈스를 클릭하세요.');
-    } else if (button.dataset.order) {
-      app.ctx.ui.armyPlacement = false;
-      app.constructionOverlay.invalidate();
-      command = { unit: Number(button.dataset.order) };
-      app.toast('목표 프로빈스를 클릭하세요.');
+      refreshOffice(app.ctx);
+    } else if (button.hasAttribute('data-cancel-deployment')) {
+      cancelPlacement(app);
     } else if (button.dataset.battle) {
       selected = button.dataset.battle;
       if (!detail.open) detail.show();
       draw();
     } else if (button.hasAttribute('data-close-battle')) detail.close();
-    else if (button.dataset.tab !== 'army' && command) {
-      command = undefined;
-      app.ctx.ui.armyPlacement = false;
-      app.constructionOverlay.invalidate();
-    }
   });
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape' && app.ctx.ui.armyPlacement) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        cancelPlacement(app);
+      }
+    },
+    true,
+  );
 }
 import '../styles/army-controls.css';

@@ -3,6 +3,7 @@ import type { EquipmentType } from '../types/production';
 import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
 import { basicFormation, deployTraining, saveFormation, equipmentNeeds } from '../engine/recruitment';
+import { cancelTraining } from '../engine/disband';
 import { formationStats } from '../engine/formation-stats';
 import { corpsTypes, supports, type CorpsType, type Support } from '../types/army';
 import { landWeapons, type LandWeapon, type Formation } from '../types/formation';
@@ -24,12 +25,12 @@ export const troopNames = {
 export function recruitmentPanel(ctx: UiContext, n: string) {
   const a = ctx.construction.state.army,
     forms = [basicFormation(), ...(a?.formations?.[n] ?? [])];
-  return `<h3>모병 · 배치</h3><div class="recruit-tools"><select id="recruit-formation" aria-label="모병 편제">${forms.map((f) => `<option value="${f.id}">${escape(f.name)}</option>`).join('')}</select><button data-design-formation>편제 설계</button><button data-recruit>＋ 훈련 · 집결지 지정</button></div>
+  return `<h3>모병 · 배치</h3><div class="recruit-tools"><select id="recruit-formation" aria-label="모병 편제">${forms.map((f) => `<option value="${f.id}">${escape(f.name)}</option>`).join('')}</select><button data-design-formation>편제 설계</button>${ctx.ui.armyPlacement ? '<button data-cancel-deployment>집결지 선택 취소 · Esc</button>' : '<button data-recruit>＋ 훈련 · 집결지 지정</button>'}</div>
  ${(a?.training ?? [])
    .filter((j) => j.nation === n)
    .map(
      (j) =>
-       `<article class="training-job"><b>${escape(j.formation.name)}</b> · ${escape(ctx.index.provinces.get(j.rally)?.name ?? '')}<progress max="100" value="${j.progress}"></progress><small>${j.equipped ? '훈련 ' + Math.floor(j.progress) + '%' : '장비 · 인력 배정 대기'}</small><button data-early="${j.id}" ${j.progress < 30 ? 'disabled' : ''}>조기 배치</button></article>`,
+       `<article class="training-job"><b>${escape(j.formation.name)}</b> · ${escape(ctx.index.provinces.get(j.rally)?.name ?? '')}<progress max="100" value="${j.progress}"></progress><small>${j.equipped ? '훈련 ' + Math.floor(j.progress) + '%' : '장비 · 인력 배정 대기'}</small><button data-early="${j.id}" ${j.progress < 30 ? 'disabled' : ''}>조기 배치</button><button data-cancel-training="${j.id}">훈련 취소</button></article>`,
    )
    .join('')}`;
 }
@@ -93,6 +94,13 @@ export function bindDesigner(app: AtlasApp) {
       if (!f.id) f.name = '새 보병사단';
       render();
       if (!dialog.open) dialog.show();
+      return;
+    }
+    if (d.cancelTraining) {
+      store.editGovernment(
+        (s) => cancelTraining(s, store.nationId!, Number(d.cancelTraining)),
+        'automatic',
+      );
       return;
     }
     if (d.early) {

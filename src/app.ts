@@ -234,6 +234,7 @@ export class AtlasApp {
   basicMap() {
     this.ctx.ui.constructionMap = false;
     this.ctx.ui.resourceMap = false;
+    this.ctx.ui.armyPlacement = false;
     this.ctx.ui.civicMap = false;
     this.ctx.construction.setPlacement(null);
     this.constructionOverlay.hover(null);
