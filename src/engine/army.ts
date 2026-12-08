@@ -1,3 +1,4 @@
+import { reduceDivisionEquipment } from './reinforcement.ts';
 import { formationStats } from './formation-stats.ts';
 import { advanceMarches, travelTicks, arrive } from './manual-movement.ts';
 import { crossesRiver, retreatRoute } from './combat-geography.ts';
@@ -220,7 +221,9 @@ export function resolveCombatTick(s: ConstructionState, c: ConstructionContext) 
       for (const u of side.units) {
         const damage = hit / side.units.length;
         u.org = Math.max(0, Math.min(100 * side.density, u.org - damage * 0.8));
+        const oldStrength = u.strength;
         u.strength = Math.max(0, u.strength - damage * 0.2 - side.excess);
+        reduceDivisionEquipment(u, oldStrength);
         if (u.strength === 0) {
           army.corps = army.corps.filter((x) => x !== u);
           continue;

@@ -1,3 +1,4 @@
+import { equipmentOnHand } from './reinforcement.ts';
 import { basicFormation, equipmentNeeds } from './recruitment.ts';
 import { formationStats } from './formation-stats.ts';
 import type { ConstructionState } from '../types/construction';
@@ -19,6 +20,7 @@ export function disbandDivisions(s: ConstructionState, nation: string, ids: Set<
       f: u.formation ?? { ...basicFormation(), support: u.support },
       strength: Math.min(1, Math.max(0, u.strength / 100)),
       reserved: !!u.manpowerReserved,
+      equipment: equipmentOnHand(u),
     })),
   );
 }
@@ -32,7 +34,12 @@ export function cancelTraining(s: ConstructionState, nation: string, id: number)
 function refund(
   s: ConstructionState,
   nation: string,
-  returns: { f: import('../types/formation').Formation; strength: number; reserved: boolean }[],
+  returns: {
+    f: import('../types/formation').Formation;
+    strength: number;
+    reserved: boolean;
+    equipment?: import('../types/army').Corps['equipment'];
+  }[],
 ) {
   const production = s.production ?? {
     nextId: 1,
@@ -43,9 +50,9 @@ function refund(
   const totals = { ...production.equipmentStockpile[nation] },
     models = { ...production.variantStockpile?.[nation] };
   let freed = 0;
-  for (const { f, strength, reserved } of returns) {
+  for (const { f, strength, reserved, equipment } of returns) {
     for (const [model, need] of equipmentNeeds(f)) {
-      const count = Math.floor(need * strength),
+      const count = Math.floor(equipment?.[model] ?? need * strength),
         type = model.split(':')[0] as EquipmentType;
       totals[type] = (totals[type] ?? 0) + count;
       models[model] = (models[model] ?? 0) + count;

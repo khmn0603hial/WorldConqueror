@@ -1,3 +1,4 @@
+import { reinforceDivisions } from './reinforcement.ts';
 import { stopDepletedImports } from './trade-depletion.ts';
 import type { ResourceGameState } from '../types/resources';
 import { chargeFee, feeCost, maintenancePerDay } from './treasury.ts';
@@ -23,6 +24,6 @@ export function advanceResourceIndustry(game: ResourceGameState) {
     if (nation && count)
       resources.nations[id] = { ...nation, convoys: Math.min(1e6, nation.convoys + count) };
   }
-  const settled = { ...state, resources, production: production.state };
+  const settled = reinforceDivisions({ ...state, resources, production: production.state });
   return stopDepletedImports({ ...game, construction: settled, resources });
 }

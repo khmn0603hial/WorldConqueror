@@ -24,6 +24,7 @@ export interface Corps {
   group?: number;
   target?: string;
   formation?: import('./formation').Formation;
+  equipment?: Partial<Record<`${import('./production').EquipmentType}:${number}`, number>>;
   manpowerReserved?: boolean;
   modelKey?: string;
   march?: { path: string[]; elapsed: number };

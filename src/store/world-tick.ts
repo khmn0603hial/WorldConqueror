@@ -21,13 +21,13 @@ export function advanceWorldTick(
 ) {
   const arrears = playerId ? constructionCashBlocked(state, playerId) : false;
   let next = processResearchTick(processConstructionTick(state, context, allocation));
-  next = trainingTick(next, context);
   next = peaceTick(
     resolveCombatTick(frontOrders(joinWars(next), context, playerId), context),
     context,
     playerId,
   );
   if (next.resources) next = advanceResourceIndustry(resources(next));
+  next = trainingTick(next, context);
   if (playerId && next.resources) {
     next = processNationalCivics(resources(next), playerId, context.politicalStates ?? [], arrears);
     return processBotTick(resources(next), context, playerId).state;

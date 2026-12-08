@@ -1,3 +1,4 @@
+import { reinforceDivisions } from '../src/engine/reinforcement.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { disbandDivisions } from '../src/engine/disband.ts';
@@ -37,4 +38,42 @@ test('Disbanding returns only surviving equipment and reserved personnel, once',
   assert.equal(after.production!.equipmentStockpile.X.INFANTRY_EQ, 10);
   assert.equal(after.resources!.nations.X.militaryManpower, 200);
   assert.equal(disbandDivisions(after, 'X', new Set([1])), after);
+});
+
+test('Reinforcements consume only the required equipment model', () => {
+  const u = {
+    id: 1,
+    nation: 'X',
+    location: 'P',
+    type: 'infantry' as const,
+    support: [],
+    org: 50,
+    strength: 50,
+    commander: {
+      attack: 1,
+      defense: 1,
+      maneuver: 1,
+      logistics: 1,
+      loyalty: 80,
+      faction: '',
+      traits: [],
+      victories: 0,
+    },
+  };
+  const s: ConstructionState = {
+    ...createConstructionState(),
+    army: { corps: [u], control: {}, mobilized: [], next: 2 },
+    production: {
+      nextId: 1,
+      lines: [],
+      equipmentStockpile: { X: { INFANTRY_EQ: 25 } },
+      variantStockpile: { X: { 'INFANTRY_EQ:1': 5, 'INFANTRY_EQ:2': 20 } },
+    },
+  };
+  const next = reinforceDivisions(s);
+  assert.equal(next.army!.corps[0].strength, 75);
+  assert.equal(next.production!.equipmentStockpile.X.INFANTRY_EQ, 20);
+  assert.equal(next.production!.variantStockpile!.X['INFANTRY_EQ:2'], 20);
+  assert.equal(reinforceDivisions(next), next);
+  assert.equal(s.army!.corps[0].strength, 50);
 });
