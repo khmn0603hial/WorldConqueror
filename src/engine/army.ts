@@ -116,13 +116,15 @@ export function battlefield(s: ConstructionState, c: ConstructionContext, target
     p.works.NAVAL_PORT +
     p.factorySlots.filter((x) => x.type === 'SUPPLY_DEPOT').length * 2;
   const attack = army.corps.filter((u) => u.target === target);
-  const defend = army.corps.filter(
-    (u) => u.location === target && u.nation === controller(army, c, target),
-  );
+  const holder = controller(army, c, target);
+  const defendingNation = (n: string) =>
+    holder === n || (!!holder && !!s.resources?.nations[holder]?.transitAllies.includes(n));
+  const defend = army.corps.filter((u) => u.location === target && defendingNation(u.nation));
   function side(units: Corps[], attacking: boolean) {
     const excess = Math.max(
         0,
-        units.reduce((sum, u) => sum + (u.formation?.line.length ?? 1), 0) / capacity - 1,
+        units.reduce((sum, u) => sum + Math.max(1, (u.formation?.line.length ?? 1) / 6), 0) / capacity -
+          1,
       ),
       density = Math.exp(-excess);
     let soft = 0,
@@ -235,7 +237,7 @@ export function resolveCombatTick(s: ConstructionState, c: ConstructionContext) 
         delete u.target;
       }
     }
-    if (!army.corps.some((u) => u.location === target && u.nation === controller(army, c, target))) {
+    if (!army.corps.some((u) => u.location === target && b.left.units.includes(u))) {
       for (const u of army.corps.filter((u) => u.target === target)) {
         if (u.march && u.march.elapsed < travelTicks(c, u, u.location, target)) continue;
         army.control[target] = u.nation;

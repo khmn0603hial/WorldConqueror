@@ -62,7 +62,7 @@ export function createResourceGeography(world: World, context: ConstructionConte
     });
     profile.mountain = mountain;
     const colonialFarmland =
-      p.ownerId === 'JPN' &&
+      (p.ownerId === 'JPN' || p.ownerId === 'KGG') &&
       (inBox([124, 34, 131, 43]) || inBox([120, 21.8, 122.2, 25.4])) &&
       n % 5 !== 0;
     const farmland =
@@ -73,6 +73,10 @@ export function createResourceGeography(world: World, context: ConstructionConte
       id: p.id,
       location: p.center,
       farmland,
+      rice:
+        !mountain &&
+        lat < 45 &&
+        (['JPN', 'KGG', 'CHN'].includes(p.ownerId) || (lat > 7 && lat < 28 && lng > 75 && lng < 110)),
       controllerId: p.controllerId,
       coastal: profile.isCoastal,
       neighborIds: p.neighborIds,
@@ -193,5 +197,13 @@ export function initializeResources(
 }
 export function resourceGame(state: ConstructionState, context: ConstructionContext): ResourceGameState {
   if (!state.resources || !context.resourceGeography) throw new Error('자원 데이터 없음');
-  return { resources: state.resources, construction: state, ...context.resourceGeography };
+  const changed = state.army?.annexed;
+  const provinces = changed
+    ? { ...context.resourceGeography.provinces }
+    : context.resourceGeography.provinces;
+  if (changed)
+    for (const [id, owner] of Object.entries(changed))
+      if (provinces[id]?.controllerId !== owner && provinces[id])
+        (provinces as Record<string, ResourceProvince>)[id] = { ...provinces[id], controllerId: owner };
+  return { resources: state.resources, construction: state, ...context.resourceGeography, provinces };
 }

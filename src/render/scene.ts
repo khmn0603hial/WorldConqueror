@@ -89,7 +89,8 @@ export class Scene extends SceneData {
           : this.view.lens === 'terrain'
             ? '#8a9670'
             : this.countries.get(state.ownerId)!.color;
-      if (this.view.lens !== 'political') ctx.fill(this.statePaths[i], 'evenodd');
+      if (this.view.lens !== 'political' || state.ownerId === 'KGG')
+        ctx.fill(this.statePaths[i], 'evenodd');
       if (this.view.lens === 'states' || zoom > 2.3) {
         ctx.strokeStyle = '#17211e70';
         ctx.lineWidth = 0.7 / this.k;

@@ -36,12 +36,40 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
     g.save();
     g.fillStyle = country.color;
     g.fill(mask, 'evenodd');
-    if (!ctx.index.states.get(p.stateId)?.coreCountryIds.includes(owner)) {
+    if (
+      !store.state.army?.annexed?.[pid] &&
+      !ctx.index.states.get(p.stateId)?.coreCountryIds.includes(owner)
+    ) {
       g.strokeStyle = '#272d29';
       g.setLineDash([4, 3]);
       g.stroke(mask);
     }
     g.restore();
+  }
+  if (ui.peacePreview) {
+    const peace = ui.peacePreview,
+      selected = new Set(peace.demands),
+      color = ctx.index.countries.get(peace.winner)?.color ?? '#ffcf71';
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 9;
+    const pen = tile.getContext('2d')!;
+    for (const state of ctx.world.states.filter((s) => s.ownerId === peace.loser)) {
+      const chosen = selected.has(state.id);
+      pen.clearRect(0, 0, 9, 9);
+      pen.strokeStyle = chosen ? color : '#f2d890';
+      pen.lineWidth = 3;
+      pen.beginPath();
+      pen.moveTo(-3, 12);
+      pen.lineTo(12, -3);
+      pen.stroke();
+      const mask = new Path2D(),
+        path = paths.get(state) ?? pathOf(state.geometry);
+      paths.set(state, path);
+      for (const offset of [-MAP_WIDTH, 0, MAP_WIDTH])
+        mask.addPath(path, { a: camera.k, d: camera.k, e: camera.tx + offset * camera.k, f: camera.ty });
+      g.fillStyle = g.createPattern(tile, 'repeat')!;
+      g.fill(mask, 'evenodd');
+    }
   }
   if (!type && !ui.civicMap && !deploying) return;
   if (!type && !deploying) {

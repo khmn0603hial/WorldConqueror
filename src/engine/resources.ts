@@ -34,7 +34,10 @@ export function provinceProduction(p: ResourceProvince, game: ResourceGameState,
     const seasonality = Math.min(0.92, Math.abs(latitude) / 55);
     return (
       (p.base[type] +
-        count('FARM') * (p.farmland ? 18 : 9) * (1 - seasonality + seasonality * summer ** 2)) *
+        count('FARM') *
+          (p.rice ? 3 : 1) *
+          (p.farmland ? 18 : 9) *
+          (1 - seasonality + seasonality * summer ** 2)) *
       1.2 *
       (1 + (science.foodOutputBonus ?? 0)) *
       (winter ? 2 : 1)

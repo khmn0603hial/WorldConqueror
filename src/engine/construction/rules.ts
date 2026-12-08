@@ -41,7 +41,7 @@ export function canConstruct(
   const profile = context.profiles.get(provinceId),
     building = BUILDING_CATALOG[type];
   if (!profile || !building) return { ok: false, reason: '알 수 없는 프로빈스 또는 건물입니다.' };
-  if (profile.ownerId !== nationId)
+  if ((state.army?.annexed?.[provinceId] ?? profile.ownerId) !== nationId)
     return { ok: false, reason: '자국 프로빈스에만 건설할 수 있습니다.' };
   const province = provinceState(state, context, provinceId);
   if (building.requires === 'coastal' && !profile.isCoastal)

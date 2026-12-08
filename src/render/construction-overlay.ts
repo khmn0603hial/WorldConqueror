@@ -62,7 +62,8 @@ export class ConstructionOverlay {
     );
     this.canvas.hidden =
       !construction.nationId ||
-      (!ui.armyPlacement &&
+      (!ui.peacePreview &&
+        !ui.armyPlacement &&
         !Object.keys(construction.state.army?.control ?? {}).length &&
         !ui.constructionMap &&
         !hasHubs &&
@@ -77,6 +78,7 @@ export class ConstructionOverlay {
       construction.state.nextId,
       ui.constructionMap,
       ui.armyPlacement,
+      ui.peacePreview,
       construction.state.army?.control,
       ui.provinceId,
       ui.constructionMap ? construction.state.research?.[construction.nationId!]?.completed : undefined,

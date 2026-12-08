@@ -1,6 +1,6 @@
 import type { AtlasApp } from '../app';
 import type { Corps } from '../types/army';
-import { travelTicks } from '../engine/manual-movement';
+import { travelTicks, isSeaLeg } from '../engine/manual-movement';
 function point(app: AtlasApp, canvas: HTMLCanvasElement, id: string) {
   const p = app.ctx.index.provinces.get(id);
   if (!p) return;
@@ -41,11 +41,13 @@ export function movementGraphics(app: AtlasApp, canvas: HTMLCanvasElement) {
       const holder = army.control[to] ?? store.context.profiles.get(to)?.ownerId;
       const color = retreat
         ? '#9dabb2'
-        : holder === u.nation
-          ? '#f9cd55'
-          : store.state.resources?.nations[u.nation]?.transitAllies.includes(holder ?? '')
-            ? '#61c882'
-            : '#e65f51';
+        : isSeaLeg(store.context, from, to)
+          ? '#46a5ec'
+          : holder === u.nation
+            ? '#f9cd55'
+            : store.state.resources?.nations[u.nation]?.transitAllies.includes(holder ?? '')
+              ? '#61c882'
+              : '#e65f51';
       const fraction = retreat
         ? 1
         : i === 0

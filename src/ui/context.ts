@@ -7,6 +7,8 @@ import type { ConstructionStore } from '../store/construction-store';
 
 export interface UiState {
   armyMissionPick?: (id: string) => boolean;
+  peacePick?: (id: string) => boolean;
+  peacePreview?: { winner: string; loser: string; demands: string[] };
   armyPlacement?: boolean;
   game: GameState;
   saved: GameState | null;

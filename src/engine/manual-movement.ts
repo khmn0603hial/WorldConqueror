@@ -1,3 +1,4 @@
+import { getWrappedDistance } from '../utils/mapWrap.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { Corps } from '../types/army';
 import { crossesRiver } from './combat-geography.ts';
@@ -6,6 +7,7 @@ const crossingCache = new WeakMap<ConstructionContext, Map<string, boolean>>();
 export function travelTicks(c: ConstructionContext, u: Corps, from: string, to: string) {
   const a = c.profiles.get(from)!,
     b = c.profiles.get(to)!;
+  if (isSeaLeg(c, from, to)) return Math.max(2, Math.ceil(distance(a.center, b.center) / 3));
   let crossings = crossingCache.get(c);
   if (!crossings) {
     crossings = new Map();
@@ -72,7 +74,7 @@ export function manualOrder(
     if (u.nation !== n || !ids.has(u.id) || u.retreat?.tick === s.tick) return u;
     const existing = u.march?.path ?? (u.target ? [u.target] : []);
     const from = append ? (existing.at(-1) ?? u.location) : u.location;
-    const route = fastestRoute(s, c, u, from, goal);
+    const route = fastestRoute(s, c, u, from, goal) ?? seaRoute(s, c, u, from, goal);
     if (!route) return u;
     const path = append ? [...existing, ...route] : route;
     const same = path[0] === existing[0];
@@ -99,7 +101,8 @@ export function advanceMarches(s: ConstructionState, c: ConstructionContext) {
     if (!u.march) continue;
     const id = u.march.path[0];
     if (
-      !c.profiles.get(u.location)?.neighborIds.includes(id) ||
+      (!c.profiles.get(u.location)?.neighborIds.includes(id) &&
+        !usableSeaLeg(s, c, u, u.location, id)) ||
       relation(s, c, u.nation, id) === 'neutral'
     ) {
       delete u.march;
@@ -128,4 +131,46 @@ export function arrive(u: Corps, id: string) {
     u.march.elapsed = 0;
     if (!u.march.path.length) delete u.march;
   }
+}
+
+function distance(a?: [number, number], b?: [number, number]) {
+  return a && b ? getWrappedDistance(...a, ...b) : 360;
+}
+export const isSeaLeg = (c: ConstructionContext, from: string, to: string) =>
+  !c.profiles.get(from)?.neighborIds.includes(to);
+function usableSeaLeg(s: ConstructionState, c: ConstructionContext, u: Corps, from: string, to: string) {
+  return [from, to].every(
+    (id) =>
+      c.profiles.get(id)?.isCoastal &&
+      (s.provinces[id]?.works.NAVAL_PORT ?? 0) > 0 &&
+      ['home', 'ally'].includes(relation(s, c, u.nation, id)),
+  );
+}
+function seaRoute(s: ConstructionState, c: ConstructionContext, u: Corps, from: string, goal: string) {
+  if (!['home', 'ally'].includes(relation(s, c, u.nation, goal))) return null;
+  const ports = [...c.profiles.values()].filter(
+    (p) =>
+      p.isCoastal &&
+      (s.provinces[p.id]?.works.NAVAL_PORT ?? 0) > 0 &&
+      ['home', 'ally'].includes(relation(s, c, u.nation, p.id)),
+  );
+  const nearest = (id: string) =>
+    [...ports].sort(
+      (a, b) =>
+        distance(c.profiles.get(id)?.center, a.center) - distance(c.profiles.get(id)?.center, b.center),
+    );
+  const land = (a: string, b: string) => {
+    const path = fastestRoute(s, c, u, a, b);
+    return path?.every((id) => ['home', 'ally'].includes(relation(s, c, u.nation, id))) ? path : null;
+  };
+  for (const departure of nearest(from)) {
+    const first = land(from, departure.id);
+    if (!first) continue;
+    for (const arrival of nearest(goal)) {
+      if (arrival === departure || !isSeaLeg(c, departure.id, arrival.id)) continue;
+      const end = land(arrival.id, goal);
+      if (end) return [...first, arrival.id, ...end];
+    }
+  }
+  return null;
 }

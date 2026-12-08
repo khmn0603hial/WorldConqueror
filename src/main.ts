@@ -1,3 +1,4 @@
+import { addSubject } from './engine/war-setup';
 import { addManchurianFront, type FrontPatch } from './engine/manchurian-front';
 import { correctNorthSakhalin, type SakhalinBorders } from './engine/sakhalin';
 import { withMinorCities } from './engine/settlements';
@@ -22,7 +23,7 @@ async function boot() {
     load<FrontPatch>('manchurian-front.json'),
   ]);
   new AtlasApp(
-    addManchurianFront(correctNorthSakhalin(withMinorCities(world, minor), borders), front),
+    addSubject(addManchurianFront(correctNorthSakhalin(withMinorCities(world, minor), borders), front)),
     profiles,
   );
 }

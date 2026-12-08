@@ -46,6 +46,7 @@ export interface ResourceProvince {
   controllerId: string;
   coastal: boolean;
   location?: [number, number];
+  rice?: boolean;
   farmland?: boolean;
   neighborIds: string[];
   base: ResourceAmounts;

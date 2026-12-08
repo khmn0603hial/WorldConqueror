@@ -1,3 +1,5 @@
+import { peaceTick } from '../engine/peace';
+import { joinWars } from '../engine/war-setup';
 import { trainingTick } from '../engine/recruitment';
 import { frontOrders } from '../engine/manchurian-front';
 import { resolveCombatTick } from '../engine/army';
@@ -20,7 +22,11 @@ export function advanceWorldTick(
   const arrears = playerId ? constructionCashBlocked(state, playerId) : false;
   let next = processResearchTick(processConstructionTick(state, context, allocation));
   next = trainingTick(next, context);
-  next = resolveCombatTick(frontOrders(next, context, playerId), context);
+  next = peaceTick(
+    resolveCombatTick(frontOrders(joinWars(next), context, playerId), context),
+    context,
+    playerId,
+  );
   if (next.resources) next = advanceResourceIndustry(resources(next));
   if (playerId && next.resources) {
     next = processNationalCivics(resources(next), playerId, context.politicalStates ?? [], arrears);

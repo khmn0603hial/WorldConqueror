@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { createConstructionState } from '../src/engine/construction/state.ts';
+import { createConstructionContext } from '../src/engine/construction/context.ts';
+import { initializeResources } from '../src/engine/resource-setup.ts';
+import { addManchurianFront, startFront } from '../src/engine/manchurian-front.ts';
+import { addSubject } from '../src/engine/war-setup.ts';
+import { peaceTick, finishPeace, cityLoss } from '../src/engine/peace.ts';
+import { manualOrder, isSeaLeg } from '../src/engine/manual-movement.ts';
+const read = (f: string) =>
+  JSON.parse(readFileSync(new URL('../public/' + f + '.json', import.meta.url), 'utf8'));
+test('Scenario forces, puppet war, overseas route and state annexation', () => {
+  const world = addSubject(addManchurianFront(read('world'), read('manchurian-front')));
+  const ctx = createConstructionContext(world, read('construction-profiles'));
+  let state = startFront(initializeResources(createConstructionState(), ctx), ctx);
+  for (const [n, count] of [
+    ['USA', 20],
+    ['GBR', 25],
+    ['FRA', 15],
+    ['GER', 11],
+    ['CHN', 10],
+    ['JPN', 15],
+    ['KGG', 1],
+  ] as const)
+    assert.equal(state.army!.corps.filter((u) => u.nation === n).length, count, n);
+  assert.ok(state.resources!.nations.KIA.atWarWith.includes('KGG'));
+  const unit =
+    state.army!.corps.find(
+      (u) => u.formation?.name === '관동군' && u.location.startsWith('JPN-state-0629'),
+    ) ?? state.army!.corps.find((u) => u.formation?.name === '관동군')!;
+  assert.equal(unit.formation?.line.length, 10);
+  const home = [...ctx.profiles.values()].find((p) => p.ownerId === 'JPN' && p.victoryPoints === 5)!;
+  const ordered = manualOrder(state, ctx, 'JPN', new Set([unit.id]), home.id, false);
+  const path = [
+    unit.location,
+    ...(ordered.army!.corps.find((u) => u.id === unit.id)?.march?.path ?? []),
+  ];
+  assert.ok(path.some((id, i) => i > 0 && isSeaLeg(ctx, path[i - 1], id)));
+  state.army!.control['KIA-front-1'] = 'JPN';
+  assert.equal(cityLoss(state, ctx, 'KIA').percent, 100);
+  state = peaceTick(state, ctx, 'JPN');
+  assert.ok(state.army!.peace?.some((p) => p.loser === 'KIA'));
+  state = finishPeace(state, ctx, 'KIA', ['KIA-front']);
+  assert.equal(state.army!.annexed?.['KIA-front-1'], 'JPN');
+});

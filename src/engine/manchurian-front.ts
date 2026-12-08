@@ -1,3 +1,4 @@
+import { seedArmies, joinWars } from './war-setup.ts';
 import type { World, Geometry, Coordinate, Province } from '../types/world';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import { recruit, order } from './army.ts';
@@ -63,40 +64,23 @@ export function startFront(s: ConstructionState, c: ConstructionContext) {
   const home = c.profiles.get(provinceId),
     r = s.resources;
   if (!home || !r?.nations.KIA || !r.nations.JPN) return s;
-  const front = home.neighborIds.filter((id) => c.profiles.get(id)?.ownerId === 'JPN');
-  if (!front.length) return s;
-  const japan = [...c.profiles.values()]
-    .filter((p) => p.ownerId === 'JPN' && p.victoryPoints && !front.includes(p.id))
-    .map((p) => p.id);
-  const sites = [...front, ...japan];
-  let next = s;
-  for (let i = 0; i < 3; i++)
-    next = recruit(next, c, side, home.id, 'infantry', i === 0 ? ['engineer'] : []);
-  for (let i = 0; i < 15; i++)
-    next = recruit(
-      next,
-      c,
-      'JPN',
-      sites[i % sites.length],
-      'infantry',
-      i % 3 === 0 ? ['artillery'] : [],
-    );
-  const lead = next.army!.corps.find((u) => u.nation === 'JPN' && front.includes(u.location))!;
-  next = order(next, c, 'JPN', lead.id, home.id);
+  let next = seedArmies(s, c);
+  const lead = next.army!.corps.find((u) => u.nation === 'JPN' && home.neighborIds.includes(u.location));
+  if (lead) next = order(next, c, 'JPN', lead.id, home.id);
   const nations = { ...r.nations };
   for (const [id, enemy] of [
     [side, 'JPN'],
     ['JPN', side],
   ])
     nations[id] = { ...nations[id], atWarWith: [...new Set([...nations[id].atWarWith, enemy])] };
-  return { ...next, resources: { ...r, nations } };
+  return joinWars({ ...next, resources: { ...r, nations } });
 }
 export function frontOrders(s: ConstructionState, c: ConstructionContext, player: string | null) {
   if (s.tick % 4 !== 0 || !s.army || !s.resources?.nations.KIA?.atWarWith.includes('JPN')) return s;
   let next = s;
-  for (const nation of ['KIA', 'JPN']) {
+  for (const nation of ['KIA', 'JPN', 'KGG']) {
     if (player === nation) continue;
-    const enemy = nation === 'JPN' ? 'KIA' : 'JPN';
+    const enemies = next.resources?.nations[nation]?.atWarWith ?? [];
     const unit = next.army!.corps.find(
       (u) =>
         u.nation === nation &&
@@ -105,12 +89,16 @@ export function frontOrders(s: ConstructionState, c: ConstructionContext, player
         u.org >= 35 &&
         c.profiles
           .get(u.location)
-          ?.neighborIds.some((id) => (next.army!.control[id] ?? c.profiles.get(id)?.ownerId) === enemy),
+          ?.neighborIds.some((id) =>
+            enemies.includes(next.army!.control[id] ?? c.profiles.get(id)?.ownerId ?? ''),
+          ),
     );
     if (unit) {
       const target = c.profiles
         .get(unit.location)!
-        .neighborIds.find((id) => (next.army!.control[id] ?? c.profiles.get(id)?.ownerId) === enemy)!;
+        .neighborIds.find((id) =>
+          enemies.includes(next.army!.control[id] ?? c.profiles.get(id)?.ownerId ?? ''),
+        )!;
       next = order(next, c, nation, unit.id, target);
     }
   }

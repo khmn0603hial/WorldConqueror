@@ -34,6 +34,9 @@ export interface Army {
   groups?: { id: number; nation: string; leader?: number }[];
   generals?: { id: number; nation: string; stats: Commander }[];
   corps: Corps[];
+  peace?: { winner: string; loser: string }[];
+  defeated?: string[];
+  annexed?: Record<string, string>;
   control: Record<string, string>;
   mobilized: string[];
   next: number;
