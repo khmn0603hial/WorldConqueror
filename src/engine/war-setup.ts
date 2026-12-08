@@ -1,4 +1,5 @@
 import { formationStats } from './formation-stats.ts';
+import { registerStartingFormations } from './recruitment.ts';
 import type { World } from '../types/world';
 import type { ConstructionState, ConstructionContext } from '../types/construction';
 import { emptyArmy, recruit } from './army.ts';
@@ -12,6 +13,7 @@ export function addSubject(world: World) {
     capital =
       cities.find((c) => ['경성', '서울'].includes(c.name) || c.searchAlias === '서울') ?? cities[0];
   const seat = states.find((s) => s.id === capital?.stateId) ?? states[0];
+  const capitalProvince = capital?.provinceId ?? seat.provinceIds[0];
   for (const s of states)
     Object.assign(s, {
       ownerId: 'KGG',
@@ -21,7 +23,7 @@ export function addSubject(world: World) {
     });
   for (const p of world.provinces)
     if (ids.has(p.stateId))
-      Object.assign(p, { ownerId: 'KGG', controllerId: 'KGG', isCapital: p.id === capital?.provinceId });
+      Object.assign(p, { ownerId: 'KGG', controllerId: 'KGG', isCapital: p.id === capitalProvince });
   for (const c of cities) Object.assign(c, { ownerId: 'KGG', capital: c === capital });
   j.ownedStateIds = j.ownedStateIds.filter((id) => !ids.has(id));
   j.coreStateIds = j.coreStateIds.filter((id) => !ids.has(id));
@@ -82,6 +84,7 @@ export function seedArmies(s: ConstructionState, c: ConstructionContext) {
       u.modelKey = name;
     }
   }
+  next = { ...next, army: registerStartingFormations(next.army!) };
   if (next.resources) {
     const nations = { ...next.resources.nations };
     for (const u of next.army!.corps) {

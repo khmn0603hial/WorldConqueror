@@ -2,8 +2,10 @@ import { formationStats } from './formation-stats.ts';
 import { techLevel } from './research.ts';
 import { emptyArmy, recruit } from './army.ts';
 import { landWeapons, type Formation, type TrainingJob } from '../types/formation.ts';
-import { supports, corpsTypes } from '../types/army.ts';
+import { supports, corpsTypes, type Army } from '../types/army.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
+import { manpowerBalance } from './manpower.ts';
+import { equipmentLedger } from './equipment-ledger.ts';
 import type { EquipmentType } from '../types/production';
 export const basicFormation = (): Formation => ({
   id: 0,
@@ -12,6 +14,35 @@ export const basicFormation = (): Formation => ({
   line: [{ weapon: 'INFANTRY_EQ', level: 1 }],
   support: [],
 });
+export function registerStartingFormations(army: Army): Army {
+  if (!army.corps.some((unit) => unit.formation?.id === 0 && unit.manpowerReserved)) return army;
+  const catalog = { ...army.formations };
+  const changed = new Map<string, Formation[]>();
+  let next = army.next;
+  const corps = army.corps.map((unit) => {
+    const source = unit.formation;
+    if (!source || source.id !== 0 || !unit.manpowerReserved) return unit;
+    const forms = changed.get(unit.nation) ?? [...(catalog[unit.nation] ?? [])];
+    let entry = forms.find(
+      (form) =>
+        form.name === source.name &&
+        form.type === source.type &&
+        form.line.length === source.line.length &&
+        form.line.every(
+          (b, i) => b.weapon === source.line[i].weapon && b.level === source.line[i].level,
+        ) &&
+        form.support.join() === source.support.join(),
+    );
+    if (!entry) {
+      entry = { ...source, id: next++ };
+      forms.push(entry);
+    }
+    changed.set(unit.nation, forms);
+    catalog[unit.nation] = forms;
+    return { ...unit, formation: { ...source, id: entry.id } };
+  });
+  return { ...army, next, corps, formations: catalog };
+}
 export function saveFormation(s: ConstructionState, n: string, f: Formation) {
   if (
     !f.name.trim() ||
@@ -80,33 +111,11 @@ function equip(s: ConstructionState, c: ConstructionContext, job: TrainingJob) {
     production = s.production,
     nation = s.resources?.nations[n];
   if (!production || !nation) return false;
-  const totals = production.equipmentStockpile[n] ?? {},
-    variants = production.variantStockpile?.[n] ?? {};
   const men = formationStats(job.formation).men;
-  const pool =
-    Math.floor((c.resourceGeography?.population?.[n] ?? 0) * 0.015) +
-    400 * (s.army?.corps.filter((u) => u.nation === n && !u.formation).length ?? 0);
-  if ((nation.militaryManpower ?? 0) + men > pool) return false;
-  const required = equipmentNeeds(job.formation);
-  const updated = { ...totals },
-    models = { ...variants };
-  for (const [key, count] of required) {
-    const [type, level] = key.split(':') as [EquipmentType, string];
-    const recorded = Object.entries(variants).reduce(
-      (sum, [k, v]) => sum + (k.startsWith(type + ':') ? (v ?? 0) : 0),
-      0,
-    );
-    const available =
-      (variants[key] ?? 0) + (level === '1' ? Math.max(0, (totals[type] ?? 0) - recorded) : 0);
-    if (available < count || (updated[type] ?? 0) < count) return false;
-    updated[type] = (updated[type] ?? 0) - count;
-    models[key] = Math.max(0, (models[key] ?? 0) - count);
-  }
-  s.production = {
-    ...production,
-    equipmentStockpile: { ...production.equipmentStockpile, [n]: updated },
-    variantStockpile: { ...production.variantStockpile, [n]: models },
-  };
+  if (men > manpowerBalance(s, c, n).available) return false;
+  const stock = equipmentLedger(production, n);
+  for (const [key, count] of equipmentNeeds(job.formation)) if (!stock.take(key, count)) return false;
+  s.production = stock.result();
   s.resources = {
     ...s.resources!,
     nations: {

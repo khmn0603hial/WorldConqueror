@@ -1,4 +1,5 @@
 import { validRailPaths } from '../railway.ts';
+import { registerStartingFormations } from '../recruitment.ts';
 import { getScienceModifiers } from '../science-tech.ts';
 import { restoreResearch } from '../research.ts';
 import { restoreGovernment } from '../government-save.ts';
@@ -64,7 +65,7 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
         Number.isFinite(u.org),
     )
   )
-    state.army = data.army;
+    state.army = registerStartingFormations(data.army);
   if (data.supply?.rails && Array.isArray(data.supply.jobs) && data.supply.deliveries)
     state.supply = data.supply;
   const research = restoreResearch(data.research, nations, state.tick);

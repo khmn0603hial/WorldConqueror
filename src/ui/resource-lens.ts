@@ -2,6 +2,7 @@ import { RESOURCE_TYPES, RESOURCE_VISUALS } from '../data/resources';
 import type { ResourceType } from '../types/resources';
 import type { AtlasApp } from '../app';
 import { icon } from './icons';
+import { disableSupplyOverlay } from './supply';
 
 export const resourceLens = () => `<div class="resource-lens" hidden>
   <button id="resource-lens-button" aria-expanded="false" aria-controls="resource-lens-list">${icon('resources')}<span>자원</span></button>
@@ -32,6 +33,7 @@ export function bindResourceLens(app: AtlasApp) {
     const type = (event.target as Element).closest<HTMLButtonElement>('[data-map-resource]')?.dataset
       .mapResource as ResourceType | undefined;
     if (!type) return;
+    disableSupplyOverlay(app);
     app.ctx.ui.resourceType = type;
     app.ctx.ui.resourceMap = true;
     app.ctx.ui.constructionMap = false;

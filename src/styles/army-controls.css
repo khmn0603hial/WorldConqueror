@@ -64,7 +64,8 @@
   color: #fff3d4;
   border: 1px solid #af9f75;
 }
-.selected-divisions button {
+.selected-divisions button,
+.selected-divisions select {
   background: #e2d2ac;
   color: #26281f;
   text-align: left;

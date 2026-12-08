@@ -1,5 +1,6 @@
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { SupplyState, RailEdge } from '../types/supply';
+import { subjectTrade } from '../data/subjects.ts';
 const initialCache = new WeakMap<ConstructionContext, SupplyState>();
 export const edgeKey = (a: string, b: string) => (a < b ? a + '|' + b : b + '|' + a);
 export const territory = (s: ConstructionState, c: ConstructionContext, id: string) =>
@@ -9,18 +10,24 @@ export function supplyAccess(s: ConstructionState, c: ConstructionContext, n: st
     nation = s.resources?.nations[n];
   return (
     owner === n ||
-    !!(owner && nation?.transitAllies.includes(owner) && !nation.atWarWith.includes(owner))
+    !!(
+      owner &&
+      !nation?.atWarWith.includes(owner) &&
+      (subjectTrade(n, owner) || nation?.transitAllies.includes(owner))
+    )
   );
 }
 export function pathsFrom(
   c: ConstructionContext,
-  start: string,
+  start: string | string[],
   allowed: (id: string) => boolean,
   rail?: Readonly<Record<string, RailEdge>>,
+  ports?: ReadonlySet<string>,
 ) {
-  const past = new Map<string, string>(),
-    queue = [start];
-  past.set(start, '');
+  const past = new Map<string, string | null>();
+  const queue = typeof start === 'string' ? [start] : [...start];
+  for (const id of queue) past.set(id, null);
+  let seaReached = false;
   for (let i = 0; i < queue.length; i++) {
     const node = queue[i];
     for (const n of c.profiles.get(node)?.neighborIds ?? []) {
@@ -28,11 +35,19 @@ export function pathsFrom(
       past.set(n, node);
       queue.push(n);
     }
+    if (!seaReached && ports?.has(node)) {
+      seaReached = true;
+      for (const n of ports) {
+        if (past.has(n) || !allowed(n)) continue;
+        past.set(n, node);
+        queue.push(n);
+      }
+    }
   }
   return (end: string) => {
     if (!past.has(end)) return [];
     const route = [end];
-    while (route.at(-1) !== start) route.push(past.get(route.at(-1)!)!);
+    for (let id = past.get(end); id; id = past.get(id)) route.push(id);
     return route.reverse();
   };
 }
@@ -44,6 +59,14 @@ export function capitals(c: ConstructionContext) {
 }
 export const majorHub = (p: { urbanTier: string; victoryPoints?: number }) =>
   p.urbanTier === 'METROPOLIS' || p.victoryPoints === 5;
+export const portLevel = (s: ConstructionState, id: string) => s.provinces[id]?.works.NAVAL_PORT ?? 0;
+export const isSupplyHub = (
+  s: ConstructionState,
+  p: { id: string; urbanTier: string; victoryPoints?: number },
+) =>
+  majorHub(p) ||
+  portLevel(s, p.id) > 0 ||
+  !!s.provinces[p.id]?.factorySlots.some((f) => f.type === 'SUPPLY_DEPOT');
 function add(rails: Record<string, RailEdge>, route: string[], upgrade: boolean) {
   for (let i = 1; i < route.length; i++) {
     const a = route[i - 1],
@@ -70,6 +93,28 @@ export function initialSupply(c: ConstructionContext) {
   return supply;
 }
 export const network = (s: ConstructionState, c: ConstructionContext) => s.supply ?? initialSupply(c);
+export function connectStartingPorts(
+  net: SupplyState,
+  c: ConstructionContext,
+  ports: ReadonlySet<string>,
+) {
+  if (net.portsInitialized) return net;
+  const rails = { ...net.rails };
+  const byOwner = new Map<string, ReturnType<typeof pathsFrom>>();
+  const seats = capitals(c);
+  for (const port of ports) {
+    const owner = c.profiles.get(port)?.ownerId;
+    const capital = owner && seats.get(owner);
+    if (!owner || !capital) continue;
+    if (!byOwner.has(owner))
+      byOwner.set(
+        owner,
+        pathsFrom(c, capital, (id) => c.profiles.get(id)?.ownerId === owner),
+      );
+    add(rails, byOwner.get(owner)!(port), false);
+  }
+  return { ...net, rails, portsInitialized: true as const };
+}
 export function railPlan(s: ConstructionState, c: ConstructionContext, n: string, stops: string[]) {
   const paths: string[][] = [];
   // Keep manual waypoints in click order and use the fewest province crossings per leg.

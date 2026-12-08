@@ -1,7 +1,7 @@
 import type { UiContext } from '../ui/context';
 import type { CameraFrame } from './types';
 import { pathOf } from './geometry';
-import { network, majorHub, supplyAccess } from '../engine/railway';
+import { edgeKey, isSupplyHub, network, portLevel, supplyAccess } from '../engine/railway';
 import { supplyField } from '../engine/supply';
 import { getShortestDeltaX, MAP_WIDTH } from '../utils/mapWrap';
 const paths = new WeakMap<object, Path2D>();
@@ -28,6 +28,7 @@ export function drawSupplyMap(g: CanvasRenderingContext2D, f: CameraFrame, ctx: 
   }
   for (const p of ctx.world.provinces) {
     if (!supplyAccess(s.state, s.context, n, p.id)) continue;
+    const profile = s.context.profiles.get(p.id);
     const [w, south, e, north] = p.bounds;
     if ((90 - north) * f.k + f.ty > f.height || (90 - south) * f.k + f.ty < 0) continue;
     const score = supply.get(p.id) ?? 0;
@@ -42,7 +43,10 @@ export function drawSupplyMap(g: CanvasRenderingContext2D, f: CameraFrame, ctx: 
         g.fillStyle = `hsla(${score * 2.2},75%,${47 - score * 0.19}%,.72)`;
         g.fill(poly, 'evenodd');
       }
-      if (ui.railStops && (p.cityId || p.isCapital || ui.railShift)) {
+      if (
+        ui.railStops &&
+        (p.cityId || p.isCapital || ui.railShift || (profile && isSupplyHub(s.state, profile)))
+      ) {
         g.fillStyle = hatch;
         g.fill(poly, 'evenodd');
       }
@@ -85,7 +89,7 @@ export function drawSupplyMap(g: CanvasRenderingContext2D, f: CameraFrame, ctx: 
   }
   if (!ui.supplyMap) return;
   for (const p of s.context.profiles.values()) {
-    if (!supplyAccess(s.state, s.context, n, p.id) || (!majorHub(p) && !net.deliveries[p.id])) continue;
+    if (!supplyAccess(s.state, s.context, n, p.id) || !isSupplyHub(s.state, p)) continue;
     const point = xy(p.id);
     if (!point || point[0] < 0 || point[0] > f.width || point[1] < 0 || point[1] > f.height) continue;
     const d = net.deliveries[p.id];
@@ -94,22 +98,37 @@ export function drawSupplyMap(g: CanvasRenderingContext2D, f: CameraFrame, ctx: 
       g.lineWidth = 3;
       g.strokeStyle = '#142438';
       g.fillStyle = '#f0f8ff';
-      const label = `▣ ${d?.stock ?? 0}%`;
+      const label = `${portLevel(s.state, p.id) > 0 ? '⚓' : '▣'} ${d?.stock ?? 0}%`;
       g.strokeText(label, point[0] + 5, point[1]);
       g.fillText(label, point[0] + 5, point[1]);
     }
     if (d && d.route.length > 1) {
-      const i = Math.min(d.route.length - 2, d.progress),
-        a = xy(d.route[i]),
+      let i = 0,
+        elapsed = d.progress;
+      for (; i < d.route.length - 2; i++) {
+        const ticks = net.rails[edgeKey(d.route[i], d.route[i + 1])] ? 1 : 2;
+        if (elapsed < ticks) break;
+        elapsed -= ticks;
+      }
+      const a = xy(d.route[i]),
         b = xy(d.route[i + 1]);
       if (a && b) {
-        g.fillStyle = '#ffdd7a';
-        g.fillRect(
-          a[0] + (getShortestDeltaX(a[0] / f.k, b[0] / f.k) * f.k) / 2 - 4,
-          (a[1] + b[1]) / 2 - 4,
-          8,
-          8,
-        );
+        const sea = !net.rails[edgeKey(d.route[i], d.route[i + 1])];
+        const endX = a[0] + getShortestDeltaX(a[0] / f.k, b[0] / f.k) * f.k;
+        if (sea) {
+          g.save();
+          g.setLineDash([5, 5]);
+          g.strokeStyle = '#8ddaff';
+          g.lineWidth = 2;
+          g.beginPath();
+          g.moveTo(a[0], a[1]);
+          g.lineTo(endX, b[1]);
+          g.stroke();
+          g.restore();
+        }
+        const travel = sea ? (elapsed + 1) / 3 : 0.5;
+        g.fillStyle = sea ? '#8ddaff' : '#ffdd7a';
+        g.fillRect(a[0] + (endX - a[0]) * travel - 4, a[1] + (b[1] - a[1]) * travel - 4, 8, 8);
       }
     }
   }

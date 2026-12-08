@@ -12,7 +12,7 @@ export interface UiState {
   railPick?: (id: string, shift: boolean) => boolean;
   armyMissionPick?: (id: string) => boolean;
   peacePick?: (id: string) => boolean;
-  peacePreview?: { winner: string; loser: string; demands: string[] };
+  peacePreview?: { winner: string; loser: string; subjects?: string[]; demands: string[] };
   armyPlacement?: boolean;
   game: GameState;
   saved: GameState | null;

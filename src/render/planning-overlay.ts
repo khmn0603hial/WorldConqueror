@@ -25,28 +25,6 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
   if (!id) return;
   const deploying = !!ui.armyPlacement;
   const control = store.state.army?.control ?? {};
-  for (const [pid, owner] of Object.entries(control)) {
-    const p = ctx.index.provinces.get(pid);
-    const country = ctx.index.countries.get(owner);
-    if (!p || !country) continue;
-    const mask = new Path2D();
-    const path = paths.get(p) ?? pathOf(p.geometry);
-    paths.set(p, path);
-    for (const offset of [-MAP_WIDTH, 0, MAP_WIDTH])
-      mask.addPath(path, { a: camera.k, d: camera.k, e: camera.tx + offset * camera.k, f: camera.ty });
-    g.save();
-    g.fillStyle = country.color;
-    g.fill(mask, 'evenodd');
-    if (
-      !store.state.army?.annexed?.[pid] &&
-      !ctx.index.states.get(p.stateId)?.coreCountryIds.includes(owner)
-    ) {
-      g.strokeStyle = '#272d29';
-      g.setLineDash([4, 3]);
-      g.stroke(mask);
-    }
-    g.restore();
-  }
   if (ui.peacePreview) {
     const peace = ui.peacePreview,
       selected = new Set(peace.demands),
@@ -54,7 +32,9 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
     const tile = document.createElement('canvas');
     tile.width = tile.height = 9;
     const pen = tile.getContext('2d')!;
-    for (const state of ctx.world.states.filter((s) => s.ownerId === peace.loser)) {
+    for (const state of ctx.world.states.filter(
+      (s) => s.ownerId === peace.loser || peace.subjects?.includes(s.ownerId),
+    )) {
       const chosen = selected.has(state.id);
       pen.clearRect(0, 0, 9, 9);
       pen.strokeStyle = chosen ? color : '#f2d890';

@@ -1,3 +1,4 @@
+import { peaceInvolves } from '../engine/peace';
 import { subjectTrade } from '../data/subjects';
 import { eliminated } from '../engine/diplomacy';
 import { startFront } from '../engine/manchurian-front';
@@ -219,10 +220,7 @@ export class ConstructionStore {
     }
   }
   get peacePaused() {
-    return (
-      !!this.nationId &&
-      !!this.state.army?.peace?.some((p) => p.winner === this.nationId || p.loser === this.nationId)
-    );
+    return !!this.nationId && peaceInvolves(this.state, this.nationId);
   }
   toggle() {
     if (this.running) {

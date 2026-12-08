@@ -8,6 +8,7 @@ import { escape, icon } from './icons';
 import { nationState } from '../engine/construction/state';
 import { assignedFactories } from '../engine/construction/factory-economy';
 import { urbanPopulation } from '../engine/city-population';
+import { manpowerBalance } from '../engine/manpower';
 export function refreshNationalStatus(ctx: UiContext) {
   const nationId = ctx.ui.game.playerCountryId ?? ctx.ui.candidate;
   const country = ctx.index.countries.get(nationId)!;
@@ -27,6 +28,8 @@ export function refreshNationalStatus(ctx: UiContext) {
     0,
   );
   const population = urbanPopulation(ctx.world.cities, nationId);
+  const manpower = manpowerBalance(ctx.construction.state, ctx.construction.context, nationId);
+  const people = (n: number) => n.toLocaleString('ko-KR');
   const convoy = ctx.construction.state.resources
     ? convoyUsage(ctx.construction.resourceGame, nationId)
     : { free: 0, total: 0, used: 0 };
@@ -76,7 +79,14 @@ export function refreshNationalStatus(ctx: UiContext) {
         ? `${(population.population / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 })}만`
         : '—',
       '총인구',
-      `식민지 포함`,
+      `민간인 ${people(manpower.civilian)}명 · 복무 중 ${people(manpower.inService)}명`,
+    ],
+    [
+      'manpower',
+      icon('flag'),
+      people(manpower.available),
+      '징집 인력',
+      '훈련·편제 변경·사단 충원에 쓸 수 있는 인력',
     ],
     [
       'unemployment',

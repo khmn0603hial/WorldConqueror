@@ -1,4 +1,4 @@
-import { bindSupply } from './ui/supply';
+import { bindSupply, disableSupplyOverlay } from './ui/supply';
 import { bindDiplomacy } from './ui/diplomacy';
 import { bindPeace } from './ui/peace';
 import { bindArmy, armyPick } from './ui/army';
@@ -189,9 +189,8 @@ export class AtlasApp {
     ui.readEvents = undefined;
     ui.tab = 'states';
     setConstructionCatalog(false);
-    ui.constructionMap = false;
-    ui.resourceMap = false;
-    ui.civicMap = false;
+    Object.assign(ui, { constructionMap: false, resourceMap: false, civicMap: false });
+    disableSupplyOverlay(this);
     $<HTMLInputElement>('#territory-search').value = '';
     $<HTMLDetailsElement>('#territory-finder').open = false;
     clearTimeout(this.toastTimer);
@@ -209,7 +208,7 @@ export class AtlasApp {
   }
   setTab(tab: UiState['tab']) {
     const changed = this.ctx.ui.tab !== tab;
-    if (tab !== 'construction') this.ctx.ui.railStops = undefined;
+    if (changed) disableSupplyOverlay(this);
     if (tab !== 'construction') setConstructionCatalog(false);
     $('#tooltip').hidden = true;
     this.ctx.ui.tab = tab;
@@ -238,8 +237,6 @@ export class AtlasApp {
     this.ctx.ui.constructionMap = false;
     this.ctx.ui.resourceMap = false;
     this.ctx.ui.armyPlacement = false;
-    this.ctx.ui.supplyMap = false;
-    this.ctx.ui.railStops = undefined;
     this.ctx.ui.civicMap = false;
     this.ctx.construction.setPlacement(null);
     this.constructionOverlay.hover(null);
@@ -278,6 +275,7 @@ export class AtlasApp {
     this.map.focusPoint(province.center, 18);
   }
   setLens(lens: Lens) {
+    disableSupplyOverlay(this);
     this.ctx.ui.lens = lens;
     document.querySelectorAll<HTMLElement>('[data-lens]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.lens === lens));

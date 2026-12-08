@@ -1,4 +1,5 @@
 import { currentModel } from './production-models';
+import { disableSupplyOverlay } from './supply';
 import { getScienceModifiers } from '../engine/science-tech';
 import { closeResearchMap, handleResearchAction } from './research-dossier';
 import { handleCharacterButton } from './characters-dossier';
@@ -140,6 +141,7 @@ export function bindActions(app: AtlasApp) {
       }
     }
     if ('productionMap' in data) {
+      disableSupplyOverlay(app);
       ctx.ui.resourceMap = !ctx.ui.resourceMap;
       app.resourceOverlay.invalidate();
     }

@@ -11,7 +11,10 @@ export function bindPeace(app: AtlasApp) {
   let loser = '';
   function draw() {
     const accord = store.state.army?.peace?.find(
-      (p) => p.winner === store.nationId || p.loser === store.nationId,
+      (p) =>
+        p.winner === store.nationId ||
+        p.loser === store.nationId ||
+        p.subjects?.includes(store.nationId ?? ''),
     );
     if (!accord) {
       panel.close();
@@ -28,12 +31,19 @@ export function bindPeace(app: AtlasApp) {
           demands.add(id);
     }
     const can = accord.winner === store.nationId,
-      states = app.ctx.world.states.filter((s) => s.ownerId === loser);
-    app.ctx.ui.peacePreview = { loser, winner: accord.winner, demands: [...demands] };
+      states = app.ctx.world.states.filter(
+        (s) => s.ownerId === loser || accord.subjects?.includes(s.ownerId),
+      );
+    app.ctx.ui.peacePreview = {
+      loser,
+      winner: accord.winner,
+      subjects: accord.subjects,
+      demands: [...demands],
+    };
     const name = (id: string) => escape(app.ctx.index.countries.get(id)?.name ?? id);
     updateMarkup(
       panel,
-      `<h2>강화 협정</h2><p>승전국 ${name(accord.winner)} · 패전국 ${name(loser)}</p><div class="peace-states">${states.map((s) => `<button data-demand="${s.id}" aria-pressed="${demands.has(s.id)}" ${can ? '' : 'disabled'}>${escape(s.name)}</button>`).join('')}</div><p>영토 요구 ${demands.size}개 주</p><ul>${states
+      `<h2>강화 협정</h2><p>승전국 ${name(accord.winner)} · 패전국 ${[loser, ...(accord.subjects ?? [])].map(name).join(' · ')}</p><div class="peace-states">${states.map((s) => `<button data-demand="${s.id}" aria-pressed="${demands.has(s.id)}" ${can ? '' : 'disabled'}>${escape(s.name)}</button>`).join('')}</div><p>영토 요구 ${demands.size}개 주</p><ul>${states
         .filter((s) => demands.has(s.id))
         .map((s) => `<li>${escape(s.name)}</li>`)
         .join('')}</ul><button data-finish-peace>협정 종료</button>`,
@@ -43,7 +53,9 @@ export function bindPeace(app: AtlasApp) {
   function toggle(id: string) {
     if (
       store.state.army?.peace?.find((p) => p.loser === loser)?.winner !== store.nationId ||
-      app.ctx.index.states.get(id)?.ownerId !== loser
+      ![loser, ...(app.ctx.ui.peacePreview?.subjects ?? [])].includes(
+        app.ctx.index.states.get(id)?.ownerId ?? '',
+      )
     )
       return false;
     if (demands.has(id)) demands.delete(id);

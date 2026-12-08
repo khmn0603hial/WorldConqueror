@@ -19,7 +19,9 @@ export function declareWar(s: ConstructionState, c: ConstructionContext, from: s
     b.transitAllies.includes(from) ||
     eliminated(s, c, from) ||
     eliminated(s, c, to) ||
-    s.army?.peace?.some((p) => [from, to].includes(p.loser))
+    s.army?.peace?.some(
+      (p) => [from, to].includes(p.loser) || p.subjects?.some((id) => id === from || id === to),
+    )
   )
     return s;
   return joinWars(

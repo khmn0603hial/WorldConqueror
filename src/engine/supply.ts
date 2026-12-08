@@ -1,48 +1,77 @@
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { Corps } from '../types/army';
+import { subjectTrade } from '../data/subjects.ts';
 import {
   capitals,
+  connectStartingPorts,
   edgeKey,
-  majorHub,
+  isSupplyHub,
   network,
   pathsFrom,
+  portLevel,
   supplyTech,
   supplyAccess,
   territory,
 } from './railway.ts';
 
 export function supplyTick(s: ConstructionState, c: ConstructionContext) {
-  const net = network(s, c),
+  const ports = new Set(
+    Object.values(s.provinces)
+      .filter((p) => portLevel(s, p.id) > 0)
+      .map((p) => p.id),
+  );
+  const net = connectStartingPorts(network(s, c), c, ports),
     deliveries: typeof net.deliveries = {};
   const active = new Map<string, Set<string>>();
+  const nearby = new Map<string, Set<string>>();
+  const visited = new Set<string>();
+  const addActive = (map: Map<string, Set<string>>, id: string, nation: string) => {
+    const nations = map.get(id) ?? new Set<string>();
+    nations.add(nation);
+    map.set(id, nations);
+  };
   for (const u of s.army?.corps ?? []) {
-    const id = c.profiles.get(u.location)?.stateId ?? u.location;
-    const nations = active.get(id) ?? new Set<string>();
-    nations.add(u.nation);
-    active.set(id, nations);
+    const key = u.nation + ':' + u.location;
+    if (visited.has(key)) continue;
+    visited.add(key);
+    const p = c.profiles.get(u.location);
+    addActive(active, p?.stateId ?? u.location, u.nation);
+    addActive(nearby, u.location, u.nation);
+    for (const id of p?.neighborIds ?? []) {
+      if (!supplyAccess(s, c, u.nation, id)) continue;
+      addActive(nearby, id, u.nation);
+      for (const next of c.profiles.get(id)?.neighborIds ?? []) addActive(nearby, next, u.nation);
+    }
   }
-  const hubs = [...c.profiles.values()].filter(
-    (p) =>
-      active.has(p.stateId ?? p.id) &&
-      (majorHub(p) || s.provinces[p.id]?.factorySlots.some((f) => f.type === 'SUPPLY_DEPOT')),
-  );
   const nations = new Map<string, ReturnType<typeof pathsFrom>>();
-  const seats = capitals(c);
-  for (const p of hubs) {
+  const seats = [...capitals(c)].filter(([n, id]) => territory(s, c, id) === n);
+  for (const p of c.profiles.values()) {
+    const regional = active.get(p.stateId ?? p.id);
+    const local = nearby.get(p.id);
+    if ((!regional && !local) || !isSupplyHub(s, p)) continue;
     const holder = territory(s, c, p.id);
-    const candidates = [...active.get(p.stateId ?? p.id)!].sort(
+    const candidates = [...new Set([...(regional ?? []), ...(local ?? [])])].sort(
       (a, b) => Number(b === holder) - Number(a === holder),
     );
     let n: string | undefined, route: string[] | undefined;
     for (const candidate of candidates) {
-      const capital = seats.get(candidate);
-      if (!capital || territory(s, c, capital) !== candidate || !supplyAccess(s, c, candidate, p.id))
-        continue;
-      if (!nations.has(candidate))
+      if (!supplyAccess(s, c, candidate, p.id)) continue;
+      if (!nations.has(candidate)) {
+        const allowed = (id: string) => supplyAccess(s, c, candidate, id);
+        const sources = seats.filter(
+          ([owner, id]) => (owner === candidate || subjectTrade(candidate, owner)) && allowed(id),
+        );
         nations.set(
           candidate,
-          pathsFrom(c, capital, (id) => supplyAccess(s, c, candidate, id), net.rails),
+          pathsFrom(
+            c,
+            sources.map(([, id]) => id),
+            allowed,
+            net.rails,
+            ports,
+          ),
         );
+      }
       const candidateRoute = nations.get(candidate)!(p.id);
       if (candidateRoute.length) {
         n = candidate;
@@ -50,16 +79,24 @@ export function supplyTick(s: ConstructionState, c: ConstructionContext) {
         break;
       }
     }
-    if (!n) continue;
-    if (!route?.length) continue;
+    if (!n || !route?.length) continue;
     const previous = net.deliveries[p.id];
     const same = previous?.nation === n && previous.route.join('|') === route.join('|');
-    const duration = Math.max(1, route.length - 1);
-    const progress = (same ? previous.progress : 0) + 1;
-    const level =
-      route.length === 1
-        ? 6
-        : Math.min(...route.slice(1).map((id, i) => net.rails[edgeKey(route[i], id)].level));
+    let duration = 0;
+    let level = 6;
+    for (let i = 1; i < route.length; i++) {
+      const a = route[i - 1],
+        b = route[i];
+      const rail = net.rails[edgeKey(a, b)];
+      duration += rail ? 1 : 2;
+      level = Math.min(level, rail?.level ?? Math.min(portLevel(s, a), portLevel(s, b)));
+    }
+    duration = Math.max(1, duration);
+    const fresh =
+      !same &&
+      s.tick > 0 &&
+      s.provinces[p.id]?.factorySlots.some((f) => f.type === 'SUPPLY_DEPOT' && f.completedAt === s.tick);
+    const progress = (same ? previous.progress : 0) + (fresh ? 0 : 1);
     const cap = Math.min(100, 50 + 10 * (level - 1) + 10 * supplyTech(s, n));
     deliveries[p.id] = {
       nation: n,
@@ -68,7 +105,23 @@ export function supplyTick(s: ConstructionState, c: ConstructionContext) {
       stock: progress >= duration ? cap : same ? Math.min(previous.stock, cap) : 0,
     };
   }
-  return { ...s, supply: { ...net, deliveries } };
+  const next = { ...s, supply: { ...net, deliveries } };
+  if (!s.army?.corps.length) return next;
+  let changed = false;
+  const corps = s.army.corps.map((unit) => {
+    const coverage = localSupply(next, c, unit);
+    const reserve = Math.max(0, Math.min(100, unit.supplyReserve ?? 100));
+    const size =
+      (unit.formation?.line.length ?? 1) + (unit.formation?.support.length ?? unit.support.length) / 2;
+    const consumption =
+      Math.max(2, 3 * size) * (unit.type === 'armor' || unit.type === 'motor' ? 1.5 : 1);
+    const remaining =
+      coverage < reserve ? Math.max(coverage, reserve - consumption * (1 - coverage / 100)) : coverage;
+    if (remaining === unit.supplyReserve) return unit;
+    changed = true;
+    return { ...unit, supplyReserve: remaining };
+  });
+  return changed ? { ...next, army: { ...s.army, corps } } : next;
 }
 const fields = new WeakMap<
   NonNullable<ConstructionState['supply']>,
@@ -100,9 +153,14 @@ export function supplyField(s: ConstructionState, c: ConstructionContext) {
   fields.set(s.supply, { values, rates });
   return values;
 }
+function localSupply(s: ConstructionState, c: ConstructionContext, u: Corps) {
+  return supplyAccess(s, c, u.nation, u.location) ? (supplyField(s, c).get(u.location) ?? 0) : 0;
+}
+export function unitStock(s: ConstructionState, c: ConstructionContext, u: Corps) {
+  return !s.supply ? 100 : Math.max(localSupply(s, c, u), u.supplyReserve ?? 0);
+}
 export function unitSupply(s: ConstructionState, c: ConstructionContext, u: Corps) {
-  if (!s.supply) return 100;
-  const raw = supplyAccess(s, c, u.nation, u.location) ? (supplyField(s, c).get(u.location) ?? 0) : 0;
+  const raw = unitStock(s, c, u);
   return (
     raw + (100 - raw) * Math.min(1, u.support.includes('logistics') ? supplyTech(s, u.nation) * 0.1 : 0)
   );
@@ -110,7 +168,7 @@ export function unitSupply(s: ConstructionState, c: ConstructionContext, u: Corp
 
 export function reinforcementRate(s: ConstructionState, c: ConstructionContext, u: Corps) {
   if (!s.supply) return 1;
-  const efficiency = unitSupply(s, c, u);
+  const efficiency = localSupply(s, c, u);
   const rate = fields.get(s.supply)?.rates.get(u.location) ?? 0;
   return Math.min(efficiency, rate) / 100;
 }

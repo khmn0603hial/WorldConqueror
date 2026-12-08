@@ -1,4 +1,5 @@
 import { LiveCountryLabels } from './live-country-labels';
+import { OccupationLayer } from './occupation-layer';
 import { drawOccupiedCities } from './occupied-cities';
 import { drawSupplyMap } from './supply-overlay';
 import { drawRadarCoverage } from './radar-coverage';
@@ -28,9 +29,11 @@ export class ConstructionOverlay {
     this.canvas.id = 'construction-map';
     this.canvas.setAttribute('aria-hidden', 'true');
     document.querySelector('#world-map')!.after(this.canvas);
+    const occupation = new OccupationLayer(context);
     const labels = new LiveCountryLabels(context);
     map.onViewport = (camera) => {
       this.camera = camera;
+      occupation.draw(camera);
       this.draw();
       labels.draw(camera);
     };

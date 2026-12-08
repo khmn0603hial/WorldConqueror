@@ -21,6 +21,7 @@ export interface Corps {
   org: number;
   strength: number;
   personnel?: number;
+  supplyReserve?: number;
   commander: Commander;
   group?: number;
   target?: string;
@@ -37,7 +38,7 @@ export interface Army {
   groups?: { id: number; nation: string; leader?: number }[];
   generals?: { id: number; nation: string; stats: Commander }[];
   corps: Corps[];
-  peace?: { winner: string; loser: string }[];
+  peace?: { winner: string; loser: string; subjects?: string[] }[];
   subjectCalls?: string[];
   defeated?: string[];
   annexed?: Record<string, string>;

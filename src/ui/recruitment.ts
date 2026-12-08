@@ -6,6 +6,7 @@ import type { UiContext } from './context';
 import { basicFormation, deployTraining, saveFormation, equipmentNeeds } from '../engine/recruitment';
 import { cancelTraining } from '../engine/disband';
 import { formationStats } from '../engine/formation-stats';
+import { manpowerBalance } from '../engine/manpower';
 import { corpsTypes, supports, type CorpsType, type Support } from '../types/army';
 import { landWeapons, type LandWeapon, type Formation } from '../types/formation';
 import { techLevel } from '../engine/research';
@@ -25,8 +26,10 @@ export const troopNames = {
 };
 export function recruitmentPanel(ctx: UiContext, n: string) {
   const a = ctx.construction.state.army,
-    forms = [basicFormation(), ...(a?.formations?.[n] ?? [])];
-  return `<h3>편제</h3><div class="formation-catalog"><div id="formation-cards" class="rail-viewport">${forms.map((f) => `<article><button data-design-formation="${f.id}">${escape(f.name)}</button><button data-recruit="${f.id}" ${ctx.ui.armyPlacement ? 'disabled' : ''} aria-label="${escape(f.name)} 훈련">훈련</button></article>`).join('')}</div>${scrollRail('formation-cards', '편제 목록 스크롤')}</div>
+    forms = a?.formations?.[n]?.length ? a.formations[n] : [basicFormation()];
+  const personnel = manpowerBalance(ctx.construction.state, ctx.construction.context, n);
+  const count = (value: number) => value.toLocaleString('ko-KR');
+  return `<p>민간인 <b>${count(personnel.civilian)}</b> · 징집 인력 <b>${count(personnel.available)}</b> · 배정 인력 <b>${count(personnel.inService)}</b></p><h3>편제</h3><div class="formation-catalog"><div id="formation-cards" class="rail-viewport">${forms.map((f) => `<article><button data-design-formation="${f.id}">${escape(f.name)}</button><button data-recruit="${f.id}" ${ctx.ui.armyPlacement ? 'disabled' : ''} aria-label="${escape(f.name)} 훈련">훈련</button></article>`).join('')}</div>${scrollRail('formation-cards', '편제 목록 스크롤')}</div>
   <button data-new-formation>＋ 새 편제</button>${ctx.ui.armyPlacement ? '<button data-cancel-deployment>집결지 선택 취소 · Esc</button>' : ''}<h3>훈련 대기열</h3>
  ${(a?.training ?? [])
    .filter((j) => j.nation === n)

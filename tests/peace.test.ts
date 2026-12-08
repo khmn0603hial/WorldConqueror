@@ -36,6 +36,14 @@ test('Scenario forces, puppet war, overseas route and state annexation', () => {
       (u) => u.formation?.name === '관동군' && u.location.startsWith('JPN-state-0629'),
     ) ?? state.army!.corps.find((u) => u.formation?.name === '관동군')!;
   assert.equal(unit.formation?.line.length, 10);
+  assert.deepEqual(
+    state.army!.formations?.USA?.map((f) => f.line.length),
+    [9],
+  );
+  assert.deepEqual(
+    state.army!.formations?.JPN?.find((f) => f.name === '관동군'),
+    unit.formation,
+  );
   const home = [...ctx.profiles.values()].find((p) => p.ownerId === 'JPN' && p.victoryPoints === 5)!;
   const ordered = manualOrder(state, ctx, 'JPN', new Set([unit.id]), home.id, false);
   const path = [
@@ -86,4 +94,21 @@ test('A player overlord decides a subject call once; AI overlords enter immediat
   assert.ok(labels.some((l) => l.nation === 'JPN'));
   for (const id of ['PHI', 'VIN', 'ISM'])
     assert.ok(world.countries.some((c) => c.id === id && c.ownedStateIds.length));
+});
+test('A defeated subject is settled only in the overlord conference', () => {
+  const world = addSubject(addManchurianFront(read('world'), read('manchurian-front')));
+  const ctx = createConstructionContext(world, read('construction-profiles'));
+  const s = startFront(initializeResources(createConstructionState(), ctx), ctx, 'KIA');
+  const child = cityLoss(s, ctx, 'KGG').cities;
+  assert.ok(child.length);
+  for (const city of child) s.army!.control[city.id] = 'KIA';
+  assert.equal(cityLoss(s, ctx, 'KGG').percent, 100);
+  assert.equal(peaceTick(s, ctx, 'KIA'), s);
+  for (const city of cityLoss(s, ctx, 'JPN').cities) s.army!.control[city.id] = 'KIA';
+  const peace = peaceTick(s, ctx, 'KGG');
+  assert.equal(peace.army!.peace?.length, 1);
+  assert.deepEqual(peace.army!.peace![0].subjects, ['KGG']);
+  const territory = world.countries.find((c) => c.id === 'KGG')!.ownedStateIds;
+  const ended = finishPeace(peace, ctx, 'JPN', territory);
+  assert.ok(eliminated(ended, ctx, 'KGG'));
 });

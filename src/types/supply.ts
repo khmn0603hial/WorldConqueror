@@ -12,6 +12,7 @@ export interface RailJob {
 }
 export interface SupplyState {
   rails: Record<string, RailEdge>;
+  portsInitialized?: true;
   jobs: RailJob[];
   deliveries: Record<string, { nation: string; route: string[]; progress: number; stock: number }>;
 }

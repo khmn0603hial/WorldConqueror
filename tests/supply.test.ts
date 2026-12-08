@@ -4,7 +4,7 @@ import { canConstruct } from '../src/engine/construction/rules.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { ConstructionContext, ProvinceProfile } from '../src/types/construction.ts';
-import { createConstructionState } from '../src/engine/construction/state.ts';
+import { createConstructionState, provinceState } from '../src/engine/construction/state.ts';
 import { recruit } from '../src/engine/army.ts';
 import { supplyTick, supplyField, reinforcementRate, unitSupply } from '../src/engine/supply.ts';
 import { queueRail, edgeKey } from '../src/engine/railway.ts';
@@ -39,7 +39,8 @@ test('Rail shipments travel before delivering, feed two adjacent provinces, and 
   assert.equal(reinforcementRate(s, c, s.army!.corps[0]), 0.5);
   const isolated = supplyTick({ ...s, army: { ...s.army!, control: { middle: 'B' } } }, c);
   assert.equal(isolated.supply?.deliveries.hub, undefined);
-  assert.equal(unitSupply(isolated, c, isolated.army!.corps[0]), 0);
+  assert.equal(unitSupply(isolated, c, isolated.army!.corps[0]), 97);
+  assert.equal(reinforcementRate(isolated, c, isolated.army!.corps[0]), 0);
   let repair = queueRail(s, c, 'A', ['capital', 'loop', 'hub']);
   assert.equal(repair.queue.at(-1)?.operation, 'rail');
   for (let i = 0; i < 8; i++) repair = supplyTick(processConstructionTick(repair, c), c);
@@ -103,4 +104,90 @@ test('A completed branch carries supply through its existing rail junction', () 
   assert.equal(s.supply?.deliveries.branch.stock, 50);
   const cut = supplyTick({ ...s, army: { ...s.army!, control: { junction: 'B' } } }, c);
   assert.equal(cut.supply?.deliveries.branch, undefined);
+});
+test('A subject capital can supply its overlord over a completed rail line', () => {
+  const profiles = [
+    profile('subject-capital', ['junction'], { ownerId: 'KGG', victoryPoints: 5 }),
+    profile('junction', ['subject-capital', 'border'], { ownerId: 'KGG' }),
+    profile('border', ['junction', 'depot'], { ownerId: 'JPN' }),
+    profile('depot', ['border'], { ownerId: 'JPN' }),
+  ];
+  const c: ConstructionContext = { profiles: new Map(profiles.map((p) => [p.id, p])) };
+  let s = recruit(createConstructionState(), c, 'JPN', 'depot', 'infantry', []);
+  s.provinces.depot = {
+    ...provinceState(s, c, 'depot'),
+    factorySlots: [{ id: 'depot', type: 'SUPPLY_DEPOT', costIC: 1, completedAt: 0 }],
+  };
+  s = supplyTick(s, c);
+  assert.equal(s.supply?.deliveries.depot, undefined);
+  s = queueRail(s, c, 'JPN', ['subject-capital', 'depot']);
+  assert.equal(s.queue.at(-1)?.operation, 'rail');
+  for (let i = 0; i < 9; i++) s = supplyTick(processConstructionTick(s, c), c);
+  assert.deepEqual(s.supply?.deliveries.depot.route, ['subject-capital', 'junction', 'border', 'depot']);
+  assert.equal(s.supply?.deliveries.depot.stock, 50);
+});
+test('Ports feed overseas units after a shipment, and lose supply when the home port falls', () => {
+  const profiles = [
+    profile('capital', ['depart'], { victoryPoints: 5 }),
+    profile('depart', ['capital'], { isCoastal: true }),
+    profile('island', ['field'], { isCoastal: true, stateId: 'overseas' }),
+    profile('field', ['island'], { stateId: 'overseas' }),
+  ];
+  const c: ConstructionContext = { profiles: new Map(profiles.map((p) => [p.id, p])) };
+  let s = recruit(createConstructionState(), c, 'A', 'field', 'infantry', []);
+  for (const id of ['depart', 'island']) {
+    const p = provinceState(s, c, id);
+    s.provinces[id] = { ...p, works: { ...p.works, NAVAL_PORT: 1 } };
+  }
+  s = supplyTick(s, c);
+  assert.deepEqual(s.supply?.deliveries.island.route, ['capital', 'depart', 'island']);
+  assert.equal(s.supply?.deliveries.island.stock, 0);
+  s = supplyTick(supplyTick(s, c), c);
+  assert.equal(s.supply?.deliveries.island.stock, 50);
+  assert.equal(unitSupply(s, c, s.army!.corps[0]), 100);
+  const cut = supplyTick({ ...s, army: { ...s.army!, control: { depart: 'B' } } }, c);
+  assert.equal(cut.supply?.deliveries.island, undefined);
+});
+test('A newly built supply depot starts empty even on a one-hop route', () => {
+  const profiles = [profile('capital', ['depot'], { victoryPoints: 5 }), profile('depot', ['capital'])];
+  const c: ConstructionContext = { profiles: new Map(profiles.map((p) => [p.id, p])) };
+  let s = recruit(createConstructionState(), c, 'A', 'depot', 'infantry', []);
+  s = { ...s, tick: 7 };
+  const p = provinceState(s, c, 'depot');
+  s.provinces.depot = {
+    ...p,
+    factorySlots: [{ id: 'depot', type: 'SUPPLY_DEPOT', costIC: 2, completedAt: 7 }],
+  };
+  s.supply = {
+    jobs: [],
+    deliveries: {},
+    rails: { [edgeKey('capital', 'depot')]: { a: 'capital', b: 'depot', level: 1 } },
+  };
+  s = supplyTick(s, c);
+  assert.equal(s.supply?.deliveries.depot.stock, 0);
+  s = supplyTick({ ...s, tick: 8 }, c);
+  assert.equal(s.supply?.deliveries.depot.stock, 50);
+});
+test('Unserved divisions consume carried supplies in proportion to their size', () => {
+  const home = profile('home', []);
+  const c: ConstructionContext = { profiles: new Map([[home.id, home]]) };
+  let s = recruit(createConstructionState(), c, 'A', home.id, 'infantry', []);
+  s = recruit(s, c, 'A', home.id, 'infantry', []);
+  s.army!.corps[1].formation = {
+    id: 1,
+    name: 'Large',
+    type: 'infantry',
+    line: Array.from({ length: 9 }, () => ({ weapon: 'INFANTRY_EQ', level: 1 })),
+    support: [],
+  };
+  s = supplyTick(s, c);
+  assert.deepEqual(
+    s.army!.corps.map((u) => u.supplyReserve),
+    [97, 73],
+  );
+  for (let i = 0; i < 3; i++) s = supplyTick(s, c);
+  assert.deepEqual(
+    s.army!.corps.map((u) => u.supplyReserve),
+    [88, 0],
+  );
 });
