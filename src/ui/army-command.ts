@@ -1,3 +1,4 @@
+import { mergeCorps } from '../engine/army-groups';
 import { bindManualInput } from './manual-input';
 import type { AtlasApp } from '../app';
 import { manualOrder } from '../engine/manual-movement';
@@ -80,10 +81,6 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement) {
       selected.clear();
       for (const u of store.state.army?.corps ?? [])
         if (u.group === activeGroup && u.nation === store.nationId) selected.add(u.id);
-      if (!store.state.army?.groups?.find((g) => g.id === activeGroup)?.leader) {
-        group = activeGroup;
-        if (!picker.open) picker.show();
-      }
       refresh();
       return;
     }
@@ -152,6 +149,26 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement) {
       return { ...s, army };
     }, 'automatic');
     refresh();
+  });
+  bar.addEventListener('contextmenu', (event) => {
+    const button = (event.target as Element)
+      .closest('.command-card')
+      ?.querySelector<HTMLButtonElement>('[data-focus-command]');
+    const target = Number(button?.dataset.focusCommand);
+    if (!target) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const n = store.nationId,
+      army = store.state.army;
+    if (!activeGroup || !n || !army) return;
+    const merged = mergeCorps(army, n, activeGroup, target);
+    if (merged === army) return;
+    activeGroup = target;
+    picker.close();
+    selected.clear();
+    for (const division of merged.corps)
+      if (division.nation === n && division.group === activeGroup) selected.add(division.id);
+    store.editGovernment((s) => ({ ...s, army: merged }), 'automatic');
   });
   store.subscribe(refresh);
   refresh();
