@@ -1,3 +1,5 @@
+import { fallbackSite } from '../engine/fallback-line';
+import { crosses } from './fallback-editor';
 import type { AtlasApp } from '../app';
 import type { Coordinate } from '../types/world';
 import type { FrontPlan } from '../types/army';
@@ -56,10 +58,11 @@ function chains(app: AtlasApp, ids: string[], enemy: string): Chain[] {
 export function bindFrontHandles(
   app: AtlasApp,
   svg: SVGSVGElement,
-  selected: () => { id: number; nation: string; plan?: FrontPlan } | undefined,
+  selected: () => { id: number; nation: string; plan?: FrontPlan; fallback?: string[] } | undefined,
   free: () => boolean,
   save: (p: FrontPlan) => void,
   draw: () => void,
+  saveFallback: (line: string[]) => void,
 ) {
   let alt = false,
     visible: Chain[] = [];
@@ -67,7 +70,8 @@ export function bindFrontHandles(
     | {
         pointer: number;
         group: number;
-        plan: FrontPlan;
+        plan?: FrontPlan;
+        fallback?: string[];
         chain: Chain;
         reverse: boolean;
         trail: string[];
@@ -88,7 +92,7 @@ export function bindFrontHandles(
     }
     if (
       e.key !== 'Alt' ||
-      !selected()?.plan ||
+      !(selected()?.plan || selected()?.fallback?.length) ||
       !free() ||
       (e.target as Element)?.closest?.('input,textarea,select,[contenteditable=true]')
     )
@@ -111,17 +115,27 @@ export function bindFrontHandles(
     (e) => {
       const target = (e.target as Element).closest<SVGElement>('[data-front-handle]');
       const g = selected();
-      if (!alt || !free() || e.button !== 0 || !target || !g?.plan) return;
+      if (!alt || !free() || e.button !== 0 || !target || !g || (!g.plan && !g.fallback?.length)) return;
       const chain = visible[Number(target.dataset.frontHandle)],
         reverse = target.dataset.end === '0';
       drag = {
         pointer: e.pointerId,
         group: g.id,
         plan: g.plan,
+        fallback: g.fallback,
         chain,
         reverse,
         trail: reverse ? [...chain.ids].reverse() : [...chain.ids],
-        borders: frontage(app.ctx.construction.state, app.ctx.construction.context, g.nation),
+        borders: g.plan
+          ? frontage(app.ctx.construction.state, app.ctx.construction.context, g.nation)
+          : new Map([
+              [
+                '',
+                [...app.ctx.construction.context.profiles.keys()].filter((id) =>
+                  fallbackSite(app.ctx.construction.state, app.ctx.construction.context, g.nation, id),
+                ),
+              ],
+            ]),
       };
       svg.setPointerCapture(e.pointerId);
       e.stopImmediatePropagation();
@@ -133,25 +147,22 @@ export function bindFrontHandles(
   svg.addEventListener(
     'pointermove',
     (e) => {
-      if (!drag || e.pointerId !== drag.pointer) return;
+      if (!drag || e.pointerId !== drag.pointer || e.buttons & 4) return;
       const r = svg.getBoundingClientRect(),
         x = e.clientX - r.left,
         y = e.clientY - r.top;
-      const hit = cursorBorder(
-        app,
-        app.map.provinceAt(x, y)?.id,
-        x,
-        y,
-        drag.borders,
-        drag.plan.opponent,
-      );
-      if (!hit || hit.id === drag.trail.at(-1)) return;
-      drag.trail = extendTrace(
+      const province = app.map.provinceAt(x, y)?.id;
+      const enemy = drag.plan?.opponent ?? '';
+      const allowed = drag.borders.get(enemy) ?? [];
+      const id = drag.plan ? cursorBorder(app, province, x, y, drag.borders, enemy)?.id : province;
+      if (!id || id === drag.trail.at(-1) || !allowed.includes(id)) return;
+      const next = extendTrace(
         drag.trail,
-        hit.id,
-        drag.borders.get(hit.enemy)!,
+        id,
+        allowed,
         (id) => app.ctx.index.provinces.get(id)!.neighborIds,
       );
+      if (!drag.fallback || next.length >= 2) drag.trail = next;
       draw();
     },
     true,
@@ -164,7 +175,11 @@ export function bindFrontHandles(
         g = selected();
       drag = undefined;
       e.stopImmediatePropagation();
-      if (
+      if (g?.id === d.group && d.fallback && g.fallback === d.fallback) {
+        const line = d.reverse ? [...d.trail].reverse() : d.trail;
+        if (line.join('|') !== d.fallback.join('|')) saveFallback(line);
+      } else if (
+        d.plan &&
         g?.id === d.group &&
         g.plan &&
         g.plan.opponent === d.plan.opponent &&
@@ -184,25 +199,38 @@ export function bindFrontHandles(
   svg.addEventListener('pointercancel', reset);
   return {
     hidden: (id: number, province: string) => drag?.group === id && drag.chain.ids.includes(province),
+    hidingFallback: (id: number) => drag?.group === id && !!drag.fallback,
     markup() {
       const g = selected();
-      if ((!alt && !drag) || !g?.plan || !free()) return '';
-      visible = chains(app, drag?.trail ?? g.plan.front, g.plan.opponent);
-      const preview = drag
-        ? drag.trail
-            .map(
-              (id) =>
-                `<path d="${borderPath(app, id, g.plan!.opponent)}" fill="none" stroke="#fff3af" stroke-width="6" stroke-dasharray=".1 8" stroke-linecap="round"/>`,
-            )
-            .join('')
-        : '';
+      if ((!alt && !drag) || !g || !free()) return '';
+      const line = drag?.trail ?? g.fallback ?? [];
+      const point = (id: string) => app.ctx.index.provinces.get(id)!.center;
+      visible = g.plan
+        ? chains(app, drag?.trail ?? g.plan.front, g.plan.opponent)
+        : line.length >= 2
+          ? [{ ids: line, ends: [point(line[0]), point(line.at(-1)!)] }]
+          : [];
+      const preview = drag?.fallback
+        ? crosses(
+            line.map((id) => app.map.screenPoint(point(id))),
+            '#ffeba2',
+            g.id,
+          )
+        : drag && g.plan
+          ? drag.trail
+              .map(
+                (id) =>
+                  `<path d="${borderPath(app, id, g.plan!.opponent)}" fill="none" stroke="#fff3af" stroke-width="6" stroke-dasharray=".1 8" stroke-linecap="round"/>`,
+              )
+              .join('')
+          : '';
       return (
         preview +
         visible
           .flatMap((c, i) =>
             c.ends.map((pt, end) => {
               const [x, y] = app.map.screenPoint(pt);
-              return `<circle data-front-handle="${i}" data-end="${end}" cx="${x}" cy="${y}" r="8" fill="#fff0b4" stroke="#273e37" stroke-width="3" style="pointer-events:all;cursor:grab"><title>전선 끝점 이동</title></circle>`;
+              return `<circle data-front-handle="${i}" data-end="${end}" cx="${x}" cy="${y}" r="8" fill="#fff0b4" stroke="#273e37" stroke-width="3" style="pointer-events:all;cursor:grab"><title>${g.plan ? '전선' : '후퇴선'} 끝점 이동</title></circle>`;
             }),
           )
           .join('')

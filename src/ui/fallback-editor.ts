@@ -3,7 +3,7 @@ import { assignFallback, fallbackSite } from '../engine/fallback-line';
 import { extendTrace, provinceUnderPointer } from './front-trace';
 import { corpsColor } from './corps-color';
 
-function crosses(points: number[][], color: string, id: number) {
+export function crosses(points: number[][], color: string, id: number) {
   if (!points.length) return '';
   let marks = '',
     carry = 0;
@@ -79,32 +79,29 @@ export function bindFallback(
     true,
   );
   svg.addEventListener('pointermove', (e) => {
-    if (pointer !== e.pointerId) return;
+    if (pointer !== e.pointerId || e.buttons & 4) return;
     const id = provinceUnderPointer(app, map, e);
     if (id && allowed.includes(id) && id !== trail.at(-1)) {
       trail = extendTrace(trail, id, allowed, (p) => app.ctx.index.provinces.get(p)!.neighborIds);
       draw();
     }
   });
-  svg.addEventListener(
-    'pointerup',
-    (e) => {
-      if (pointer !== e.pointerId) return;
-      e.stopImmediatePropagation();
-      if (trail.length >= 2) save(trail);
-      reset();
-    },
-    true,
-  );
-  function markup() {
+  function finish(e: PointerEvent) {
+    if (pointer !== e.pointerId) return;
+    e.stopImmediatePropagation();
+    if (trail.length >= 2) save(trail);
+    reset();
+  }
+  svg.addEventListener('pointerup', finish, true);
+  function markup(hidden: (id: number) => boolean) {
     const point = (id: string) => app.map.screenPoint(app.ctx.index.provinces.get(id)!.center);
     const lines = (store.state.army?.groups ?? []).filter(
-      (g) => g.nation === store.nationId && g.fallback?.length,
+      (g) => g.nation === store.nationId && g.fallback?.length && !hidden(g.id),
     );
     return (
       lines.map((g) => crosses(g.fallback!.map(point), corpsColor(g.id), g.id)).join('') +
       crosses(trail.map(point), '#ffeba2', groupId())
     );
   }
-  return { markup, clear };
+  return { markup, clear, save };
 }

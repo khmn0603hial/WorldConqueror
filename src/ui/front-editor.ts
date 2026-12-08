@@ -43,6 +43,7 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
     () => !mode,
     (plan) => change({ plan }),
     draw,
+    (line) => fallback.save(line),
   );
   const fallback = bindFallback(app, svg, map, () => mode, groupId, draw, reset);
   function draw() {
@@ -113,7 +114,7 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
       );
     }
     const grips = handles.markup();
-    nodes.push(fallback.markup(), grips);
+    nodes.push(fallback.markup(handles.hidingFallback), grips);
     svg.classList.toggle('editing', Boolean(mode || grips));
     svg.innerHTML =
       '<defs><marker id="front-wide" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L12 6L0 12L4 6Z" fill="context-stroke"/></marker><marker id="front-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker><pattern id="front-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#ffd383"/></pattern></defs>' +

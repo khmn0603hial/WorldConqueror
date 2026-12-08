@@ -1,3 +1,4 @@
+import { bindPlanningPan } from './planning-pan';
 import { wheelPixels } from '../utils/wheel';
 import type { Coordinate } from '../types';
 import type { Camera } from './camera';
@@ -23,6 +24,17 @@ export function bindMapInput(
   const signal = new AbortController();
   const options = { signal: signal.signal };
   const surface = canvas.parentElement!;
+  bindPlanningPan(
+    surface,
+    (dx, dy) => {
+      camera.tx += dx;
+      camera.ty += dy;
+      camera.clamp();
+      callbacks.move();
+    },
+    callbacks.settle,
+    options,
+  );
   const onMap = (target: EventTarget | null) =>
     target === canvas || (target instanceof Element && !!target.closest('.front-editor'));
   surface.addEventListener(
