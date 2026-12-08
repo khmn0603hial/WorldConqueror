@@ -27,6 +27,7 @@ export function createConstructionContext(
       p.ownerId === 'ITA' && NORTH_ITALY_REGIONS.includes(state.historicalRegion ?? '');
     profiles.set(p.id, {
       id: p.id,
+      stateId: p.stateId,
       name: p.name,
       latitude: p.center[1],
       center: p.center,

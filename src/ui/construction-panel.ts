@@ -1,3 +1,4 @@
+import { refreshRail } from './supply';
 import { feeCost } from '../engine/treasury';
 import { constructionCashBlocked } from '../engine/economic-crises';
 import { updateMarkup } from './update-markup';
@@ -17,7 +18,7 @@ export const constructionPanel = () => `
     <header class="construction-book-header">${icon('city')}<b>건설</b><small id="available-factories" title="보유 민간공장"></small></header>
     <div class="scroll-region construction-document-region">
       <div id="construction-document" class="rail-viewport">
-        <div id="construction-inspector"></div>
+        <div id="construction-inspector"></div><div id="rail-panel"></div>
         <section class="construction-totals"><h3>국가 건설 현황</h3><div id="construction-summary"></div></section>
         <button id="toggle-building-catalog" class="secondary" aria-controls="construction-catalog-popout" aria-expanded="false">${icon('city')} 건설 종류 <span aria-hidden="true">›</span></button>
       </div>${scrollRail('construction-document', '건설 문서 스크롤')}
@@ -31,6 +32,7 @@ export const constructionPanel = () => `
 
 export function refreshConstructionPanel(ctx: UiContext) {
   if (!$('#construction-panel') || !ctx.construction.nationId) return;
+  refreshRail(ctx);
   const store = ctx.construction,
     nationId = store.nationId!,
     effects = nationalEffects(store.state, nationId);

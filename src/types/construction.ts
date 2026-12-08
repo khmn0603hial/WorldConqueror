@@ -37,6 +37,7 @@ export interface ProvinceConstruction {
   unrestRisk: number;
 }
 export interface ProvinceProfile {
+  stateId?: string;
   latitude?: number;
   center?: import('./world').Coordinate;
   victoryPoints?: number;
@@ -79,6 +80,7 @@ export interface ConstructionEvent {
   text: string;
 }
 export interface ConstructionState {
+  supply?: import('./supply').SupplyState;
   army?: import('./army').Army;
   research?: Record<string, import('./research').NationalResearch>;
   economy?: Record<string, import('./economy').EconomyState>;

@@ -20,6 +20,7 @@ export function disbandDivisions(s: ConstructionState, nation: string, ids: Set<
       f: u.formation ?? { ...basicFormation(), support: u.support },
       strength: Math.min(1, Math.max(0, u.strength / 100)),
       reserved: !!u.manpowerReserved,
+      personnel: u.personnel === undefined ? undefined : u.personnel / 100,
       equipment: equipmentOnHand(u),
     })),
   );
@@ -38,6 +39,7 @@ function refund(
     f: import('../types/formation').Formation;
     strength: number;
     reserved: boolean;
+    personnel?: number;
     equipment?: import('../types/army').Corps['equipment'];
   }[],
 ) {
@@ -50,14 +52,14 @@ function refund(
   const totals = { ...production.equipmentStockpile[nation] },
     models = { ...production.variantStockpile?.[nation] };
   let freed = 0;
-  for (const { f, strength, reserved, equipment } of returns) {
+  for (const { f, strength, reserved, equipment, personnel } of returns) {
     for (const [model, need] of equipmentNeeds(f)) {
       const count = Math.floor(equipment?.[model] ?? need * strength),
         type = model.split(':')[0] as EquipmentType;
       totals[type] = (totals[type] ?? 0) + count;
       models[model] = (models[model] ?? 0) + count;
     }
-    if (reserved) freed += Math.floor(formationStats(f).men * strength);
+    if (reserved) freed += Math.floor(formationStats(f).men * (personnel ?? strength));
   }
   const r = s.resources,
     current = r?.nations[nation];

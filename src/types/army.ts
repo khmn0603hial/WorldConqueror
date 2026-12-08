@@ -20,6 +20,7 @@ export interface Corps {
   support: Support[];
   org: number;
   strength: number;
+  personnel?: number;
   commander: Commander;
   group?: number;
   target?: string;

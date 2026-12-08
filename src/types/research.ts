@@ -6,6 +6,7 @@ export type ScienceBranch =
   | 'INDUSTRY_TECH'
   | 'AGRICULTURE_SYNTH_TECH'
   | 'RADAR_TECH'
+  | 'LOGISTICS_TECH'
   | 'COMPUTING_NUCLEAR_TECH';
 
 export interface ScienceModifiers {

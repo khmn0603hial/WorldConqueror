@@ -1,3 +1,4 @@
+import { bindSupply } from './ui/supply';
 import { bindDiplomacy } from './ui/diplomacy';
 import { bindPeace } from './ui/peace';
 import { bindArmy, armyPick } from './ui/army';
@@ -41,7 +42,6 @@ import { bindActions } from './ui/actions';
 import { bindMapControls } from './ui/map-controls';
 import { bindTooltip } from './ui/tooltip';
 import { $ } from './ui/dom';
-
 const SCENARIO_KEY = 'iron-and-ink:scenario:v1';
 export class AtlasApp {
   readonly ctx: UiContext;
@@ -71,9 +71,7 @@ export class AtlasApp {
     try {
       const raw = localStorage.getItem(SCENARIO_KEY);
       if (raw) ui.saved = restoreGame(raw, world);
-    } catch {
-      /* Unavailable storage does not block play. */
-    }
+    } catch {}
     const construction = new ConstructionStore(
       createConstructionContext(world, profiles),
       profiles.worldSha256,
@@ -94,6 +92,7 @@ export class AtlasApp {
     this.constructionOverlay = new ConstructionOverlay(this.ctx, this.map);
     this.resourceOverlay = new ResourceOverlay(this.ctx, this.map);
     bindArmy(this);
+    bindSupply(this);
     bindPeace(this);
     bindDiplomacy(this);
     bindClockDisplay(this.ctx.construction);
@@ -108,6 +107,7 @@ export class AtlasApp {
         this.selectCountry(state.ownerId, false);
         return;
       }
+      if (province && ui.railPick?.(province.id, maximum)) return;
       if (ui.peacePick?.(state.id)) return;
       if (armyPick(this, province?.id)) return;
       if (province && ui.armyMissionPick?.(province.id)) return;
@@ -209,6 +209,7 @@ export class AtlasApp {
   }
   setTab(tab: UiState['tab']) {
     const changed = this.ctx.ui.tab !== tab;
+    if (tab !== 'construction') this.ctx.ui.railStops = undefined;
     if (tab !== 'construction') setConstructionCatalog(false);
     $('#tooltip').hidden = true;
     this.ctx.ui.tab = tab;
@@ -237,6 +238,8 @@ export class AtlasApp {
     this.ctx.ui.constructionMap = false;
     this.ctx.ui.resourceMap = false;
     this.ctx.ui.armyPlacement = false;
+    this.ctx.ui.supplyMap = false;
+    this.ctx.ui.railStops = undefined;
     this.ctx.ui.civicMap = false;
     this.ctx.construction.setPlacement(null);
     this.constructionOverlay.hover(null);

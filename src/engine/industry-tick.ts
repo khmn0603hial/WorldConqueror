@@ -1,3 +1,4 @@
+import type { ConstructionContext } from '../types/construction';
 import { reinforceDivisions } from './reinforcement.ts';
 import { stopDepletedImports } from './trade-depletion.ts';
 import type { ResourceGameState } from '../types/resources';
@@ -5,7 +6,7 @@ import { chargeFee, feeCost, maintenancePerDay } from './treasury.ts';
 import { emptyProduction, processProductionTick } from './production.ts';
 import { processResourceTick } from './resources.ts';
 
-export function advanceResourceIndustry(game: ResourceGameState) {
+export function advanceResourceIndustry(game: ResourceGameState, c?: ConstructionContext) {
   let state = stopDepletedImports(game);
   game = { ...game, construction: state, resources: state.resources ?? game.resources };
   const paused = new Set<string>();
@@ -24,6 +25,6 @@ export function advanceResourceIndustry(game: ResourceGameState) {
     if (nation && count)
       resources.nations[id] = { ...nation, convoys: Math.min(1e6, nation.convoys + count) };
   }
-  const settled = reinforceDivisions({ ...state, resources, production: production.state });
+  const settled = reinforceDivisions({ ...state, resources, production: production.state }, c);
   return stopDepletedImports({ ...game, construction: settled, resources });
 }

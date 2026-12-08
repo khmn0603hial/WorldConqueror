@@ -1,3 +1,4 @@
+import { unitSupply } from './supply.ts';
 import { getWrappedDistance } from '../utils/mapWrap.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { Corps } from '../types/army';
@@ -110,7 +111,7 @@ export function advanceMarches(s: ConstructionState, c: ConstructionContext) {
       continue;
     }
     const duration = travelTicks(c, u, u.location, id);
-    u.march.elapsed = Math.min(duration, u.march.elapsed + 1);
+    u.march.elapsed = Math.min(duration, u.march.elapsed + (0.35 + (0.65 * unitSupply(s, c, u)) / 100));
     if (relation(s, c, u.nation, id) === 'enemy') {
       const holder = a.control[id] ?? c.profiles.get(id)?.ownerId;
       if (a.corps.some((d) => d.location === id && d.nation === holder)) {

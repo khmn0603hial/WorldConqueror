@@ -6,6 +6,10 @@ import type { WorldIndex } from '../engine/world-index';
 import type { ConstructionStore } from '../store/construction-store';
 
 export interface UiState {
+  supplyMap?: boolean;
+  railStops?: string[];
+  railShift?: boolean;
+  railPick?: (id: string, shift: boolean) => boolean;
   armyMissionPick?: (id: string) => boolean;
   peacePick?: (id: string) => boolean;
   peacePreview?: { winner: string; loser: string; demands: string[] };

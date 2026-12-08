@@ -1,3 +1,4 @@
+import { unitSupply } from '../engine/supply';
 import type { CameraFrame } from '../render/types';
 import { divisionVisible } from '../engine/diplomacy';
 import { recruitmentPanel, chosenFormation, bindDesigner, troopNames as names } from './recruitment';
@@ -112,7 +113,7 @@ export function bindArmy(app: AtlasApp) {
         const u = group[0],
           color = app.ctx.index.countries.get(u.nation)?.color ?? '#aaa';
         parts.push(
-          `<button class="corps-counter" data-location="${id}" ${u.nation === n ? `data-units="${group.map((unit) => unit.id).join(',')}"` : 'disabled'} style="${location(id)};margin-top:-${row * (zoom >= 10 ? 43 : 33)}px;border-top-color:${color}" title="${escape(u.formation?.name ?? names[u.type] + '사단')}"> ${{ infantry: '⊠', armor: '⬭', motor: '⊡', mountain: '△' }[u.type]} ${group.length}${zoom >= 10 ? ` <small>${escape(u.formation?.name ?? names[u.type] + '사단')}</small>` : ''} <i class="unit-meter org"><i style="width:${group.reduce((v, u) => v + u.org, 0) / group.length}%"></i></i><i class="unit-meter hp" title="내구도 · 편제 대비 장비 충족률 ${Math.round(group.reduce((v, u) => v + u.strength, 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + u.strength, 0) / group.length}%"></i></i></button>`,
+          `<button class="corps-counter" data-location="${id}" ${u.nation === n ? `data-units="${group.map((unit) => unit.id).join(',')}"` : 'disabled'} style="${location(id)};margin-top:-${row * (zoom >= 10 ? 47 : 37)}px;border-top-color:${color}" title="${escape(u.formation?.name ?? names[u.type] + '사단')}"> ${{ infantry: '⊠', armor: '⬭', motor: '⊡', mountain: '△' }[u.type]} ${group.length}${zoom >= 10 ? ` <small>${escape(u.formation?.name ?? names[u.type] + '사단')}</small>` : ''} <i class="unit-meter org"><i style="width:${group.reduce((v, u) => v + u.org, 0) / group.length}%"></i></i><i class="unit-meter hp" title="내구도 · 편제 대비 장비 충족률 ${Math.round(group.reduce((v, u) => v + u.strength, 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + u.strength, 0) / group.length}%"></i></i><i class="unit-meter logistics" title="보급 ${Math.round(group.reduce((v, u) => v + unitSupply(store.state, store.context, u), 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + unitSupply(store.state, store.context, u), 0) / group.length}%"></i></i></button>`,
         );
       }
     }

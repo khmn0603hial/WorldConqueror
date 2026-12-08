@@ -253,3 +253,12 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
+.unit-meter.logistics i {
+  background: #56a9f4;
+}
+#rail-panel {
+  margin: 0.6rem 0;
+}
+#rail-panel progress {
+  max-width: 9rem;
+}

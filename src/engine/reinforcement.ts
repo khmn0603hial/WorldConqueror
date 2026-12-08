@@ -1,3 +1,5 @@
+import { reinforcementRate } from './supply.ts';
+import type { ConstructionContext } from '../types/construction';
 import type { Corps } from '../types/army';
 import type { ConstructionState } from '../types/construction';
 import type { EquipmentType, ProductionState } from '../types/production';
@@ -19,7 +21,7 @@ export function reduceDivisionEquipment(u: Corps, oldStrength: number) {
   for (const key of Object.keys(u.equipment) as (keyof typeof u.equipment)[])
     u.equipment[key] = (u.equipment[key] ?? 0) * ratio;
 }
-export function reinforceDivisions(s: ConstructionState) {
+export function reinforceDivisions(s: ConstructionState, c?: ConstructionContext) {
   const army = s.army,
     production = s.production;
   if (!army || !production) return s;
@@ -41,6 +43,8 @@ export function reinforceDivisions(s: ConstructionState) {
       };
       byNation.set(u.nation, stock);
     }
+    const delivery = c ? reinforcementRate(s, c, u) : 1;
+    if (!delivery) continue;
     const equipment = equipmentOnHand(u);
     let delivered = false,
       wanted = 0,
@@ -54,7 +58,15 @@ export function reinforceDivisions(s: ConstructionState) {
         0,
       );
       const legacy = level === '1' ? Math.max(0, total - tracked) : 0;
-      const take = Math.max(0, Math.min(Math.ceil(need - equipment[key]!), vehicle + legacy, total));
+      const take = Math.max(
+        0,
+        Math.min(
+          Math.ceil(need - equipment[key]!),
+          Math.ceil((need - equipment[key]!) * delivery),
+          total,
+          vehicle + legacy,
+        ),
+      );
       if (take) {
         delivered = true;
         stock.totals[type] = total - take;

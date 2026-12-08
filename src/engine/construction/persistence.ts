@@ -64,6 +64,8 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     )
   )
     state.army = data.army;
+  if (data.supply?.rails && Array.isArray(data.supply.jobs) && data.supply.deliveries)
+    state.supply = data.supply;
   const research = restoreResearch(data.research, nations, state.tick);
   if (research) state.research = research;
   for (const [id, nation] of Object.entries(data.nations)) {

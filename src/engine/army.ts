@@ -1,3 +1,4 @@
+import { unitSupply } from './supply.ts';
 import { reduceDivisionEquipment } from './reinforcement.ts';
 import { formationStats } from './formation-stats.ts';
 import { advanceMarches, travelTicks, arrive } from './manual-movement.ts';
@@ -152,7 +153,10 @@ export function battlefield(s: ConstructionState, c: ConstructionContext, target
           (u.support.includes('logistics') ? 0.12 : 0),
       );
       const weather = environment === 'NORMAL' ? 1 : u.type === 'mountain' ? 0.95 : 0.8;
-      const factor = (density * supply * weather * u.strength) / 100;
+      const logistics = unitSupply(s, c, u);
+      const readiness = logistics <= 50 ? 0.5 * (0.35 + (0.65 * logistics) / 50) : logistics / 100;
+      const factor =
+        (density * supply * weather * u.strength * readiness * (u.personnel ?? 100)) / 10000;
       const crossing =
         attacking &&
         !u.support.includes('engineer') &&
@@ -212,7 +216,8 @@ export function resolveCombatTick(s: ConstructionState, c: ConstructionContext) 
   advanceMarches(next, c);
   const targets = new Set(army.corps.flatMap((u) => (u.target ? [u.target] : [])));
   for (const u of army.corps)
-    if (!u.target && !targets.has(u.location)) u.org = Math.min(100, u.org + 2);
+    if (!u.target && !targets.has(u.location))
+      u.org = Math.min(100, u.org + (2 * unitSupply(next, c, u)) / 100);
   for (const target of targets) {
     const b = battlefield(next, c, target);
     for (const [side, hit] of [
@@ -222,8 +227,12 @@ export function resolveCombatTick(s: ConstructionState, c: ConstructionContext) 
       for (const u of side.units) {
         const damage = hit / side.units.length;
         u.org = Math.max(0, Math.min(100 * side.density, u.org - damage * 0.8));
+        u.personnel = Math.max(0, (u.personnel ?? 100) - damage * 0.2);
         const oldStrength = u.strength;
-        u.strength = Math.max(0, u.strength - damage * 0.2 - side.excess);
+        u.strength = Math.max(
+          0,
+          u.strength - damage * 0.2 * (unitSupply(next, c, u) <= 50 ? 2.5 : 1) - side.excess,
+        );
         reduceDivisionEquipment(u, oldStrength);
         if (u.strength === 0) {
           army.corps = army.corps.filter((x) => x !== u);
