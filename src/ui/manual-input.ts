@@ -1,3 +1,4 @@
+import { corpsColor } from './corps-color';
 import { unitStock } from '../engine/supply';
 import { openTerritoryDiplomacy } from './diplomacy';
 import { disbandDivisions } from '../engine/disband';
@@ -78,7 +79,7 @@ export function bindManualInput(
         list,
         `<header><b>선택 사단 · ${units.length}</b><button data-disband-selected title="선택 사단 해산 · 남은 장비와 인력 반환">삭제</button></header>
         ${forms.length ? `<select data-change-formation aria-label="선택 사단의 편제 변경" title="부족한 장비와 인력을 비축고 및 징집 인력에서 충당"><option value="">편제 변경</option>${forms.map((form) => `<option value="${form.id}">${escape(form.name)}</option>`).join('')}</select>` : ''}
-        ${units.map((u) => `<button data-units="${u.id}" title="${escape(u.formation?.name ?? '보병사단')}">제${u.id}사단 <small>조직 ${Math.round(u.org)} · 장비 ${Math.round(u.strength)}% · 인력 ${Math.round(u.personnel ?? 100)}% · 보급 ${Math.round(unitStock(store.state, store.context, u))}%</small></button>`).join('')}`,
+        ${units.map((u) => `<button data-units="${u.id}" title="${escape(u.formation?.name ?? '보병사단')}">${u.group ? `<span style="color:${corpsColor(u.group)}">■</span> ` : ''}제${u.id}사단 <small>조직 ${Math.round(u.org)} · 장비 ${Math.round(u.strength)}% · 인력 ${Math.round(u.personnel ?? 100)}% · 보급 ${Math.round(unitStock(store.state, store.context, u))}%</small></button>`).join('')}`,
       );
   }
   list.addEventListener('change', (event) => {

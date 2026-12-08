@@ -1,4 +1,6 @@
 import { cityLoss } from '../engine/peace';
+import { factionLeader } from '../engine/factions';
+import { flag } from './nation';
 import type { AtlasApp } from '../app';
 import { escape } from './icons';
 import { updateMarkup } from './update-markup';
@@ -26,16 +28,35 @@ export function bindWarReport(app: AtlasApp) {
     if (panel.hidden || !nation) return;
     const bar = (id: string) => {
       const v = cityLoss(store.state, store.context, id);
-      return `<label>${show(id)} · 항복도 ${v.percent}% <progress max="100" value="${v.percent}"></progress><small>핵심 도시 ${v.lost.length}/${v.cities.length} 상실</small></label>`;
+      const country = app.ctx.index.countries.get(id);
+      const divisions = store.state.army?.corps.filter((u) => u.nation === id).length ?? 0;
+      const troops = store.state.resources?.nations[id]?.militaryManpower ?? 0;
+      const casualties = Math.round(store.state.army?.casualties?.[id] ?? 0);
+      return `<label>${country ? flag(country) : ''}${show(id)} · 항복도 ${v.percent}% <progress max="100" value="${v.percent}"></progress><small>사단 ${divisions} · 군복무 ${troops.toLocaleString()}명 · 누적 사상자 ${casualties.toLocaleString()}명</small></label>`;
     };
+    const wars = new Map<string, string[]>();
+    for (const enemy of nation.atWarWith) {
+      const key = factionLeader(store.state, enemy) ?? enemy;
+      wars.set(key, [...(wars.get(key) ?? []), enemy]);
+    }
+    const own = store.state.army?.factions?.[factionLeader(store.state, n!) ?? ''] ?? [n!];
+    panel.style.maxHeight = '65vh';
+    panel.style.overflowY = 'auto';
     updateMarkup(
       panel,
-      `<header><b>⚔ 전황 · ${show(n!)}</b><button data-close-war aria-label="전황 닫기">×</button></header><div><section><h3>아군 · 동맹국</h3>${bar(n!)}${
-        nation.transitAllies
-          .filter((id) => !nation.atWarWith.includes(id) && id !== n)
-          .map(bar)
-          .join('') || '<p>없음</p>'
-      }</section><section><h3>적국</h3>${nation.atWarWith.map(bar).join('')}</section></div>`,
+      `<header><b>⚔ 전황 · ${show(n!)}</b><button data-close-war aria-label="전황 닫기">×</button></header>${[
+        ...wars.values(),
+      ]
+        .map(
+          (enemies, i) =>
+            `<h3>전쟁 ${i + 1}</h3><div><section><h3>아군</h3>${own
+              .filter((id) =>
+                enemies.some((enemy) => store.state.resources?.nations[id]?.atWarWith.includes(enemy)),
+              )
+              .map(bar)
+              .join('')}</section><section><h3>적국</h3>${enemies.map(bar).join('')}</section></div>`,
+        )
+        .join('')}`,
     );
   }
   button.onclick = () => {

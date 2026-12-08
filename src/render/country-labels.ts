@@ -106,7 +106,7 @@ export function paintCountryLabels(
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.globalAlpha = Math.min(1, (9 - zoom) / 2);
+  ctx.globalAlpha = Math.min(1, (16 - zoom) / 2);
   const placed: number[][] = [];
   const longest = [...labels].sort((a, b) => b.end[0] - b.start[0] - (a.end[0] - a.start[0]));
   for (const label of longest) {

@@ -30,6 +30,7 @@ export type PoliticalEvent = {
     | 'ai_vote'
     | 'person_lost'
     | 'import_stopped'
+    | 'faction_entry'
     | 'subject_call'
     | 'factory_sale'
     | CrisisKind

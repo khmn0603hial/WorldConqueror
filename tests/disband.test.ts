@@ -13,7 +13,7 @@ test('Disbanding returns only surviving equipment and reserved personnel, once',
       version: 1,
       nextId: 1,
       deals: [],
-      nations: { X: { ...newResourceNation(), militaryManpower: 400 } },
+      nations: { X: { ...newResourceNation(), militaryManpower: 2000 } },
     },
   };
   const s = recruit(
@@ -36,7 +36,7 @@ test('Disbanding returns only surviving equipment and reserved personnel, once',
   assert.equal(after.army!.corps.length, 0);
   assert.equal(after.production!.variantStockpile!.X['INFANTRY_EQ:1'], 10);
   assert.equal(after.production!.equipmentStockpile.X.INFANTRY_EQ, 10);
-  assert.equal(after.resources!.nations.X.militaryManpower, 200);
+  assert.equal(after.resources!.nations.X.militaryManpower, 1000);
   assert.equal(disbandDivisions(after, 'X', new Set([1])), after);
 });
 

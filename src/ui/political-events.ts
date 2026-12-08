@@ -23,6 +23,7 @@ const headlines = {
   election: '총선 특별판',
   ai_vote: '야당 발의안에 대한 집권당 표결',
   factory_sale: '공장 매각 처분',
+  faction_entry: '세력 공동 참전',
   subject_call: '괴뢰국의 참전 요청',
   import_stopped: '자원 수입 중단',
   person_lost: '소요 현장에서 인물 사망',
@@ -194,26 +195,28 @@ function renderNewspaper(ctx: UiContext, root: HTMLElement, event: PoliticalEven
   const person = id ? characters(id).find((p) => p.id === event.crisis?.personId) : undefined;
   const countryName = (id?: string) => ctx.index.countries.get(id ?? '')?.name ?? id ?? '';
   const [body, effect] =
-    event.kind === 'subject_call'
-      ? [
-          `${countryName(event.warCall?.child)}이(가) ${countryName(event.warCall?.opponent)}와(과) 전쟁에 들어가 종주국에 지원을 요청했다.`,
-          '',
-        ]
-      : brief
-        ? [brief.copy, '']
-        : event.kind === 'person_lost'
-          ? [
-              `${person?.name ?? '배치된 인물'}이 ${region ?? '배치 지역'}의 소요에 휘말려 사망했다.`,
-              '임명 명부에서 제거됐다.',
-            ]
-          : isCrisisEvent(event.kind)
-            ? [crisisCopy(event, region), '']
-            : event.kind === 'import_stopped'
-              ? [
-                  `${ctx.index.countries.get(event.crisis?.exporterId ?? '')?.name ?? '수출국'}의 ${event.crisis?.resource ? RESOURCE_VISUALS[event.crisis.resource].name : '자원'} 공급이 바닥나 수입 계약이 종료됐다.`,
-                  '이 계약에 배정했던 민간공장과 수송선이 반환됐다.',
-                ]
-              : details(event);
+    event.kind === 'faction_entry'
+      ? [`${countryName(event.billName)}와의 전쟁에 세력 협약에 따라 자동 참전했습니다.`, '']
+      : event.kind === 'subject_call'
+        ? [
+            `${countryName(event.warCall?.child)}이(가) ${countryName(event.warCall?.opponent)}와(과) 전쟁에 들어가 종주국에 지원을 요청했다.`,
+            '',
+          ]
+        : brief
+          ? [brief.copy, '']
+          : event.kind === 'person_lost'
+            ? [
+                `${person?.name ?? '배치된 인물'}이 ${region ?? '배치 지역'}의 소요에 휘말려 사망했다.`,
+                '임명 명부에서 제거됐다.',
+              ]
+            : isCrisisEvent(event.kind)
+              ? [crisisCopy(event, region), '']
+              : event.kind === 'import_stopped'
+                ? [
+                    `${ctx.index.countries.get(event.crisis?.exporterId ?? '')?.name ?? '수출국'}의 ${event.crisis?.resource ? RESOURCE_VISUALS[event.crisis.resource].name : '자원'} 공급이 바닥나 수입 계약이 종료됐다.`,
+                    '이 계약에 배정했던 민간공장과 수송선이 반환됐다.',
+                  ]
+                : details(event);
   const remaining = Math.max(0, Math.ceil((event.expires - ctx.construction.state.tick) / 4));
   const status = event.status === 'yes' ? '예' : event.status === 'no' ? '아니오' : '확인';
   const treasury = id ? (ctx.construction.state.resources?.nations[id]?.treasury ?? Infinity) : 0;

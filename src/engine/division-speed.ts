@@ -6,7 +6,8 @@ import { formationType } from './formation-stats.ts';
 
 export function divisionSpeedKmh(type: CorpsType, line: Formation['line'] = []) {
   const armor = line.filter((b) => b.weapon === 'ARMOR');
-  if (armor.length && line.some((b) => b.weapon === 'INFANTRY_EQ')) return 4;
+  if (armor.length && line.some((b) => b.weapon === 'INFANTRY_EQ' || b.weapon === 'ARTILLERY'))
+    return Math.min(4, ...armor.map((b) => tankSpeedKmh(b.level)));
   const role = line.length ? formationType(type, line) : type;
   if (role === 'armor' || role === 'mechanized') {
     const oldest = armor.length ? Math.min(...armor.map((b) => b.level)) : 1;

@@ -1,0 +1,58 @@
+import { initialPolitics } from './politics.ts';
+import { announce } from './coalitions.ts';
+import type { ConstructionState } from '../types/construction';
+import { scenarioRuling } from './parliament.ts';
+import { enterWar, joinWars } from './subject-wars.ts';
+
+export const factionLeader = (s: ConstructionState, id: string) =>
+  Object.entries(s.army?.factions ?? {}).find(([, members]) => members.includes(id))?.[0];
+
+export function manageFaction(s: ConstructionState, n: string, action: string, target?: string) {
+  if (!s.army || !s.resources?.nations[n]) return s;
+  const factions = { ...s.army.factions };
+  const leader = factionLeader(s, n);
+  let next = s;
+  if (action === 'create' && !leader) factions[n] = [n];
+  else if (action === 'dissolve' && leader === n) delete factions[n];
+  else if (action === 'leave' && leader && leader !== n)
+    factions[leader] = factions[leader].filter((id) => id !== n);
+  else if (action === 'invite' && target && leader === n && !factionLeader(s, target)) {
+    const other = s.resources.nations[target];
+    if (!other || factions[n].some((member) => other.atWarWith.includes(member))) return s;
+    const ruling = (id: string) => s.politics?.[id]?.rulingBloc ?? scenarioRuling[id] ?? 1;
+    const enemies = new Set(factions[n].flatMap((id) => s.resources!.nations[id].atWarWith));
+    if (ruling(n) !== ruling(target) && !other.atWarWith.some((id) => enemies.has(id))) return s;
+    factions[n] = [...factions[n], target];
+    for (const id of other.atWarWith) enemies.add(id);
+    for (const member of factions[n]) for (const enemy of enemies) next = enterWar(next, member, enemy);
+  } else return s;
+  return notifyWarEntries(s, joinWars({ ...next, army: { ...next.army!, factions } }, n));
+}
+
+export function notifyWarEntries(
+  before: ConstructionState,
+  after: ConstructionState,
+  direct: string[] = [],
+) {
+  if (before.resources === after.resources) return after;
+  let politics = after.politics;
+  for (const [id, n] of Object.entries(after.resources?.nations ?? {})) {
+    if (direct.includes(id)) continue;
+    for (const enemy of n.atWarWith) {
+      if (before.resources?.nations[id]?.atWarWith.includes(enemy)) continue;
+      politics = {
+        ...politics,
+        [id]: announce(
+          politics?.[id] ?? initialPolitics(id),
+          'faction_entry',
+          after.tick,
+          undefined,
+          undefined,
+          undefined,
+          enemy,
+        ),
+      };
+    }
+  }
+  return { ...after, politics };
+}

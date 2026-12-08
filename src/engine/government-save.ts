@@ -123,10 +123,16 @@ export function restoreGovernment(
               valid(e.expires, state.tick + EVENT_LIFETIME) &&
               state.tick - e.created < EVENT_LIFETIME &&
               (isChoiceEvent(e.kind) ||
-                ['accepted', 'rejected', 'withdrawn', 'person_lost', 'import_stopped'].includes(
-                  e.kind,
-                )) &&
+                [
+                  'accepted',
+                  'rejected',
+                  'withdrawn',
+                  'person_lost',
+                  'import_stopped',
+                  'faction_entry',
+                ].includes(e.kind)) &&
               (isChoiceEvent(e.kind) ||
+                e.kind === 'faction_entry' ||
                 e.kind === 'person_lost' ||
                 e.kind === 'import_stopped' ||
                 (Number.isInteger(e.party) && valid(e.party!, 3))) &&

@@ -1,5 +1,6 @@
 import type { ConstructionState, ConstructionContext } from '../types/construction';
-import { joinWars } from './subject-wars.ts';
+import { enterWar, joinWars } from './subject-wars.ts';
+import { factionLeader, notifyWarEntries } from './factions.ts';
 export function eliminated(s: ConstructionState, c: ConstructionContext, id: string) {
   if (!s.army?.annexed || !s.army.defeated?.includes(id)) return false;
   const owns = (p: { id: string; ownerId: string }) => (s.army!.annexed?.[p.id] ?? p.ownerId) === id;
@@ -17,6 +18,8 @@ export function warDeclarationBlock(
   if (!a || !b || from === to || eliminated(s, c, from) || eliminated(s, c, to))
     return '선전포고할 수 없는 국가입니다.';
   if (a.atWarWith.includes(to)) return '이미 교전 중입니다.';
+  if (factionLeader(s, from) && factionLeader(s, from) === factionLeader(s, to))
+    return '같은 세력입니다.';
   if (a.transitAllies.includes(to) || b.transitAllies.includes(from)) return '동맹국입니다.';
   if (
     s.army?.peace?.some(
@@ -27,23 +30,10 @@ export function warDeclarationBlock(
 }
 export function declareWar(s: ConstructionState, c: ConstructionContext, from: string, to: string) {
   if (warDeclarationBlock(s, c, from, to)) return s;
-  const r = s.resources!,
-    a = r.nations[from],
-    b = r.nations[to];
-  return joinWars(
-    {
-      ...s,
-      resources: {
-        ...r,
-        nations: {
-          ...r.nations,
-          [from]: { ...a, atWarWith: [...a.atWarWith, to] },
-          [to]: { ...b, atWarWith: [...b.atWarWith, from] },
-        },
-      },
-    },
-    from,
-  );
+  const side = (id: string) => s.army?.factions?.[factionLeader(s, id) ?? ''] ?? [id];
+  let next = s;
+  for (const ally of side(from)) for (const enemy of side(to)) next = enterWar(next, ally, enemy);
+  return notifyWarEntries(s, joinWars(next, from), [from, to]);
 }
 export function divisionVisible(
   s: ConstructionState,

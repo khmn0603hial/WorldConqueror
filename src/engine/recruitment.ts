@@ -151,7 +151,8 @@ export function equipmentNeeds(f: Formation) {
     const key = `${weapon}:${level}` as const;
     required.set(
       key,
-      (required.get(key) ?? 0) + (weapon === 'INFANTRY_EQ' ? 20 : weapon === 'ARTILLERY' ? 4 : 3),
+      (required.get(key) ?? 0) +
+        (weapon === 'INFANTRY_EQ' ? 20 : weapon === 'ARTILLERY' ? 4 : weapon === 'ARMOR' ? 100 : 3),
     );
   }
   if (f.support.length) required.set('SUPPORT_EQ:1', f.support.length * 2);

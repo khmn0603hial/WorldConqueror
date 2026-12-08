@@ -1,5 +1,6 @@
 import { replenishPersonnel } from '../engine/personnel';
 import { supplyTick } from '../engine/supply';
+import { advanceFrontPlans } from '../engine/front-plans';
 import { peaceTick } from '../engine/peace';
 import { joinWars } from '../engine/subject-wars';
 import { trainingTick } from '../engine/recruitment';
@@ -24,6 +25,7 @@ export function advanceWorldTick(
   const arrears = playerId ? constructionCashBlocked(state, playerId) : false;
   let next = processResearchTick(processConstructionTick(state, context, allocation));
   next = supplyTick(next, context);
+  next = advanceFrontPlans(next, context);
   next = peaceTick(
     resolveCombatTick(frontOrders(joinWars(next, playerId), context, playerId), context),
     context,

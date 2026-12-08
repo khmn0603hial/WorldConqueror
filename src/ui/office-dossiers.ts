@@ -67,7 +67,7 @@ export function refreshOffice(ctx: UiContext) {
   const game = ctx.construction.resourceGame;
   const nation = game.resources.nations[id];
   const tab = ctx.ui.tab;
-  if (tab === 'diplomacy') refreshDiplomacy(ctx, root, id);
+  if (tab === 'diplomacy' || tab === 'factions') refreshDiplomacy(ctx, root, id);
   else if (tab === 'army') updateMarkup(root, armyPanel(ctx, id));
   else if (tab === 'research') {
     updateMarkup(root, researchDossier(ctx, id));

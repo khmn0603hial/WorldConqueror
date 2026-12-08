@@ -2,7 +2,7 @@ import type { Scene } from './scene';
 import { project } from './types';
 export function drawTerrain(scene: Scene, zoom: number) {
   const ctx = scene.ctx;
-  if (scene.view.lens === 'terrain')
+  if (zoom >= 2.5 || scene.view.lens === 'terrain')
     for (let i = 0; i < scene.world.terrain.mountains.length; i++) {
       const m = scene.world.terrain.mountains[i];
       if (!scene.visible(m.bounds)) continue;
@@ -40,7 +40,7 @@ export function drawTerrain(scene: Scene, zoom: number) {
     const r = scene.world.terrain.rivers[i];
     if (!scene.visible(r.bounds) || (zoom < 2 && r.rank > 3) || (zoom < 5 && r.rank > 5)) continue;
     ctx.strokeStyle = '#79b6c8';
-    ctx.lineWidth = (r.rank < 3 ? 1.5 : 1) / scene.k;
+    ctx.lineWidth = (r.rank < 3 ? 3 : 2) / scene.k;
     ctx.stroke(scene.riverPaths[i]);
   }
   ctx.lineCap = 'butt';

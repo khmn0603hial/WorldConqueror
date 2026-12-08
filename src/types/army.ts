@@ -33,17 +33,35 @@ export interface Corps {
   retreat?: { from: string; tick: number };
 }
 export interface Army {
+  factions?: Record<string, string[]>;
+  capitulated?: string[];
+  casualties?: Record<string, number>;
   mechanizedPreset?: true;
   formations?: Record<string, import('./formation').Formation[]>;
   training?: import('./formation').TrainingJob[];
-  groups?: { id: number; nation: string; leader?: number }[];
+  groups?: { id: number; nation: string; leader?: number; name?: string; plan?: FrontPlan }[];
   generals?: { id: number; nation: string; stats: Commander }[];
   corps: Corps[];
-  peace?: { winner: string; loser: string; subjects?: string[] }[];
+  peace?: { winner: string; loser: string; subjects?: string[]; conference?: Conference }[];
   subjectCalls?: string[];
   defeated?: string[];
   annexed?: Record<string, string>;
   control: Record<string, string>;
   mobilized: string[];
   next: number;
+}
+export interface Conference {
+  order: string[];
+  turn: number;
+  points: Record<string, number>;
+  claims: Record<string, string>;
+  satisfied: string[];
+  dispute?: { region: string; bidders: [string, string]; next: string; high: string; bid: number };
+}
+export interface FrontPlan {
+  opponent: string;
+  front: string[];
+  route: string[];
+  kind?: 'advance' | 'offensive';
+  running: boolean;
 }

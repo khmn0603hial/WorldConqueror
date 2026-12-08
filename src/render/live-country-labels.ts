@@ -19,7 +19,7 @@ export class LiveCountryLabels {
   }
   draw(f: CameraFrame) {
     const zoom = f.k / f.baseScale;
-    this.canvas.hidden = !this.ctx.ui.labels || zoom >= 9;
+    this.canvas.hidden = !this.ctx.ui.labels || zoom >= 16;
     if (this.canvas.hidden) return;
     const control = this.ctx.construction.state.army?.control ?? {},
       ownerKey = JSON.stringify(control);

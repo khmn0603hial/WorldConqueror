@@ -1,4 +1,6 @@
 import { overlords } from '../data/subjects.ts';
+import { factionLeader } from './factions.ts';
+import { automateConference, createConference } from './conference.ts';
 import type { ConstructionState, ConstructionContext, ProvinceProfile } from '../types/construction';
 import type { Army } from '../types/army';
 import { controller } from './army.ts';
@@ -47,7 +49,7 @@ export function peaceTick(s: ConstructionState, c: ConstructionContext, player: 
   let next = s;
   for (const [loser, r] of Object.entries(s.resources.nations)) {
     if (!r.atWarWith.length || s.army.peace?.some((p) => p.loser === loser)) continue;
-    if (next.army?.defeated?.includes(loser)) continue;
+    if (next.army?.defeated?.includes(loser) || next.army?.capitulated?.includes(loser)) continue;
     const parent = overlords[loser];
     if (parent && next.resources!.nations[parent] && !next.army?.defeated?.includes(parent)) continue;
     const { lost, percent, weights } = cityLoss(next, c, loser);
@@ -59,12 +61,38 @@ export function peaceTick(s: ConstructionState, c: ConstructionContext, player: 
     if (!winner) continue;
     const army = structuredClone(next.army!),
       nations = { ...next.resources!.nations };
+    const leader = factionLeader(next, loser);
+    const allies = leader
+      ? army.factions![leader].filter(
+          (id) => id !== loser && nations[id]?.atWarWith.some((enemy) => r.atWarWith.includes(enemy)),
+        )
+      : [];
+    const remaining = allies.filter(
+      (id) => !army.capitulated?.includes(id) && !army.defeated?.includes(id),
+    );
+    if (remaining.length) {
+      (army.capitulated ??= []).push(loser);
+      army.corps = army.corps.filter((u) => u.nation !== loser);
+      if (leader === loser) {
+        const majors = new Set(['USA', 'GBR', 'FRA', 'GER', 'SOV', 'JPN']);
+        remaining.sort(
+          (a, b) =>
+            Number(majors.has(b)) - Number(majors.has(a)) ||
+            (nations[b].militaryManpower ?? 0) - (nations[a].militaryManpower ?? 0),
+        );
+        army.factions![remaining[0]] = army.factions![loser];
+        delete army.factions![loser];
+      }
+      next = { ...next, army };
+      continue;
+    }
     const subjects = Object.entries(overlords)
       .filter(
         ([child, parent]) =>
           parent === loser && nations[child]?.atWarWith.some((id) => r.atWarWith.includes(id)),
       )
       .map(([child]) => child);
+    subjects.push(...allies.filter((id) => !subjects.includes(id)));
     const defeated = [loser, ...subjects];
     for (const [id, nation] of Object.entries(nations)) {
       if (defeated.includes(id)) {
@@ -90,9 +118,21 @@ export function peaceTick(s: ConstructionState, c: ConstructionContext, player: 
     army.corps = army.corps.filter((u) => !defeated.includes(u.nation));
     next = { ...next, army, resources: { ...next.resources!, nations } };
     (army.defeated ??= []).push(...defeated);
-    (army.peace ??= []).push({ winner, loser, subjects });
-    if (player !== winner && !defeated.includes(player ?? ''))
-      next = finishPeace(next, c, loser, occupiedDemands(next, c, loser, winner));
+    const winners = [...new Set([winner, ...r.atWarWith])].filter(
+      (id) => !defeated.includes(id) && !army.defeated?.includes(id),
+    );
+    const conference =
+      winners.length > 1
+        ? automateConference(createConference(next, c, winners, defeated), next, c, defeated, player)
+        : undefined;
+    (army.peace ??= []).push({ winner, loser, subjects, conference });
+    if (!winners.includes(player ?? '') && !defeated.includes(player ?? ''))
+      next = finishPeace(
+        next,
+        c,
+        loser,
+        conference ? Object.keys(conference.claims) : occupiedDemands(next, c, loser, winner),
+      );
   }
   return next;
 }
@@ -115,8 +155,8 @@ export function finishPeace(
   for (const region of c.politicalStates ?? [])
     if (members.includes(region.ownerId) && demands.includes(region.id))
       for (const id of region.provinceIds) {
-        army.control[id] = agreement.winner;
-        army.annexed[id] = agreement.winner;
+        army.control[id] = agreement.conference?.claims[region.id] ?? agreement.winner;
+        army.annexed[id] = army.control[id];
       }
   const destinations = new Map<string, ProvinceProfile[]>();
   const relocated = new Map<string, string>();
@@ -200,6 +240,10 @@ export function occupiedDemands(
 }
 export function peaceInvolves(s: ConstructionState, nation: string) {
   return !!s.army?.peace?.some(
-    (p) => p.winner === nation || p.loser === nation || p.subjects?.includes(nation),
+    (p) =>
+      p.winner === nation ||
+      p.loser === nation ||
+      p.subjects?.includes(nation) ||
+      p.conference?.order.includes(nation),
   );
 }

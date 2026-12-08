@@ -65,6 +65,7 @@ export interface UiState {
     | 'events'
     | 'characters'
     | 'army'
+    | 'factions'
     | 'diplomacy'
     | 'research';
 }
@@ -87,6 +88,7 @@ const officeTabs = [
   'army',
   'research',
   'diplomacy',
+  'factions',
 ] as const;
 export const isOfficeTab = (tab: UiState['tab']) => officeTabs.some((office) => office === tab);
 export const isFeatureTab = (tab: UiState['tab']) =>

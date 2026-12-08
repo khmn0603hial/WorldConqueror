@@ -4,6 +4,8 @@ import type { UiContext } from './context';
 import { declareWar, eliminated, warDeclarationBlock } from '../engine/diplomacy';
 import { escape, icon } from './icons';
 import { flag } from './nation';
+import { nationEffects } from './nation-effects';
+import { manageFaction, factionLeader } from '../engine/factions';
 import { updateMarkup } from './update-markup';
 import '../styles/diplomacy.css';
 
@@ -28,16 +30,19 @@ export function refreshDiplomacy(ctx: UiContext, root: HTMLElement, n: string) {
     .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   const target = options.find((country) => country.id === ctx.ui.diplomacyCountry);
   const block = target && warDeclarationBlock(store.state, store.context, n, target.id);
+  const leader = factionLeader(store.state, n);
   updateMarkup(
     root,
-    `<h2>${icon('flag')} 외교</h2>
+    `<h2>${icon('flag')} ${ctx.ui.tab === 'factions' ? '세력' : '외교'}</h2>
     ${parent ? `<p>종주국 · ${name(parent)}</p>` : ''}${subjects.length ? `<p>종속국 · ${subjects.join(' · ')}</p>` : ''}
     <p>현재 교전국 ${me?.atWarWith.map(name).join(' · ') || '없음'}</p>
+    ${ctx.ui.tab === 'factions' ? `<section><h3>세력</h3>${leader ? `<p>종주국 ${name(leader)} · ${store.state.army!.factions![leader].map(name).join(' · ')}</p>` : ''}<button data-faction="${!leader ? 'create' : leader === n ? 'dissolve' : 'leave'}">${!leader ? '세력 창설' : leader === n ? '세력 해체' : '세력 탈퇴'}</button>${target && leader === n && !factionLeader(store.state, target.id) ? '<button data-faction="invite">선택 국가 초대</button>' : ''}</section>` : ''}
     <label>상대국 <select id="diplomacy-country"><option value="">국가 선택</option>${options.map((c) => `<option value="${c.id}">${escape(c.name)}${me?.atWarWith.includes(c.id) ? ' (교전 중)' : ''}</option>`).join('')}</select></label>
     ${
-      target
+      target && ctx.ui.tab !== 'factions'
         ? `<section class="diplomacy-target" aria-label="상대국 정보">
       <header>${flag(target, true)}<h3>${escape(target.name)}</h3></header>
+      ${nationEffects(ctx, target.id)}
       <button data-declare-war="${target.id}" ${block ? 'disabled' : ''}>⚔ 선전포고</button>
       ${block ? `<p>${escape(block)}</p>` : ''}
     </section>`
@@ -92,6 +97,13 @@ export function bindDiplomacy(app: AtlasApp) {
     if (root) refreshDiplomacy(app.ctx, root, store.nationId);
   });
   document.addEventListener('click', (e) => {
+    const action = (e.target as Element).closest<HTMLElement>('[data-faction]')?.dataset.faction;
+    if (action && store.nationId) {
+      const next = manageFaction(store.state, store.nationId, action, app.ctx.ui.diplomacyCountry);
+      if (next === store.state) app.toast('세력 가입 조건을 충족하지 않습니다.');
+      else store.editGovernment(() => next, 'automatic');
+      return;
+    }
     const btn = (e.target as Element).closest<HTMLButtonElement>('[data-declare-war]'),
       n = store.nationId;
     const target = btn?.dataset.declareWar;
