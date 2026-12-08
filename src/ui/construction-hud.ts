@@ -50,16 +50,19 @@ export function refreshConstructionHud(ctx: UiContext) {
     .querySelector<HTMLElement>('.time-telegraph')!
     .style.setProperty('--lever-angle', `${(store.speed - 3) * TELEGRAPH_STEP_ANGLE}deg`);
   const speedInput = $<HTMLInputElement>('#time-speed');
-  speedInput.disabled = !store.nationId;
+  speedInput.disabled = !store.nationId || store.peacePaused;
   speedInput.setAttribute(
     'aria-valuetext',
     `${store.speed}단계 · ${GAME_HOURS_PER_SECOND[store.speed]}시간/초`,
   );
   $<HTMLInputElement>('#time-speed').value = String(store.speed);
-  $<HTMLButtonElement>('#toggle-clock').disabled = !store.nationId;
+  $<HTMLButtonElement>('#toggle-clock').disabled = !store.nationId || store.peacePaused;
   $('#toggle-clock').dataset.paused = String(!store.running);
   $('#toggle-clock').textContent = store.running ? 'Ⅱ' : '▶';
-  $('#toggle-clock').setAttribute('aria-label', store.running ? '건설 시간 정지' : '건설 시간 재생');
+  $('#toggle-clock').setAttribute(
+    'aria-label',
+    store.peacePaused ? '강화 협정 진행 중' : store.running ? '건설 시간 정지' : '건설 시간 재생',
+  );
   const status = $('#placement-status');
   const ticker = $('#news-ticker');
   const event = [...store.state.events].reverse().find((e) => e.nationId === store.nationId);

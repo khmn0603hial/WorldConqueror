@@ -23,8 +23,7 @@ import type {
 import { createConstructionState } from '../engine/construction/state';
 import { cancelBuild, moveQueueItem } from '../engine/construction/queue';
 import { damageProvinceInfrastructure } from '../engine/construction/damage';
-import { restoreConstruction } from '../engine/construction/persistence';
-
+import { readConstructionSave } from './construction-save';
 export class ConstructionStore {
   state: ConstructionState = createConstructionState();
   nationId: string | null = null;
@@ -50,24 +49,11 @@ export class ConstructionStore {
   ) {
     this.factoryTargets = factoryTargets;
     this.key = `iron-and-ink:construction:v1:${fingerprint}`;
-    try {
-      const previous = Array.isArray(previousFingerprint)
-        ? previousFingerprint
-        : previousFingerprint
-          ? [previousFingerprint]
-          : [];
-      const raw = [this.key, ...previous.map((hash) => `iron-and-ink:construction:v1:${hash}`)]
-        .map((key) => localStorage.getItem(key))
-        .find((value) => value !== null);
-      if (raw) {
-        this.state = restoreConstruction(raw, context);
-        const saved = JSON.parse(raw);
-        if (Number.isFinite(saved.elapsedHours) && saved.elapsedHours >= 0 && saved.elapsedHours < 6)
-          this.elapsedHours = saved.elapsedHours;
-        if ([1, 2, 3, 4, 5].includes(saved.speed)) this.speed = saved.speed;
-      }
-    } catch {
-      /* The atlas and a new construction session remain usable if a save is corrupt. */
+    const saved = readConstructionSave(context, this.key, previousFingerprint);
+    if (saved) {
+      this.state = saved.state;
+      this.elapsedHours = saved.elapsedHours;
+      this.speed = saved.speed;
     }
     this.state = initializeResources(
       ensureScenarioIndustry(this.state, context, factoryTargets),
@@ -220,7 +206,7 @@ export class ConstructionStore {
     );
   }
   tick() {
-    if (!this.nationId) return;
+    if (!this.nationId || this.peacePaused) return;
     this.advanceTick();
     this.changed();
   }
@@ -231,12 +217,19 @@ export class ConstructionStore {
       this.emit();
     }
   }
+  get peacePaused() {
+    return (
+      !!this.nationId &&
+      !!this.state.army?.peace?.some((p) => p.winner === this.nationId || p.loser === this.nationId)
+    );
+  }
   toggle() {
     if (this.running) {
       this.pause();
       return;
     }
-    if (!this.nationId || eliminated(this.state, this.context, this.nationId)) return;
+    if (!this.nationId || this.peacePaused || eliminated(this.state, this.context, this.nationId))
+      return;
     this.running = true;
     this.clockAnchor = performance.now();
     this.timer = window.setInterval(() => {
@@ -260,9 +253,13 @@ export class ConstructionStore {
     this.elapsedHours +=
       (Math.max(0, now - this.clockAnchor) / 1000) * GAME_HOURS_PER_SECOND[this.speed];
     this.clockAnchor = now;
-    while (this.elapsedHours >= 6) {
+    while (this.elapsedHours >= 6 && !this.peacePaused) {
       this.advanceTick();
       this.elapsedHours -= 6;
+    }
+    if (this.peacePaused) {
+      this.elapsedHours = 0;
+      this.pause(false);
     }
   }
   pause(settleClock = true) {
