@@ -17,7 +17,7 @@ export function saveFormation(s: ConstructionState, n: string, f: Formation) {
     !f.name.trim() ||
     !corpsTypes.includes(f.type) ||
     !f.line.length ||
-    f.line.length > 9 ||
+    f.line.length > 10 ||
     f.line.some(
       (b) =>
         !landWeapons.includes(b.weapon) ||

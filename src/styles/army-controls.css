@@ -224,3 +224,32 @@
   border: 1px solid #ce8374;
   padding: 3px 8px;
 }
+.formation-catalog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17px;
+  gap: 6px;
+  background: #29342e;
+  border: 1px solid #8a7951;
+  padding: 6px;
+  margin-bottom: 8px;
+}
+.formation-catalog .rail-viewport {
+  overflow: auto;
+  max-height: 190px;
+}
+.formation-catalog article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+.formation-catalog button {
+  background: #455645;
+  color: #fff5dc;
+  border: 1px solid #7a8b6e;
+  padding: 6px;
+}
+.formation-catalog button:first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}

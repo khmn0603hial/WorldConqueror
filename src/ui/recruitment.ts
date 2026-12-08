@@ -1,3 +1,4 @@
+import { scrollRail } from './scroll-rails';
 import { inventoryByModel, modelLabel } from './production-models';
 import type { EquipmentType } from '../types/production';
 import type { AtlasApp } from '../app';
@@ -25,7 +26,8 @@ export const troopNames = {
 export function recruitmentPanel(ctx: UiContext, n: string) {
   const a = ctx.construction.state.army,
     forms = [basicFormation(), ...(a?.formations?.[n] ?? [])];
-  return `<h3>모병 · 배치</h3><div class="recruit-tools"><select id="recruit-formation" aria-label="모병 편제">${forms.map((f) => `<option value="${f.id}">${escape(f.name)}</option>`).join('')}</select><button data-design-formation>편제 설계</button>${ctx.ui.armyPlacement ? '<button data-cancel-deployment>집결지 선택 취소 · Esc</button>' : '<button data-recruit>＋ 훈련 · 집결지 지정</button>'}</div>
+  return `<h3>편제</h3><div class="formation-catalog"><div id="formation-cards" class="rail-viewport">${forms.map((f) => `<article><button data-design-formation="${f.id}">${escape(f.name)}</button><button data-recruit="${f.id}" ${ctx.ui.armyPlacement ? 'disabled' : ''} aria-label="${escape(f.name)} 훈련">훈련</button></article>`).join('')}</div>${scrollRail('formation-cards', '편제 목록 스크롤')}</div>
+  <button data-new-formation>＋ 새 편제</button>${ctx.ui.armyPlacement ? '<button data-cancel-deployment>집결지 선택 취소 · Esc</button>' : ''}<h3>훈련 대기열</h3>
  ${(a?.training ?? [])
    .filter((j) => j.nation === n)
    .map(
@@ -34,9 +36,8 @@ export function recruitmentPanel(ctx: UiContext, n: string) {
    )
    .join('')}`;
 }
-export function chosenFormation(ctx: UiContext) {
-  const n = ctx.construction.nationId!,
-    id = Number(document.querySelector<HTMLSelectElement>('#recruit-formation')?.value ?? 0);
+export function chosenFormation(ctx: UiContext, id: number) {
+  const n = ctx.construction.nationId!;
   return ctx.construction.state.army?.formations?.[n]?.find((f) => f.id === id) ?? basicFormation();
 }
 export function bindDesigner(app: AtlasApp) {
@@ -57,7 +58,7 @@ export function bindDesigner(app: AtlasApp) {
     updateMarkup(
       dialog,
       `<header><b>사단 편제 설계</b><button data-design-close aria-label="편제 닫기">×</button></header><label>편제명 <input id="formation-name" maxlength="45" value="${escape(f.name)}"></label><label>병종 <select id="formation-type">${corpsTypes.map((t) => `<option value="${t}" ${t === f.type ? 'selected' : ''}>${troopNames[t]}</option>`).join('')}</select></label>
-  <h3>전투 대대 · ${f.line.length}/9</h3><div class="regiments">${landWeapons.map((type) => `<section><b>${weaponLabels[type]}</b>${f.line.map((b, i) => (b.weapon === type ? `<button data-remove-bn="${i}" title="이 대대 제거">${escape(getEquipmentDisplayName(nation, type, b.level))} ×</button>` : '')).join('')}</section>`).join('')}</div><select aria-label="추가할 장비" id="formation-weapon">${options}</select> <button data-add-bn ${f.line.length >= 9 ? 'disabled' : ''}>대대 추가</button>
+  <h3>전투 대대 · ${f.line.length}/10</h3><div class="regiments">${landWeapons.map((type) => `<section><b>${weaponLabels[type]}</b>${f.line.map((b, i) => (b.weapon === type ? `<button data-remove-bn="${i}" title="이 대대 제거">${escape(getEquipmentDisplayName(nation, type, b.level))} ×</button>` : '')).join('')}</section>`).join('')}</div><select aria-label="추가할 장비" id="formation-weapon">${options}</select> <button data-add-bn ${f.line.length >= 10 ? 'disabled' : ''}>대대 추가</button>
   <fieldset><legend>지원 대대 · ${f.support.length}/2</legend>${supports.map((t) => `<button aria-pressed="${f.support.includes(t)}" data-design-support="${t}" ${!f.support.includes(t) && f.support.length >= 2 ? 'disabled' : ''}>${troopNames[t]}</button>`).join(' ')}</fieldset>
   <p>대인 공격 ${(stats.soft + (f.support.includes('artillery') ? 5 : 0)).toFixed(1)} · 대전차 ${(stats.hard + (f.support.includes('flak') ? 2 : 0)).toFixed(1)} · 방어 ${stats.defense.toFixed(1)} · 돌파 ${stats.breakthrough.toFixed(1)} · 전장 밀도 ${stats.density}</p>
   <label>기갑 비율 ${Math.round((stats.hardness / 0.8) * 100)}% <progress max=".8" value="${stats.hardness}"></progress></label><p>필요 인력 ${stats.men}</p><h3>장비 소요 · 비축</h3>${[
@@ -88,9 +89,9 @@ export function bindDesigner(app: AtlasApp) {
     const b = (e.target as Element).closest('button');
     if (!b || !store.nationId) return;
     const d = b.dataset;
-    if ('designFormation' in d) {
+    if ('designFormation' in d || 'newFormation' in d) {
       nation = store.nationId;
-      f = structuredClone(chosenFormation(app.ctx));
+      f = structuredClone(chosenFormation(app.ctx, Number(d.designFormation ?? 0)));
       if (!f.id) f.name = '새 보병사단';
       render();
       if (!dialog.open) dialog.show();
@@ -127,8 +128,6 @@ export function bindDesigner(app: AtlasApp) {
       }
       store.editGovernment(() => next, 'automatic');
       dialog.close();
-      const select = document.querySelector<HTMLSelectElement>('#recruit-formation');
-      if (select) select.value = String(f.id || next.army!.formations![nation].at(-1)!.id);
       return;
     }
     if (d.removeBn !== undefined) f.line.splice(Number(d.removeBn), 1);

@@ -150,7 +150,7 @@ export function bindArmy(app: AtlasApp) {
     const button = (e.target as Element).closest('button');
     if (!button) return;
     if (button.hasAttribute('data-recruit')) {
-      command = chosenFormation(app.ctx);
+      command = chosenFormation(app.ctx, Number(button.dataset.recruit));
       app.ctx.ui.armyPlacement = true;
       app.constructionOverlay.invalidate();
       refreshOffice(app.ctx);
