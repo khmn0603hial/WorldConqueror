@@ -6,7 +6,13 @@ import assert from 'node:assert/strict';
 import type { ConstructionContext, ProvinceProfile } from '../src/types/construction.ts';
 import { createConstructionState, provinceState } from '../src/engine/construction/state.ts';
 import { recruit } from '../src/engine/army.ts';
-import { supplyTick, supplyField, reinforcementRate, unitSupply } from '../src/engine/supply.ts';
+import {
+  supplyTick,
+  supplyField,
+  reinforcementRate,
+  unitSupply,
+  unitStock,
+} from '../src/engine/supply.ts';
 import { queueRail, edgeKey } from '../src/engine/railway.ts';
 import { setSeaSupplyRoute } from '../src/engine/sea-supply.ts';
 function profile(id: string, links: string[], extra: Partial<ProvinceProfile> = {}): ProvinceProfile {
@@ -242,6 +248,7 @@ test('Supply loses capacity on mountain and river legs and can use a flatter del
     ],
   };
   let s = recruit(createConstructionState(), c, 'A', 'hub', 'infantry', []);
+  s = { ...s, tick: (Date.UTC(1930, 6, 1) - Date.UTC(1930, 0, 1)) / 21_600_000 };
   s = supplyTick(supplyTick(s, c), c);
   assert.deepEqual(s.supply?.deliveries.hub.route, ['source', 'ridge', 'hub']);
   assert.equal(s.supply?.deliveries.hub.terrainFactor, 0.9 * 0.95);
@@ -253,4 +260,33 @@ test('Supply loses capacity on mountain and river legs and can use a flatter del
   const field = supplyField(sourceOnly, c);
   assert.equal(field.get('ridge'), 100 * (0.7 * 0.85));
   assert.equal(field.get('hub'), 100);
+});
+test('Winter halves supply and reinforcement once, using local seasons in both hemispheres', () => {
+  const profiles = [
+    profile('north-hub', ['north'], { victoryPoints: 5, latitude: 50 }),
+    profile('north', ['north-hub'], { latitude: 50 }),
+    profile('south-hub', ['south'], { ownerId: 'B', victoryPoints: 5, latitude: -45 }),
+    profile('south', ['south-hub'], { ownerId: 'B', latitude: -45 }),
+  ];
+  const c: ConstructionContext = { profiles: new Map(profiles.map((p) => [p.id, p])) };
+  let state = recruit(createConstructionState(), c, 'A', 'north', 'infantry', []);
+  state = recruit(state, c, 'B', 'south', 'infantry', []);
+  state = supplyTick(state, c);
+  const [north, south] = state.army!.corps;
+  assert.equal(supplyField(state, c).get('north'), 50);
+  assert.equal(supplyField(state, c).get('south'), 100);
+  assert.equal(reinforcementRate(state, c, north), 0.5);
+  assert.equal(reinforcementRate(state, c, south), 1);
+  const atMonth = (month: number) => ({
+    ...state,
+    tick: (Date.UTC(1930, month, 1) - Date.UTC(1930, 0, 1)) / 21_600_000,
+  });
+  assert.equal(supplyField(atMonth(3), c).get('north'), 85);
+  assert.equal(supplyField(atMonth(9), c).get('north'), 90);
+  const july = atMonth(6);
+  assert.equal(supplyField(july, c).get('north'), 100);
+  assert.equal(supplyField(july, c).get('south'), 50);
+  assert.equal(reinforcementRate(july, c, south), 0.5);
+  for (let i = 0; i < 35; i++) state = supplyTick(state, c);
+  assert.equal(unitStock(state, c, state.army!.corps[0]), 50);
 });

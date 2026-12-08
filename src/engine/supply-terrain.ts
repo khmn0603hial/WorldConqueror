@@ -3,6 +3,26 @@ import { crossesRiver } from './combat-geography.ts';
 import { edgeKey } from './railway.ts';
 
 const crossings = new WeakMap<ConstructionContext, Map<string, boolean>>();
+const supplySeasons = [
+  { name: '겨울', factor: 0.5 },
+  { name: '봄', factor: 0.85 },
+  { name: '여름', factor: 1 },
+  { name: '가을', factor: 0.9 },
+];
+
+export const supplyMonth = (tick: number) =>
+  new Date(Date.UTC(1930, 0, 1) + tick * 21_600_000).getUTCMonth();
+
+export function supplySeason(latitude: number, month: number) {
+  return supplySeasons[Math.floor(((month + (latitude < 0 ? 7 : 1)) % 12) / 3)];
+}
+
+export function seasonalSupply(c: ConstructionContext, id: string, month: number) {
+  const profile = c.profiles.get(id);
+  const latitude = profile?.latitude ?? profile?.center?.[1];
+  return latitude === undefined ? 1 : supplySeason(latitude, month).factor;
+}
+
 export function supplyTerrainFactor(c: ConstructionContext, from: string, to: string, rail = false) {
   let cache = crossings.get(c);
   if (!cache) {

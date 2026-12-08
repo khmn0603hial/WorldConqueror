@@ -1,7 +1,7 @@
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { Corps } from '../types/army';
 import { subjectTrade } from '../data/subjects.ts';
-import { supplyTerrainFactor } from './supply-terrain.ts';
+import { seasonalSupply, supplyMonth, supplyTerrainFactor } from './supply-terrain.ts';
 import { homePort, naturalSeaLeg, seaSupplyEditor } from './sea-supply.ts';
 import {
   capitals,
@@ -160,17 +160,19 @@ export function supplyTick(s: ConstructionState, c: ConstructionContext) {
 }
 const fields = new WeakMap<
   NonNullable<ConstructionState['supply']>,
-  { values: Map<string, number>; rates: Map<string, number> }
+  { tick: number; values: Map<string, number>; rates: Map<string, number> }
 >();
 export function supplyField(s: ConstructionState, c: ConstructionContext) {
   const values = new Map<string, number>();
   if (!s.supply) return values;
   const existing = fields.get(s.supply);
-  if (existing) return existing.values;
+  if (existing?.tick === s.tick) return existing.values;
+  const month = supplyMonth(s.tick);
   const rates = new Map<string, number>();
   const falloff = [100, 100, 100, 60, 30, 12, 4];
   for (const [id, d] of Object.entries(s.supply.deliveries)) {
     if (!d.stock || !supplyAccess(s, c, d.nation, id)) continue;
+    const hubSeason = seasonalSupply(c, id, month);
     let frontier = new Map([[id, 1]]);
     const best = new Map<string, number>();
     for (let dist = 0; frontier.size && dist < falloff.length; dist++) {
@@ -178,7 +180,7 @@ export function supplyField(s: ConstructionState, c: ConstructionContext) {
       for (const [p, factor] of frontier) {
         if (factor <= (best.get(p) ?? 0)) continue;
         best.set(p, factor);
-        const coverage = falloff[dist] * factor;
+        const coverage = falloff[dist] * factor * Math.min(hubSeason, seasonalSupply(c, p, month));
         values.set(p, Math.max(values.get(p) ?? 0, coverage * (d.terrainFactor ?? 1)));
         rates.set(p, Math.max(rates.get(p) ?? 0, (coverage * d.stock) / 100));
         if (dist + 1 === falloff.length) continue;
@@ -191,7 +193,7 @@ export function supplyField(s: ConstructionState, c: ConstructionContext) {
       frontier = next;
     }
   }
-  fields.set(s.supply, { values, rates });
+  fields.set(s.supply, { tick: s.tick, values, rates });
   return values;
 }
 function localSupply(s: ConstructionState, c: ConstructionContext, u: Corps) {

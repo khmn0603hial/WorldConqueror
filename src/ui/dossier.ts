@@ -1,4 +1,5 @@
 import { cityPopulationDescription } from '../engine/city-population';
+import { supplyMonth, supplySeason } from '../engine/supply-terrain';
 import type { UiContext } from './context';
 import { isFeatureTab, playing } from './context';
 import { flag, badge } from './nation';
@@ -38,6 +39,7 @@ export function renderDossier(ctx: UiContext) {
       <div><dt>코어 국가·지역</dt><dd>${state.coreCountryIds.map((id) => index.countries.get(id)!.name).join(' · ')}</dd></div>
       <div><dt>주 내부 프로빈스</dt><dd>${state.provinceIds.length}개</dd></div>
       <div><dt>지역 구분</dt><dd>${state.provinceDensity.label}${state.isCapital ? ' · 수도주' : state.isFrontier ? ' · 국경주' : ''}</dd></div>
+      <div><dt>계절</dt><dd data-dossier-season></dd></div>
     </dl>
     <div class="section-label"><span>프로빈스</span><span>클릭하여 선택</span></div>
     <div class="province-grid">${state.provinceIds
@@ -66,4 +68,17 @@ export function renderDossier(ctx: UiContext) {
     }
     <button class="secondary full" id="focus-state">${icon('target')}이 주로 이동</button>`;
   refreshProvinceConstruction(ctx);
+  refreshDossierSeason(ctx);
+}
+
+export function refreshDossierSeason(ctx: UiContext) {
+  const id = ctx.ui.stateId;
+  const field = id && document.querySelector<HTMLElement>('[data-dossier-season]');
+  if (!field) return;
+  const { name, factor } = supplySeason(
+    ctx.index.states.get(id)!.center[1],
+    supplyMonth(ctx.construction.state.tick),
+  );
+  const description = `${name} · 보급량 ${Math.round(factor * 100)}%`;
+  if (field.textContent !== description) field.textContent = description;
 }

@@ -3,6 +3,7 @@ import type { CameraFrame } from './types';
 import { pathOf } from './geometry';
 import { edgeKey, isSupplyHub, network, portLevel, supplyAccess, territory } from '../engine/railway';
 import { supplyField } from '../engine/supply';
+import { seasonalSupply, supplyMonth } from '../engine/supply-terrain';
 import { drawSeaSupplyLines } from './sea-supply-lines';
 import { getShortestDeltaX, MAP_WIDTH } from '../utils/mapWrap';
 const paths = new WeakMap<object, Path2D>();
@@ -98,6 +99,7 @@ export function drawSupplyMap(
   const top = labels ?? g;
   const atWar = new Set(s.state.resources?.nations[n]?.atWarWith ?? []);
   const zoom = f.k / f.baseScale;
+  const month = supplyMonth(s.state.tick);
   for (const p of s.context.profiles.values()) {
     if (!isSupplyHub(s.state, p)) continue;
     const point = xy(p.id);
@@ -111,7 +113,8 @@ export function drawSupplyMap(
       top.strokeStyle = '#142438';
       top.fillStyle = friendly ? '#f0f8ff' : hostile ? '#ff8077' : '#ffd49a';
       const symbol = portLevel(s.state, p.id) > 0 ? '⚓' : '▣';
-      const label = friendly ? `${symbol} ${Math.round(d?.stock ?? 0)}%` : symbol;
+      const stock = (d?.stock ?? 0) * seasonalSupply(s.context, p.id, month);
+      const label = friendly ? `${symbol} ${Math.round(stock)}%` : symbol;
       top.strokeText(label, point[0] + 5, point[1] - 7);
       top.fillText(label, point[0] + 5, point[1] - 7);
     } else {
