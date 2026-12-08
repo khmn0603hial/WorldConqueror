@@ -104,6 +104,9 @@ export function peaceTick(s: ConstructionState, c: ConstructionContext, player: 
         };
       }
     }
+    for (const g of army.groups ?? []) {
+      if (g.plan && (defeated.includes(g.nation) || defeated.includes(g.plan.opponent))) delete g.plan;
+    }
     for (const u of army.corps) {
       if (
         defeated.includes(u.nation) ||

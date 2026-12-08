@@ -17,3 +17,35 @@
     opacity: 1;
   }
 }
+.front-editor.editing {
+  z-index: 5;
+}
+.front-editor text,
+.front-runner {
+  pointer-events: none;
+}
+.front-runner {
+  fill: white;
+  stroke: #252922;
+  stroke-width: 1.5;
+  animation: run-operation 1.8s linear infinite;
+}
+@keyframes run-operation {
+  to {
+    offset-distance: 100%;
+  }
+}
+.command-missions button[data-plan] {
+  border: 1px solid #ae996a;
+}
+.command-missions button[aria-pressed='true'] {
+  outline: 2px solid #f4cc6b;
+}
+.command-missions button[data-plan='execute'][aria-pressed='true'] {
+  animation: armed-operation 1.4s ease-in-out infinite alternate;
+}
+@keyframes armed-operation {
+  to {
+    box-shadow: 0 0 9px #f6c76d;
+  }
+}

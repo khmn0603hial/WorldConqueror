@@ -22,11 +22,20 @@ export function bindMapInput(
     settleTimer = 0;
   const signal = new AbortController();
   const options = { signal: signal.signal };
-  canvas.addEventListener(
+  const surface = canvas.parentElement!;
+  const onMap = (target: EventTarget | null) =>
+    target === canvas || (target instanceof Element && !!target.closest('.front-editor'));
+  surface.addEventListener(
     'wheel',
     (e) => {
+      if (!onMap(e.target)) return;
       e.preventDefault();
-      camera.zoom(Math.exp(-wheelPixels(e.deltaY, e.deltaMode, 60) * 0.002), e.offsetX, e.offsetY);
+      const rect = canvas.getBoundingClientRect();
+      camera.zoom(
+        Math.exp(-wheelPixels(e.deltaY, e.deltaMode, 60) * 0.002),
+        e.clientX - rect.left,
+        e.clientY - rect.top,
+      );
       if (drag) {
         drag.tx = camera.tx;
         drag.ty = camera.ty;
@@ -42,9 +51,10 @@ export function bindMapInput(
     },
     { ...options, passive: false },
   );
-  canvas.addEventListener(
+  surface.addEventListener(
     'pointerdown',
     (e) => {
+      if (!onMap(e.target) || (e.target !== canvas && e.button !== 1)) return;
       if (e.pointerType === 'mouse' && e.button === 0) {
         canvas.setPointerCapture(e.pointerId);
         selection = { id: e.pointerId, x: e.offsetX, y: e.offsetY, moved: false };
@@ -55,14 +65,22 @@ export function bindMapInput(
       if (e.pointerType === 'mouse' ? e.button !== 1 : e.button !== 0) return;
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
-      pointers.set(e.pointerId, [e.offsetX, e.offsetY]);
+      const rect = canvas.getBoundingClientRect();
+      pointers.set(e.pointerId, [e.clientX - rect.left, e.clientY - rect.top]);
       hover = null;
       callbacks.leave();
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()];
         pinch = Math.hypot(a[0] - b[0], a[1] - b[1]);
         drag = null;
-      } else drag = { x: e.offsetX, y: e.offsetY, tx: camera.tx, ty: camera.ty, distance: 0 };
+      } else
+        drag = {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+          tx: camera.tx,
+          ty: camera.ty,
+          distance: 0,
+        };
       canvas.classList.add('dragging');
     },
     options,

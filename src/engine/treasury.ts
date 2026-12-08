@@ -8,7 +8,7 @@ export const fees = {
   trade: 10,
   line: 20,
   assignment: 10,
-  maintenance: 2,
+  maintenance: 2 / 3,
   lobby: 300,
   legislation: 300,
   politicalAction: 300,

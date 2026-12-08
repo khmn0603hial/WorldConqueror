@@ -67,12 +67,16 @@ export function manualOrder(
   ids: Set<number>,
   goal: string,
   append: boolean,
+  source: 'manual' | 'plan' = 'manual',
 ) {
   if (!s.army) return s;
   let changed = false;
   const corps = s.army.corps.map((u) => {
     if (u.nation !== n || !ids.has(u.id) || u.retreat?.tick === s.tick) return u;
-    const existing = u.march?.path ?? (u.target ? [u.target] : []);
+    const existing =
+      append && source === 'manual' && u.planOrder
+        ? []
+        : (u.march?.path ?? (u.target ? [u.target] : []));
     const from = append ? (existing.at(-1) ?? u.location) : u.location;
     const route = fastestRoute(s, c, u, from, goal) ?? seaRoute(s, c, u, from, goal);
     if (!route) return u;
@@ -86,11 +90,14 @@ export function manualOrder(
       s.army!.corps.some((d) => d.location === path[0] && d.nation !== n)
         ? path[0]
         : undefined;
-    return {
+    const updated: Corps = {
       ...u,
       target,
       march: path.length ? { path, elapsed: same ? (u.march?.elapsed ?? 0) : 0 } : undefined,
     };
+    if (source === 'plan') updated.planOrder = true;
+    else delete updated.planOrder;
+    return updated;
   });
   return changed ? { ...s, army: { ...s.army, corps } } : s;
 }

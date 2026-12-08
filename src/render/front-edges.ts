@@ -29,21 +29,34 @@ export function frontEdges(p: Province, q: Province) {
   const a = outline(p),
     b = outline(q),
     segments: [Coordinate, Coordinate][] = [];
-  for (const [key, edge] of a) if (b.has(key)) segments.push(edge);
-  if (!segments.length) {
-    let best = Infinity,
-      nearest: [Coordinate, Coordinate] | undefined;
-    for (const edge of a.values()) {
-      const d = Math.hypot(
-        (edge[0][0] + edge[1][0]) / 2 - q.center[0],
-        (edge[0][1] + edge[1][1]) / 2 - q.center[1],
-      );
-      if (d < best) {
-        best = d;
-        nearest = edge;
-      }
+  // Neighboring polygons may split one straight boundary at different vertices.
+  const tolerance = 0.00015;
+  for (const [key, edge] of a) {
+    if (b.has(key)) {
+      segments.push(edge);
+      continue;
     }
-    if (nearest) segments.push(nearest);
+    const [start, end] = edge;
+    const dx = end[0] - start[0],
+      dy = end[1] - start[1];
+    const length = Math.hypot(dx, dy);
+    if (!length) continue;
+    const ux = dx / length,
+      uy = dy / length;
+    for (const [c, d] of b.values()) {
+      const along = (p: Coordinate) => (p[0] - start[0]) * ux + (p[1] - start[1]) * uy;
+      const across = (p: Coordinate) => Math.abs((p[0] - start[0]) * uy - (p[1] - start[1]) * ux);
+      if (across(c) > tolerance || across(d) > tolerance) continue;
+      const m = along(c),
+        n = along(d);
+      const lo = Math.max(0, Math.min(m, n)),
+        hi = Math.min(length, Math.max(m, n));
+      if (hi - lo > 1e-8)
+        segments.push([
+          [start[0] + lo * ux, start[1] + lo * uy],
+          [start[0] + hi * ux, start[1] + hi * uy],
+        ]);
+    }
   }
   cache.set(q, segments);
   return segments;

@@ -25,6 +25,7 @@ export interface Corps {
   commander: Commander;
   group?: number;
   target?: string;
+  planOrder?: true;
   formation?: import('./formation').Formation;
   equipment?: Partial<Record<`${import('./production').EquipmentType}:${number}`, number>>;
   manpowerReserved?: boolean;

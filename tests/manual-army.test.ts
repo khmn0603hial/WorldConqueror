@@ -1,3 +1,4 @@
+import { advanceFrontPlans, frontage, refreshFronts } from '../src/engine/front-plans.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { manualOrder, travelTicks } from '../src/engine/manual-movement.ts';
@@ -199,4 +200,54 @@ test('An enemy port can be landed on after a sea trip, while inland targets with
   s = resolveCombatTick(s, c);
   assert.equal(s.army!.corps[0].location, 'port');
   assert.equal(s.army!.control.port, 'X');
+});
+
+test('Manual waypoints supersede corps staging and survive active operation updates', () => {
+  let s = setup();
+  const unit = s.army!.corps[0];
+  unit.group = 2;
+  s.army!.groups = [
+    {
+      id: 2,
+      nation: 'X',
+      plan: { opponent: 'Y', front: ['D'], route: ['D', 'E'], kind: 'advance', running: true },
+    },
+  ];
+  s = advanceFrontPlans(s, ctx);
+  assert.equal(s.army!.corps[0].planOrder, true);
+  s = manualOrder(s, ctx, 'X', new Set([unit.id]), 'B', true);
+  assert.deepEqual(s.army!.corps[0].march?.path, ['B']);
+  assert.equal(advanceFrontPlans(s, ctx), s);
+});
+
+test('A Japanese front spans home and subject provinces, follows captures and clears its objective', () => {
+  const ps = [
+    make('home', 'JPN', ['subject', 'left']),
+    make('subject', 'KGG', ['home', 'right']),
+    make('left', 'CHN', ['home', 'goal']),
+    make('right', 'CHN', ['subject', 'goal']),
+    make('goal', 'CHN', ['left', 'right']),
+  ];
+  const c = { ...ctx, profiles: new Map(ps.map((p) => [p.id, p])) };
+  const s = setup();
+  const borders = frontage(s, c, 'JPN');
+  assert.deepEqual(borders.get('CHN'), ['home', 'subject']);
+  assert.equal(borders.has('KGG'), false);
+  s.army!.groups = [
+    {
+      id: 7,
+      nation: 'JPN',
+      plan: {
+        opponent: 'CHN',
+        front: borders.get('CHN')!,
+        route: ['home', 'left'],
+        running: true,
+        kind: 'advance',
+      },
+    },
+  ];
+  s.army!.control.left = 'JPN';
+  const plan = refreshFronts(s, c).army!.groups![0].plan!;
+  assert.deepEqual(plan.front, ['subject', 'left']);
+  assert.deepEqual(plan.route, []);
 });

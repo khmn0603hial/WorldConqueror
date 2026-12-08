@@ -39,7 +39,7 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
             ]
               .map(
                 ([id, label]) =>
-                  `<button data-plan="${id}" ${!focused.plan && !['front', 'rename'].includes(id) ? 'disabled' : ''}>${label}</button>`,
+                  `<button aria-pressed="${id === 'execute' ? !!focused.plan?.running : id === editor.mode()}" data-plan="${id}" ${!focused.plan && !['front', 'rename'].includes(id) ? 'disabled' : ''}>${id === 'execute' && focused.plan?.running ? (store.state.resources?.nations[n!]?.atWarWith.includes(focused.plan.opponent) ? '작전 실행 중' : '개전 대기') : label}</button>`,
               )
               .join('')}</div>`
           : ''

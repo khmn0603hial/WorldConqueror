@@ -273,14 +273,14 @@ test('Sea contracts reserve and release convoys and unfunded production stays pa
   game.construction.production.lines[0].assignedFactories = 1;
   game.construction.production.lines[0].progressIC = 1;
   const initialEquipment = game.construction.production.equipmentStockpile;
-  game.resources.nations.A.treasury = 0.49;
+  game.resources.nations.A.treasury = 0.16;
   const paused = advanceResourceIndustry(game);
   assert.deepEqual(paused.production?.lines[0], game.construction.production.lines[0]);
   assert.deepEqual(paused.production?.equipmentStockpile, initialEquipment);
   game.resources.nations.A.treasury = 10;
   const next = advanceResourceIndustry(game);
   assert.ok((next.production?.lines[0].progressIC ?? 0) > 1);
-  assert.equal(next.resources?.nations.A.feeTotals?.maintenance, 0.5);
+  assert.equal(next.resources?.nations.A.feeTotals?.maintenance, 1 / 6);
 });
 
 test('Persistent arrears, food shortage and industrial risk create distinct one-time crisis choices', () => {
@@ -334,7 +334,7 @@ test('Inflation increases fees and removing the last assigned factory stops all 
   game.construction.production = production;
   assert.equal(maintenancePerDay(game.construction, 'A'), 0);
   production.lines[0].assignedFactories = 1;
-  assert.ok(Math.abs(maintenancePerDay(game.construction, 'A') - 3.64) < 1e-8);
+  assert.ok(Math.abs(maintenancePerDay(game.construction, 'A') - 3.64 / 3) < 1e-8);
   const paid = chargeFee(game.construction, 'A', 'line', 1);
   assert.ok(Math.abs(paid!.resources!.nations.A.treasury - 963.6) < 1e-8);
   production.lines[0].assignedFactories = 0;

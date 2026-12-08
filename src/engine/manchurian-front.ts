@@ -81,6 +81,7 @@ export function frontOrders(s: ConstructionState, c: ConstructionContext, player
     const unit = next.army!.corps.find(
       (u) =>
         u.nation === nation &&
+        !next.army!.groups?.some((g) => g.id === u.group && g.plan) &&
         !u.target &&
         !u.march &&
         u.org >= 35 &&
