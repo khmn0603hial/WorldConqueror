@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { manualOrder } from '../src/engine/manual-movement.ts';
-import { recruit, resolveCombatTick } from '../src/engine/army.ts';
+import { manualOrder, travelTicks } from '../src/engine/manual-movement.ts';
+import { battlefield, recruit, resolveCombatTick } from '../src/engine/army.ts';
 import {
   basicFormation,
   enqueueTraining,
@@ -95,4 +95,47 @@ test('Training waits for the specified equipment model and snapshots its formati
   assert.equal(s.army!.training!.length, 0);
   assert.equal(s.army!.corps.at(-1)?.org, 30);
   assert.equal(s.army!.corps.at(-1)?.formation?.line[0].level, 1);
+});
+test('River crossings halve attack fire, with terrain and engineers evaluated per approach', () => {
+  const a = { ...make('A', 'X', ['B']), center: [0, 0] as [number, number] };
+  const b = { ...make('B', 'Y', ['A']), center: [2, 0] as [number, number] };
+  const map: ConstructionContext = {
+    profiles: new Map([
+      ['A', a],
+      ['B', b],
+    ]),
+  };
+  const river: ConstructionContext = {
+    ...map,
+    rivers: [
+      {
+        id: 'river',
+        name: 'River',
+        rank: 1,
+        bounds: [1, -1, 1, 1],
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [1, -1],
+            [1, 1],
+          ],
+        },
+      },
+    ],
+  };
+  const state = recruit(createConstructionState(), map, 'X', 'A', 'infantry', []);
+  const attacker = state.army!.corps[0];
+  attacker.target = 'B';
+  const plain = battlefield(state, map, 'B').right.soft;
+  assert.equal(battlefield(state, river, 'B').right.soft, plain * 0.5);
+  assert.ok(travelTicks(river, attacker, 'A', 'B') > travelTicks(map, attacker, 'A', 'B'));
+  attacker.support = ['engineer'];
+  assert.equal(battlefield(state, river, 'B').right.soft, plain);
+  const mountain: ConstructionContext = {
+    profiles: new Map([
+      ['A', a],
+      ['B', { ...b, mountain: true }],
+    ]),
+  };
+  assert.ok(Math.abs(battlefield(state, mountain, 'B').right.soft - plain * 0.8) < 1e-9);
 });

@@ -157,7 +157,8 @@ export function battlefield(s: ConstructionState, c: ConstructionContext, target
         attacking &&
         !u.support.includes('engineer') &&
         crossesRiver(c.profiles.get(u.location)?.center, profile.center, c.rivers);
-      const fire = factor * (1 + commander.attack * 0.03) * (crossing ? 0.65 : 1);
+      const terrain = attacking && profile.mountain && u.type !== 'mountain' ? 0.8 : 1;
+      const fire = factor * (1 + commander.attack * 0.03) * terrain * (crossing ? 0.5 : 1);
       soft += (sa + (u.support.includes('artillery') ? 5 * density : 0)) * fire;
       hard += (ha + (u.support.includes('flak') ? 2 : 0)) * fire;
       defense +=
