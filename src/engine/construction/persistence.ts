@@ -1,5 +1,6 @@
 import { validRailPaths } from '../railway.ts';
-import { registerStartingFormations } from '../recruitment.ts';
+import { addMechanizedPresets, registerStartingFormations } from '../recruitment.ts';
+import { corpsTypes } from '../../types/army.ts';
 import { getScienceModifiers } from '../science-tech.ts';
 import { restoreResearch } from '../research.ts';
 import { restoreGovernment } from '../government-save.ts';
@@ -59,14 +60,14 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
         u &&
         context.profiles.has(u.location) &&
         (!u.target || context.profiles.has(u.target)) &&
-        ['infantry', 'armor', 'motor', 'mountain'].includes(u.type) &&
+        corpsTypes.includes(u.type) &&
         Array.isArray(u.support) &&
         u.commander &&
         Number.isFinite(u.strength) &&
         Number.isFinite(u.org),
     )
   )
-    state.army = registerStartingFormations(data.army);
+    state.army = addMechanizedPresets(registerStartingFormations(data.army));
   if (data.supply?.rails && Array.isArray(data.supply.jobs) && data.supply.deliveries)
     state.supply = data.supply;
   const research = restoreResearch(data.research, nations, state.tick);

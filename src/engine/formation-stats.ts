@@ -14,12 +14,13 @@ export function formationStats(f: Formation) {
     breakthrough += stats.breakthrough;
     if (b.weapon === 'ARMOR') armor++;
   }
+  const mechanized = f.type === 'mechanized';
   return {
     soft,
     hard,
-    defense,
-    breakthrough,
-    hardness: (armor / Math.max(1, f.line.length)) * 0.8,
+    defense: defense * (mechanized ? 1.15 : 1),
+    breakthrough: breakthrough * (mechanized ? 1.1 : 1),
+    hardness: Math.min(0.8, (armor / Math.max(1, f.line.length)) * 0.8 + (mechanized ? 0.12 : 0)),
     density: f.line.length,
     men: f.line.length * 400 + f.support.length * 60,
   };

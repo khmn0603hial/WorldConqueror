@@ -43,11 +43,35 @@ export function registerStartingFormations(army: Army): Army {
   });
   return { ...army, next, corps, formations: catalog };
 }
+export function addMechanizedPresets(army: Army): Army {
+  if (army.mechanizedPreset) return army;
+  const formations = { ...army.formations };
+  let next = army.next;
+  for (const nation of new Set(army.corps.map((unit) => unit.nation))) {
+    const list = formations[nation] ?? [];
+    if (list.some((form) => form.type === 'mechanized')) continue;
+    const line = [
+      ...Array.from({ length: 4 }, () => ({ weapon: 'INFANTRY_EQ' as const, level: 1 })),
+      ...Array.from({ length: 2 }, () => ({ weapon: 'ARMOR' as const, level: 1 })),
+    ];
+    formations[nation] = [
+      ...list,
+      { id: next++, name: '기계화사단', type: 'mechanized', line, support: [] },
+    ];
+  }
+  return { ...army, formations, next, mechanizedPreset: true };
+}
+
+export const validMechanized = (f: Formation) =>
+  f.type !== 'mechanized' ||
+  (f.line.some((b) => b.weapon === 'ARMOR') && f.line.some((b) => b.weapon === 'INFANTRY_EQ'));
+
 export function saveFormation(s: ConstructionState, n: string, f: Formation) {
   if (
     !f.name.trim() ||
     !corpsTypes.includes(f.type) ||
     !f.line.length ||
+    !validMechanized(f) ||
     f.line.length > 10 ||
     f.line.some(
       (b) =>

@@ -33,7 +33,7 @@ test('Scenario forces, puppet war, overseas route and state annexation', () => {
     assert.equal(state.army!.corps.filter((u) => u.nation === n).length, count, n);
   assert.ok(state.resources!.nations.KIA.atWarWith.includes('KGG'));
   assert.deepEqual(
-    state.army!.formations?.SOV?.map((f) => f.line.length),
+    state.army!.formations?.SOV?.filter((f) => f.type === 'infantry').map((f) => f.line.length),
     [1],
   );
   const unit =
@@ -42,9 +42,14 @@ test('Scenario forces, puppet war, overseas route and state annexation', () => {
     ) ?? state.army!.corps.find((u) => u.formation?.name === '관동군')!;
   assert.equal(unit.formation?.line.length, 10);
   assert.deepEqual(
-    state.army!.formations?.USA?.map((f) => f.line.length),
+    state.army!.formations?.USA?.filter((f) => f.type === 'infantry').map((f) => f.line.length),
     [9],
   );
+  for (const id of ['GBR', 'FRA']) {
+    assert.equal(state.production?.variantStockpile?.[id]['ARMOR:1'], 500);
+    assert.equal(state.production?.variantStockpile?.[id]['INFANTRY_EQ:1'], 10000);
+    assert.ok(state.army!.formations?.[id].some((f) => f.type === 'mechanized'));
+  }
   assert.deepEqual(
     state.army!.formations?.JPN?.find((f) => f.name === '관동군'),
     unit.formation,

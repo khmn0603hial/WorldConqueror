@@ -1,5 +1,10 @@
 import { SCIENCE_LABELS, SCIENCE_TREE } from '../data/science-tree';
-import { getEquipmentBaseStats, RESEARCH_WEAPONS, weaponLabels } from '../engine/equipment-models';
+import {
+  getEquipmentBaseStats,
+  RESEARCH_WEAPONS,
+  tankSpeedKmh,
+  weaponLabels,
+} from '../engine/equipment-models';
 import { getScienceModifiers } from '../engine/science-tech';
 import {
   assignResearch,
@@ -126,7 +131,7 @@ export function refreshResearchMap(ctx: UiContext) {
     const hint = [
       title,
       stats
-        ? `화력 ${stats.attack} · 방어 ${stats.defense} · 돌파 ${stats.breakthrough} · 생산 ${stats.costIC} IC`
+        ? `화력 ${stats.attack} · 방어 ${stats.defense} · 돌파 ${stats.breakthrough} · 생산 ${stats.costIC} IC${'category' in project && project.category === 'ARMOR' ? ` · 이동 ${tankSpeedKmh(project.level).toFixed(1)} km/h` : ''}`
         : 'effects' in project
           ? effectHint(project.effects)
           : '',

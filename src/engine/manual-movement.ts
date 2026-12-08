@@ -3,6 +3,7 @@ import { getWrappedDistance } from '../utils/mapWrap.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { Corps } from '../types/army';
 import { crossesRiver } from './combat-geography.ts';
+import { armoredTravelTicks } from './division-speed.ts';
 
 const crossingCache = new WeakMap<ConstructionContext, Map<string, boolean>>();
 export function travelTicks(c: ConstructionContext, u: Corps, from: string, to: string) {
@@ -16,13 +17,13 @@ export function travelTicks(c: ConstructionContext, u: Corps, from: string, to: 
   }
   const key = [from, to].sort().join('|');
   if (!crossings.has(key)) crossings.set(key, crossesRiver(a.center, b.center, c.rivers));
-  const speed = u.type === 'motor' ? 2 : u.type === 'armor' ? 1.5 : 1;
-  return Math.ceil(
-    (3 +
-      (b.mountain && u.type !== 'mountain' ? 4 : 0) +
-      (crossings.get(key) && !u.support.includes('engineer') ? 2 : 0)) /
-      speed,
-  );
+  const terrain =
+    3 +
+    (b.mountain && u.type !== 'mountain' ? 4 : 0) +
+    (crossings.get(key) && !u.support.includes('engineer') ? 2 : 0);
+  if (u.type === 'armor' || u.type === 'mechanized')
+    return armoredTravelTicks(u, terrain / 3, a.center, b.center);
+  return Math.ceil(terrain / (u.type === 'motor' ? 2 : 1));
 }
 function relation(s: ConstructionState, c: ConstructionContext, n: string, id: string) {
   const holder = s.army?.control[id] ?? c.profiles.get(id)?.ownerId;

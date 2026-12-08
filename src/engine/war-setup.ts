@@ -1,5 +1,7 @@
 import { formationStats } from './formation-stats.ts';
-import { registerStartingFormations } from './recruitment.ts';
+import { addMechanizedPresets, registerStartingFormations } from './recruitment.ts';
+import { equipmentLedger } from './equipment-ledger.ts';
+import { emptyProduction } from './production.ts';
 import type { World } from '../types/world';
 import type { ConstructionState, ConstructionContext } from '../types/construction';
 import { emptyArmy, recruit } from './army.ts';
@@ -85,7 +87,16 @@ export function seedArmies(s: ConstructionState, c: ConstructionContext) {
       u.modelKey = name;
     }
   }
-  next = { ...next, army: registerStartingFormations(next.army!) };
+  next = { ...next, army: addMechanizedPresets(registerStartingFormations(next.army!)) };
+  let production = next.production ?? emptyProduction();
+  for (const nation of ['GBR', 'FRA']) {
+    if (!next.resources?.nations[nation]) continue;
+    const stock = equipmentLedger(production, nation);
+    stock.add('ARMOR:1', 500);
+    stock.add('INFANTRY_EQ:1', 10000);
+    production = stock.result();
+  }
+  next = { ...next, production };
   if (next.resources) {
     const nations = { ...next.resources.nations };
     for (const u of next.army!.corps) {

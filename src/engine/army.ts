@@ -30,7 +30,7 @@ function muster(a: Army, nation: string, location: string, type: CorpsType, supp
     commander: {
       attack: 2 + (id % 4),
       defense: 2 + ((id * 3) % 4),
-      maneuver: type === 'motor' ? 7 : 4,
+      maneuver: type === 'motor' || type === 'mechanized' ? 7 : 4,
       logistics: 4 + (id % 3),
       loyalty: 80,
       faction: '정규군',
@@ -95,6 +95,7 @@ const base = {
   infantry: [12, 3, 19, 6, 0.1],
   armor: [18, 22, 13, 24, 0.8],
   motor: [14, 6, 14, 14, 0.25],
+  mechanized: [16, 13, 19, 18, 0.48],
   mountain: [11, 3, 18, 9, 0.08],
 };
 export function battlefield(s: ConstructionState, c: ConstructionContext, target: string) {

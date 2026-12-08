@@ -2,6 +2,9 @@ import { EQUIPMENT_NAMES } from '../data/equipmentNames.ts';
 import type { WeaponCategory } from '../types/research';
 
 export const WEAPON_YEARS = [1930, 1932, 1934, 1936, 1938, 1939, 1941, 1942, 1943, 1945] as const;
+const tankSpeeds = [5, 5.5, 6, 11, 11.1, 10.9, 11.3, 10.7, 11.4, 10.6];
+export const tankSpeedKmh = (level: number) =>
+  tankSpeeds[Math.max(0, Math.min(9, Math.floor(level) - 1))];
 export const RESEARCH_WEAPONS = Object.keys(EQUIPMENT_NAMES) as WeaponCategory[];
 export const weaponLabels: Record<WeaponCategory, string> = {
   INFANTRY_EQ: '보병 장비',

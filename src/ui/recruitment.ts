@@ -3,7 +3,14 @@ import { inventoryByModel, modelLabel } from './production-models';
 import type { EquipmentType } from '../types/production';
 import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
-import { basicFormation, deployTraining, saveFormation, equipmentNeeds } from '../engine/recruitment';
+import {
+  basicFormation,
+  deployTraining,
+  saveFormation,
+  equipmentNeeds,
+  validMechanized,
+} from '../engine/recruitment';
+import { divisionSpeedKmh } from '../engine/division-speed';
 import { cancelTraining } from '../engine/disband';
 import { formationStats } from '../engine/formation-stats';
 import { manpowerBalance } from '../engine/manpower';
@@ -18,6 +25,7 @@ export const troopNames = {
   armor: '기갑',
   mountain: '산악',
   motor: '차량화',
+  mechanized: '기계화',
   artillery: '포병',
   engineer: '공병',
   flak: '방공',
@@ -64,6 +72,8 @@ export function bindDesigner(app: AtlasApp) {
   <h3>전투 대대 · ${f.line.length}/10</h3><div class="regiments">${landWeapons.map((type) => `<section><b>${weaponLabels[type]}</b>${f.line.map((b, i) => (b.weapon === type ? `<button data-remove-bn="${i}" title="이 대대 제거">${escape(getEquipmentDisplayName(nation, type, b.level))} ×</button>` : '')).join('')}</section>`).join('')}</div><select aria-label="추가할 장비" id="formation-weapon">${options}</select> <button data-add-bn ${f.line.length >= 10 ? 'disabled' : ''}>대대 추가</button>
   <fieldset><legend>지원 대대 · ${f.support.length}/2</legend>${supports.map((t) => `<button aria-pressed="${f.support.includes(t)}" data-design-support="${t}" ${!f.support.includes(t) && f.support.length >= 2 ? 'disabled' : ''}>${troopNames[t]}</button>`).join(' ')}</fieldset>
   <p>대인 공격 ${(stats.soft + (f.support.includes('artillery') ? 5 : 0)).toFixed(1)} · 대전차 ${(stats.hard + (f.support.includes('flak') ? 2 : 0)).toFixed(1)} · 방어 ${stats.defense.toFixed(1)} · 돌파 ${stats.breakthrough.toFixed(1)} · 전장 밀도 ${stats.density}</p>
+  ${f.type === 'armor' || f.type === 'mechanized' ? `<p>평지 이동속도 ${divisionSpeedKmh(f.type, f.line).toFixed(1)} km/h</p>` : ''}
+  ${!validMechanized(f) ? '<p>기계화 편제에는 보병과 전차 대대가 각각 필요합니다.</p>' : ''}
   <label>기갑 비율 ${Math.round((stats.hardness / 0.8) * 100)}% <progress max=".8" value="${stats.hardness}"></progress></label><p>필요 인력 ${stats.men}</p><h3>장비 소요 · 비축</h3>${[
     ...equipmentNeeds(f),
   ]
@@ -77,7 +87,7 @@ export function bindDesigner(app: AtlasApp) {
     })
     .join(
       '',
-    )}<button data-design-save ${!f.line.length ? 'disabled' : ''}>편제 저장</button>${f.id ? '<button data-design-copy>새 편제로 복제</button>' : ''}`,
+    )}<button data-design-save ${!f.line.length || !validMechanized(f) ? 'disabled' : ''}>편제 저장</button>${f.id ? '<button data-design-copy>새 편제로 복제</button>' : ''}`,
     );
   }
   dialog.addEventListener('input', (e) => {
@@ -86,7 +96,10 @@ export function bindDesigner(app: AtlasApp) {
   });
   dialog.addEventListener('change', (e) => {
     const el = e.target as HTMLSelectElement;
-    if (el.id === 'formation-type') f.type = el.value as CorpsType;
+    if (el.id === 'formation-type') {
+      f.type = el.value as CorpsType;
+      render();
+    }
   });
   document.addEventListener('click', (e) => {
     const b = (e.target as Element).closest('button');
