@@ -16,11 +16,28 @@ export function bindManualInput(
   const store = app.ctx.construction,
     canvas = document.querySelector<HTMLCanvasElement>('#world-map')!;
   const list = document.createElement('aside'),
-    box = document.createElement('div');
+    box = document.createElement('div'),
+    decision = document.createElement('dialog');
   list.className = 'selected-divisions';
   box.className = 'division-rubberband';
   list.hidden = box.hidden = true;
   markers.after(list, box);
+  decision.className = 'battle-detail division-decision';
+  document.body.append(decision);
+  let afterDecision: (() => void) | undefined;
+  decision.addEventListener('close', () => {
+    const apply = afterDecision;
+    afterDecision = undefined;
+    if (decision.returnValue === 'yes') apply?.();
+  });
+  function showDecision(title: string, message: string, apply?: () => void) {
+    afterDecision = apply;
+    decision.returnValue = '';
+    decision.setAttribute('aria-label', title);
+    decision.innerHTML = `<form method="dialog"><h2>${escape(title)}</h2><p>${escape(message)}</p>
+      <div>${apply ? '<button value="no" autofocus>취소</button><button value="yes">삭제</button>' : '<button value="no" autofocus>확인</button>'}</div></form>`;
+    if (!decision.open) decision.showModal();
+  }
   const parts = new Map<number, number>();
   let serial = 0,
     session = '',
@@ -70,7 +87,7 @@ export function bindManualInput(
     select.value = '';
     const result = changeDivisionFormation(store.state, store.context, store.nationId, selected, id);
     if (result.reason) {
-      app.toast(result.reason);
+      showDecision('편제 변경 실패', result.reason);
       return;
     }
     store.editGovernment(() => result.state, 'automatic');
@@ -80,8 +97,16 @@ export function bindManualInput(
     if (!(e.target as Element).closest('[data-disband-selected]') || !store.nationId) return;
     const n = store.nationId,
       ids = new Set(selected);
-    store.editGovernment((s) => disbandDivisions(s, n, ids), 'automatic');
-    resetParts();
+    const session = store.session;
+    showDecision(
+      '사단을 삭제할까요?',
+      `선택한 사단 ${ids.size}개를 해산합니다. 남은 장비와 인력은 국가에 반환됩니다.`,
+      () => {
+        if (store.nationId !== n || store.session !== session) return;
+        store.editGovernment((s) => disbandDivisions(s, n, ids), 'automatic');
+        resetParts();
+      },
+    );
   });
   window.addEventListener('keydown', (e) => {
     if (

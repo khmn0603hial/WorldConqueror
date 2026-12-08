@@ -8,6 +8,7 @@ import { createConstructionState, provinceState } from '../src/engine/constructi
 import { recruit } from '../src/engine/army.ts';
 import { supplyTick, supplyField, reinforcementRate, unitSupply } from '../src/engine/supply.ts';
 import { queueRail, edgeKey } from '../src/engine/railway.ts';
+import { setSeaSupplyRoute } from '../src/engine/sea-supply.ts';
 function profile(id: string, links: string[], extra: Partial<ProvinceProfile> = {}): ProvinceProfile {
   return {
     id,
@@ -190,4 +191,28 @@ test('Unserved divisions consume carried supplies in proportion to their size', 
     s.army!.corps.map((u) => u.supplyReserve),
     [88, 0],
   );
+});
+test('A sea route can be reassigned to a different home port and landing port', () => {
+  const profiles = [
+    profile('capital', ['first', 'second'], { victoryPoints: 5 }),
+    profile('first', ['capital'], { isCoastal: true }),
+    profile('second', ['capital'], { isCoastal: true }),
+    profile('landing', [], { ownerId: 'B', isCoastal: true }),
+    profile('alternate', [], { ownerId: 'B', isCoastal: true }),
+  ];
+  const c: ConstructionContext = { profiles: new Map(profiles.map((p) => [p.id, p])) };
+  let s = recruit(createConstructionState(), c, 'A', 'capital', 'infantry', []);
+  s.army!.corps[0].location = 'landing';
+  s.army!.control = { landing: 'A', alternate: 'A' };
+  for (const id of ['first', 'second', 'landing', 'alternate']) {
+    const p = provinceState(s, c, id);
+    s.provinces[id] = { ...p, works: { ...p.works, NAVAL_PORT: 1 } };
+  }
+  s = supplyTick(s, c);
+  assert.deepEqual(s.supply?.deliveries.landing.sea, { key: 'landing', from: 'first', to: 'landing' });
+  const changed = setSeaSupplyRoute(s, c, 'A', 'landing', { from: 'second', to: 'alternate' });
+  assert.notEqual(changed, s);
+  s = supplyTick(changed, c);
+  assert.deepEqual(s.supply?.deliveries.alternate.route, ['capital', 'second', 'alternate']);
+  assert.equal(s.supply?.deliveries.landing, undefined);
 });

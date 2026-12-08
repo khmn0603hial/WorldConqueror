@@ -76,7 +76,7 @@ export function bindTooltip(app: AtlasApp) {
         if (port && store.state.resources) {
           const game = store.resourceGame;
           const owner = game.provinces[province.id]?.controllerId;
-          tooltip.innerHTML += `<small>⚓ 항구 Lv.${port}</small>`;
+          tooltip.innerHTML += `<small>⚓ ${escape(store.context.profiles.get(province.id)?.portName ?? '항구')} Lv.${port}</small>`;
           if (owner && activePort(game, owner)?.id === province.id) {
             for (const deal of effectiveTradeDeals(game)) {
               if (deal.routeType !== 'SEA' || (deal.importerId !== owner && deal.exporterId !== owner))

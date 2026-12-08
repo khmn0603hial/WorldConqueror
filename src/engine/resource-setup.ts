@@ -144,6 +144,8 @@ export function initializeResources(
         ],
       };
     const current = provinces[profile.id] ?? province;
+    if (!state.portSetupVersion && profile.portName && !current.works.NAVAL_PORT)
+      provinces[profile.id] = { ...current, works: { ...current.works, NAVAL_PORT: 1 } };
     if (
       seedFarms &&
       context.resourceGeography.provinces[profile.id]?.farmland &&
@@ -151,7 +153,7 @@ export function initializeResources(
       !state.queue.some((job) => job.provinceId === profile.id)
     ) {
       provinces[profile.id] = {
-        ...current,
+        ...(provinces[profile.id] ?? current),
         factorySlots: [
           ...current.factorySlots,
           { id: 'factory-job-' + nextId++, type: 'FARM', costIC: 90, completedAt: 0 },
@@ -187,6 +189,7 @@ export function initializeResources(
   const resources: ResourceState = state.resources ?? { version: 1, nextId: 1, nations, deals: [] };
   return {
     ...state,
+    portSetupVersion: 1,
     provinces,
     nations: constructionNations,
     economy:

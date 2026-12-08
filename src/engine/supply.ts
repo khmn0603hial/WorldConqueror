@@ -1,6 +1,7 @@
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { Corps } from '../types/army';
 import { subjectTrade } from '../data/subjects.ts';
+import { homePort, naturalSeaLeg, seaSupplyEditor } from './sea-supply.ts';
 import {
   capitals,
   connectStartingPorts,
@@ -44,18 +45,33 @@ export function supplyTick(s: ConstructionState, c: ConstructionContext) {
     }
   }
   const nations = new Map<string, ReturnType<typeof pathsFrom>>();
+  const editors = new Map<string, ReturnType<typeof seaSupplyEditor>>();
+  const requested = new Map<string, Map<string, { key: string; from: string; to: string }>>();
+  for (const [nation, orders] of Object.entries(net.seaOrders ?? {})) {
+    const editor = seaSupplyEditor(s, c, nation, net);
+    editors.set(nation, editor);
+    for (const [key, order] of Object.entries(orders)) {
+      if (!editor.valid(order)) continue;
+      const routes = requested.get(order.to) ?? new Map();
+      routes.set(nation, { key, ...order });
+      requested.set(order.to, routes);
+    }
+  }
   const seats = [...capitals(c)].filter(([n, id]) => territory(s, c, id) === n);
   for (const p of c.profiles.values()) {
     const regional = active.get(p.stateId ?? p.id);
     const local = nearby.get(p.id);
-    if ((!regional && !local) || !isSupplyHub(s, p)) continue;
+    const manual = requested.get(p.id);
+    if ((!regional && !local && !manual) || !isSupplyHub(s, p)) continue;
     const holder = territory(s, c, p.id);
-    const candidates = [...new Set([...(regional ?? []), ...(local ?? [])])].sort(
-      (a, b) => Number(b === holder) - Number(a === holder),
-    );
+    const candidates = [
+      ...new Set([...(regional ?? []), ...(local ?? []), ...(manual?.keys() ?? [])]),
+    ].sort((a, b) => Number(b === holder) - Number(a === holder));
     let n: string | undefined, route: string[] | undefined;
+    let sea: ReturnType<typeof naturalSeaLeg>;
     for (const candidate of candidates) {
       if (!supplyAccess(s, c, candidate, p.id)) continue;
+      if (!editors.has(candidate)) editors.set(candidate, seaSupplyEditor(s, c, candidate, net));
       if (!nations.has(candidate)) {
         const allowed = (id: string) => supplyAccess(s, c, candidate, id);
         const sources = seats.filter(
@@ -69,10 +85,20 @@ export function supplyTick(s: ConstructionState, c: ConstructionContext) {
             allowed,
             net.rails,
             ports,
+            (id) => homePort(s, c, candidate, id),
           ),
         );
       }
-      const candidateRoute = nations.get(candidate)!(p.id);
+      let candidateRoute = nations.get(candidate)!(p.id);
+      const editor = editors.get(candidate)!;
+      const landing = editor.landing(p.id, ports);
+      if (landing) candidateRoute = editor.route(landing, p.id);
+      const natural = landing ?? naturalSeaLeg(candidateRoute, net.rails);
+      const order = manual?.get(candidate) ?? (natural && net.seaOrders?.[candidate]?.[natural.key]);
+      if (order && editor.valid(order)) {
+        candidateRoute = editor.route(order, p.id);
+        sea = { ...order, key: manual?.get(candidate)?.key ?? natural!.key };
+      } else sea = natural;
       if (candidateRoute.length) {
         n = candidate;
         route = candidateRoute;
@@ -81,13 +107,17 @@ export function supplyTick(s: ConstructionState, c: ConstructionContext) {
     }
     if (!n || !route?.length) continue;
     const previous = net.deliveries[p.id];
-    const same = previous?.nation === n && previous.route.join('|') === route.join('|');
+    const same =
+      previous?.nation === n &&
+      previous.route.join('|') === route.join('|') &&
+      previous.sea?.from === sea?.from &&
+      previous.sea?.to === sea?.to;
     let duration = 0;
     let level = 6;
     for (let i = 1; i < route.length; i++) {
       const a = route[i - 1],
         b = route[i];
-      const rail = net.rails[edgeKey(a, b)];
+      const rail = sea?.from === a && sea.to === b ? undefined : net.rails[edgeKey(a, b)];
       duration += rail ? 1 : 2;
       level = Math.min(level, rail?.level ?? Math.min(portLevel(s, a), portLevel(s, b)));
     }
@@ -101,6 +131,7 @@ export function supplyTick(s: ConstructionState, c: ConstructionContext) {
     deliveries[p.id] = {
       nation: n,
       route,
+      sea,
       progress: progress % duration,
       stock: progress >= duration ? cap : same ? Math.min(previous.stock, cap) : 0,
     };

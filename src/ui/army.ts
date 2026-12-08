@@ -7,7 +7,7 @@ import type { Formation } from '../types/formation';
 import { bindWarReport } from './war-report';
 import { movementGraphics, bubblePlacement } from './movement-graphics';
 import { engagementMap } from './engagement-map';
-import { surrender } from '../engine/combat-geography';
+import { cityLoss } from '../engine/peace';
 import { bindCommand } from './army-command';
 import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
@@ -150,7 +150,7 @@ export function bindArmy(app: AtlasApp) {
         const p = app.ctx.index.provinces.get(id)!;
         updateMarkup(
           detail,
-          `<header><b>${escape(p.name)} · 교전</b><button data-close-battle>×</button></header><div class="battle-balance" aria-label="방어 우세 ${100 - b.chance}% · 공격 우세 ${b.chance}%"><span style="flex:${100 - b.chance}">방어 ${100 - b.chance}%</span><span style="flex:${b.chance}">공격 ${b.chance}%</span></div>${engagementMap(app.ctx, p, new Set(b.right.units.map((u) => u.location)))}<p>방어국 항복도 ${surrender(a, store.context, b.left.units[0]?.nation ?? p.ownerId)}% · 아군 우세도 ${chance}% · 밀도 한계 ${b.capacity} · ${{ NORMAL: '보통', FROZEN: '동결', MUD: '진창', SCORCHED: '초토화' }[b.environment]}</p><div class="battle-columns">${column('방어', b.left)}${column('공격', b.right)}</div>`,
+          `<header><b>${escape(p.name)} · 교전</b><button data-close-battle>×</button></header><div class="battle-balance" aria-label="방어 우세 ${100 - b.chance}% · 공격 우세 ${b.chance}%"><span style="flex:${100 - b.chance}">방어 ${100 - b.chance}%</span><span style="flex:${b.chance}">공격 ${b.chance}%</span></div>${engagementMap(app.ctx, p, new Set(b.right.units.map((u) => u.location)))}<p>방어국 항복도 ${cityLoss(store.state, store.context, b.left.units[0]?.nation ?? p.ownerId).percent}% · 아군 우세도 ${chance}% · 밀도 한계 ${b.capacity} · ${{ NORMAL: '보통', FROZEN: '동결', MUD: '진창', SCORCHED: '초토화' }[b.environment]}</p><div class="battle-columns">${column('방어', b.left)}${column('공격', b.right)}</div>`,
         );
       }
     }

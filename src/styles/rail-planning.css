@@ -37,3 +37,13 @@
   color: #e3e1d6;
   border-color: #71756e;
 }
+.sea-supply-editor form {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+.sea-supply-editor form label {
+  display: grid;
+  grid-template-columns: 4.5em minmax(0, 1fr);
+  align-items: center;
+}

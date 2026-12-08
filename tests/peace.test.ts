@@ -27,10 +27,15 @@ test('Scenario forces, puppet war, overseas route and state annexation', () => {
     ['GER', 11],
     ['CHN', 10],
     ['JPN', 15],
+    ['SOV', 100],
     ['KGG', 1],
   ] as const)
     assert.equal(state.army!.corps.filter((u) => u.nation === n).length, count, n);
   assert.ok(state.resources!.nations.KIA.atWarWith.includes('KGG'));
+  assert.deepEqual(
+    state.army!.formations?.SOV?.map((f) => f.line.length),
+    [1],
+  );
   const unit =
     state.army!.corps.find(
       (u) => u.formation?.name === '관동군' && u.location.startsWith('JPN-state-0629'),
@@ -66,12 +71,28 @@ test('Scenario forces, puppet war, overseas route and state annexation', () => {
   const germanCities = cityLoss(atWar, ctx, 'GER').cities;
   assert.ok(germanCities.length > 1);
   const control = atWar.army!.control;
-  control[germanCities[0].id] = 'USA';
-  assert.ok(cityLoss(atWar, ctx, 'GER').percent < 100);
+  const berlin = germanCities.find((p) => p.victoryPoints === 5)!;
+  control[berlin.id] = 'USA';
+  assert.equal(cityLoss(atWar, ctx, 'GER').percent, 30);
   assert.equal(peaceTick(atWar, ctx, 'USA'), atWar);
-  for (const city of germanCities.slice(1)) control[city.id] = 'USA';
+  for (const city of germanCities) control[city.id] = 'USA';
   assert.equal(cityLoss(atWar, ctx, 'GER').percent, 100);
   assert.ok(peaceTick(atWar, ctx, 'USA').army?.peace?.some((p) => p.loser === 'GER'));
+  const invasion = declareWar(state, ctx, 'USA', 'FRA');
+  const french = cityLoss(invasion, ctx, 'FRA');
+  const paris = french.cities.find((p) => p.victoryPoints === 5)!;
+  invasion.army!.control[paris.id] = 'USA';
+  assert.equal(cityLoss(invasion, ctx, 'FRA').percent, 70);
+  assert.equal(peaceTick(invasion, ctx, 'USA'), invasion);
+  const profiles = [...ctx.profiles.values()];
+  const coastal = new Set(profiles.filter((p) => p.isCoastal).map((p) => p.ownerId));
+  const ports = new Set(
+    profiles.filter((p) => p.portName && state.provinces[p.id]?.works.NAVAL_PORT).map((p) => p.ownerId),
+  );
+  assert.deepEqual(
+    [...coastal].filter((id) => !ports.has(id)),
+    [],
+  );
 });
 test('A player overlord decides a subject call once; AI overlords enter immediately', () => {
   const world = addColonialSubjects(

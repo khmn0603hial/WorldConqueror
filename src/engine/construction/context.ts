@@ -1,6 +1,8 @@
 import { createResourceGeography } from '../resource-setup.ts';
 import { NORTH_ITALY_REGIONS } from '../../data/nation-industry.ts';
 import { INDUSTRIAL_CITIES } from '../../data/initial-industry.ts';
+import { CITY_POPULATIONS } from '../city-population.ts';
+import { historicalPorts } from '../port-geography.ts';
 import type { World } from '../../types.ts';
 import type { ConstructionContext, ProvinceProfile } from '../../types/construction.ts';
 
@@ -17,6 +19,7 @@ export function createConstructionContext(
   coastal: ConstructionProfiles,
 ): ConstructionContext {
   const coast = new Set(coastal.coastalProvinceIds);
+  const ports = historicalPorts(world, coast);
   const cities = new Map(world.cities.map((city) => [city.id, city]));
   const states = new Map(world.states.map((s) => [s.id, s]));
   const profiles = new Map<string, ProvinceProfile>();
@@ -32,9 +35,14 @@ export function createConstructionContext(
       latitude: p.center[1],
       center: p.center,
       victoryPoints: p.isCapital ? 5 : p.cityId ? 1 : 0,
+      surrenderPopulation:
+        city && city.role !== 'minor'
+          ? Math.max(1, CITY_POPULATIONS[city.id]?.population ?? city.populationMinimum ?? 1)
+          : undefined,
+      portName: ports.get(p.id),
       ownerId: p.ownerId,
       neighborIds: p.neighborIds,
-      isCoastal: coast.has(p.id),
+      isCoastal: coast.has(p.id) && p.ownerId !== 'SWI',
       homeland: state.coreCountryIds.includes(p.ownerId),
       initialInfrastructure: northernItaly ? 5 : undefined,
       industryWeight: northernItaly

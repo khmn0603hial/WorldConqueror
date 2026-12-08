@@ -2,6 +2,7 @@ import type { ConstructionContext, ConstructionState } from '../types/constructi
 import type { SupplyState, RailEdge } from '../types/supply';
 import { subjectTrade } from '../data/subjects.ts';
 const initialCache = new WeakMap<ConstructionContext, SupplyState>();
+const capitalCache = new WeakMap<ConstructionContext, Map<string, string>>();
 export const edgeKey = (a: string, b: string) => (a < b ? a + '|' + b : b + '|' + a);
 export const territory = (s: ConstructionState, c: ConstructionContext, id: string) =>
   s.army?.control[id] ?? c.profiles.get(id)?.ownerId;
@@ -23,6 +24,7 @@ export function pathsFrom(
   allowed: (id: string) => boolean,
   rail?: Readonly<Record<string, RailEdge>>,
   ports?: ReadonlySet<string>,
+  canDepart = (_id: string) => true,
 ) {
   const past = new Map<string, string | null>();
   const queue = typeof start === 'string' ? [start] : [...start];
@@ -35,7 +37,7 @@ export function pathsFrom(
       past.set(n, node);
       queue.push(n);
     }
-    if (!seaReached && ports?.has(node)) {
+    if (!seaReached && ports?.has(node) && canDepart(node)) {
       seaReached = true;
       for (const n of ports) {
         if (past.has(n) || !allowed(n)) continue;
@@ -52,9 +54,12 @@ export function pathsFrom(
   };
 }
 export function capitals(c: ConstructionContext) {
+  const cached = capitalCache.get(c);
+  if (cached) return cached;
   const caps = new Map<string, string>();
   for (const p of c.profiles.values())
     if (p.victoryPoints === 5 && !caps.has(p.ownerId)) caps.set(p.ownerId, p.id);
+  capitalCache.set(c, caps);
   return caps;
 }
 export const majorHub = (p: { urbanTier: string; victoryPoints?: number }) =>
@@ -98,11 +103,12 @@ export function connectStartingPorts(
   c: ConstructionContext,
   ports: ReadonlySet<string>,
 ) {
-  if (net.portsInitialized) return net;
+  if (net.portsInitialized === 2) return net;
   const rails = { ...net.rails };
   const byOwner = new Map<string, ReturnType<typeof pathsFrom>>();
   const seats = capitals(c);
   for (const port of ports) {
+    if (net.portsInitialized && !c.profiles.get(port)?.portName) continue;
     const owner = c.profiles.get(port)?.ownerId;
     const capital = owner && seats.get(owner);
     if (!owner || !capital) continue;
@@ -113,7 +119,7 @@ export function connectStartingPorts(
       );
     add(rails, byOwner.get(owner)!(port), false);
   }
-  return { ...net, rails, portsInitialized: true as const };
+  return { ...net, rails, portsInitialized: 2 as const };
 }
 export function railPlan(s: ConstructionState, c: ConstructionContext, n: string, stops: string[]) {
   const paths: string[][] = [];

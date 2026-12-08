@@ -4,6 +4,7 @@ import type { UiContext } from './context';
 import { isSupplyHub, queueRail, supplyAccess } from '../engine/railway';
 import { escape } from './icons';
 import { updateMarkup } from './update-markup';
+import { bindSeaSupply } from './sea-supply';
 export function railPanel(ctx: UiContext) {
   const stops = ctx.ui.railStops;
   const label = (id: string) => escape(ctx.index.provinces.get(id)?.name ?? id);
@@ -13,6 +14,7 @@ export function disableSupplyOverlay(app: AtlasApp) {
   const { ui } = app.ctx;
   if (!ui.supplyMap && !ui.railStops) return;
   Object.assign(ui, { supplyMap: false, railStops: undefined, railShift: false });
+  document.querySelector<HTMLDialogElement>('.sea-supply-editor[open]')?.close();
   document.querySelector('[data-supply-map]')?.setAttribute('aria-pressed', 'false');
   refreshRail(app.ctx);
   app.constructionOverlay.invalidate();
@@ -25,6 +27,7 @@ export function refreshRail(ctx: UiContext) {
   }
 }
 export function bindSupply(app: AtlasApp) {
+  bindSeaSupply(app);
   const { ui, construction: s } = app.ctx;
   function redraw() {
     document.querySelector('[data-supply-map]')?.setAttribute('aria-pressed', String(!!ui.supplyMap));

@@ -50,6 +50,7 @@ const counts: Record<string, [number, number]> = {
   GER: [11, 6],
   CHN: [10, 2],
   JPN: [15, 6],
+  SOV: [100, 1],
   KIA: [3, 2],
 };
 export function seedArmies(s: ConstructionState, c: ConstructionContext) {

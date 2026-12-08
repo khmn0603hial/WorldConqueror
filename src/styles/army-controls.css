@@ -52,8 +52,9 @@
 }
 .selected-divisions {
   position: fixed;
-  left: 56px;
+  right: 14px;
   top: 75px;
+  max-width: calc(100vw - 28px);
   z-index: 13;
   display: grid;
   gap: 3px;

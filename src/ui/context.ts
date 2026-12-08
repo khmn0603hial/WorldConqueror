@@ -6,6 +6,15 @@ import type { WorldIndex } from '../engine/world-index';
 import type { ConstructionStore } from '../store/construction-store';
 
 export interface UiState {
+  seaSupplyHits?: {
+    key: string;
+    from: string;
+    to: string;
+    x: number;
+    y: number;
+    endX: number;
+    endY: number;
+  }[];
   supplyMap?: boolean;
   railStops?: string[];
   railShift?: boolean;

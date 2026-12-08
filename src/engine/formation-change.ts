@@ -4,6 +4,8 @@ import { basicFormation, equipmentNeeds } from './recruitment.ts';
 import { formationStats } from './formation-stats.ts';
 import { manpowerBalance } from './manpower.ts';
 import { equipmentOnHand } from './reinforcement.ts';
+import { getEquipmentDisplayName } from './equipment-models.ts';
+import type { WeaponCategory } from '../types/research';
 
 export function changeDivisionFormation(
   s: ConstructionState,
@@ -26,7 +28,12 @@ export function changeDivisionFormation(
   }, 0);
   const personnel = manpowerBalance(s, c, nation);
   const delta = targets.length * formationStats(form).men - oldMen;
-  if (delta > personnel.available) return { state: s, reason: '징집 인력이 부족합니다.' };
+  const missing: string[] = [];
+  const fmt = (value: number) => value.toLocaleString('ko-KR');
+  if (delta > personnel.available)
+    missing.push(
+      `징집 인력 ${fmt(delta - personnel.available)}명 부족 (필요 ${fmt(delta)}명 · 가용 ${fmt(personnel.available)}명)`,
+    );
   const stock = equipmentLedger(
     s.production ?? { nextId: 1, lines: [], equipmentStockpile: {} },
     nation,
@@ -35,9 +42,16 @@ export function changeDivisionFormation(
     for (const [key, count] of Object.entries(equipmentOnHand(unit)))
       stock.add(key as Model, Math.floor(count ?? 0));
   const requirements = equipmentNeeds(form);
-  for (const [key, count] of requirements)
-    if (!stock.take(key, count * targets.length))
-      return { state: s, reason: '편제에 필요한 장비가 부족합니다.' };
+  for (const [key, count] of requirements) {
+    const required = count * targets.length;
+    const available = stock.available(key);
+    if (stock.take(key, required)) continue;
+    const [weapon, level] = key.split(':') as [WeaponCategory, string];
+    missing.push(
+      `${getEquipmentDisplayName(nation, weapon, Number(level))} ${fmt(Math.ceil(required - available))}개 부족 (필요 ${fmt(required)}개 · 가용 ${fmt(Math.floor(available))}개)`,
+    );
+  }
+  if (missing.length) return { state: s, reason: missing.join('\n') };
   const equipment = Object.fromEntries(requirements);
   const changed = new Set(targets.map((unit) => unit.id));
   const modelKey = JSON.stringify([form.type, form.line, form.support]);

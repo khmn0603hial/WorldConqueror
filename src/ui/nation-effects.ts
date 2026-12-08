@@ -32,6 +32,9 @@ export function nationEffects(ctx: UiContext, id: string) {
     return `<div class="nation-effect" data-nation-effect="${escape(title)}" tabindex="0" data-hint="${escape(title + '\n' + description + time)}">${image}<b>${escape(title)}</b></div>`;
   };
   const effects = [
+    ...(id === 'FRA'
+      ? [badge('분열된 정부', '파리 함락 시 항복도 70%p · 나머지 핵심 도시의 합계는 30%p', icon('flag'))]
+      : []),
     ...(tax.income !== 1
       ? [
           badge(

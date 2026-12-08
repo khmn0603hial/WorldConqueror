@@ -3,6 +3,7 @@ import type { CameraFrame } from './types';
 import { pathOf } from './geometry';
 import { edgeKey, isSupplyHub, network, portLevel, supplyAccess } from '../engine/railway';
 import { supplyField } from '../engine/supply';
+import { drawSeaSupplyLines } from './sea-supply-lines';
 import { getShortestDeltaX, MAP_WIDTH } from '../utils/mapWrap';
 const paths = new WeakMap<object, Path2D>();
 const patterns = new WeakMap<CanvasRenderingContext2D, CanvasPattern>();
@@ -88,6 +89,7 @@ export function drawSupplyMap(g: CanvasRenderingContext2D, f: CameraFrame, ctx: 
     g.stroke();
   }
   if (!ui.supplyMap) return;
+  drawSeaSupplyLines(g, f, ctx);
   for (const p of s.context.profiles.values()) {
     if (!supplyAccess(s.state, s.context, n, p.id) || !isSupplyHub(s.state, p)) continue;
     const point = xy(p.id);
@@ -113,19 +115,8 @@ export function drawSupplyMap(g: CanvasRenderingContext2D, f: CameraFrame, ctx: 
       const a = xy(d.route[i]),
         b = xy(d.route[i + 1]);
       if (a && b) {
-        const sea = !net.rails[edgeKey(d.route[i], d.route[i + 1])];
+        const sea = d.sea?.from === d.route[i] && d.sea?.to === d.route[i + 1];
         const endX = a[0] + getShortestDeltaX(a[0] / f.k, b[0] / f.k) * f.k;
-        if (sea) {
-          g.save();
-          g.setLineDash([5, 5]);
-          g.strokeStyle = '#8ddaff';
-          g.lineWidth = 2;
-          g.beginPath();
-          g.moveTo(a[0], a[1]);
-          g.lineTo(endX, b[1]);
-          g.stroke();
-          g.restore();
-        }
         const travel = sea ? (elapsed + 1) / 3 : 0.5;
         g.fillStyle = sea ? '#8ddaff' : '#ffdd7a';
         g.fillRect(a[0] + (endX - a[0]) * travel - 4, a[1] + (b[1] - a[1]) * travel - 4, 8, 8);

@@ -41,6 +41,8 @@ export interface ProvinceProfile {
   latitude?: number;
   center?: import('./world').Coordinate;
   victoryPoints?: number;
+  surrenderPopulation?: number;
+  portName?: string;
   mountain?: boolean;
   id: string;
   name: string;
@@ -81,6 +83,7 @@ export interface ConstructionEvent {
   text: string;
 }
 export interface ConstructionState {
+  portSetupVersion?: 1;
   supply?: import('./supply').SupplyState;
   army?: import('./army').Army;
   research?: Record<string, import('./research').NationalResearch>;

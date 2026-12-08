@@ -1,14 +1,41 @@
 import { overlords } from '../data/subjects.ts';
-import type { ConstructionState, ConstructionContext } from '../types/construction';
+import type { ConstructionState, ConstructionContext, ProvinceProfile } from '../types/construction';
 import { controller } from './army.ts';
+type SurrenderCities = { cities: ProvinceProfile[]; weights: Map<string, number> };
+const cityProfiles = new WeakMap<ConstructionContext, Map<string, SurrenderCities>>();
 export function cityLoss(s: ConstructionState, c: ConstructionContext, n: string) {
-  const cities = [...c.profiles.values()].filter(
-    (p) => p.ownerId === n && p.homeland && p.victoryPoints,
-  );
+  let all = cityProfiles.get(c);
+  if (!all) {
+    all = new Map();
+    for (const p of c.profiles.values()) {
+      if (!p.homeland || (p.victoryPoints !== 5 && !p.surrenderPopulation)) continue;
+      const record: SurrenderCities = all.get(p.ownerId) ?? { cities: [], weights: new Map() };
+      record.cities.push(p);
+      all.set(p.ownerId, record);
+    }
+    for (const [nation, { cities, weights }] of all) {
+      const capital = cities.find((p) => p.victoryPoints === 5);
+      const others = cities.filter((p) => p !== capital);
+      const population = others.reduce((sum, p) => sum + (p.surrenderPopulation ?? 1), 0);
+      const capitalShare = nation === 'FRA' ? 70 : 30;
+      if (capital) weights.set(capital.id, others.length ? capitalShare : 100);
+      for (const p of others)
+        weights.set(
+          p.id,
+          ((capital ? 100 - capitalShare : 100) * (p.surrenderPopulation ?? 1)) / population,
+        );
+    }
+    cityProfiles.set(c, all);
+  }
+  const { cities, weights } = all.get(n) ?? { cities: [], weights: new Map<string, number>() };
   const lost = cities.filter((p) =>
     s.resources?.nations[n]?.atWarWith.includes(s.army?.control[p.id] ?? ''),
   );
-  return { cities, lost, percent: cities.length ? Math.floor((100 * lost.length) / cities.length) : 0 };
+  const percent =
+    lost.length && lost.length === cities.length
+      ? 100
+      : Math.min(99, Math.floor(lost.reduce((sum, p) => sum + (weights.get(p.id) ?? 0), 0) + 1e-8));
+  return { cities, lost, percent, weights };
 }
 export function peaceTick(s: ConstructionState, c: ConstructionContext, player: string | null) {
   if (!s.resources || !s.army || !Object.keys(s.army.control).length) return s;
@@ -18,9 +45,12 @@ export function peaceTick(s: ConstructionState, c: ConstructionContext, player: 
     if (next.army?.defeated?.includes(loser)) continue;
     const parent = overlords[loser];
     if (parent && next.resources!.nations[parent] && !next.army?.defeated?.includes(parent)) continue;
-    const { cities, lost } = cityLoss(next, c, loser);
-    if (!cities.length || lost.length !== cities.length) continue;
-    const winner = next.army!.control[lost[0].id];
+    const { lost, percent, weights } = cityLoss(next, c, loser);
+    if (percent !== 100) continue;
+    const decisive = lost.reduce((a, b) =>
+      (weights.get(b.id) ?? 0) > (weights.get(a.id) ?? 0) ? b : a,
+    );
+    const winner = next.army!.control[decisive.id];
     if (!winner) continue;
     const army = structuredClone(next.army!),
       nations = { ...next.resources!.nations };

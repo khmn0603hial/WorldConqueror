@@ -34,6 +34,17 @@
   min-width: 4ch;
   text-align: right;
 }
+.division-decision::backdrop {
+  background: transparent;
+}
+.division-decision p {
+  white-space: pre-line;
+}
+.division-decision form > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
 .army-markers {
   position: absolute;
   inset: 0;

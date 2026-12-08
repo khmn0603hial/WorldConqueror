@@ -244,3 +244,16 @@
 #office-dossier li {
   margin-bottom: 5px;
 }
+.production-model {
+  display: flow-root;
+}
+.daily-production {
+  float: right;
+  margin: 0 0 5px 10px;
+  padding: 3px 8px;
+  background: #28382e;
+  color: #fff2d4;
+  font-size: 1.1em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

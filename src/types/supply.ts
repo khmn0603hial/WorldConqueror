@@ -10,9 +10,23 @@ export interface RailJob {
   remaining: number;
   total: number;
 }
+export interface SeaSupplyRoute {
+  from: string;
+  to: string;
+}
 export interface SupplyState {
   rails: Record<string, RailEdge>;
-  portsInitialized?: true;
+  portsInitialized?: true | 2;
+  seaOrders?: Record<string, Record<string, SeaSupplyRoute>>;
   jobs: RailJob[];
-  deliveries: Record<string, { nation: string; route: string[]; progress: number; stock: number }>;
+  deliveries: Record<
+    string,
+    {
+      nation: string;
+      route: string[];
+      progress: number;
+      stock: number;
+      sea?: SeaSupplyRoute & { key: string };
+    }
+  >;
 }

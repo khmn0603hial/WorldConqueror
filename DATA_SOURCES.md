@@ -113,3 +113,7 @@
 ## 종속국 시나리오
 
 필리핀, 프랑스령 인도차이나, 이탈리아령 소말릴란드는 기존 주 경계와 도시 좌표를 그대로 쓰고, 게임을 불러올 때 별도 종속국으로 배정한다. 인도와 영연방 자치령, 몽골, 조선총독부의 종주국 관계는 전쟁 참가 테스트를 위한 시나리오 규칙이다.
+
+## 1930년 항구 배치
+
+`src/data/ports-1930.ts`에 1930년 무렵 운용되던 주요 항구의 위치를 정리했다. 해안 경계와 항구 위치를 대조해 배치하고, 단순화된 해안에 걸린 일부 하구 항구는 가까운 해안 프로빈스에 둔다. 스위스 호수는 해상 항구에서 제외한다. 지리 참고 자료는 [World Port Index](https://services-eu1.arcgis.com/BuS9rtTsYEV5C0xh/arcgis/rest/services/World_Port_Index/FeatureServer/0)이며, 시대 확인에는 [미국 해사위원회 1936년 연례 보고서](https://www.maritime.dot.gov/sites/marad.dot.gov/files/docs/outreach/history/historical-documents-and-resources/7561/usmcannualreport1936.pdf#page=219), [그디니아 항만청](https://www.port.gdynia.pl/en/o-porcie/port-history/), [부산광역시](https://www.busan.go.kr/eng/historical-overview), [요코하마시](https://www.city.yokohama.lg.jp/lang/overseas/port/about_us/history/history.html) 자료를 참고했다.

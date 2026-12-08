@@ -55,13 +55,3 @@ export function retreatRoute(
     for (const adj of p.neighborIds) if (!seen.has(adj) && safe(adj)) queue.push([adj, first]);
   }
 }
-export function surrender(a: Army, c: ConstructionContext, n: string) {
-  let lost = 0,
-    total = 0;
-  for (const p of c.profiles.values())
-    if (p.ownerId === n && p.homeland && p.victoryPoints) {
-      total += p.victoryPoints;
-      if (a.control[p.id] && a.control[p.id] !== n) lost += p.victoryPoints;
-    }
-  return total ? Math.round((100 * lost) / total) : 0;
-}
