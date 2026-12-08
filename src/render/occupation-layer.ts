@@ -53,7 +53,9 @@ export class OccupationLayer {
         g.translate(tx, camera.ty);
         g.scale(camera.k, camera.k);
         g.fillStyle = country.color;
+        g.globalAlpha = lens === 'terrain' ? 0.2 : 1;
         g.fill(path, 'evenodd');
+        g.globalAlpha = 1;
         if (lens === 'provinces' || zoom > 9) {
           g.strokeStyle = '#23302b75';
           g.lineWidth = 0.55 / camera.k;

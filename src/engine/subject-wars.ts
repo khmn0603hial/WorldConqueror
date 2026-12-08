@@ -1,4 +1,4 @@
-import { overlords } from '../data/subjects.ts';
+import { subjectRelations, subjectParent } from '../data/subjects.ts';
 import type { ConstructionState } from '../types/construction';
 import { initialPolitics } from './politics.ts';
 import { eventState } from './coalitions.ts';
@@ -23,7 +23,7 @@ export function enterWar(s: ConstructionState, a: string, b: string) {
 export function joinWars(state: ConstructionState, player: string | null = null) {
   let s = state;
   const requests = new Set<string>();
-  for (const [child, parent] of Object.entries(overlords)) {
+  for (const [child, parent] of Object.entries(subjectRelations(state.army))) {
     const r = s.resources,
       a = r?.nations[child],
       b = r?.nations[parent];
@@ -86,7 +86,7 @@ export function answerSubjectCall(
 ) {
   return accept &&
     call &&
-    overlords[call.child] === parent &&
+    subjectParent(call.child, s.army) === parent &&
     s.resources?.nations[call.child]?.atWarWith.includes(call.opponent)
     ? joinWars(enterWar(s, parent, call.opponent), parent)
     : s;

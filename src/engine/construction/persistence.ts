@@ -204,6 +204,6 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     !data.resources,
   );
   if (initialized.resources)
-    initialized.resources = restoreResources(data.resources, initialized.resources);
+    initialized.resources = restoreResources(data.resources, initialized.resources, initialized.army);
   return restoreSettledOccupations(initialized, context);
 }

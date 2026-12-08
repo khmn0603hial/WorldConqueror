@@ -1,6 +1,6 @@
 import type { Conference } from '../types/army';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
-import { overlords } from '../data/subjects.ts';
+import { subjectParent } from '../data/subjects.ts';
 import { factionLeader } from './factions.ts';
 
 export function createConference(
@@ -21,7 +21,7 @@ export function createConference(
   );
   const order: string[] = [];
   while (ranked.length) {
-    const i = ranked.findIndex((id) => !ranked.includes(overlords[id]));
+    const i = ranked.findIndex((id) => !ranked.includes(subjectParent(id, s.army)));
     order.push(...ranked.splice(i < 0 ? 0 : i, 1));
   }
   return { order, turn: 0, points, claims: {}, satisfied: [] };
@@ -49,6 +49,8 @@ export function negotiate(v: Conference, n: string, action: string, region = '')
     next.claims[d.region] = d.high;
     next.points[d.high] -= d.bid;
     delete next.dispute;
+  } else if (action === 'puppet' && next.points[n] >= 1) {
+    next.points[n]--;
   } else if (action === 'satisfied') {
     next.satisfied.push(n);
   } else if (action === 'pass') {
@@ -73,8 +75,11 @@ export function automateConference(
   c: ConstructionContext,
   losers: string[],
   player: string | null,
+  protectedRegion?: string,
 ) {
-  const regions = (c.politicalStates ?? []).filter((r) => losers.includes(r.ownerId));
+  const regions = (c.politicalStates ?? []).filter(
+    (r) => losers.includes(r.ownerId) && r.id !== protectedRegion,
+  );
   while (v.satisfied.length < v.order.length && currentDelegate(v) !== player) {
     const n = currentDelegate(v),
       d = v.dispute;

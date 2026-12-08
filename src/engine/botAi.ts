@@ -129,7 +129,7 @@ function execute(
         { ...state, resources: trade.state },
         id,
         'trade',
-        subjectTrade(id, plan.exporterId) ? 0 : 1,
+        subjectTrade(id, plan.exporterId, state.army) ? 0 : 1,
       ) ?? state)
     : state;
 }

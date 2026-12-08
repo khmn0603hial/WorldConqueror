@@ -1,21 +1,21 @@
 import { deployFallback } from './fallback-line.ts';
 import type { FrontPlan } from '../types/army';
-import { overlords } from '../data/subjects.ts';
+import { subjectParent } from '../data/subjects.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import { manualOrder } from './manual-movement.ts';
 import { supplyField } from './supply.ts';
 import { isSupplyHub } from './railway.ts';
 
-function friendlyFront(nation: string, holder?: string) {
-  return holder === nation || (!!holder && overlords[holder] === nation);
+function friendlyFront(s: ConstructionState, nation: string, holder?: string) {
+  return holder === nation || (!!holder && subjectParent(holder, s.army) === nation);
 }
 export function frontage(s: ConstructionState, c: ConstructionContext, n: string) {
   const borders = new Map<string, string[]>();
   const holder = (id: string) => s.army?.control[id] ?? c.profiles.get(id)?.ownerId;
   for (const p of c.profiles.values()) {
-    if (!friendlyFront(n, holder(p.id))) continue;
+    if (!friendlyFront(s, n, holder(p.id))) continue;
     for (const other of new Set(p.neighborIds.map(holder))) {
-      if (!other || friendlyFront(n, other) || overlords[n] === other) continue;
+      if (!other || friendlyFront(s, n, other) || subjectParent(n, s.army) === other) continue;
       const ids = borders.get(other) ?? [];
       ids.push(p.id);
       borders.set(other, ids);
@@ -60,11 +60,11 @@ export function refreshFronts(s: ConstructionState, c: ConstructionContext) {
     const candidates = new Set(p.front);
     for (const id of p.front)
       for (const adj of c.profiles.get(id)?.neighborIds ?? [])
-        if (friendlyFront(g.nation, s.army!.control[adj]) || !friendlyFront(g.nation, holder(id)))
+        if (friendlyFront(s, g.nation, s.army!.control[adj]) || !friendlyFront(s, g.nation, holder(id)))
           candidates.add(adj);
     const front = [...candidates].filter(
       (id) =>
-        friendlyFront(g.nation, holder(id)) &&
+        friendlyFront(s, g.nation, holder(id)) &&
         c.profiles.get(id)?.neighborIds.some((adj) => holder(adj) === p.opponent),
     );
     const goal = p.route.at(-1);
@@ -104,7 +104,7 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
     const plan = group.plan;
     if (!plan?.front.length) continue;
     const holder = (id: string) => s.army?.control[id] ?? c.profiles.get(id)?.ownerId;
-    const sites = plan.front.filter((id) => friendlyFront(group.nation, holder(id)));
+    const sites = plan.front.filter((id) => friendlyFront(s, group.nation, holder(id)));
     if (!sites.length) continue;
     const supply = supplyField(s, c);
     sites.sort((a, b) => (supply.get(b) ?? 0) - (supply.get(a) ?? 0));

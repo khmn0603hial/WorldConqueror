@@ -1,3 +1,4 @@
+import { occupationTick } from '../engine/occupation';
 import { replenishPersonnel } from '../engine/personnel';
 import { supplyTick } from '../engine/supply';
 import { planBotFronts } from '../engine/bot-fronts';
@@ -31,6 +32,7 @@ export function advanceWorldTick(
   next = peaceTick(resolveCombatTick(frontOrders(next, context, playerId), context), context, playerId);
   next = refreshFronts(next, context);
   if (next.resources) next = advanceResourceIndustry(resources(next), context);
+  next = occupationTick(next, context);
   next = trainingTick(replenishPersonnel(next, context), context);
   if (playerId && next.resources) {
     next = processNationalCivics(resources(next), playerId, context.politicalStates ?? [], arrears);

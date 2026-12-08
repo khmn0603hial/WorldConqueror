@@ -4,7 +4,11 @@ import type { ResourceState, ResourceNation, TradeDeal } from '../types/resource
 import { RESOURCE_TYPES, TRADE_LAWS, TRADE_PRICE } from '../data/resources.ts';
 const finite = (n: unknown, max = 1e9): n is number =>
   typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= max;
-export function restoreResources(raw: unknown, initial: ResourceState): ResourceState {
+export function restoreResources(
+  raw: unknown,
+  initial: ResourceState,
+  army?: import('../types/army').Army,
+): ResourceState {
   if (!raw || typeof raw !== 'object') return initial;
   const saved = raw as Partial<ResourceState>;
   if (saved.version !== 1 || !saved.nations || !Array.isArray(saved.deals)) return initial;
@@ -72,7 +76,7 @@ export function restoreResources(raw: unknown, initial: ResourceState): Resource
     if (seen.has(key)) continue;
     seen.add(key);
     ids.add(d.id);
-    const price = subjectTrade(d.importerId, d.exporterId) ? 0 : d.units / 8;
+    const price = subjectTrade(d.importerId, d.exporterId, army) ? 0 : d.units / 8;
     deals.push({
       id: d.id,
       importerId: d.importerId,

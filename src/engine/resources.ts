@@ -219,7 +219,7 @@ export function adjustTradeDeal(
     (d) => d.importerId === importerId && d.exporterId === exporterId && d.resourceType === resourceType,
   );
   const others = game.resources.deals.filter((d) => d !== old);
-  const price = subjectTrade(importerId, exporterId) ? 0 : units / 8;
+  const price = subjectTrade(importerId, exporterId, game.construction.army) ? 0 : units / 8;
   if (!units) return { state: { ...game.resources, deals: others }, ok: true };
   if (old && units < old.units)
     return {

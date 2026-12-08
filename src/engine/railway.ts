@@ -14,7 +14,7 @@ export function supplyAccess(s: ConstructionState, c: ConstructionContext, n: st
     !!(
       owner &&
       !nation?.atWarWith.includes(owner) &&
-      (subjectTrade(n, owner) || nation?.transitAllies.includes(owner))
+      (subjectTrade(n, owner, s.army) || nation?.transitAllies.includes(owner))
     )
   );
 }

@@ -1,3 +1,4 @@
+import { subjectName } from '../data/subjects';
 import { refreshOffice } from './office-dossiers';
 import { resourcesDossier, refreshResourcesDossier } from './resources-dossier';
 import type { UiContext } from './context';
@@ -14,7 +15,7 @@ export function renderSidebar(ctx: UiContext) {
   $('#left-heading').innerHTML = playing(ctx)
     ? `
     <div class="panel-heading"><span class="eyebrow">YOUR NATION</span><div class="panel-heading-actions"><button id="close-left-panel" class="icon-button small" aria-label="왼쪽 패널 닫기">${icon('close')}</button></div></div>
-    <div class="player-name">${flag(country)}<div><h1>${country.name}</h1><span class="muted">플레이어 국가</span></div></div>`
+    <div class="player-name">${flag(country)}<div><h1>${subjectName(country.id, (id) => ctx.index.countries.get(id)?.name ?? id, ctx.construction.state.army)}</h1><span class="muted">플레이어 국가</span></div></div>`
     : `
     <h1>국가 선택</h1>`;
   const search = `<label class="search-box">${icon('search')}<input id="search" type="search"

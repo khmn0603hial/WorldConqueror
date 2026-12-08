@@ -1,4 +1,6 @@
-import { overlords } from '../data/subjects';
+import { subjectRelations, subjectName, subjectParent } from '../data/subjects';
+import { colonialPanel } from './colonial';
+import { setColonialLaw } from '../engine/occupation';
 import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
 import { declareWar, eliminated, warDeclarationBlock } from '../engine/diplomacy';
@@ -12,14 +14,15 @@ import '../styles/diplomacy.css';
 export function refreshDiplomacy(ctx: UiContext, root: HTMLElement, n: string) {
   const store = ctx.construction,
     me = store.state.resources?.nations[n];
-  const name = (id: string) => escape(ctx.index.countries.get(id)?.name ?? id);
-  const subjects = Object.entries(overlords)
+  const name = (id: string) =>
+    escape(subjectName(id, (id) => ctx.index.countries.get(id)?.name ?? id, store.state.army));
+  const subjects = Object.entries(subjectRelations(store.state.army))
     .filter(
       ([child, parent]) =>
         parent === n && !eliminated(store.state, store.context, child) && ctx.index.countries.has(child),
     )
     .map(([child]) => name(child));
-  const parent = overlords[n];
+  const parent = subjectParent(n, store.state.army);
   const options = ctx.world.countries
     .filter(
       (c) =>
@@ -37,11 +40,12 @@ export function refreshDiplomacy(ctx: UiContext, root: HTMLElement, n: string) {
     ${parent ? `<p>종주국 · ${name(parent)}</p>` : ''}${subjects.length ? `<p>종속국 · ${subjects.join(' · ')}</p>` : ''}
     <p>현재 교전국 ${me?.atWarWith.map(name).join(' · ') || '없음'}</p>
     ${ctx.ui.tab === 'factions' ? `<section><h3>세력</h3>${leader ? `<p>종주국 ${name(leader)} · ${store.state.army!.factions![leader].map(name).join(' · ')}</p>` : ''}<button data-faction="${!leader ? 'create' : leader === n ? 'dissolve' : 'leave'}">${!leader ? '세력 창설' : leader === n ? '세력 해체' : '세력 탈퇴'}</button>${target && leader === n && !factionLeader(store.state, target.id) ? '<button data-faction="invite">선택 국가 초대</button>' : ''}</section>` : ''}
-    <label>상대국 <select id="diplomacy-country"><option value="">국가 선택</option>${options.map((c) => `<option value="${c.id}">${escape(c.name)}${me?.atWarWith.includes(c.id) ? ' (교전 중)' : ''}</option>`).join('')}</select></label>
+    ${ctx.ui.tab === 'diplomacy' ? colonialPanel(ctx, n) : ''}
+    <label>상대국 <select id="diplomacy-country"><option value="">국가 선택</option>${options.map((c) => `<option value="${c.id}">${name(c.id)}${me?.atWarWith.includes(c.id) ? ' (교전 중)' : ''}</option>`).join('')}</select></label>
     ${
       target && ctx.ui.tab !== 'factions'
         ? `<section class="diplomacy-target" aria-label="상대국 정보">
-      <header>${flag(target, true)}<h3>${escape(target.name)}</h3></header>
+      <header>${flag(target, true)}<h3>${name(target.id)}</h3></header>
       ${nationEffects(ctx, target.id)}
       <button data-declare-war="${target.id}" ${block ? 'disabled' : ''}>⚔ 선전포고</button>
       ${block ? `<p>${escape(block)}</p>` : ''}
@@ -91,6 +95,12 @@ export function bindDiplomacy(app: AtlasApp) {
   });
   document.addEventListener('change', (event) => {
     const select = event.target as HTMLSelectElement;
+    if (select.matches('[data-colonial-law]') && store.nationId) {
+      store.editGovernment((s) => setColonialLaw(s, store.nationId!, select.value), 'automatic');
+      const root = select.closest<HTMLElement>('#office-dossier');
+      if (root) refreshDiplomacy(app.ctx, root, store.nationId);
+      return;
+    }
     if (select.id !== 'diplomacy-country' || !store.nationId) return;
     app.ctx.ui.diplomacyCountry = select.value || undefined;
     const root = select.closest<HTMLElement>('#office-dossier');

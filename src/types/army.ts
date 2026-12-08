@@ -34,6 +34,9 @@ export interface Corps {
   retreat?: { from: string; tick: number };
 }
 export interface Army {
+  subjects?: Record<string, string>;
+  occupation?: Record<string, { resistance: number; supplied: number }>;
+  colonialLaws?: Record<string, 'lenient' | 'balanced' | 'strict'>;
   factions?: Record<string, string[]>;
   capitulated?: string[];
   casualties?: Record<string, number>;
@@ -50,7 +53,14 @@ export interface Army {
   }[];
   generals?: { id: number; nation: string; stats: Commander }[];
   corps: Corps[];
-  peace?: { winner: string; loser: string; subjects?: string[]; conference?: Conference }[];
+  peace?: {
+    winner: string;
+    loser: string;
+    subjects?: string[];
+    conference?: Conference;
+    puppetSeat?: string;
+    puppet?: string;
+  }[];
   subjectCalls?: string[];
   defeated?: string[];
   annexed?: Record<string, string>;

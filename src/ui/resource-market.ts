@@ -26,7 +26,7 @@ export function resourceMarket(ctx: UiContext) {
   const rows = ctx.world.countries
     .filter((c) => c.id !== nation && game.resources.nations[c.id])
     .flatMap((country) => {
-      const free = subjectTrade(nation, country.id);
+      const free = subjectTrade(nation, country.id, game.construction.army);
       const domestic = production[country.id];
       if (!domestic) return [];
       const capacity =

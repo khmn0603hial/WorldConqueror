@@ -1,4 +1,7 @@
-import { overlords } from '../data/subjects.ts';
+import { TRADE_PRICE } from '../data/resources.ts';
+import { subjectTrade } from '../data/subjects.ts';
+import { joinWars } from './subject-wars.ts';
+import { subjectRelations, subjectParent } from '../data/subjects.ts';
 import { factionLeader } from './factions.ts';
 import { automateConference, createConference } from './conference.ts';
 import type { ConstructionState, ConstructionContext, ProvinceProfile } from '../types/construction';
@@ -50,7 +53,7 @@ export function peaceTick(s: ConstructionState, c: ConstructionContext, player: 
   for (const [loser, r] of Object.entries(s.resources.nations)) {
     if (!r.atWarWith.length || s.army.peace?.some((p) => p.loser === loser)) continue;
     if (next.army?.defeated?.includes(loser) || next.army?.capitulated?.includes(loser)) continue;
-    const parent = overlords[loser];
+    const parent = subjectParent(loser, next.army);
     if (parent && next.resources!.nations[parent] && !next.army?.defeated?.includes(parent)) continue;
     const { lost, percent, weights } = cityLoss(next, c, loser);
     if (percent !== 100) continue;
@@ -86,7 +89,7 @@ export function peaceTick(s: ConstructionState, c: ConstructionContext, player: 
       next = { ...next, army };
       continue;
     }
-    const subjects = Object.entries(overlords)
+    const subjects = Object.entries(subjectRelations(army))
       .filter(
         ([child, parent]) =>
           parent === loser && nations[child]?.atWarWith.some((id) => r.atWarWith.includes(id)),
@@ -144,6 +147,7 @@ export function finishPeace(
   c: ConstructionContext,
   loser: string,
   demands: string[],
+  player: string | null = null,
 ) {
   const agreement = s.army?.peace?.find((p) => p.loser === loser);
   if (!agreement) return s;
@@ -156,7 +160,11 @@ export function finishPeace(
       delete army.control[id];
   }
   for (const region of c.politicalStates ?? [])
-    if (members.includes(region.ownerId) && demands.includes(region.id))
+    if (
+      members.includes(region.ownerId) &&
+      demands.includes(region.id) &&
+      region.id !== agreement.puppetSeat
+    )
       for (const id of region.provinceIds) {
         army.control[id] = agreement.conference?.claims[region.id] ?? agreement.winner;
         army.annexed[id] = army.control[id];
@@ -203,6 +211,28 @@ export function finishPeace(
     delete unit.retreat;
   }
   army.peace = army.peace!.filter((p) => p.loser !== loser);
+  if (agreement.puppet) {
+    army.subjects = { ...army.subjects, [loser]: agreement.puppet };
+    army.defeated = army.defeated?.filter((id) => id !== loser);
+    army.capitulated = army.capitulated?.filter((id) => id !== loser);
+    for (const [leader, group] of Object.entries(army.factions ?? {})) {
+      if (!group.includes(loser)) continue;
+      if (leader === loser) delete army.factions![leader];
+      else army.factions![leader] = group.filter((id) => id !== loser);
+    }
+    const resources = s.resources && {
+      ...s.resources,
+      deals: s.resources.deals.map((d) => {
+        const price = subjectTrade(d.importerId, d.exporterId, army) ? 0 : d.units / TRADE_PRICE.units;
+        return {
+          ...d,
+          paidCivilianIC: price * TRADE_PRICE.civilianFactories,
+          paidCurrencyPerDay: price * TRADE_PRICE.currencyPerDay,
+        };
+      }),
+    };
+    return joinWars({ ...s, army, resources }, player);
+  }
   return { ...s, army };
 }
 

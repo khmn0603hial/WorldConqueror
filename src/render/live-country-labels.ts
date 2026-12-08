@@ -1,3 +1,4 @@
+import { subjectName } from '../data/subjects';
 import { controlledCountryLabels } from './controlled-country-labels';
 import type { Coordinate } from '../types';
 import type { CameraFrame } from './types';
@@ -21,14 +22,18 @@ export class LiveCountryLabels {
     const zoom = f.k / f.baseScale;
     this.canvas.hidden = !this.ctx.ui.labels || zoom >= 16;
     if (this.canvas.hidden) return;
-    const control = this.ctx.construction.state.army?.control ?? {},
-      ownerKey = JSON.stringify(control);
+    const army = this.ctx.construction.state.army;
+    const control = army?.control ?? {},
+      ownerKey = JSON.stringify([control, army?.subjects]);
     const key = JSON.stringify([ownerKey, f]);
     if (key === this.previous) return;
     this.previous = key;
     if (ownerKey !== this.ownerKey) {
       this.ownerKey = ownerKey;
-      this.layout = controlledCountryLabels(this.ctx.world, this.base, control);
+      this.layout = controlledCountryLabels(this.ctx.world, this.base, control).map((label) => ({
+        ...label,
+        name: subjectName(label.nation, (id) => this.ctx.index.countries.get(id)?.name ?? id, army),
+      }));
     }
     const ratio = Math.min(1.5, devicePixelRatio || 1);
     this.canvas.width = Math.round(f.width * ratio);

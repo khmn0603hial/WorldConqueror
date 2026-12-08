@@ -164,7 +164,7 @@ export class ConstructionStore {
         { ...this.state, resources: result.state },
         this.nationId,
         'trade',
-        subjectTrade(this.nationId, exporterId) ? 0 : Math.max(0, units - old) / 8,
+        subjectTrade(this.nationId, exporterId, this.state.army) ? 0 : Math.max(0, units - old) / 8,
       );
       if (!next) return { ok: false, reason: '무역 계약 수수료가 부족합니다.' };
       this.commitAction(next);

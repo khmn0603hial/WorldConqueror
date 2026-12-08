@@ -76,7 +76,8 @@ export function supplyTick(s: ConstructionState, c: ConstructionContext) {
       if (!nations.has(candidate)) {
         const allowed = (id: string) => supplyAccess(s, c, candidate, id);
         const sources = seats.filter(
-          ([owner, id]) => (owner === candidate || subjectTrade(candidate, owner)) && allowed(id),
+          ([owner, id]) =>
+            (owner === candidate || subjectTrade(candidate, owner, s.army)) && allowed(id),
         );
         nations.set(
           candidate,
