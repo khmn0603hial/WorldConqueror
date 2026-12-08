@@ -168,7 +168,7 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
   svg.onpointerdown = (e) => {
     const g = group();
     if (!g || e.button === 1) return;
-    if (mode === 'delete' && e.button === 2) {
+    if (mode === 'delete' && (e.button === 0 || e.button === 2)) {
       const hit = document
         .elementsFromPoint(e.clientX, e.clientY)
         .find((el) => el.matches(`[data-remove-route="${g.id}"],[data-remove-front="${g.id}"]`));
