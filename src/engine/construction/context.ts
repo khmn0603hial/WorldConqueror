@@ -22,6 +22,9 @@ export function createConstructionContext(
   const ports = historicalPorts(world, coast);
   const cities = new Map(world.cities.map((city) => [city.id, city]));
   const states = new Map(world.states.map((s) => [s.id, s]));
+  const europe = new Set(
+    world.countries.filter((country) => country.region === '유럽').map((country) => country.id),
+  );
   const profiles = new Map<string, ProvinceProfile>();
   for (const p of world.provinces) {
     const city = p.cityId ? cities.get(p.cityId) : null;
@@ -34,6 +37,13 @@ export function createConstructionContext(
       name: p.name,
       latitude: p.center[1],
       center: p.center,
+      europeanMetropolis:
+        !!city?.populationMinimum &&
+        europe.has(p.ownerId) &&
+        city.coordinate[0] >= -31 &&
+        city.coordinate[0] < 60 &&
+        city.coordinate[1] >= 34 &&
+        state.coreCountryIds.includes(p.ownerId),
       victoryPoints: p.isCapital ? 5 : p.cityId ? 1 : 0,
       surrenderPopulation:
         city && city.role !== 'minor'

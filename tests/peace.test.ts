@@ -9,6 +9,8 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createConstructionState } from '../src/engine/construction/state.ts';
 import { createConstructionContext } from '../src/engine/construction/context.ts';
+import { startingEuropeanDepots } from '../src/engine/construction/initial-supply.ts';
+import { isSupplyHub } from '../src/engine/railway.ts';
 import { initializeResources } from '../src/engine/resource-setup.ts';
 import { addManchurianFront, startFront } from '../src/engine/manchurian-front.ts';
 import { addSubject } from '../src/engine/war-setup.ts';
@@ -23,6 +25,16 @@ test('Scenario forces, puppet war, overseas route and state annexation', () => {
   const world = addSubject(addManchurianFront(read('world'), read('manchurian-front')));
   const ctx = createConstructionContext(world, read('construction-profiles'));
   let state = startFront(initializeResources(createConstructionState(), ctx), ctx);
+  const metros = [...ctx.profiles.values()].filter((p) => p.europeanMetropolis);
+  const depots = startingEuropeanDepots(ctx);
+  assert.equal(depots.length, Math.round(metros.length / 3));
+  assert.equal(
+    metros.filter((p) => state.provinces[p.id]?.factorySlots.some((f) => f.type === 'SUPPLY_DEPOT'))
+      .length,
+    depots.length,
+  );
+  const inland = metros.find((p) => !p.portName && p.victoryPoints !== 5 && !depots.includes(p))!;
+  assert.equal(isSupplyHub(state, inland), false);
   for (const [n, count] of [
     ['USA', 20],
     ['GBR', 25],

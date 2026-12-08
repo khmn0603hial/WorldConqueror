@@ -1,7 +1,7 @@
 import { unitSupply } from './supply.ts';
 import { reduceDivisionEquipment } from './reinforcement.ts';
 import { formationStats } from './formation-stats.ts';
-import { advanceMarches, travelTicks, arrive } from './manual-movement.ts';
+import { advanceMarches, travelTicks, arrive, manualOrder } from './manual-movement.ts';
 import { crossesRiver, retreatRoute } from './combat-geography.ts';
 import {
   corpsTypes,
@@ -68,8 +68,8 @@ export function order(
   target: string,
 ) {
   if (!s.army) return s;
-  const army = structuredClone(s.army),
-    unit = army.corps.find((u) => u.id === id && u.nation === n);
+  const army = s.army;
+  const unit = army.corps.find((u) => u.id === id && u.nation === n);
   if (
     !unit ||
     unit.target ||
@@ -79,17 +79,9 @@ export function order(
     army.corps.some((u) => u.target === unit.location)
   )
     return s;
-  const enemy = controller(army, c, target)!;
-  if (enemy === n) unit.location = target;
-  else {
-    if (army.corps.some((u) => u.target === target && u.nation !== n)) return s;
-    if (!army.mobilized.includes(target) && !army.corps.some((u) => u.location === target)) {
-      muster(army, enemy, target, 'infantry', []);
-      army.mobilized.push(target);
-    }
-    unit.target = target;
-  }
-  return { ...s, army };
+  if (controller(army, c, target) !== n && army.corps.some((u) => u.target === target && u.nation !== n))
+    return s;
+  return manualOrder(s, c, n, new Set([id]), target, false);
 }
 const base = {
   infantry: [12, 3, 19, 6, 0.1],

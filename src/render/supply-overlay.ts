@@ -1,13 +1,18 @@
 import type { UiContext } from '../ui/context';
 import type { CameraFrame } from './types';
 import { pathOf } from './geometry';
-import { edgeKey, isSupplyHub, network, portLevel, supplyAccess } from '../engine/railway';
+import { edgeKey, isSupplyHub, network, portLevel, supplyAccess, territory } from '../engine/railway';
 import { supplyField } from '../engine/supply';
 import { drawSeaSupplyLines } from './sea-supply-lines';
 import { getShortestDeltaX, MAP_WIDTH } from '../utils/mapWrap';
 const paths = new WeakMap<object, Path2D>();
 const patterns = new WeakMap<CanvasRenderingContext2D, CanvasPattern>();
-export function drawSupplyMap(g: CanvasRenderingContext2D, f: CameraFrame, ctx: UiContext) {
+export function drawSupplyMap(
+  g: CanvasRenderingContext2D,
+  f: CameraFrame,
+  ctx: UiContext,
+  labels?: CanvasRenderingContext2D,
+) {
   const { ui, construction: s } = ctx,
     n = s.nationId;
   if (!n || (!ui.supplyMap && !ui.railStops)) return;
@@ -90,21 +95,30 @@ export function drawSupplyMap(g: CanvasRenderingContext2D, f: CameraFrame, ctx: 
   }
   if (!ui.supplyMap) return;
   drawSeaSupplyLines(g, f, ctx);
+  const top = labels ?? g;
+  const atWar = new Set(s.state.resources?.nations[n]?.atWarWith ?? []);
+  const zoom = f.k / f.baseScale;
   for (const p of s.context.profiles.values()) {
-    if (!supplyAccess(s.state, s.context, n, p.id) || !isSupplyHub(s.state, p)) continue;
+    if (!isSupplyHub(s.state, p)) continue;
     const point = xy(p.id);
     if (!point || point[0] < 0 || point[0] > f.width || point[1] < 0 || point[1] > f.height) continue;
+    const friendly = supplyAccess(s.state, s.context, n, p.id);
+    const hostile = atWar.has(territory(s.state, s.context, p.id) ?? '');
     const d = net.deliveries[p.id];
-    if (f.k / f.baseScale >= 2 || d) {
-      g.font = 'bold 12px sans-serif';
-      g.lineWidth = 3;
-      g.strokeStyle = '#142438';
-      g.fillStyle = '#f0f8ff';
-      const label = `${portLevel(s.state, p.id) > 0 ? '⚓' : '▣'} ${d?.stock ?? 0}%`;
-      g.strokeText(label, point[0] + 5, point[1]);
-      g.fillText(label, point[0] + 5, point[1]);
+    if (zoom >= 2 || (friendly && d)) {
+      top.font = 'bold 13px sans-serif';
+      top.lineWidth = 3;
+      top.strokeStyle = '#142438';
+      top.fillStyle = friendly ? '#f0f8ff' : hostile ? '#ff8077' : '#ffd49a';
+      const symbol = portLevel(s.state, p.id) > 0 ? '⚓' : '▣';
+      const label = friendly ? `${symbol} ${Math.round(d?.stock ?? 0)}%` : symbol;
+      top.strokeText(label, point[0] + 5, point[1] - 7);
+      top.fillText(label, point[0] + 5, point[1] - 7);
+    } else {
+      top.fillStyle = friendly ? '#dbf2ff' : hostile ? '#ff8077' : '#ffd49a';
+      top.fillRect(point[0] - 2, point[1] - 2, 4, 4);
     }
-    if (d && d.route.length > 1) {
+    if (friendly && d && d.route.length > 1) {
       let i = 0,
         elapsed = d.progress;
       for (; i < d.route.length - 2; i++) {

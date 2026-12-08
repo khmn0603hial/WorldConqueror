@@ -13,6 +13,8 @@ import { provinceState } from '../engine/construction/state';
 import { canConstruct, getMaxAllowedSlots } from '../engine/construction/rules';
 import { $ } from './dom';
 import { escape } from './icons';
+import { isSupplyHub, supplyAccess, territory } from '../engine/railway';
+import { supplyField } from '../engine/supply';
 export function bindTooltip(app: AtlasApp) {
   const { ctx, map } = app;
   const tooltip = $('#tooltip'),
@@ -45,10 +47,22 @@ export function bindTooltip(app: AtlasApp) {
       type = store.placement;
     const politics = ctx.ui.civicMap && ctx.ui.tab === 'politics';
     const economy = ctx.ui.civicMap && ctx.ui.tab === 'economy';
-    const key = `${state.id}|${province?.id}|${ctx.ui.lens}|${store.nationId}|${type}|${store.state.nextId}|${store.state.tick}|${ctx.ui.constructionMap}|${ctx.ui.resourceMap ? ctx.ui.resourceType : ''}|${politics}|${economy}|${store.state.resources?.nations[store.nationId ?? '']?.law}`;
+    const key = `${state.id}|${province?.id}|${ctx.ui.lens}|${store.nationId}|${type}|${store.state.nextId}|${store.state.tick}|${ctx.ui.constructionMap}|${ctx.ui.resourceMap ? ctx.ui.resourceType : ''}|${ctx.ui.supplyMap}|${politics}|${economy}|${store.state.resources?.nations[store.nationId ?? '']?.law}`;
     if (key !== lastKey) {
       lastKey = key;
-      tooltip.innerHTML = `<b>${escape(politics || economy ? state.name : (province?.name ?? state.name))}</b>
+      let supply = '';
+      if (ctx.ui.supplyMap && province && store.nationId) {
+        const profile = store.context.profiles.get(province.id);
+        if (supplyAccess(store.state, store.context, store.nationId, province.id)) {
+          const percent = supplyField(store.state, store.context).get(province.id) ?? 0;
+          supply = `<small><b>보급량 ${Math.round(percent)}%</b></small>`;
+        } else if (profile && isSupplyHub(store.state, profile)) {
+          const holder = territory(store.state, store.context, province.id) ?? '';
+          const hostile = store.state.resources?.nations[store.nationId]?.atWarWith.includes(holder);
+          supply = `<small><b>${hostile ? '적 보급허브' : '외국 보급허브'}</b></small>`;
+        }
+      }
+      tooltip.innerHTML = `<b>${escape(politics || economy ? state.name : (province?.name ?? state.name))}</b>${supply}
         <span>${ctx.index.countries.get(state.ownerId)!.name}${store.nationId ? (state.ownerId === store.nationId ? ' · 플레이어' : ' · 적국') : ''}</span>`;
       if (ctx.ui.constructionMap && province && store.nationId)
         tooltip.innerHTML += constructionTooltip(ctx, province.id);

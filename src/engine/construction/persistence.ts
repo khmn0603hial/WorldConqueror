@@ -48,6 +48,7 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     state.industrialSetupVersion = data.industrialSetupVersion;
   if (data.factoryEconomyVersion === 1) state.factoryEconomyVersion = 1;
   if (data.portSetupVersion === 1) state.portSetupVersion = 1;
+  if (data.europeSupplyVersion === 1) state.europeSupplyVersion = 1;
   const nations = new Set([...context.profiles.values()].map((p) => p.ownerId));
   if (
     data.army &&

@@ -12,6 +12,7 @@ import type {
 } from '../types/resources';
 import { emptyResources } from '../data/resources.ts';
 import { provinceState } from './construction/state.ts';
+import { seedEuropeanDepots } from './construction/initial-supply.ts';
 const hash = (id: string) => [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 17);
 function insideRing([x, y]: Coordinate, ring: Coordinate[]) {
   let inside = false;
@@ -187,16 +188,19 @@ export function initializeResources(
       }
     }
   const resources: ResourceState = state.resources ?? { version: 1, nextId: 1, nations, deals: [] };
-  return {
-    ...state,
-    portSetupVersion: 1,
-    provinces,
-    nations: constructionNations,
-    economy:
-      state.economy ?? Object.fromEntries(Object.keys(nations).map((id) => [id, initialEconomy(id)])),
-    nextId,
-    resources: { ...resources, nations, farmsInitialized: true },
-  };
+  return seedEuropeanDepots(
+    {
+      ...state,
+      portSetupVersion: 1,
+      provinces,
+      nations: constructionNations,
+      economy:
+        state.economy ?? Object.fromEntries(Object.keys(nations).map((id) => [id, initialEconomy(id)])),
+      nextId,
+      resources: { ...resources, nations, farmsInitialized: true },
+    },
+    context,
+  );
 }
 export function resourceGame(state: ConstructionState, context: ConstructionContext): ResourceGameState {
   if (!state.resources || !context.resourceGeography) throw new Error('자원 데이터 없음');

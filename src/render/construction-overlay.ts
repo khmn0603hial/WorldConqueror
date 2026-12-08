@@ -18,6 +18,7 @@ import { MAP_WIDTH } from '../utils/mapWrap';
 /** An independent lightweight overlay; construction changes never invalidate geography tiles. */
 export class ConstructionOverlay {
   readonly canvas = document.createElement('canvas');
+  private readonly supplyLabels = document.createElement('canvas');
   private camera: CameraFrame | null = null;
   private hits: { id: string; x: number; y: number; radius: number }[] = [];
   private cacheKey = '';
@@ -29,6 +30,10 @@ export class ConstructionOverlay {
     this.canvas.id = 'construction-map';
     this.canvas.setAttribute('aria-hidden', 'true');
     document.querySelector('#world-map')!.after(this.canvas);
+    this.supplyLabels.className = 'supply-labels';
+    this.supplyLabels.setAttribute('aria-hidden', 'true');
+    this.supplyLabels.hidden = true;
+    this.canvas.after(this.supplyLabels);
     const occupation = new OccupationLayer(context);
     const labels = new LiveCountryLabels(context);
     map.onViewport = (camera) => {
@@ -68,6 +73,7 @@ export class ConstructionOverlay {
     const hasHubs = Object.values(construction.state.provinces).some((p) =>
       p.factorySlots.some((f) => f.type === 'SUPPLY_DEPOT'),
     );
+    this.supplyLabels.hidden = !ui.supplyMap || !construction.nationId;
     this.canvas.hidden =
       !construction.nationId ||
       (!ui.supplyMap &&
@@ -115,13 +121,20 @@ export class ConstructionOverlay {
     this.canvas.height = Math.round(camera.height * dpr);
     const ctx = this.canvas.getContext('2d')!;
     ctx.scale(dpr, dpr);
-    if (ui.tab === 'characters') {
+    if (ui.tab === 'characters' && !ui.supplyMap) {
       this.hits = [];
       drawCharacterMarkers(ctx, camera, this.context);
       return;
     }
+    let supplyLabels: CanvasRenderingContext2D | undefined;
+    if (!this.supplyLabels.hidden) {
+      this.supplyLabels.width = this.canvas.width;
+      this.supplyLabels.height = this.canvas.height;
+      supplyLabels = this.supplyLabels.getContext('2d')!;
+      supplyLabels.scale(dpr, dpr);
+    }
     drawPlanning(ctx, camera, this.context);
-    drawSupplyMap(ctx, camera, this.context);
+    drawSupplyMap(ctx, camera, this.context, supplyLabels);
     drawOccupiedCities(ctx, camera, this.context);
     drawRadarCoverage(ctx, camera, this.context);
     const jobsByProvince = new Map<string, ConstructionJob[]>();
@@ -174,7 +187,7 @@ export class ConstructionOverlay {
         if (x < -radius || y < -radius || x > camera.width + radius || y > camera.height + radius)
           continue;
         const origin = { id: province.id, x, y, radius: ui.constructionMap ? radius : 0 };
-        if (hubCount || (ui.constructionMap && hubPending))
+        if (!ui.supplyMap && (hubCount || (ui.constructionMap && hubPending)))
           hubs.push({ origin, pending: hubCount === 0 });
         if (
           !ui.constructionMap ||

@@ -26,6 +26,7 @@ export interface SupplyState {
       route: string[];
       progress: number;
       stock: number;
+      terrainFactor?: number;
       sea?: SeaSupplyRoute & { key: string };
     }
   >;

@@ -67,9 +67,10 @@ export const majorHub = (p: { urbanTier: string; victoryPoints?: number }) =>
 export const portLevel = (s: ConstructionState, id: string) => s.provinces[id]?.works.NAVAL_PORT ?? 0;
 export const isSupplyHub = (
   s: ConstructionState,
-  p: { id: string; urbanTier: string; victoryPoints?: number },
+  p: { id: string; urbanTier: string; victoryPoints?: number; europeanMetropolis?: boolean },
 ) =>
-  majorHub(p) ||
+  p.victoryPoints === 5 ||
+  (!p.europeanMetropolis && majorHub(p)) ||
   portLevel(s, p.id) > 0 ||
   !!s.provinces[p.id]?.factorySlots.some((f) => f.type === 'SUPPLY_DEPOT');
 function add(rails: Record<string, RailEdge>, route: string[], upgrade: boolean) {

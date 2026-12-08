@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { manualOrder, travelTicks } from '../src/engine/manual-movement.ts';
-import { battlefield, recruit, resolveCombatTick } from '../src/engine/army.ts';
+import { battlefield, order, recruit, resolveCombatTick } from '../src/engine/army.ts';
 import {
   basicFormation,
   enqueueTraining,
@@ -55,6 +55,20 @@ function setup() {
   };
   return recruit(s, ctx, 'X', 'A', 'infantry', []);
 }
+test('An AI move into an undefended enemy province does not generate a defending division', () => {
+  let s = setup();
+  s.army!.corps[0].location = 'D';
+  const id = s.army!.corps[0].id;
+  const nextId = s.army!.next;
+  s = order(s, ctx, 'X', id, 'E');
+  assert.equal(s.army!.corps.length, 1);
+  assert.equal(s.army!.next, nextId);
+  assert.deepEqual(s.army!.corps[0].march?.path, ['E']);
+  for (let i = 0; i < 3; i++) s = resolveCombatTick(s, ctx);
+  assert.equal(s.army!.corps.length, 1);
+  assert.equal(s.army!.corps[0].location, 'E');
+  assert.equal(s.army!.control.E, 'X');
+});
 test('Manual waypoint orders use fastest allowed path, preserve progress and can cancel in place', () => {
   let s = setup();
   const ids = new Set([1]);

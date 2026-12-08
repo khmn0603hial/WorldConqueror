@@ -1,6 +1,7 @@
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { Corps } from '../types/army';
 import { subjectTrade } from '../data/subjects.ts';
+import { supplyTerrainFactor } from './supply-terrain.ts';
 import { homePort, naturalSeaLeg, seaSupplyEditor } from './sea-supply.ts';
 import {
   capitals,
@@ -114,11 +115,13 @@ export function supplyTick(s: ConstructionState, c: ConstructionContext) {
       previous.sea?.to === sea?.to;
     let duration = 0;
     let level = 6;
+    let terrainFactor = 1;
     for (let i = 1; i < route.length; i++) {
       const a = route[i - 1],
         b = route[i];
       const rail = sea?.from === a && sea.to === b ? undefined : net.rails[edgeKey(a, b)];
       duration += rail ? 1 : 2;
+      if (rail) terrainFactor *= supplyTerrainFactor(c, a, b, true);
       level = Math.min(level, rail?.level ?? Math.min(portLevel(s, a), portLevel(s, b)));
     }
     duration = Math.max(1, duration);
@@ -127,13 +130,14 @@ export function supplyTick(s: ConstructionState, c: ConstructionContext) {
       s.tick > 0 &&
       s.provinces[p.id]?.factorySlots.some((f) => f.type === 'SUPPLY_DEPOT' && f.completedAt === s.tick);
     const progress = (same ? previous.progress : 0) + (fresh ? 0 : 1);
-    const cap = Math.min(100, 50 + 10 * (level - 1) + 10 * supplyTech(s, n));
+    const cap = Math.min(100, 50 + 10 * (level - 1) + 10 * supplyTech(s, n)) * terrainFactor;
     deliveries[p.id] = {
       nation: n,
       route,
       sea,
       progress: progress % duration,
       stock: progress >= duration ? cap : same ? Math.min(previous.stock, cap) : 0,
+      terrainFactor,
     };
   }
   const next = { ...s, supply: { ...net, deliveries } };
@@ -167,18 +171,24 @@ export function supplyField(s: ConstructionState, c: ConstructionContext) {
   const falloff = [100, 100, 100, 60, 30, 12, 4];
   for (const [id, d] of Object.entries(s.supply.deliveries)) {
     if (!d.stock || !supplyAccess(s, c, d.nation, id)) continue;
-    const queue: [string, number][] = [[id, 0]],
-      seen = new Set([id]);
-    for (let i = 0; i < queue.length; i++) {
-      const [p, dist] = queue[i];
-      values.set(p, Math.max(values.get(p) ?? 0, falloff[dist]));
-      rates.set(p, Math.max(rates.get(p) ?? 0, (falloff[dist] * d.stock) / 100));
-      if (dist + 1 === falloff.length) continue;
-      for (const q of c.profiles.get(p)?.neighborIds ?? []) {
-        if (seen.has(q) || !supplyAccess(s, c, d.nation, q)) continue;
-        seen.add(q);
-        queue.push([q, dist + 1]);
+    let frontier = new Map([[id, 1]]);
+    const best = new Map<string, number>();
+    for (let dist = 0; frontier.size && dist < falloff.length; dist++) {
+      const next = new Map<string, number>();
+      for (const [p, factor] of frontier) {
+        if (factor <= (best.get(p) ?? 0)) continue;
+        best.set(p, factor);
+        const coverage = falloff[dist] * factor;
+        values.set(p, Math.max(values.get(p) ?? 0, coverage * (d.terrainFactor ?? 1)));
+        rates.set(p, Math.max(rates.get(p) ?? 0, (coverage * d.stock) / 100));
+        if (dist + 1 === falloff.length) continue;
+        for (const q of c.profiles.get(p)?.neighborIds ?? []) {
+          if (!supplyAccess(s, c, d.nation, q)) continue;
+          const reach = factor * supplyTerrainFactor(c, p, q);
+          if (reach > Math.max(best.get(q) ?? 0, next.get(q) ?? 0)) next.set(q, reach);
+        }
       }
+      frontier = next;
     }
   }
   fields.set(s.supply, { values, rates });

@@ -216,3 +216,41 @@ test('A sea route can be reassigned to a different home port and landing port', 
   assert.deepEqual(s.supply?.deliveries.alternate.route, ['capital', 'second', 'alternate']);
   assert.equal(s.supply?.deliveries.landing, undefined);
 });
+test('Supply loses capacity on mountain and river legs and can use a flatter delivery path', () => {
+  const profiles = [
+    profile('source', ['ridge', 'flat'], { center: [0, 0], victoryPoints: 5 }),
+    profile('ridge', ['source', 'hub'], { center: [1, 0], mountain: true }),
+    profile('flat', ['source', 'hub'], { center: [0, 1] }),
+    profile('hub', ['ridge', 'flat'], { center: [1, 1], urbanTier: 'METROPOLIS' }),
+  ];
+  const c: ConstructionContext = {
+    profiles: new Map(profiles.map((p) => [p.id, p])),
+    rivers: [
+      {
+        id: 'river',
+        name: 'river',
+        rank: 1,
+        bounds: [0.5, -0.5, 0.5, 0.4],
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [0.5, -0.5],
+            [0.5, 0.4],
+          ],
+        },
+      },
+    ],
+  };
+  let s = recruit(createConstructionState(), c, 'A', 'hub', 'infantry', []);
+  s = supplyTick(supplyTick(s, c), c);
+  assert.deepEqual(s.supply?.deliveries.hub.route, ['source', 'ridge', 'hub']);
+  assert.equal(s.supply?.deliveries.hub.terrainFactor, 0.9 * 0.95);
+  assert.equal(s.supply?.deliveries.hub.stock, 50 * 0.9 * 0.95);
+  const sourceOnly = {
+    ...s,
+    supply: { ...s.supply!, deliveries: { source: s.supply!.deliveries.source } },
+  };
+  const field = supplyField(sourceOnly, c);
+  assert.equal(field.get('ridge'), 100 * (0.7 * 0.85));
+  assert.equal(field.get('hub'), 100);
+});

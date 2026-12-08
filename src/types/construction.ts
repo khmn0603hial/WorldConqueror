@@ -44,6 +44,7 @@ export interface ProvinceProfile {
   surrenderPopulation?: number;
   portName?: string;
   mountain?: boolean;
+  europeanMetropolis?: boolean;
   id: string;
   name: string;
   ownerId: string;
@@ -84,6 +85,7 @@ export interface ConstructionEvent {
   text: string;
 }
 export interface ConstructionState {
+  europeSupplyVersion?: 1;
   portSetupVersion?: 1;
   supply?: import('./supply').SupplyState;
   army?: import('./army').Army;
