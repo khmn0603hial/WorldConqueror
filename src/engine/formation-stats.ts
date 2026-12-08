@@ -1,5 +1,12 @@
 import type { Formation } from '../types/formation';
+import type { CorpsType } from '../types/army';
 import { getEquipmentBaseStats } from './equipment-models.ts';
+export const armorShare = (line: Formation['line']) =>
+  line.filter((b) => b.weapon === 'ARMOR').length / Math.max(1, line.length);
+export function formationType(type: CorpsType, line: Formation['line']): CorpsType {
+  if (armorShare(line) > 0.5) return 'armor';
+  return type === 'armor' ? 'infantry' : type;
+}
 export function formationStats(f: Formation) {
   let soft = 0,
     hard = 0,
@@ -14,7 +21,7 @@ export function formationStats(f: Formation) {
     breakthrough += stats.breakthrough;
     if (b.weapon === 'ARMOR') armor++;
   }
-  const mechanized = f.type === 'mechanized';
+  const mechanized = formationType(f.type, f.line) === 'mechanized';
   return {
     soft,
     hard,

@@ -1,4 +1,4 @@
-import { formationStats } from './formation-stats.ts';
+import { formationStats, formationType } from './formation-stats.ts';
 import { techLevel } from './research.ts';
 import { emptyArmy, recruit } from './army.ts';
 import { landWeapons, type Formation, type TrainingJob } from '../types/formation.ts';
@@ -67,11 +67,12 @@ export const validMechanized = (f: Formation) =>
   (f.line.some((b) => b.weapon === 'ARMOR') && f.line.some((b) => b.weapon === 'INFANTRY_EQ'));
 
 export function saveFormation(s: ConstructionState, n: string, f: Formation) {
+  const type = formationType(f.type, f.line);
   if (
     !f.name.trim() ||
     !corpsTypes.includes(f.type) ||
     !f.line.length ||
-    !validMechanized(f) ||
+    !validMechanized({ ...f, type }) ||
     f.line.length > 10 ||
     f.line.some(
       (b) =>
@@ -89,8 +90,12 @@ export function saveFormation(s: ConstructionState, n: string, f: Formation) {
   army.formations ??= {};
   const forms = (army.formations[n] ??= []);
   const found = forms.findIndex((x) => x.id === f.id);
+  if (f.id && found < 0) return s;
+  const used = new Set(forms.map((form) => form.id));
+  while (found < 0 && used.has(army.next)) army.next++;
   const copy = {
     ...structuredClone(f),
+    type,
     name: f.name.trim().slice(0, 45),
     id: found < 0 ? army.next++ : f.id,
   };
@@ -99,6 +104,13 @@ export function saveFormation(s: ConstructionState, n: string, f: Formation) {
   army.formations[n] = forms;
   return { ...s, army };
 }
+export function deleteFormation(s: ConstructionState, n: string, id: number) {
+  const army = s.army;
+  const current = army?.formations?.[n];
+  if (!army || !current?.some((f) => f.id === id)) return s;
+  const formations = { ...army.formations, [n]: current.filter((f) => f.id !== id) };
+  return { ...s, army: { ...army, formations } };
+}
 export function enqueueTraining(
   s: ConstructionState,
   c: ConstructionContext,
@@ -106,17 +118,30 @@ export function enqueueTraining(
   rally: string,
   formation: Formation,
 ) {
-  if ((s.army?.control[rally] ?? c.profiles.get(rally)?.ownerId) !== n) return s;
+  if (!canDeployInCore(s, c, n, rally)) return s;
   const army = structuredClone(s.army ?? emptyArmy());
   (army.training ??= []).push({
     id: army.next++,
     nation: n,
     rally,
-    formation: structuredClone(formation),
+    formation: { ...structuredClone(formation), type: formationType(formation.type, formation.line) },
     equipped: false,
     progress: 0,
   });
   return { ...s, army };
+}
+export function canDeployInCore(
+  s: ConstructionState,
+  c: ConstructionContext,
+  nation: string,
+  id: string,
+) {
+  const province = c.profiles.get(id);
+  if (!province || (s.army?.control[id] ?? province.ownerId) !== nation) return false;
+  return (
+    province.coreCountryIds?.includes(nation) ??
+    (province.ownerId === nation && province.homeland === true)
+  );
 }
 export function equipmentNeeds(f: Formation) {
   const required = new Map<`${EquipmentType}:${number}`, number>();
@@ -151,14 +176,15 @@ function equip(s: ConstructionState, c: ConstructionContext, job: TrainingJob) {
 }
 export function deployTraining(s: ConstructionState, c: ConstructionContext, n: string, id: number) {
   const j = s.army?.training?.find((j) => j.id === id && j.nation === n);
-  if (!j || j.progress < 30) return s;
-  const deployed = recruit(s, c, n, j.rally, j.formation.type, j.formation.support);
+  if (!j || j.progress < 30 || !canDeployInCore(s, c, n, j.rally)) return s;
+  const type = formationType(j.formation.type, j.formation.line);
+  const deployed = recruit(s, c, n, j.rally, type, j.formation.support);
   if (deployed === s || !deployed.army) return s;
   const u = deployed.army.corps.at(-1)!;
-  u.formation = structuredClone(j.formation);
+  u.formation = { ...structuredClone(j.formation), type };
   u.manpowerReserved = true;
   u.org = j.progress;
-  u.modelKey = JSON.stringify([j.formation.type, j.formation.line, j.formation.support]);
+  u.modelKey = JSON.stringify([type, j.formation.line, j.formation.support]);
   deployed.army.training = deployed.army.training!.filter((q) => q.id !== id);
   return deployed;
 }
@@ -169,7 +195,7 @@ export function trainingTick(s: ConstructionState, c: ConstructionContext) {
     army: { ...s.army, training: s.army.training.map((j) => ({ ...j })) },
   };
   for (const j of next.army!.training!) {
-    if ((next.army!.control[j.rally] ?? c.profiles.get(j.rally)?.ownerId) !== j.nation) continue;
+    if (!canDeployInCore(next, c, j.nation, j.rally)) continue;
     if (!j.equipped) j.equipped = equip(next, c, j);
     if (j.equipped) j.progress = Math.min(100, j.progress + 2.5);
   }

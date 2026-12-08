@@ -28,6 +28,7 @@ const make = (
   neighborIds,
   mountain,
   isCoastal: false,
+  homeland: id !== 'D',
   urbanTier: 'RURAL',
 });
 const profiles = [
@@ -78,6 +79,7 @@ test('Training waits for the specified equipment model and snapshots its formati
   let s = setup();
   const f = basicFormation();
   s = saveFormation(s, 'X', f);
+  assert.equal(enqueueTraining(s, ctx, 'X', 'D', f), s);
   s = enqueueTraining(s, ctx, 'X', 'A', f);
   s.production = {
     nextId: 1,
@@ -90,6 +92,8 @@ test('Training waits for the specified equipment model and snapshots its formati
   for (let i = 0; i < 12; i++) s = trainingTick(s, ctx);
   const j = s.army!.training![0];
   assert.equal(j.progress, 30);
+  const occupied = { ...s, army: { ...s.army!, control: { A: 'Y' } } };
+  assert.equal(deployTraining(occupied, ctx, 'X', j.id), occupied);
   assert.equal(s.production!.equipmentStockpile.X.INFANTRY_EQ, 30);
   s = deployTraining(s, ctx, 'X', j.id);
   assert.equal(s.army!.training!.length, 0);

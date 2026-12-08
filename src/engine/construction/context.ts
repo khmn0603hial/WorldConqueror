@@ -44,6 +44,7 @@ export function createConstructionContext(
       neighborIds: p.neighborIds,
       isCoastal: coast.has(p.id) && p.ownerId !== 'SWI',
       homeland: state.coreCountryIds.includes(p.ownerId),
+      coreCountryIds: state.coreCountryIds,
       initialInfrastructure: northernItaly ? 5 : undefined,
       industryWeight: northernItaly
         ? city

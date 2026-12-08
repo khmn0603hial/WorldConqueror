@@ -50,6 +50,7 @@ export interface ProvinceProfile {
   urbanTier: UrbanTier;
   industryWeight?: number;
   homeland?: boolean;
+  coreCountryIds?: readonly string[];
   initialInfrastructure?: number;
   isCoastal: boolean;
   neighborIds: string[];

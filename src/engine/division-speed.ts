@@ -2,24 +2,23 @@ import type { Corps, CorpsType } from '../types/army';
 import type { Formation } from '../types/formation';
 import { tankSpeedKmh } from './equipment-models.ts';
 import { getShortestDeltaX } from '../utils/mapWrap.ts';
+import { formationType } from './formation-stats.ts';
 
 export function divisionSpeedKmh(type: CorpsType, line: Formation['line'] = []) {
-  if (type === 'armor' || type === 'mechanized') {
-    const armor = line.filter((b) => b.weapon === 'ARMOR');
-    const pace = armor.length ? Math.min(...armor.map((b) => tankSpeedKmh(b.level))) : tankSpeedKmh(1);
-    return type === 'mechanized' ? Math.min(11, pace) : pace;
+  const armor = line.filter((b) => b.weapon === 'ARMOR');
+  if (armor.length && line.some((b) => b.weapon === 'INFANTRY_EQ')) return 4;
+  const role = line.length ? formationType(type, line) : type;
+  if (role === 'armor' || role === 'mechanized') {
+    const oldest = armor.length ? Math.min(...armor.map((b) => b.level)) : 1;
+    const pace = tankSpeedKmh(oldest);
+    return role === 'mechanized' ? Math.min(11, pace) : pace;
   }
   return type === 'motor' ? 8 : 4;
 }
 
-export function armoredTravelTicks(
-  u: Corps,
-  terrain: number,
-  a?: [number, number],
-  b?: [number, number],
-) {
+export function landTravelTicks(u: Corps, terrain: number, a?: [number, number], b?: [number, number]) {
   const speed = divisionSpeedKmh(u.type, u.formation?.line);
-  let kilometers = 60;
+  let kilometers = 72;
   if (a && b) {
     const radians = Math.PI / 180;
     const x = Math.sin((getShortestDeltaX(a[0], b[0]) * radians) / 2);

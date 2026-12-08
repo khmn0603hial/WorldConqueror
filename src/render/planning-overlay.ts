@@ -4,6 +4,7 @@ import { PARTY_COLORS } from '../engine/politics';
 import { regionalProfile } from '../engine/regional-politics';
 import { pathOf } from './geometry';
 import { canConstruct } from '../engine/construction/rules';
+import { canDeployInCore } from '../engine/recruitment';
 import type { UiContext } from '../ui/context';
 import type { CameraFrame } from './types';
 import { MAP_WIDTH } from '../utils/mapWrap';
@@ -24,7 +25,6 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
     type = ui.constructionMap ? store.placement : null;
   if (!id) return;
   const deploying = !!ui.armyPlacement;
-  const control = store.state.army?.control ?? {};
   if (ui.peacePreview) {
     const peace = ui.peacePreview,
       selected = new Set(peace.demands),
@@ -86,7 +86,7 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
   for (const p of ctx.world.provinces) {
     if (
       deploying
-        ? (control[p.id] ?? p.ownerId) !== id
+        ? !canDeployInCore(store.state, store.context, id, p.id)
         : type === 'SUPPLY_DEPOT'
           ? !supplyAccess(store.state, store.context, id, p.id)
           : p.ownerId !== id || p.controllerId !== id

@@ -36,7 +36,7 @@ export function armyPick(app: AtlasApp, id?: string) {
   const st = app.ctx.construction;
   const next = enqueueTraining(st.state, st.context, st.nationId!, id, command);
   if (next === st.state) {
-    app.toast('빗금으로 표시된 아군 프로빈스를 선택하세요.');
+    app.toast('빗금으로 표시된 자국 핵심 주의 프로빈스를 선택하세요.');
     return true;
   }
   command = undefined;
@@ -185,6 +185,7 @@ export function bindArmy(app: AtlasApp) {
     if (!button) return;
     if (button.hasAttribute('data-recruit')) {
       command = chosenFormation(app.ctx, Number(button.dataset.recruit));
+      if (!command) return;
       app.ctx.ui.armyPlacement = true;
       app.constructionOverlay.invalidate();
       refreshOffice(app.ctx);

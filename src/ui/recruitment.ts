@@ -5,6 +5,8 @@ import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
 import {
   basicFormation,
+  canDeployInCore,
+  deleteFormation,
   deployTraining,
   saveFormation,
   equipmentNeeds,
@@ -12,7 +14,7 @@ import {
 } from '../engine/recruitment';
 import { divisionSpeedKmh } from '../engine/division-speed';
 import { cancelTraining } from '../engine/disband';
-import { formationStats } from '../engine/formation-stats';
+import { armorShare, formationStats, formationType } from '../engine/formation-stats';
 import { manpowerBalance } from '../engine/manpower';
 import { corpsTypes, supports, type CorpsType, type Support } from '../types/army';
 import { landWeapons, type LandWeapon, type Formation } from '../types/formation';
@@ -34,22 +36,29 @@ export const troopNames = {
 };
 export function recruitmentPanel(ctx: UiContext, n: string) {
   const a = ctx.construction.state.army,
-    forms = a?.formations?.[n]?.length ? a.formations[n] : [basicFormation()];
+    forms = a?.formations?.[n] ?? [basicFormation()];
   const personnel = manpowerBalance(ctx.construction.state, ctx.construction.context, n);
   const count = (value: number) => value.toLocaleString('ko-KR');
-  return `<p>민간인 <b>${count(personnel.civilian)}</b> · 징집 인력 <b>${count(personnel.available)}</b> · 배정 인력 <b>${count(personnel.inService)}</b></p><h3>편제</h3><div class="formation-catalog"><div id="formation-cards" class="rail-viewport">${forms.map((f) => `<article><button data-design-formation="${f.id}">${escape(f.name)}</button><button data-recruit="${f.id}" ${ctx.ui.armyPlacement ? 'disabled' : ''} aria-label="${escape(f.name)} 훈련">훈련</button></article>`).join('')}</div>${scrollRail('formation-cards', '편제 목록 스크롤')}</div>
+  return `<p>민간인 <b>${count(personnel.civilian)}</b> · 징집 인력 <b>${count(personnel.available)}</b> · 배정 인력 <b>${count(personnel.inService)}</b></p><h3>편제</h3><div class="formation-catalog"><div id="formation-cards" class="rail-viewport">${forms.map((f) => `<article><button data-design-formation="${f.id}" aria-label="${escape(f.name)}">${escape(f.name)} <small>· ${divisionSpeedKmh(f.type, f.line).toFixed(1)} km/h</small></button><button data-recruit="${f.id}" ${ctx.ui.armyPlacement ? 'disabled' : ''} aria-label="${escape(f.name)} 훈련">훈련</button></article>`).join('')}</div>${scrollRail('formation-cards', '편제 목록 스크롤')}</div>
   <button data-new-formation>＋ 새 편제</button>${ctx.ui.armyPlacement ? '<button data-cancel-deployment>집결지 선택 취소 · Esc</button>' : ''}<h3>훈련 대기열</h3>
  ${(a?.training ?? [])
    .filter((j) => j.nation === n)
-   .map(
-     (j) =>
-       `<article class="training-job"><b>${escape(j.formation.name)}</b> · ${escape(ctx.index.provinces.get(j.rally)?.name ?? '')}<progress max="100" value="${j.progress}"></progress><small>${j.equipped ? '훈련 ' + Math.floor(j.progress) + '%' : '장비 · 인력 배정 대기'}</small><button data-early="${j.id}" ${j.progress < 30 ? 'disabled' : ''}>조기 배치</button><button data-cancel-training="${j.id}">훈련 취소</button></article>`,
-   )
+   .map((j) => {
+     const valid = canDeployInCore(ctx.construction.state, ctx.construction.context, n, j.rally);
+     const status = !valid
+       ? '집결지 통제 또는 핵심 주 필요'
+       : j.equipped
+         ? '훈련 ' + Math.floor(j.progress) + '%'
+         : '장비 · 인력 배정 대기';
+     return `<article class="training-job"><b>${escape(j.formation.name)}</b> · ${escape(ctx.index.provinces.get(j.rally)?.name ?? '')}<progress max="100" value="${j.progress}"></progress><small>${status}</small><button data-early="${j.id}" ${!valid || j.progress < 30 ? 'disabled' : ''}>조기 배치</button><button data-cancel-training="${j.id}">훈련 취소</button></article>`;
+   })
    .join('')}`;
 }
 export function chosenFormation(ctx: UiContext, id: number) {
   const n = ctx.construction.nationId!;
-  return ctx.construction.state.army?.formations?.[n]?.find((f) => f.id === id) ?? basicFormation();
+  return id === 0
+    ? basicFormation()
+    : ctx.construction.state.army?.formations?.[n]?.find((f) => f.id === id);
 }
 export function bindDesigner(app: AtlasApp) {
   const store = app.ctx.construction,
@@ -57,9 +66,14 @@ export function bindDesigner(app: AtlasApp) {
   dialog.className = 'formation-designer battle-detail';
   document.body.append(dialog);
   let f = basicFormation(),
-    nation = '';
+    nation = '',
+    editingId = 0,
+    deleting = false,
+    session = -1;
   function render() {
-    const stats = formationStats(f);
+    const type = formationType(f.type, f.line);
+    const model = { ...f, type };
+    const stats = formationStats(model);
     const options = landWeapons
       .map(
         (type) =>
@@ -68,13 +82,16 @@ export function bindDesigner(app: AtlasApp) {
       .join('');
     updateMarkup(
       dialog,
-      `<header><b>사단 편제 설계</b><button data-design-close aria-label="편제 닫기">×</button></header><label>편제명 <input id="formation-name" maxlength="45" value="${escape(f.name)}"></label><label>병종 <select id="formation-type">${corpsTypes.map((t) => `<option value="${t}" ${t === f.type ? 'selected' : ''}>${troopNames[t]}</option>`).join('')}</select></label>
+      `<header><b>사단 편제 설계</b><button data-design-close aria-label="편제 닫기">×</button></header><label>편제명 <input id="formation-name" maxlength="45" value="${escape(f.name)}"></label><label>병종 <select id="formation-type" ${type === 'armor' ? 'disabled title="전차 대대 과반으로 기갑 자동 분류"' : ''}>${corpsTypes
+        .filter((t) => t !== 'armor' || type === 'armor')
+        .map((t) => `<option value="${t}" ${t === type ? 'selected' : ''}>${troopNames[t]}</option>`)
+        .join('')}</select></label>
   <h3>전투 대대 · ${f.line.length}/10</h3><div class="regiments">${landWeapons.map((type) => `<section><b>${weaponLabels[type]}</b>${f.line.map((b, i) => (b.weapon === type ? `<button data-remove-bn="${i}" title="이 대대 제거">${escape(getEquipmentDisplayName(nation, type, b.level))} ×</button>` : '')).join('')}</section>`).join('')}</div><select aria-label="추가할 장비" id="formation-weapon">${options}</select> <button data-add-bn ${f.line.length >= 10 ? 'disabled' : ''}>대대 추가</button>
   <fieldset><legend>지원 대대 · ${f.support.length}/2</legend>${supports.map((t) => `<button aria-pressed="${f.support.includes(t)}" data-design-support="${t}" ${!f.support.includes(t) && f.support.length >= 2 ? 'disabled' : ''}>${troopNames[t]}</button>`).join(' ')}</fieldset>
   <p>대인 공격 ${(stats.soft + (f.support.includes('artillery') ? 5 : 0)).toFixed(1)} · 대전차 ${(stats.hard + (f.support.includes('flak') ? 2 : 0)).toFixed(1)} · 방어 ${stats.defense.toFixed(1)} · 돌파 ${stats.breakthrough.toFixed(1)} · 전장 밀도 ${stats.density}</p>
-  ${f.type === 'armor' || f.type === 'mechanized' ? `<p>평지 이동속도 ${divisionSpeedKmh(f.type, f.line).toFixed(1)} km/h</p>` : ''}
-  ${!validMechanized(f) ? '<p>기계화 편제에는 보병과 전차 대대가 각각 필요합니다.</p>' : ''}
-  <label>기갑 비율 ${Math.round((stats.hardness / 0.8) * 100)}% <progress max=".8" value="${stats.hardness}"></progress></label><p>필요 인력 ${stats.men}</p><h3>장비 소요 · 비축</h3>${[
+  <p>평지 이동속도 ${divisionSpeedKmh(type, f.line).toFixed(1)} km/h</p>
+  ${!validMechanized(model) ? '<p>기계화 편제에는 보병과 전차 대대가 각각 필요합니다.</p>' : ''}
+  <label>전차 대대 비율 ${Math.round(armorShare(f.line) * 100)}% <progress max="1" value="${armorShare(f.line)}"></progress></label><p>필요 인력 ${stats.men}</p><h3>장비 소요 · 비축</h3>${[
     ...equipmentNeeds(f),
   ]
     .map(([key, cost]) => {
@@ -87,8 +104,13 @@ export function bindDesigner(app: AtlasApp) {
     })
     .join(
       '',
-    )}<button data-design-save ${!f.line.length || !validMechanized(f) ? 'disabled' : ''}>편제 저장</button>${f.id ? '<button data-design-copy>새 편제로 복제</button>' : ''}`,
+    )}<button data-design-save ${!f.line.length || !validMechanized(model) ? 'disabled' : ''}>편제 저장</button>${editingId ? '<button data-design-copy>새 편제로 복제</button><button data-design-delete>편제 삭제</button>' : ''}
+  ${deleting ? '<p>이 편제를 목록에서 삭제할까요? <button data-design-confirm-delete>삭제</button> <button data-design-cancel-delete>취소</button></p>' : ''}`,
     );
+    const select = dialog.querySelector<HTMLSelectElement>('#formation-type')!;
+    if (select.value !== type) select.value = type;
+    const input = dialog.querySelector<HTMLInputElement>('#formation-name')!;
+    if (input.value !== f.name) input.value = f.name;
   }
   dialog.addEventListener('input', (e) => {
     const el = e.target as HTMLInputElement;
@@ -106,9 +128,15 @@ export function bindDesigner(app: AtlasApp) {
     if (!b || !store.nationId) return;
     const d = b.dataset;
     if ('designFormation' in d || 'newFormation' in d) {
+      const form = chosenFormation(app.ctx, Number(d.designFormation ?? 0));
+      if (!form) return;
       nation = store.nationId;
-      f = structuredClone(chosenFormation(app.ctx, Number(d.designFormation ?? 0)));
-      if (!f.id) f.name = '새 보병사단';
+      session = store.session;
+      editingId = form.id;
+      deleting = false;
+      f = structuredClone(form);
+      if (!editingId) f.name = '새 보병사단';
+      dialog.replaceChildren();
       render();
       if (!dialog.open) dialog.show();
       return;
@@ -132,12 +160,26 @@ export function bindDesigner(app: AtlasApp) {
       dialog.close();
       return;
     }
+    if ('designDelete' in d || 'designCancelDelete' in d) {
+      deleting = 'designDelete' in d;
+      render();
+      return;
+    }
+    if ('designConfirmDelete' in d) {
+      if (store.nationId !== nation || store.session !== session || !deleting) return;
+      store.editGovernment((state) => deleteFormation(state, nation, editingId), 'automatic');
+      dialog.close();
+      return;
+    }
     if ('designSave' in d || 'designCopy' in d) {
-      if ('designCopy' in d) {
-        f.id = 0;
-        f.name += ' (복제)';
-      }
-      const next = saveFormation(store.state, nation, f);
+      if (store.nationId !== nation || store.session !== session) return;
+      const copy = 'designCopy' in d;
+      const name = dialog.querySelector<HTMLInputElement>('#formation-name')!.value;
+      const next = saveFormation(store.state, nation, {
+        ...f,
+        id: copy ? 0 : editingId,
+        name: copy ? name + ' (복제)' : name,
+      });
       if (next === store.state) {
         app.toast('편제명과 전투 대대를 확인하세요.');
         return;
@@ -160,6 +202,6 @@ export function bindDesigner(app: AtlasApp) {
     render();
   });
   store.subscribe(() => {
-    if (dialog.open && store.nationId !== nation) dialog.close();
+    if (dialog.open && (store.nationId !== nation || store.session !== session)) dialog.close();
   });
 }

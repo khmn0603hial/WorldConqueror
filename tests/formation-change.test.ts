@@ -1,12 +1,51 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createConstructionState } from '../src/engine/construction/state.ts';
-import { basicFormation, registerStartingFormations } from '../src/engine/recruitment.ts';
+import {
+  basicFormation,
+  deleteFormation,
+  registerStartingFormations,
+  saveFormation,
+} from '../src/engine/recruitment.ts';
 import { changeDivisionFormation } from '../src/engine/formation-change.ts';
 import { newResourceNation } from '../src/engine/resource-setup.ts';
 import { manpowerBalance } from '../src/engine/manpower.ts';
 import { emptyArmy, recruit } from '../src/engine/army.ts';
 import type { ConstructionContext, ProvinceProfile } from '../src/types/construction.ts';
+
+test('Saving and deleting an edited template affect only the exact catalog ID', () => {
+  const a = { ...basicFormation(), id: 1, name: '보병사단 1' };
+  const b = { ...basicFormation(), id: 2, name: '보병사단 2' };
+  const initial = createConstructionState();
+  const home: ProvinceProfile = {
+    id: 'home',
+    name: 'Home',
+    ownerId: 'A',
+    isCoastal: false,
+    urbanTier: 'RURAL',
+    neighborIds: [],
+  };
+  let s = recruit(initial, { profiles: new Map([[home.id, home]]) }, 'A', 'home', 'infantry', []);
+  s.army!.formations = { A: [a, b] };
+  s.army!.corps[0].formation = a;
+  const line = [
+    ...a.line,
+    { weapon: 'ARMOR' as const, level: 1 },
+    { weapon: 'ARMOR' as const, level: 1 },
+  ];
+  s = saveFormation(s, 'A', { ...a, line });
+  assert.deepEqual(
+    s.army?.formations?.A.map((f) => [f.id, f.name, f.type]),
+    [
+      [1, '보병사단 1', 'armor'],
+      [2, '보병사단 2', 'infantry'],
+    ],
+  );
+  assert.equal(saveFormation(s, 'A', { ...a, id: 99 }), s);
+  s = deleteFormation(s, 'A', a.id);
+  assert.deepEqual(s.army?.formations?.A, [b]);
+  assert.deepEqual(s.army?.corps[0].formation, a);
+});
 
 test('Changing a division uses exact equipment models and recruitable personnel atomically', () => {
   const p: ProvinceProfile = {
