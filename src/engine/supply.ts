@@ -160,15 +160,21 @@ export function supplyTick(s: ConstructionState, c: ConstructionContext) {
 }
 const fields = new WeakMap<
   NonNullable<ConstructionState['supply']>,
-  { tick: number; values: Map<string, number>; rates: Map<string, number> }
+  {
+    tick: number;
+    values: Map<string, number>;
+    rates: Map<string, number>;
+    losses: Map<string, { terrain: number; season: number }>;
+  }
 >();
 export function supplyField(s: ConstructionState, c: ConstructionContext) {
-  const values = new Map<string, number>();
-  if (!s.supply) return values;
+  if (!s.supply) return new Map<string, number>();
   const existing = fields.get(s.supply);
   if (existing?.tick === s.tick) return existing.values;
+  const values = new Map<string, number>();
   const month = supplyMonth(s.tick);
   const rates = new Map<string, number>();
+  const losses = new Map<string, { terrain: number; season: number }>();
   const falloff = [100, 100, 100, 60, 30, 12, 4];
   for (const [id, d] of Object.entries(s.supply.deliveries)) {
     if (!d.stock || !supplyAccess(s, c, d.nation, id)) continue;
@@ -180,8 +186,14 @@ export function supplyField(s: ConstructionState, c: ConstructionContext) {
       for (const [p, factor] of frontier) {
         if (factor <= (best.get(p) ?? 0)) continue;
         best.set(p, factor);
-        const coverage = falloff[dist] * factor * Math.min(hubSeason, seasonalSupply(c, p, month));
-        values.set(p, Math.max(values.get(p) ?? 0, coverage * (d.terrainFactor ?? 1)));
+        const season = Math.min(hubSeason, seasonalSupply(c, p, month));
+        const coverage = falloff[dist] * factor * season;
+        const afterTerrain = falloff[dist] * factor * (d.terrainFactor ?? 1);
+        const final = afterTerrain * season;
+        if (final > (values.get(p) ?? 0)) {
+          values.set(p, final);
+          losses.set(p, { terrain: falloff[dist] - afterTerrain, season: afterTerrain - final });
+        }
         rates.set(p, Math.max(rates.get(p) ?? 0, (coverage * d.stock) / 100));
         if (dist + 1 === falloff.length) continue;
         for (const q of c.profiles.get(p)?.neighborIds ?? []) {
@@ -193,8 +205,29 @@ export function supplyField(s: ConstructionState, c: ConstructionContext) {
       frontier = next;
     }
   }
-  fields.set(s.supply, { tick: s.tick, values, rates });
+  fields.set(s.supply, { tick: s.tick, values, rates, losses });
   return values;
+}
+
+export function averageSupply(s: ConstructionState, c: ConstructionContext, ids: readonly string[]) {
+  const values = supplyField(s, c);
+  const losses = s.supply && fields.get(s.supply)?.losses;
+  const totals = { terrain: 0, season: 0, final: 0, connected: 0 };
+  for (const id of ids) {
+    const loss = losses?.get(id);
+    if (!loss) continue;
+    totals.terrain += loss.terrain;
+    totals.season += loss.season;
+    totals.final += values.get(id) ?? 0;
+    totals.connected++;
+  }
+  const count = ids.length || 1;
+  return {
+    terrain: totals.terrain / count,
+    season: totals.season / count,
+    final: totals.final / count,
+    connected: totals.connected,
+  };
 }
 function localSupply(s: ConstructionState, c: ConstructionContext, u: Corps) {
   return supplyAccess(s, c, u.nation, u.location) ? (supplyField(s, c).get(u.location) ?? 0) : 0;

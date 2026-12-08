@@ -11,7 +11,7 @@ import { $ } from './dom';
 import { escape } from './icons';
 import { refreshProvinceConstruction } from './province-construction';
 import { refreshConstructionPanel } from './construction-panel';
-import { refreshDossierSeason } from './dossier';
+import { refreshDossierSupply } from './dossier';
 
 let tickerTimer = 0;
 let placementTimer = 0;
@@ -103,5 +103,5 @@ export function refreshConstructionHud(ctx: UiContext) {
   }
   refreshConstructionPanel(ctx);
   refreshProvinceConstruction(ctx);
-  refreshDossierSeason(ctx);
+  refreshDossierSupply(ctx);
 }

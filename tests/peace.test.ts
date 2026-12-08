@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createConstructionState } from '../src/engine/construction/state.ts';
+import { restoreConstruction } from '../src/engine/construction/persistence.ts';
 import { createConstructionContext } from '../src/engine/construction/context.ts';
 import { startingEuropeanDepots } from '../src/engine/construction/initial-supply.ts';
 import { isSupplyHub } from '../src/engine/railway.ts';
@@ -178,6 +179,7 @@ test('A peace treaty evacuates divisions from returned provinces after applying 
     province('ally-home', 'ally', -178.5),
     province('ally-returned', 'subject', -178),
     province('neutral', 'neutral', -169),
+    province('prior-annexation', 'neutral', -167),
   ];
   const retained: State = {
     id: 'annexed-state',
@@ -216,9 +218,30 @@ test('A peace treaty evacuates divisions from returned provinces after applying 
   returning.retreat = { from: 'annexed', tick: 0 };
   staying.location = 'annexed';
   ally.location = 'ally-returned';
-  army.control = { returned: 'winner', annexed: 'winner', 'ally-returned': 'ally' };
+  army.control = {
+    returned: 'winner',
+    annexed: 'winner',
+    'ally-returned': 'ally',
+    'distant-home': 'subject',
+    'home-across-seam': 'loser',
+    'prior-annexation': 'loser',
+    neutral: 'unrelated-occupier',
+  };
+  army.annexed = { 'prior-annexation': 'winner' };
+  army.defeated = ['loser', 'subject'];
   army.peace = [{ winner: 'winner', loser: 'loser', subjects: ['subject'] }];
+  assert.deepEqual(restoreConstruction(JSON.stringify(s), c).army?.control, army.control);
+  const legacy = { ...s, army: { ...army, peace: [] } };
+  const restored = restoreConstruction(JSON.stringify(legacy), c).army!;
+  assert.equal(restored.control['home-across-seam'], undefined);
+  assert.equal(restored.control['distant-home'], undefined);
+  assert.equal(restored.control['prior-annexation'], 'winner');
   const settled = finishPeace(s, c, 'loser', ['annexed-state']);
+  assert.deepEqual(settled.army!.control, {
+    annexed: 'winner',
+    'prior-annexation': 'winner',
+    neutral: 'unrelated-occupier',
+  });
   const [evacuated, retainedUnit, allyUnit, neutralUnit] = settled.army!.corps;
   assert.equal(evacuated.location, 'home-across-seam');
   assert.equal(evacuated.target, undefined);

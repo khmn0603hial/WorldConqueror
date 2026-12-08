@@ -9,6 +9,7 @@ import { recruit } from '../src/engine/army.ts';
 import {
   supplyTick,
   supplyField,
+  averageSupply,
   reinforcementRate,
   unitSupply,
   unitStock,
@@ -260,6 +261,11 @@ test('Supply loses capacity on mountain and river legs and can use a flatter del
   const field = supplyField(sourceOnly, c);
   assert.equal(field.get('ridge'), 100 * (0.7 * 0.85));
   assert.equal(field.get('hub'), 100);
+  const winter = averageSupply({ ...sourceOnly, tick: 0 }, c, ['ridge', 'hub']);
+  assert.equal(winter.connected, 2);
+  assert.ok(Math.abs(winter.terrain - 20.25) < 1e-9);
+  assert.ok(Math.abs(winter.season - 39.875) < 1e-9);
+  assert.ok(Math.abs(winter.final - 39.875) < 1e-9);
 });
 test('Winter halves supply and reinforcement once, using local seasons in both hemispheres', () => {
   const profiles = [

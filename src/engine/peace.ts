@@ -1,5 +1,6 @@
 import { overlords } from '../data/subjects.ts';
 import type { ConstructionState, ConstructionContext, ProvinceProfile } from '../types/construction';
+import type { Army } from '../types/army';
 import { controller } from './army.ts';
 import { getGreatCircleDistanceKm } from '../utils/mapWrap.ts';
 type SurrenderCities = { cities: ProvinceProfile[]; weights: Map<string, number> };
@@ -106,8 +107,11 @@ export function finishPeace(
   const members = [loser, ...(agreement.subjects ?? [])];
   const army = structuredClone(s.army!);
   army.annexed ??= {};
-  for (const p of c.profiles.values())
-    if (members.includes(p.ownerId) && !army.annexed[p.id]) delete army.control[p.id];
+  for (const [id, occupier] of Object.entries(army.control)) {
+    if (members.includes(occupier)) releaseOccupation(army.control, army.annexed, id);
+    else if (members.includes(c.profiles.get(id)?.ownerId ?? '') && !army.annexed[id])
+      delete army.control[id];
+  }
   for (const region of c.politicalStates ?? [])
     if (members.includes(region.ownerId) && demands.includes(region.id))
       for (const id of region.provinceIds) {
@@ -157,6 +161,28 @@ export function finishPeace(
   }
   army.peace = army.peace!.filter((p) => p.loser !== loser);
   return { ...s, army };
+}
+
+function releaseOccupation(control: Army['control'], annexed: Army['annexed'], id: string) {
+  const owner = annexed?.[id];
+  if (owner) control[id] = owner;
+  else delete control[id];
+}
+
+export function restoreSettledOccupations(s: ConstructionState, c: ConstructionContext) {
+  const army = s.army;
+  if (!army) return s;
+  const pending = new Set((army.peace ?? []).flatMap((p) => [p.loser, ...(p.subjects ?? [])]));
+  const settled = new Set((army.defeated ?? []).filter((id) => !pending.has(id)));
+  if (!settled.size) return s;
+  const control = { ...army.control };
+  for (const [id, occupier] of Object.entries(control)) {
+    if (!settled.has(occupier)) continue;
+    const owner = army.annexed?.[id] ?? c.profiles.get(id)?.ownerId;
+    if (owner && s.resources?.nations[occupier]?.atWarWith.includes(owner)) continue;
+    releaseOccupation(control, army.annexed, id);
+  }
+  return { ...s, army: { ...army, control } };
 }
 
 export function occupiedDemands(

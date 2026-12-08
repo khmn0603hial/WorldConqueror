@@ -1,5 +1,6 @@
 import { cityPopulationDescription } from '../engine/city-population';
 import { supplyMonth, supplySeason } from '../engine/supply-terrain';
+import { averageSupply } from '../engine/supply';
 import type { UiContext } from './context';
 import { isFeatureTab, playing } from './context';
 import { flag, badge } from './nation';
@@ -40,6 +41,9 @@ export function renderDossier(ctx: UiContext) {
       <div><dt>주 내부 프로빈스</dt><dd>${state.provinceIds.length}개</dd></div>
       <div><dt>지역 구분</dt><dd>${state.provinceDensity.label}${state.isCapital ? ' · 수도주' : state.isFrontier ? ' · 국경주' : ''}</dd></div>
       <div><dt>계절</dt><dd data-dossier-season></dd></div>
+      <div><dt>계절로 감소</dt><dd data-dossier-supply="season"></dd></div>
+      <div><dt>지형으로 감소</dt><dd data-dossier-supply="terrain"></dd></div>
+      <div><dt>최종 보급량 · 주 평균</dt><dd><b data-dossier-supply="final"></b></dd></div>
     </dl>
     <div class="section-label"><span>프로빈스</span><span>클릭하여 선택</span></div>
     <div class="province-grid">${state.provinceIds
@@ -68,17 +72,28 @@ export function renderDossier(ctx: UiContext) {
     }
     <button class="secondary full" id="focus-state">${icon('target')}이 주로 이동</button>`;
   refreshProvinceConstruction(ctx);
-  refreshDossierSeason(ctx);
+  refreshDossierSupply(ctx);
 }
 
-export function refreshDossierSeason(ctx: UiContext) {
+export function refreshDossierSupply(ctx: UiContext) {
   const id = ctx.ui.stateId;
   const field = id && document.querySelector<HTMLElement>('[data-dossier-season]');
   if (!field) return;
-  const { name, factor } = supplySeason(
-    ctx.index.states.get(id)!.center[1],
-    supplyMonth(ctx.construction.state.tick),
+  const region = ctx.index.states.get(id)!;
+  const store = ctx.construction;
+  const { name, factor } = supplySeason(region.center[1], supplyMonth(store.state.tick));
+  const supply = averageSupply(store.state, store.context, region.provinceIds);
+  const update = (node: HTMLElement, value: string) => {
+    if (node.textContent !== value) node.textContent = value;
+  };
+  const percent = (n: number) => Math.round(n * 10) / 10;
+  update(field, `${name} · 기본 보급 ${percent(factor * 100)}%`);
+  for (const key of ['season', 'terrain'] as const) {
+    const loss = percent(supply[key]);
+    update($(`[data-dossier-supply="${key}"]`), supply.connected ? `${loss ? '−' : ''}${loss}%p` : '—');
+  }
+  update(
+    $('[data-dossier-supply="final"]'),
+    supply.connected ? `${percent(supply.final)}%` : '0% · 보급 연결 없음',
   );
-  const description = `${name} · 보급량 ${Math.round(factor * 100)}%`;
-  if (field.textContent !== description) field.textContent = description;
 }

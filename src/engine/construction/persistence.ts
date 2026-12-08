@@ -4,6 +4,7 @@ import { corpsTypes } from '../../types/army.ts';
 import { getScienceModifiers } from '../science-tech.ts';
 import { restoreResearch } from '../research.ts';
 import { restoreGovernment } from '../government-save.ts';
+import { restoreSettledOccupations } from '../peace.ts';
 import { restoreProduction } from '../production-save.ts';
 import { initializeResources } from '../resource-setup.ts';
 import { restoreResources } from '../resource-persistence.ts';
@@ -191,7 +192,7 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
   for (const event of state.events) state.nextId = Math.max(state.nextId, event.id + 1);
   if (data.production) state.production = restoreProduction(data.production, nations);
   restoreGovernment(data, state, nations, context.politicalStates);
-  if (!context.resourceGeography) return state;
+  if (!context.resourceGeography) return restoreSettledOccupations(state, context);
   const initialized = initializeResources(
     {
       ...state,
@@ -204,5 +205,5 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
   );
   if (initialized.resources)
     initialized.resources = restoreResources(data.resources, initialized.resources);
-  return initialized;
+  return restoreSettledOccupations(initialized, context);
 }

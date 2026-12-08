@@ -58,3 +58,6 @@
 .workspace > .map-toolbar.panel {
   z-index: 4;
 }
+.workspace > .left-panel {
+  z-index: 4;
+}
