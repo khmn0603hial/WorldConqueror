@@ -212,3 +212,15 @@
   width: 100%;
   accent-color: #9b4037;
 }
+.selected-divisions header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.selected-divisions header button {
+  background: #813a31;
+  color: #fff4de;
+  border: 1px solid #ce8374;
+  padding: 3px 8px;
+}

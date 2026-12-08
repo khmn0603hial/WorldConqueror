@@ -67,13 +67,13 @@ export function startFront(s: ConstructionState, c: ConstructionContext) {
   let next = seedArmies(s, c);
   const lead = next.army!.corps.find((u) => u.nation === 'JPN' && home.neighborIds.includes(u.location));
   if (lead) next = order(next, c, 'JPN', lead.id, home.id);
-  const nations = { ...r.nations };
+  const nations = { ...next.resources!.nations };
   for (const [id, enemy] of [
     [side, 'JPN'],
     ['JPN', side],
   ])
     nations[id] = { ...nations[id], atWarWith: [...new Set([...nations[id].atWarWith, enemy])] };
-  return joinWars({ ...next, resources: { ...r, nations } });
+  return joinWars({ ...next, resources: { ...next.resources!, nations } });
 }
 export function frontOrders(s: ConstructionState, c: ConstructionContext, player: string | null) {
   if (s.tick % 4 !== 0 || !s.army || !s.resources?.nations.KIA?.atWarWith.includes('JPN')) return s;

@@ -24,6 +24,7 @@ export interface Corps {
   group?: number;
   target?: string;
   formation?: import('./formation').Formation;
+  manpowerReserved?: boolean;
   modelKey?: string;
   march?: { path: string[]; elapsed: number };
   retreat?: { from: string; tick: number };

@@ -1,3 +1,4 @@
+import { formationStats } from './formation-stats.ts';
 import type { World } from '../types/world';
 import type { ConstructionState, ConstructionContext } from '../types/construction';
 import { emptyArmy, recruit } from './army.ts';
@@ -76,9 +77,21 @@ export function seedArmies(s: ConstructionState, c: ConstructionContext) {
       }));
       if (kw) line.push({ weapon: 'ARTILLERY', level: 1 });
       const name = kw ? '관동군' : inf + '보 보병사단';
+      u.manpowerReserved = true;
       u.formation = { id: 0, name, type: 'infantry', line, support: [] };
       u.modelKey = name;
     }
+  }
+  if (next.resources) {
+    const nations = { ...next.resources.nations };
+    for (const u of next.army!.corps) {
+      const nation = nations[u.nation];
+      nations[u.nation] = {
+        ...nation,
+        militaryManpower: (nation.militaryManpower ?? 0) + formationStats(u.formation!).men,
+      };
+    }
+    next = { ...next, resources: { ...next.resources, nations } };
   }
   return next;
 }

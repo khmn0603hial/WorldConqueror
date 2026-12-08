@@ -123,6 +123,7 @@ export function deployTraining(s: ConstructionState, c: ConstructionContext, n: 
   if (deployed === s || !deployed.army) return s;
   const u = deployed.army.corps.at(-1)!;
   u.formation = structuredClone(j.formation);
+  u.manpowerReserved = true;
   u.org = j.progress;
   u.modelKey = JSON.stringify([j.formation.type, j.formation.line, j.formation.support]);
   deployed.army.training = deployed.army.training!.filter((q) => q.id !== id);
