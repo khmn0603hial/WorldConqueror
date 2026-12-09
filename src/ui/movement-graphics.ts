@@ -1,3 +1,4 @@
+import { seaCourse } from '../engine/sea-regions';
 import { divisionVisible } from '../engine/diplomacy';
 import type { AtlasApp } from '../app';
 import type { Corps } from '../types/army';
@@ -64,7 +65,26 @@ export function movementGraphics(app: AtlasApp, canvas: HTMLCanvasElement) {
             : 1
           : 0;
       const key = [from, to, color, fraction].join('/');
+      const start = store.context.profiles.get(from)?.center;
+      const end = store.context.profiles.get(to)?.center;
+      const sailing = isSeaLeg(store.context, from, to);
       from = to;
+      if (sailing && start && end && !retreat) {
+        if (painted.has(key)) continue;
+        painted.add(key);
+        let x = a[0];
+        const d = seaCourse(start, end)
+          .map((p, index) => {
+            const screen = app.map.screenPoint(p);
+            x += app.map.wrappedScreenDelta(x, screen[0] + canvas.offsetLeft);
+            return `${index ? 'L' : 'M'}${x} ${screen[1] + canvas.offsetTop}`;
+          })
+          .join(' ');
+        output.push(
+          `<path d="${d}" fill="none" stroke="#cedee4" stroke-width="5"/><path d="${d}" fill="none" stroke="${color}" stroke-width="5" pathLength="1" stroke-dasharray="${Math.min(1, fraction)} 1"/>`,
+        );
+        continue;
+      }
       if (len < 4 || painted.has(key)) continue;
       painted.add(key);
       const head = Math.min(14, len * 0.35),

@@ -1,3 +1,4 @@
+import { seaDistance } from './sea-regions.ts';
 import { unitSupply } from './supply.ts';
 import { getWrappedDistance } from '../utils/mapWrap.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
@@ -9,7 +10,13 @@ const crossingCache = new WeakMap<ConstructionContext, Map<string, boolean>>();
 export function travelTicks(c: ConstructionContext, u: Corps, from: string, to: string) {
   const a = c.profiles.get(from)!,
     b = c.profiles.get(to)!;
-  if (isSeaLeg(c, from, to)) return Math.max(2, Math.ceil(distance(a.center, b.center) / 3));
+  if (isSeaLeg(c, from, to))
+    return Math.max(
+      2,
+      Math.ceil(
+        (a.center && b.center ? seaDistance(a.center, b.center) : distance(a.center, b.center)) / 3,
+      ),
+    );
   let crossings = crossingCache.get(c);
   if (!crossings) {
     crossings = new Map();
@@ -184,12 +191,16 @@ function seaRoute(s: ConstructionState, c: ConstructionContext, u: Corps, from: 
   for (const departure of nearest(from)) {
     const first = land(from, departure.id);
     if (!first) continue;
-    if (landing && isSeaLeg(c, departure.id, goal)) return [...first, goal];
+    const reachable = (id: string) => {
+      const end = c.profiles.get(id)?.center;
+      return !departure.center || !end || Number.isFinite(seaDistance(departure.center, end));
+    };
+    if (landing && reachable(goal) && isSeaLeg(c, departure.id, goal)) return [...first, goal];
     if (landing) continue;
     for (const arrival of nearest(goal)) {
       if (arrival === departure || !isSeaLeg(c, departure.id, arrival.id)) continue;
       const end = land(arrival.id, goal);
-      if (end) return [...first, arrival.id, ...end];
+      if (end && reachable(arrival.id)) return [...first, arrival.id, ...end];
     }
   }
   return null;

@@ -1,3 +1,4 @@
+import { drawSeaRegions } from './sea-regions';
 import { colonialSubjectIds } from '../engine/colonial-subjects';
 import { drawWorldChunks } from './world-chunk';
 import type { Coordinate } from '../types';
@@ -65,6 +66,7 @@ export class Scene extends SceneData {
       ctx.lineTo(360, y);
     }
     ctx.stroke();
+    drawSeaRegions(this);
     for (const path of this.backdrop) {
       ctx.fillStyle = '#889494';
       ctx.globalAlpha = 0.28;
@@ -100,6 +102,31 @@ export class Scene extends SceneData {
         ctx.strokeStyle = '#17211e70';
         ctx.lineWidth = 0.7 / this.k;
         ctx.stroke(this.statePaths[i]);
+      }
+    }
+    if (this.view.territory && this.view.lens !== 'terrain' && this.view.lens !== 'cores') {
+      const occupied = new Set(this.view.occupied);
+      for (const [id, holder] of Object.entries(this.view.territory)) {
+        const i = this.provinceIndex.get(id);
+        const country = this.countries.get(holder);
+        if (i === undefined || !country || !this.visible(this.world.provinces[i].bounds)) continue;
+        const path = this.provincePaths[i];
+        ctx.fillStyle = country.color;
+        ctx.fill(path, 'evenodd');
+        if (occupied.has(id)) {
+          ctx.setLineDash([4 / this.k, 3 / this.k]);
+          ctx.strokeStyle = '#272d29';
+          ctx.lineWidth = 1 / this.k;
+          ctx.stroke(path);
+          ctx.setLineDash([]);
+        }
+      }
+      if (this.view.lens === 'states' || zoom > 2.3) {
+        ctx.strokeStyle = '#17211e70';
+        ctx.lineWidth = 0.7 / this.k;
+        for (const [i, state] of this.world.states.entries())
+          if (state.provinceIds.some((id) => this.view.territory![id]) && this.visible(state.bounds))
+            ctx.stroke(this.statePaths[i]);
       }
     }
     if (this.view.lens === 'provinces' || zoom > 9) {

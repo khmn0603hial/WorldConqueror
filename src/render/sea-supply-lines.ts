@@ -1,6 +1,7 @@
 import type { UiContext } from '../ui/context';
 import type { CameraFrame } from './types';
-import { MAP_WIDTH, getShortestDeltaX } from '../utils/mapWrap';
+import { courseSegments } from './course-segments';
+import { seaCourse } from '../engine/sea-regions';
 
 export function drawSeaSupplyLines(g: CanvasRenderingContext2D, frame: CameraFrame, ctx: UiContext) {
   const hits: NonNullable<UiContext['ui']['seaSupplyHits']> = [];
@@ -16,19 +17,7 @@ export function drawSeaSupplyLines(g: CanvasRenderingContext2D, frame: CameraFra
     const b = ctx.index.provinces.get(to)?.center;
     if (!a || !b) continue;
     drawn.add(key);
-    const y = (90 - a[1]) * frame.k + frame.ty;
-    const endY = (90 - b[1]) * frame.k + frame.ty;
-    const dx = getShortestDeltaX(a[0], b[0]) * frame.k;
-    for (const shift of [-MAP_WIDTH, 0, MAP_WIDTH]) {
-      const x = (a[0] + 180 + shift) * frame.k + frame.tx;
-      const endX = x + dx;
-      if (
-        Math.max(x, endX) < 0 ||
-        Math.min(x, endX) > frame.width ||
-        Math.max(y, endY) < 0 ||
-        Math.min(y, endY) > frame.height
-      )
-        continue;
+    for (const { x, y, endX, endY } of courseSegments(seaCourse(a, b), frame)) {
       hits.push({ key, from, to, x, y, endX, endY });
       g.beginPath();
       g.moveTo(x, y);

@@ -1,3 +1,4 @@
+import { regionAuthority } from '../engine/region-authority';
 import { cityPopulationDescription } from '../engine/city-population';
 import { supplyMonth, supplySeason } from '../engine/supply-terrain';
 import { averageSupply } from '../engine/supply';
@@ -26,17 +27,16 @@ export function renderDossier(ctx: UiContext) {
   const { ui, index } = ctx,
     state = index.states.get(ui.stateId!)!;
   const province = ui.provinceId ? index.provinces.get(ui.provinceId)! : null;
-  const country = index.countries.get(state.ownerId)!;
   const city = province?.cityId ? index.cities.get(province.cityId) : null;
   $('#dossier').innerHTML = `
     <div class="dossier-top"><span class="eyebrow">지역 정보</span>
       <button class="icon-button small" id="clear-state" aria-label="주 정보 닫기">${icon('close')}</button>
     </div>
-    <div class="dossier-country">${flag(country)}<div><b>${country.name}</b>${badge(ctx, country)}</div></div>
+    <div class="dossier-country" data-region-holder></div>
     <h2 class="state-title">${escape(state.name)}</h2>${city ? `<p class="selected-city-population">${icon('city')}<b>${escape(city.name)}</b> · ${cityPopulationDescription(city.id)}</p>` : ''}<div class="rule"></div>
     <dl class="facts">
-      <div><dt>소유국</dt><dd>${country.name}</dd></div>
-      <div><dt>통제국</dt><dd>${index.countries.get(state.controllerId)!.name}</dd></div>
+      <div><dt>소유국</dt><dd data-region-owners></dd></div>
+      <div><dt>통제국</dt><dd data-region-controllers></dd></div>
       <div><dt>코어 국가·지역</dt><dd>${state.coreCountryIds.map((id) => index.countries.get(id)!.name).join(' · ')}</dd></div>
       <div><dt>주 내부 프로빈스</dt><dd>${state.provinceIds.length}개</dd></div>
       <div><dt>지역 구분</dt><dd>${state.provinceDensity.label}${state.isCapital ? ' · 수도주' : state.isFrontier ? ' · 국경주' : ''}</dd></div>
@@ -86,6 +86,22 @@ export function refreshDossierSupply(ctx: UiContext) {
   const update = (node: HTMLElement, value: string) => {
     if (node.textContent !== value) node.textContent = value;
   };
+  const { owners, controllers } = regionAuthority(region, store.state.army, ctx.ui.provinceId);
+  const format = (rows: [string, number][]) =>
+    rows
+      .map(
+        ([nation, count]) =>
+          (ctx.index.countries.get(nation)?.name ?? nation) + (rows.length > 1 ? ` (${count})` : ''),
+      )
+      .join(' · ');
+  update($('[data-region-owners]'), format(owners));
+  update($('[data-region-controllers]'), format(controllers));
+  const holder = ctx.index.countries.get(controllers[0]?.[0] ?? region.controllerId)!;
+  const header = $('[data-region-holder]');
+  if (header.dataset.country !== holder.id) {
+    header.dataset.country = holder.id;
+    header.innerHTML = flag(holder) + `<div><b>${escape(holder.name)}</b>${badge(ctx, holder)}</div>`;
+  }
   const percent = (n: number) => Math.round(n * 10) / 10;
   update(field, `${name} · 기본 보급 ${percent(factor * 100)}%`);
   for (const key of ['season', 'terrain'] as const) {

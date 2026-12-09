@@ -71,7 +71,20 @@ export class WorldMap {
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas);
   }
+  private territoryKey = '';
+  setTerritory(territory: Record<string, string>, occupied: string[]) {
+    const key = JSON.stringify([territory, occupied]);
+    if (key === this.territoryKey) return;
+    this.territoryKey = key;
+    this.update({
+      ...this.view,
+      territory: Object.keys(territory).length ? territory : undefined,
+      occupied,
+      territoryVersion: (this.view.territoryVersion ?? 0) + 1,
+    });
+  }
   update(view: MapView) {
+    view = { ...this.view, ...view };
     const changed = viewKey(view) !== viewKey(this.view);
     this.view = { ...view };
     if (changed) this.surface.request(this.camera.snapshot(), this.view);

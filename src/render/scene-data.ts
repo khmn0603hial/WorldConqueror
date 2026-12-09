@@ -3,6 +3,7 @@ import { pathOf } from './geometry';
 import { project } from './types';
 
 export class SceneData {
+  provinceIndex: Map<string, number>;
   statePaths: Path2D[];
   provincePaths: Path2D[];
   backdrop: Path2D[];
@@ -13,6 +14,7 @@ export class SceneData {
 
   constructor(public world: World) {
     this.countries = new Map(world.countries.map((c) => [c.id, c]));
+    this.provinceIndex = new Map(world.provinces.map((p, i) => [p.id, i]));
     this.statePaths = world.states.map((s) => pathOf(s.geometry));
     this.provincePaths = world.provinces.map((p) => pathOf(p.geometry));
     this.backdrop = world.background.map((g) => pathOf(g));

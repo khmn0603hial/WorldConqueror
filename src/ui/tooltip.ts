@@ -1,3 +1,4 @@
+import { regionAuthority } from '../engine/region-authority';
 import { stateIndustry } from '../engine/economy';
 import { parties, PARTY_COLORS } from '../engine/politics';
 import { regionalProfile } from '../engine/regional-politics';
@@ -62,8 +63,10 @@ export function bindTooltip(app: AtlasApp) {
           supply = `<small><b>${hostile ? '적 보급허브' : '외국 보급허브'}</b></small>`;
         }
       }
+      const { controllers } = regionAuthority(state, store.state.army, province?.id);
+      const holders = controllers.map(([id]) => ctx.index.countries.get(id)?.name ?? id).join(' · ');
       tooltip.innerHTML = `<b>${escape(politics || economy ? state.name : (province?.name ?? state.name))}</b>${supply}
-        <span>${ctx.index.countries.get(state.ownerId)!.name}${store.nationId ? (state.ownerId === store.nationId ? ' · 플레이어' : ' · 적국') : ''}</span>`;
+        <span>${escape(holders)}${controllers.length === 1 && controllers[0][0] === store.nationId ? ' · 플레이어' : ''}</span>`;
       if (ctx.ui.constructionMap && province && store.nationId)
         tooltip.innerHTML += constructionTooltip(ctx, province.id);
       if (politics) {

@@ -1,3 +1,4 @@
+import { travelTicks as sailingTicks } from '../src/engine/manual-movement.ts';
 import { assignFallback } from '../src/engine/fallback-line.ts';
 import { advanceFrontPlans, frontage, refreshFronts } from '../src/engine/front-plans.ts';
 import assert from 'node:assert/strict';
@@ -196,8 +197,12 @@ test('An enemy port can be landed on after a sea trip, while inland targets with
   assert.equal(manualOrder(s, c, 'X', new Set([1]), 'inland', false), s);
   s = manualOrder(s, c, 'X', new Set([1]), 'port', false);
   assert.deepEqual(s.army!.corps[0].march?.path, ['port']);
-  s = resolveCombatTick(s, c);
-  assert.equal(s.army!.corps[0].location, 'origin');
+  const duration = sailingTicks(c, s.army!.corps[0], 'origin', 'port');
+  assert.ok(Number.isFinite(duration) && duration >= 2);
+  for (let tick = 1; tick < duration; tick++) {
+    s = resolveCombatTick(s, c);
+    assert.equal(s.army!.corps[0].location, 'origin');
+  }
   s = resolveCombatTick(s, c);
   assert.equal(s.army!.corps[0].location, 'port');
   assert.equal(s.army!.control.port, 'X');

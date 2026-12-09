@@ -1,3 +1,4 @@
+import { seaCourse } from './sea-regions.ts';
 import type { ResourceGameState, TradeDeal } from '../types/resources';
 export function tradeRoute(
   game: ResourceGameState,
@@ -43,6 +44,10 @@ export function tradeRoute(
         );
   if (!port(importerId) || !port(exporterId))
     return { routeType: 'SEA' as const, efficiency: 0, reason: '항구 필요' };
+  const from = activePort(game, exporterId)?.location;
+  const to = activePort(game, importerId)?.location;
+  if (from && to && !seaCourse(from, to).length)
+    return { routeType: 'SEA' as const, efficiency: 0, reason: '연결된 항로 없음' };
   return { routeType: 'SEA' as const, efficiency: importer.seaEfficiency, reason: '' };
 }
 export function routedDeals(game: ResourceGameState): (TradeDeal & { allocatedConvoys: number })[] {
@@ -71,13 +76,21 @@ export function routedDeals(game: ResourceGameState): (TradeDeal & { allocatedCo
   });
 }
 
+const portCache = new WeakMap<ResourceGameState, Map<string, ResourceGameState['provinces'][string]>>();
 export function activePort(game: ResourceGameState, nation: string) {
-  return Object.values(game.provinces).find(
-    (p) =>
-      p.coastal &&
-      p.controllerId === nation &&
-      (game.construction.provinces[p.id]?.works.NAVAL_PORT ?? 0) > 0,
-  );
+  let ports = portCache.get(game);
+  if (!ports) {
+    ports = new Map();
+    for (const p of Object.values(game.provinces))
+      if (
+        !ports.has(p.controllerId) &&
+        p.coastal &&
+        (game.construction.provinces[p.id]?.works.NAVAL_PORT ?? 0) > 0
+      )
+        ports.set(p.controllerId, p);
+    portCache.set(game, ports);
+  }
+  return ports.get(nation);
 }
 
 export function convoyUsage(game: ResourceGameState, id: string) {

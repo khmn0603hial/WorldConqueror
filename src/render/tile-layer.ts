@@ -10,6 +10,7 @@ export const viewKey = (view: MapView) =>
     cities: view.cities,
     labels: view.labels,
     terrain: view.terrain,
+    territory: view.territoryVersion,
   });
 export const scaleFor = (camera: CameraFrame) => 2 ** Math.round(Math.log2(camera.k));
 

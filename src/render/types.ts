@@ -1,6 +1,9 @@
 import type { Coordinate, Lens, World } from '../types';
 
 export interface MapView {
+  territory?: Record<string, string>;
+  occupied?: string[];
+  territoryVersion?: number;
   countryId: string;
   playerId: string | null;
   stateId: string | null;

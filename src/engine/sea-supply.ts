@@ -1,7 +1,7 @@
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { SeaSupplyRoute, SupplyState } from '../types/supply';
 import { capitals, edgeKey, network, pathsFrom, portLevel, supplyAccess, territory } from './railway.ts';
-import { getWrappedDistance } from '../utils/mapWrap.ts';
+import { seaDistance } from './sea-regions.ts';
 
 export function homePort(s: ConstructionState, c: ConstructionContext, nation: string, id: string) {
   const p = c.profiles.get(id);
@@ -53,7 +53,7 @@ export function seaSupplyEditor(
       for (const id of ports) {
         if (!homePort(s, c, nation, id) || !origin(id).length) continue;
         const source = c.profiles.get(id)?.center;
-        const cost = source && destination ? getWrappedDistance(...source, ...destination) : 0;
+        const cost = source && destination ? seaDistance(source, destination) : 0;
         if (cost >= distance) continue;
         from = id;
         distance = cost;

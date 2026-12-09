@@ -1,8 +1,10 @@
+import { courseSegments } from './course-segments';
+import { seaCourse } from '../engine/sea-regions';
 import { activePort } from '../engine/resource-routes';
 import type { UiContext } from '../ui/context';
 import type { WorldMap } from './world-map';
 import type { CameraFrame } from './types';
-import { MAP_WIDTH, getShortestDeltaX } from '../utils/mapWrap';
+import { MAP_WIDTH } from '../utils/mapWrap';
 import { RESOURCE_VISUALS } from '../data/resources';
 import { effectiveTradeDeals, provinceProduction, resourceOutputMultiplier } from '../engine/resources';
 export class ResourceOverlay {
@@ -125,17 +127,14 @@ export class ResourceOverlay {
       const origin = point(deal.exporterId),
         target = point(deal.importerId);
       if (!origin || !target) continue;
-      const endX = origin[0] + getShortestDeltaX(origin[0], target[0]);
+      const points = deal.routeType === 'SEA' ? seaCourse(origin, target) : [origin, target];
       g.strokeStyle = deal.efficiency > 0 ? '#d6bd76' : '#bf624d';
-      for (const offset of [-MAP_WIDTH, 0, MAP_WIDTH]) {
-        const x = (origin[0] + 180 + offset) * camera.k + camera.tx,
-          y = (90 - origin[1]) * camera.k + camera.ty;
-        const ex = (endX + 180 + offset) * camera.k + camera.tx,
-          ey = (90 - target[1]) * camera.k + camera.ty;
+      for (const { x, y, endX: ex, endY: ey, last } of courseSegments(points, camera)) {
         g.beginPath();
         g.moveTo(x, y);
         g.lineTo(ex, ey);
         g.stroke();
+        if (!last) continue;
         const angle = Math.atan2(ey - y, ex - x);
         g.beginPath();
         g.moveTo(ex - Math.cos(angle - 0.5) * 9, ey - Math.sin(angle - 0.5) * 9);

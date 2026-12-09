@@ -1,5 +1,4 @@
 import { LiveCountryLabels } from './live-country-labels';
-import { OccupationLayer } from './occupation-layer';
 import { drawOccupiedCities } from './occupied-cities';
 import { drawSupplyMap } from './supply-overlay';
 import { drawRadarCoverage } from './radar-coverage';
@@ -34,11 +33,25 @@ export class ConstructionOverlay {
     this.supplyLabels.setAttribute('aria-hidden', 'true');
     this.supplyLabels.hidden = true;
     this.canvas.after(this.supplyLabels);
-    const occupation = new OccupationLayer(context);
+    const syncTerritory = () => {
+      const army = context.construction.nationId ? context.construction.state.army : undefined;
+      const territory = { ...army?.annexed, ...army?.control };
+      const occupied = Object.entries(army?.control ?? {})
+        .filter(([id, holder]) => {
+          const province = context.index.provinces.get(id);
+          return (
+            province &&
+            holder !== (army?.annexed?.[id] ?? province.ownerId) &&
+            !context.index.states.get(province.stateId)?.coreCountryIds.includes(holder)
+          );
+        })
+        .map(([id]) => id);
+      map.setTerritory(territory, occupied);
+    };
+    syncTerritory();
     const labels = new LiveCountryLabels(context);
     map.onViewport = (camera) => {
       this.camera = camera;
-      occupation.draw(camera);
       this.draw();
       labels.draw(camera);
     };
@@ -56,7 +69,10 @@ export class ConstructionOverlay {
       const province = context.index.provinces.get(best.id)!;
       return { province, state: context.index.states.get(province.stateId)!, cityId: province.cityId };
     };
-    context.construction.subscribe(() => this.invalidate());
+    context.construction.subscribe(() => {
+      syncTerritory();
+      this.invalidate();
+    });
   }
   hover(id: string | null) {
     if (id === this.hovered) return;
