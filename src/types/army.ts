@@ -76,7 +76,12 @@ export interface Conference {
   satisfied: string[];
   dispute?: { region: string; bidders: [string, string]; next: string; high: string; bid: number };
 }
+export interface OperationBranch {
+  route: string[];
+  kind?: 'advance' | 'offensive';
+}
 export interface FrontPlan {
+  branches?: OperationBranch[];
   opponent: string;
   front: string[];
   route: string[];

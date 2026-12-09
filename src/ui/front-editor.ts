@@ -1,23 +1,21 @@
-import { operationRunner } from './front-trace';
+import { assignmentPatterns, coverageShade, frontOrders } from './front-orders';
+import { assignFront, removeOperation } from '../engine/operation-branches';
 import { bindFallback } from './fallback-editor';
 import { bindFrontHandles } from './front-handles';
 import { planningArea, hatchPath } from './front-hatch';
-import {
-  tracePreview,
-  cursorBorder,
-  extendTrace,
-  borderPath,
-  frontLayers,
-  provinceUnderPointer,
-} from './front-trace';
+import { tracePreview, cursorBorder, extendTrace, provinceUnderPointer } from './front-trace';
 import '../styles/front-editor.css';
 import type { AtlasApp } from '../app';
 import type { FrontPlan } from '../types/army';
 import { editCorpsPlan, frontage, invasionRoute } from '../engine/front-plans';
 import { corpsColor } from './corps-color';
-import { escape } from './icons';
 
-export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMenu: () => void) {
+export function bindFrontEditor(
+  app: AtlasApp,
+  groupId: () => number,
+  refreshMenu: () => void,
+  selected: Set<number>,
+) {
   const store = app.ctx.construction;
   const map = document.querySelector<HTMLCanvasElement>('#world-map')!;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -35,7 +33,6 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
     store.state.army?.groups?.find((g) => g.id === groupId() && g.nation === store.nationId);
   const change = (patch: { name?: string; plan?: FrontPlan }) =>
     store.editGovernment((state) => editCorpsPlan(state, groupId(), patch), 'automatic');
-  const point = (id: string) => app.map.screenPoint(app.ctx.index.provinces.get(id)!.center);
   const handles = bindFrontHandles(
     app,
     svg,
@@ -65,59 +62,36 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
       svg.style.pointerEvents = 'none';
       return;
     }
-    const path = (ids: string[], color: string, width: number, attrs = '') =>
-      ids.length
-        ? `<polyline points="${ids.map((id) => point(id).join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" ${attrs}/>`
-        : '';
-    const seam = (id: string, other: string) => borderPath(app, id, other);
-    const layers = frontLayers(app);
-    for (const unit of store.state.army?.groups ?? []) {
-      if (unit.nation !== store.nationId || !unit.plan) continue;
-      const color = corpsColor(unit.id),
-        f = unit.plan,
-        [x, y] = point(f.front[0]);
-      const stack = (id: string) => layers.get(id + ':' + f.opponent)!;
-      const width = (id: string) => 8 + 6 * (stack(id).length - 1 - stack(id).indexOf(unit.id));
-      nodes.push(
-        ...f.front
-          .filter((id) => !handles.hidden(unit.id, id))
-          .map(
-            (id) =>
-              `<path data-remove-front="${unit.id}" d="${seam(id, f.opponent)}" fill="none" stroke="${color}" stroke-width="${width(id)}" stroke-linecap="round"/>`,
-          ),
-        `<text x="${x}" y="${y - 8 - stack(f.front[0]).indexOf(unit.id) * 16}" fill="white" stroke="#222" paint-order="stroke" stroke-width="3">${escape(unit.name ?? '제' + unit.id + '군단')}</text>`,
-        path(
-          f.route,
-          color,
-          f.kind === 'offensive' ? 15 : 8,
-          `data-remove-route="${unit.id}" marker-end="url(#${f.kind === 'offensive' ? 'front-wide' : 'front-tip'})"`,
-        ),
-      );
-      if (mode === 'delete' && unit.id === g?.id && f.route.length) {
-        const [endX, endY] = point(f.route[f.route.length - 1]);
-        nodes.push(
-          path(f.route, 'transparent', 24, `data-remove-route="${unit.id}"`),
-          `<circle cx="${endX}" cy="${endY}" r="16" fill="transparent" data-remove-route="${unit.id}"/>`,
-        );
-      }
-      nodes.push(operationRunner(app, unit.nation, f));
-    }
+    nodes.push(...frontOrders(app, mode, g?.id, selected, handles));
     nodes.push(tracePreview(app, mode, borders, anchor, trail, enemy, g ? corpsColor(g.id) : 'white'));
     if (hatchIds.length) {
       const frame = [...app.map.screenPoint([0, 0]), ...app.map.screenPoint([10, 10])].join(',');
       if (frame !== hatchFrame) {
         hatchFrame = frame;
-        hatch = hatchPath(app, hatchIds);
+        const count = store.state.army?.corps.filter((u) => u.group === g?.id).length ?? 0;
+        const zones =
+          mode === 'front' || mode === 'trace'
+            ? [...borders.values()].map((ids) => ({
+                ids,
+                pattern: 'assign-' + coverageShade(count, ids.length),
+              }))
+            : [{ ids: hatchIds, pattern: 'front-hatch' }];
+        hatch = zones
+          .map(
+            ({ ids, pattern }) =>
+              `<path d="${hatchPath(app, ids)}" data-planning-area="" fill="url(#${pattern})" fill-rule="evenodd" pointer-events="none"/>`,
+          )
+          .join('');
       }
-      nodes.unshift(
-        `<path data-planning-area="" d="${hatch}" fill="url(#front-hatch)" fill-rule="evenodd" pointer-events="none"/>`,
-      );
+      nodes.unshift(hatch);
     }
     const grips = handles.markup();
     nodes.push(fallback.markup(handles.hidingFallback), grips);
     svg.classList.toggle('editing', Boolean(mode || grips));
     svg.innerHTML =
-      '<defs><marker id="front-wide" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L12 6L0 12L4 6Z" fill="context-stroke"/></marker><marker id="front-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker><pattern id="front-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#ffd383"/></pattern></defs>' +
+      '<defs><marker id="front-wide" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L12 6L0 12L4 6Z" fill="context-stroke"/></marker><marker id="front-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker><pattern id="front-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#ffd383"/></pattern>' +
+      assignmentPatterns +
+      '</defs>' +
       nodes.join('');
     svg.style.pointerEvents = mode ? 'auto' : 'none';
     svg.classList.toggle('front-pulse', mode === 'delete');
@@ -167,6 +141,14 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
   svg.onpointerdown = (e) => {
     const g = group();
     if (!g || e.button === 1) return;
+    if (mode === 'assign' && e.button === 0) {
+      const hit = (e.target as SVGElement).closest<SVGElement>('[data-assign],[data-remove-front]');
+      if (!hit) return;
+      const id = Number(hit.dataset.assign ?? hit.dataset.removeFront);
+      store.editGovernment((s) => assignFront(s, id, selected), 'automatic');
+      reset();
+      return;
+    }
     if (mode === 'delete' && (e.button === 0 || e.button === 2)) {
       const hit = document
         .elementsFromPoint(e.clientX, e.clientY)
@@ -174,7 +156,7 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
       if (!hit) return;
       const selected = (hit as SVGElement).dataset;
       if (Number(selected.removeRoute) === g.id && g.plan)
-        change({ plan: { ...g.plan, route: [], kind: undefined, running: false } });
+        change({ plan: removeOperation(g.plan, Number(selected.index ?? 0)) });
       else if (Number(selected.removeFront) === g.id) change({ plan: undefined });
       else return;
       reset();
@@ -274,9 +256,14 @@ export function bindFrontEditor(app: AtlasApp, groupId: () => number, refreshMen
       change({
         plan: {
           ...group()!.plan!,
-          route: trail,
-          kind: mode === 'advance' ? 'advance' : 'offensive',
-          running: false,
+          ...(group()!.plan!.route.length
+            ? {
+                branches: [
+                  ...(group()!.plan!.branches ?? []),
+                  { route: trail, kind: mode === 'advance' ? 'advance' : 'offensive' },
+                ],
+              }
+            : { route: trail, kind: mode === 'advance' ? 'advance' : 'offensive' }),
         },
       });
     reset();

@@ -4,7 +4,7 @@ import { subjectParent } from '../data/subjects.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import { manualOrder } from './manual-movement.ts';
 import { supplyField } from './supply.ts';
-import { isSupplyHub } from './railway.ts';
+import { operations } from './operation-branches.ts';
 
 function friendlyFront(s: ConstructionState, nation: string, holder?: string) {
   return holder === nation || (!!holder && subjectParent(holder, s.army) === nation);
@@ -67,15 +67,27 @@ export function refreshFronts(s: ConstructionState, c: ConstructionContext) {
         friendlyFront(s, g.nation, holder(id)) &&
         c.profiles.get(id)?.neighborIds.some((adj) => holder(adj) === p.opponent),
     );
-    const goal = p.route.at(-1);
-    const done = goal && holder(goal) !== p.opponent;
+    const original = operations(p);
+    const remaining = original.filter((branch) => holder(branch.route.at(-1)!) === p.opponent);
+    const done = remaining.length !== original.length;
     if (!done && front.length === p.front.length && front.every((id, i) => id === p.front[i])) return g;
     if (done || !front.length) finished.add(g.id);
     changed = true;
     return {
       ...g,
       plan: front.length
-        ? { ...p, front, ...(done ? { route: [], kind: undefined, running: false } : {}) }
+        ? {
+            ...p,
+            front,
+            ...(done
+              ? {
+                  route: remaining[0]?.route ?? [],
+                  kind: remaining[0]?.kind,
+                  branches: remaining.slice(1),
+                  running: !!remaining.length && p.running,
+                }
+              : {}),
+          }
         : undefined,
     };
   });
@@ -112,31 +124,30 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
       .army!.corps.filter((u) => u.group === group.id)
       .sort((a, b) => (b.formation?.line.length ?? 1) - (a.formation?.line.length ?? 1));
     const attack = plan.running && s.resources?.nations[group.nation]?.atWarWith.includes(plan.opponent);
-    const objectives = plan.route.filter((id) => holder(id) === plan.opponent);
-    if (attack && plan.kind === 'offensive') {
-      const targets = new Set(objectives);
-      for (const id of plan.route)
-        for (const adj of c.profiles.get(id)?.neighborIds ?? []) {
-          const p = c.profiles.get(adj);
-          if (
-            p &&
-            holder(adj) === plan.opponent &&
-            (p.victoryPoints ||
-              isSupplyHub(s, p) ||
-              Object.values(s.supply?.rails ?? {}).some((r) => r.a === adj || r.b === adj))
-          )
-            targets.add(adj);
-        }
-      objectives.splice(0, objectives.length, ...targets);
-    }
+    const branches = operations(plan);
+    const orders = branches.map((branch) => {
+      const axis = branch.route.filter((id) => holder(id) === plan.opponent);
+      if (branch.kind !== 'offensive') return axis;
+      const flank = new Set<string>();
+      for (const id of branch.route)
+        for (const adj of c.profiles.get(id)?.neighborIds ?? [])
+          if (holder(adj) === plan.opponent && !axis.includes(adj)) flank.add(adj);
+      return [...new Set([axis[0], ...flank, ...axis].filter(Boolean))];
+    });
     for (const [i, u] of units.entries()) {
+      const branch = i % (orders.length || 1);
+      const objectives = orders[branch] ?? [];
       if (u.retreat?.tick === s.tick) continue;
       if (u.target || u.march) {
         const destination = u.march?.path.at(-1) ?? u.target!;
         if (!u.planOrder || !attack || objectives.includes(destination)) continue;
       }
       const goal = attack
-        ? objectives[plan.kind === 'offensive' ? i % objectives.length : 0]
+        ? objectives[
+            branches[branch]?.kind === 'offensive'
+              ? Math.floor(i / orders.length) % objectives.length
+              : 0
+          ]
         : sites[i % sites.length];
       if (goal && u.location !== goal)
         next = manualOrder(next, c, group.nation, new Set([u.id]), goal, false, 'plan');

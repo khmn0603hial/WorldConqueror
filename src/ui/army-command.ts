@@ -16,7 +16,7 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
   markers.after(bar);
   document.body.append(picker);
   let activeGroup = 0;
-  const editor = bindFrontEditor(app, () => activeGroup, draw);
+  const editor = bindFrontEditor(app, () => activeGroup, draw, selected);
   let group = 0;
   function draw() {
     const army = store.state.army,
@@ -32,6 +32,7 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
           ? `<div class="command-missions"><b>${escape(focused.name ?? '제' + focused.id + '군단')}</b>${[
               ['rename', '이름 변경'],
               ['front', '전선 배치'],
+              ['assign', '전선 배정'],
               ['trace', '점선 그리기'],
               ['fallback', '후퇴선'],
               ['advance', '진격선'],
@@ -41,7 +42,7 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
             ]
               .map(
                 ([id, label]) =>
-                  `<button aria-pressed="${id === 'execute' ? !!focused.plan?.running : id === editor.mode()}" data-plan="${id}" ${!focused.plan && !['front', 'trace', 'fallback', 'rename'].includes(id) && !(id === 'delete' && focused.fallback?.length) ? 'disabled' : ''}>${id === 'execute' && focused.plan?.running ? (store.state.resources?.nations[n!]?.atWarWith.includes(focused.plan.opponent) ? '작전 실행 중' : '개전 대기') : label}</button>`,
+                  `<button aria-pressed="${id === 'execute' ? !!focused.plan?.running : id === editor.mode()}" data-plan="${id}" ${!focused.plan && !['front', 'trace', 'fallback', 'rename', 'assign'].includes(id) && !(id === 'delete' && focused.fallback?.length) ? 'disabled' : ''}>${id === 'execute' && focused.plan?.running ? (store.state.resources?.nations[n!]?.atWarWith.includes(focused.plan.opponent) ? '작전 실행 중' : '개전 대기') : label}</button>`,
               )
               .join(
                 '',
