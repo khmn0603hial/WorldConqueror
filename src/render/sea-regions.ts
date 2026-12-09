@@ -1,22 +1,17 @@
-import { seaCenter, seaGrid } from '../engine/sea-regions';
+import { seaGrid } from '../engine/sea-regions';
 import type { Scene } from './scene';
 const borders = new Path2D();
-for (let id = 0; id < seaGrid.regions.length; id++) {
-  const region = seaGrid.regions[id];
-  if (region === '.') continue;
-  const [lon, lat] = seaCenter(id),
-    x = lon + 180,
-    y = 90 - lat;
-  const east = id - (id % 180) + ((id + 1) % 180);
-  if (seaGrid.regions[east] !== '.' && seaGrid.regions[east] !== region) {
-    borders.moveTo(x + 1, y - 1);
-    borders.lineTo(x + 1, y + 1);
+for (const line of seaGrid.boundaries) {
+  const [first, ...rest] = line;
+  if (!rest.length) continue;
+  borders.moveTo(first[0] + 180, 90 - first[1]);
+  for (let i = 0; i < rest.length - 1; i++) {
+    const [x, y] = rest[i];
+    const [nextX, nextY] = rest[i + 1];
+    borders.quadraticCurveTo(x + 180, 90 - y, (x + nextX) / 2 + 180, 90 - (y + nextY) / 2);
   }
-  const south = seaGrid.regions[id + 180];
-  if (south && south !== '.' && south !== region) {
-    borders.moveTo(x - 1, y + 1);
-    borders.lineTo(x + 1, y + 1);
-  }
+  const [x, y] = rest[rest.length - 1];
+  borders.lineTo(x + 180, 90 - y);
 }
 export function drawSeaRegions(scene: Scene) {
   const g = scene.ctx;

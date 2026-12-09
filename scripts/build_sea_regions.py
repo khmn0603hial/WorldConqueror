@@ -1,5 +1,6 @@
 """Bake ocean navigation edges and contiguous sea regions from the scenario coastline."""
 import json
+from marine_boundaries import marine_boundaries
 from collections import deque
 from pathlib import Path
 import shapely as geo
@@ -46,5 +47,14 @@ while q:
         if edges[i]&bit and region[j]<0:
             region[j]=region[i]
             q.append(j)
+channel = len(seeds)
+seeds.append(('영불해협', -1.7, 50.15))
+for i, (x,y) in enumerate(points):
+    if region[i] >= 0 and -11 <= x <= -5 and 49 <= y <= 51:
+        region[i] = 4  # Atlantic approaches west of the entrance.
+    if (x,y) == (-3,49):
+        region[i] = channel
 out = dict(edges=''.join(format(e,'x') for e in edges), regions=''.join(chr(65+r) if r>=0 else '.' for r in region), names=[s[0] for s in seeds], seeds=[list(points[near(x,y)]) for _,x,y in seeds])
+out['seeds'][-1] = [-1.7, 50.15]
+out['boundaries'] = marine_boundaries(region, width, points, channel)
 (root/'src/data/sea-grid.json').write_text(json.dumps(out,ensure_ascii=False),encoding='utf8')

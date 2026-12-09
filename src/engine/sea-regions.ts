@@ -99,6 +99,15 @@ for (const [a, b] of channels) {
   passages.set(i, [...(passages.get(i) ?? []), j]);
   passages.set(j, [...(passages.get(j) ?? []), i]);
 }
+const channelWest = nearest([-3, 50]);
+const channelEast = nearest([3, 52]);
+const channelTrack: Coordinate[] = [
+  [-2.6, 49.8],
+  [-1.7, 50.15],
+  [0.35, 50.55],
+  [1.5, 51.04],
+  [2.1, 51.58],
+];
 const cache = new Map<string, Coordinate[]>();
 export function seaCourse(a: Coordinate, b: Coordinate): Coordinate[] {
   const key = a.join(',') + '/' + b.join(',');
@@ -127,7 +136,11 @@ export function seaCourse(a: Coordinate, b: Coordinate): Coordinate[] {
   }
   const path: Coordinate[] = [];
   if (prev[end] !== -1) {
-    for (let id = end; id !== start; id = prev[id]) path.push(seaCenter(id));
+    for (let id = end; id !== start; id = prev[id]) {
+      path.push(seaCenter(id));
+      if (prev[id] === channelWest && id === channelEast) path.push(...channelTrack.slice().reverse());
+      if (prev[id] === channelEast && id === channelWest) path.push(...channelTrack);
+    }
     path.push(seaCenter(start));
     path.reverse();
     path.unshift(a);
