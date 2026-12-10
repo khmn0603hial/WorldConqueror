@@ -190,3 +190,33 @@ test('Peacetime units are repatriated from neutral territory but can remain in a
   s.army!.factions = { FRA: ['FRA', 'GER'] };
   assert.equal(resolveCombatTick(s, context).army!.corps[0].location, 'enemy-border');
 });
+
+test('Overseas fronts dispatch homeland units via friendly departure and arrival ports', () => {
+  const c = {
+    profiles: new Map([
+      ['home', province('home', 'GER', ['departure'])],
+      ['departure', { ...province('departure', 'GER', ['home']), isCoastal: true }],
+      ['arrival', { ...province('arrival', 'GER', ['overseas']), isCoastal: true }],
+      ['overseas', province('overseas', 'GER', ['arrival', 'enemy-border'])],
+      ['enemy-border', province('enemy-border', 'FRA', ['overseas'])],
+    ]),
+  };
+  const initial = setup();
+  initial.army = emptyArmy();
+  const s = recruit(initial, c, 'GER', 'home', 'infantry', []);
+  for (const id of ['departure', 'arrival']) {
+    const port = provinceState(s, c, id);
+    port.works.NAVAL_PORT = 1;
+    s.provinces[id] = port;
+  }
+  s.army!.corps[0].group = 1;
+  s.army!.groups = [
+    { id: 1, nation: 'GER', plan: { opponent: 'FRA', front: ['overseas'], route: [], running: false } },
+  ];
+  const deployed = advanceFrontPlans(s, c);
+  assert.deepEqual(deployed.army!.corps[0].march?.path, ['departure', 'arrival', 'overseas']);
+  deployed.army!.corps[0].location = 'departure';
+  deployed.army!.corps[0].march!.path.shift();
+  const travelled = resolveCombatTick(deployed, c).army!.corps[0];
+  assert.ok(travelled.location === 'arrival' || (travelled.march?.elapsed ?? 0) > 0);
+});

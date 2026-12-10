@@ -66,6 +66,7 @@ function movementPath(
   goal: string,
   friendlyOnly: boolean,
 ) {
+  if (friendlyOnly && relation(s, c, u.nation, goal) === 'enemy') return null;
   const profile = movementProfile(u).join(':');
   return sharedMovementPath(
     s,
@@ -76,9 +77,7 @@ function movementPath(
     goal,
     friendlyOnly,
     (a, b) => canTraverse(s, c, u, a, b, friendlyOnly),
-    () =>
-      fastestRoute(s, c, u, from, goal, friendlyOnly) ??
-      (friendlyOnly ? null : seaRoute(s, c, u, from, goal)),
+    () => fastestRoute(s, c, u, from, goal, friendlyOnly) ?? seaRoute(s, c, u, from, goal),
   );
 }
 
@@ -170,7 +169,7 @@ function canTraverse(
 ) {
   const side = relation(s, c, u.nation, to);
   if (side === 'neutral' || (friendlyOnly && side === 'enemy')) return false;
-  return !isSeaLeg(c, from, to) || (!friendlyOnly && usableSeaLeg(s, c, u, from, to));
+  return !isSeaLeg(c, from, to) || usableSeaLeg(s, c, u, from, to);
 }
 
 function reroute(s: ConstructionState, c: ConstructionContext, u: Corps) {

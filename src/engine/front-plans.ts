@@ -163,7 +163,8 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
     }
     const plan = group.plan;
     if (!plan?.front.length) continue;
-    const holder = (id: string) => s.army?.control[id] ?? c.profiles.get(id)?.ownerId;
+    const holder = (id: string) =>
+      s.army?.control[id] ?? s.army?.annexed?.[id] ?? c.profiles.get(id)?.ownerId;
     const fallback = plan.depthLine?.filter((id) => friendlyFront(s, group.nation, holder(id)));
     const sites = (fallback?.length ? fallback : plan.front).filter((id) =>
       friendlyFront(s, group.nation, holder(id)),
@@ -231,10 +232,7 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
       if (goal && u.location !== goal)
         moves.set(u.id, {
           goal,
-          source:
-            attack || holder(goal) !== group.nation || holder(u.location) !== group.nation
-              ? 'plan'
-              : 'fallback',
+          source: attack ? 'plan' : 'fallback',
         });
     }
   }
