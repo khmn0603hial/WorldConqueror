@@ -3,7 +3,7 @@ import { partyRelations } from './party-relations';
 import { billTraits, coalitionLock, coalitionRuling, relation } from '../engine/coalitions';
 import { economyLock } from '../engine/economy';
 import type { UiContext } from './context';
-import { parties, PARTY_COLORS, initialPolitics } from '../engine/politics';
+import { partyNames, partyColors, initialPolitics } from '../engine/politics';
 import {
   billPositions,
   chamber,
@@ -22,13 +22,15 @@ import { TAX_POLICIES, taxPreferences } from '../engine/tax-policy';
 import { billPrice, feeCost } from '../engine/treasury';
 import { escape } from './icons';
 export function parliamentDossier(ctx: UiContext, id: string) {
+  const parties = partyNames(id),
+    PARTY_COLORS = partyColors(id);
   const state = ctx.construction.state,
     p = state.politics?.[id] ?? initialPolitics(id);
   if (p.parliamentAbolished)
     return (
       '<h3>의회 해산</h3><p>새 법안은 표결 없이 발효됩니다.</p>' +
       billDocket(ctx, id, p) +
-      partyRelations(p)
+      partyRelations(p, id)
     );
   const c = chamber(p),
     bill = p.bill,
@@ -73,7 +75,7 @@ export function parliamentDossier(ctx: UiContext, id: string) {
   const source = sponsored ? `${parties[bill!.sponsor!]} 발의 · ` : '';
   return `<h3 data-parliament-view>의석 100석</h3><svg class="hemicycle" viewBox="0 0 276 146" role="img" aria-label="의회 100석">${chart}</svg>
     <p>정기·조기 총선까지 ${Math.max(0, Math.ceil((c.nextElection - state.tick) / 4))}일</p>
-    <p ${sponsored ? 'id="party-proposals"' : ''}>${bill ? `${source}<span tabindex="0" data-hint="${voteHint(p, bill, war)}">${pending}</span> · 통과 ¤${cost.toFixed(1)} · ${(bill.ticks / 4).toFixed(1)}일 · 찬성 ${total}/51석` : (p.result ?? '심의 중인 법안 없음')}</p>
+    <p ${sponsored ? 'id="party-proposals"' : ''}>${bill ? `${source}<span tabindex="0" data-hint="${voteHint(id, p, bill, war)}">${pending}</span> · 통과 ¤${cost.toFixed(1)} · ${(bill.ticks / 4).toFixed(1)}일 · 찬성 ${total}/51석` : (p.result ?? '심의 중인 법안 없음')}</p>
     ${
       bill
         ? `<progress max="28" value="${28 - bill.ticks}"></progress><div class="parliament-actions"><button data-parliament="lobby" data-hint="정치력 ${LOBBY_COST} · 화폐 ${lobbyFee.toFixed(1)} · 남은 무소속 의원 중 최대 3석 확보" ${cashGate(lobbyFee, treasury, p.power < LOBBY_COST || lobbying >= c.independentSeats)}>무소속 로비 +${Math.min(3, c.independentSeats - lobbying)}석 · 정치력 ${LOBBY_COST} · ¤${lobbyFee.toFixed(1)}</button>
@@ -101,15 +103,15 @@ export function parliamentDossier(ctx: UiContext, id: string) {
       ${i < 4 ? ` · 거리 무장 ${p.militancy[i]} <button data-parliament="coalition${i}" data-hint="${escape(hint)}" ${cashGate(actionFee, treasury, !!lock)}>${p.coalition.includes(i) ? '연정 해제' : '연정 제안'} · ¤${actionFee.toFixed(1)}</button>` : ''}</p>`;
       })
       .join('')}</div>
-    ${billDocket(ctx, id, p)}${partyRelations(p)}`;
+    ${billDocket(ctx, id, p)}${partyRelations(p, id)}`;
 }
-function voteHint(p: PoliticsState, bill: Bill, war: boolean, summary = '') {
+function voteHint(id: string, p: PoliticsState, bill: Bill, war: boolean, summary = '') {
   if (p.parliamentAbolished) return escape(`${summary} · 표결 없이 즉시 발효`);
   return escape(
     [
       summary,
       ...billPositions(p, bill, war).map(
-        ({ yes, reason }, i) => `${parties[i]} ${yes ? '찬성' : '반대'} · ${reason}`,
+        ({ yes, reason }, i) => `${partyNames(id)[i]} ${yes ? '찬성' : '반대'} · ${reason}`,
       ),
     ]
       .filter(Boolean)
@@ -117,6 +119,7 @@ function voteHint(p: PoliticsState, bill: Bill, war: boolean, summary = '') {
   );
 }
 function billDocket(ctx: UiContext, id: string, p: PoliticsState) {
+  const parties = partyNames(id);
   const state = ctx.construction.state;
   const war = !!state.resources?.nations[id]?.atWarWith.length;
   const c = chamber(p);
@@ -133,6 +136,7 @@ function billDocket(ctx: UiContext, id: string, p: PoliticsState) {
       rulingBloc: coalitionRuling(p, id),
     };
     const hint = voteHint(
+      id,
       preview,
       {
         ...proposal,

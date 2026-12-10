@@ -4,13 +4,13 @@ import type { BillProposal } from '../types/politics';
 import type { ProductionLine, ProductionState } from '../types/production';
 export const fees = {
   construction: 40,
-  constructionUpkeep: 0.025,
+  constructionUpkeep: 0.005,
   trade: 10,
   line: 20,
   assignment: 10,
-  maintenance: 2 / 3,
+  maintenance: 2 / 15,
   lobby: 300,
-  legislation: 300,
+  legislation: 60,
   politicalAction: 300,
   fiscalPolicy: 300,
   crisisRelief: 200,
@@ -23,7 +23,7 @@ export function feeCost(state: ConstructionState, id: string, kind: FeeType, uni
   return fees[kind] * units * priceMultiplier(state, id);
 }
 export function billPrice(state: ConstructionState, id: string, bill: BillProposal) {
-  return Math.min(300, billCost(bill) * priceMultiplier(state, id));
+  return Math.min(300, billCost(bill) * priceMultiplier(state, id)) / 5;
 }
 export function chargeFee(state: ConstructionState, id: string, kind: FeeType, units: number) {
   const resources = state.resources,

@@ -19,7 +19,7 @@ export function seaSupplyEditor(
   nation: string,
   net: SupplyState,
 ) {
-  const capital = capitals(c).get(nation);
+  const capital = s.army?.capitals?.[nation] ?? capitals(c).get(nation);
   const allowed = (id: string) => supplyAccess(s, c, nation, id);
   let fromCapital: ReturnType<typeof pathsFrom> | undefined;
   const origin = (id: string) => {

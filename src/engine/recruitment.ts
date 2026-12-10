@@ -1,7 +1,7 @@
 import { formationStats, formationType } from './formation-stats.ts';
 import { techLevel } from './research.ts';
 import { emptyArmy, recruit } from './army.ts';
-import { landWeapons, type Formation, type TrainingJob } from '../types/formation.ts';
+import { landWeapons, type Formation, type LandWeapon, type TrainingJob } from '../types/formation.ts';
 import { supports, corpsTypes, type Army } from '../types/army.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import { manpowerBalance } from './manpower.ts';
@@ -67,6 +67,12 @@ export const validMechanized = (f: Formation) =>
   f.type !== 'mechanized' ||
   (f.line.some((b) => b.weapon === 'ARMOR') && f.line.some((b) => b.weapon === 'INFANTRY_EQ'));
 
+export function motorizationUnlocked(s: ConstructionState, n: string, weapon: LandWeapon) {
+  const branch =
+    weapon === 'INFANTRY_EQ' ? 'MOTOR_INFANTRY' : weapon === 'ARTILLERY' ? 'MOTOR_ARTILLERY' : '';
+  return !!branch && !!s.research?.[n]?.completed.includes('science:' + branch + ':1');
+}
+
 export function saveFormation(s: ConstructionState, n: string, f: Formation) {
   const type = formationType(f.type, f.line);
   if (
@@ -78,6 +84,7 @@ export function saveFormation(s: ConstructionState, n: string, f: Formation) {
     f.line.some(
       (b) =>
         !landWeapons.includes(b.weapon) ||
+        (b.motorized && !motorizationUnlocked(s, n, b.weapon) && f.type !== 'mechanized') ||
         !Number.isInteger(b.level) ||
         b.level < 1 ||
         b.level > techLevel(s, n, b.weapon),
@@ -155,7 +162,8 @@ export function equipmentNeeds(f: Formation) {
         (weapon === 'INFANTRY_EQ' ? 20 : weapon === 'ARTILLERY' ? 4 : weapon === 'ARMOR' ? 100 : 3),
     );
   }
-  if (f.support.length) required.set('SUPPORT_EQ:1', f.support.length * 2);
+  const transport = f.line.filter((b) => b.motorized).length * 10;
+  if (f.support.length || transport) required.set('SUPPORT_EQ:1', f.support.length * 2 + transport);
   return required;
 }
 function equip(s: ConstructionState, c: ConstructionContext, job: TrainingJob) {

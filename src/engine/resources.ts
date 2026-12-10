@@ -1,12 +1,10 @@
 import { subjectTrade } from '../data/subjects.ts';
 import { getScienceModifiers } from './science-tech.ts';
-import { assignedPeople } from './characters.ts';
 import { currencyIncome, settleTradeCurrency } from './trade-currency.ts';
 export { currencyIncome } from './trade-currency.ts';
 import type {
   ResourceGameState,
   ResourceAmounts,
-  ResourceProvince,
   ResourceLedgerRow,
   ResourceState,
   ResourceType,
@@ -21,69 +19,14 @@ import {
   emptyResources,
 } from '../data/resources.ts';
 import { routedDeals, tradeRoute } from './resource-routes.ts';
-export function provinceProduction(p: ResourceProvince, game: ResourceGameState, type: ResourceType) {
-  const factories = game.construction.provinces[p.id]?.factorySlots ?? [];
-  const count = (building: string) => factories.filter((f) => f.type === building).length;
-  const science = getScienceModifiers(game.construction, p.controllerId);
-  if (type === 'RATIONS' && p.location) {
-    const [longitude, latitude] = p.location;
-    const day = Math.floor(game.construction.tick / 4) + longitude / 360;
-    const month = new Date(Date.UTC(1930, 0, 1) + day * 86_400_000).getUTCMonth();
-    const winter = latitude >= 0 ? month === 11 || month < 2 : month >= 5 && month <= 7;
-    const peak = latitude >= 0 ? 228 : 45;
-    const summer = (1 + Math.cos((2 * Math.PI * (day - peak)) / 365.25)) / 2;
-    const seasonality = Math.min(0.92, Math.abs(latitude) / 55);
-    return (
-      (p.base[type] +
-        count('FARM') *
-          (p.rice ? 3 : 1) *
-          (p.farmland ? 18 : 9) *
-          (1 - seasonality + seasonality * summer ** 2)) *
-      1.2 *
-      (1 + (science.foodOutputBonus ?? 0)) *
-      (winter ? 2 : 1)
-    );
-  }
-  if (type === 'RATIONS') return p.base[type] * 1.2 * (1 + (science.foodOutputBonus ?? 0));
-  if (type === 'OIL')
-    return (
-      (p.base[type] + count('SYNTHETIC_PLANT') * 8 * (1 + (science.syntheticOutputBonus ?? 0))) * 1.2
-    );
-  return p.base[type] * 1.2 * (1 + count('HEAVY_SMELTER') * 0.5);
-}
-export function resourceOutputMultiplier(game: ResourceGameState, nationId: string) {
-  const bonus = assignedPeople(game.construction, nationId).some((p) => p.role === 'minister') ? 1.1 : 1;
-  return bonus / (1 + (game.construction.economy?.[nationId]?.inflation ?? 0) / 18);
-}
-export function domesticResources(nationId: string, game: ResourceGameState) {
-  return allDomesticResources(game)[nationId] ?? { base: emptyResources(), bonus: emptyResources() };
-}
-export function exportCapacity(nationId: string, type: ResourceType, game: ResourceGameState) {
-  const nation = game.resources.nations[nationId];
-  if (!nation) return 0;
-  const { base, bonus } = domesticResources(nationId, game);
-  return (
-    (base[type] + bonus[type]) *
-    TRADE_LAWS[nation.law].exportShare *
-    resourceOutputMultiplier(game, nationId)
-  );
-}
-export function allDomesticResources(
-  game: ResourceGameState,
-): Record<string, { base: ResourceAmounts; bonus: ResourceAmounts }> {
-  if (game.production) return game.production;
-  const production: Record<string, ReturnType<typeof domesticResources>> = {};
-  for (const p of Object.values(game.provinces)) {
-    const totals = (production[p.controllerId] ??= { base: emptyResources(), bonus: emptyResources() });
-    for (const type of RESOURCE_TYPES) {
-      const yieldToday = provinceProduction(p, game, type);
-      const base = type === 'RATIONS' ? yieldToday : p.base[type] * 1.2;
-      totals.base[type] += base;
-      totals.bonus[type] += yieldToday - base;
-    }
-  }
-  return production;
-}
+import { allDomesticResources, exportCapacity, resourceOutputMultiplier } from './resource-output.ts';
+export {
+  allDomesticResources,
+  domesticResources,
+  exportCapacity,
+  provinceProduction,
+  resourceOutputMultiplier,
+} from './resource-output.ts';
 export function effectiveTradeDeals(game: ResourceGameState, production = allDomesticResources(game)) {
   const remaining = new Map<string, number>(),
     money = new Map<string, number>(),
@@ -153,19 +96,30 @@ export function calculateNationalResources(
       const industry = factories?.MILITARY_ARSENAL ?? 0;
       const baseline =
         type === 'RATIONS'
-          ? (population / 400000) * (1 - foodReduction) + (nation?.militaryManpower ?? 0) / 1000
+          ? (population / 400000) * (1 - foodReduction)
           : game.population && !game.construction.production
             ? industry * { STEEL: 0.6, OIL: 0.2, RARE_METALS: 0.15 }[type]
             : 0;
       const rationed =
         type === 'RATIONS' &&
         (game.construction.economy?.[nationId]?.rationingUntil ?? 0) > game.construction.tick;
-      const demand = (nation?.consumption[type] ?? 0) + baseline;
-      const consumption = type === 'RATIONS' ? demand * 3 * (rationed ? 0.7 : 1) : demand;
+      const military = type === 'RATIONS' ? (nation?.militaryManpower ?? 0) / 500 : 0;
+      const rationFactor = 3 * (rationed ? 0.7 : 1);
+      const demand = (nation?.consumption[type] ?? 0) + baseline + military;
+      const consumption = type === 'RATIONS' ? demand * rationFactor : demand;
       const net = produced + added - exports + imports - consumption;
       return [
         type,
-        { base: produced, bonus: added, exports, imports, consumption, net, shortage: net < 0 },
+        {
+          base: produced,
+          bonus: added,
+          exports,
+          imports,
+          consumption,
+          militaryRations: military * rationFactor,
+          net,
+          shortage: net < 0,
+        },
       ];
     }),
   ) as Record<ResourceType, ResourceLedgerRow>;

@@ -1,5 +1,4 @@
 import { LiveCountryLabels } from './live-country-labels';
-import { drawOccupiedCities } from './occupied-cities';
 import { drawSupplyMap } from './supply-overlay';
 import { drawRadarCoverage } from './radar-coverage';
 import { drawCharacterMarkers } from './character-markers';
@@ -46,7 +45,7 @@ export class ConstructionOverlay {
           );
         })
         .map(([id]) => id);
-      map.setTerritory(territory, occupied);
+      map.setTerritory(territory, occupied, army?.capitals);
     };
     syncTerritory();
     const labels = new LiveCountryLabels(context);
@@ -137,6 +136,7 @@ export class ConstructionOverlay {
     this.canvas.height = Math.round(camera.height * dpr);
     const ctx = this.canvas.getContext('2d')!;
     ctx.scale(dpr, dpr);
+    this.canvas.classList.toggle('character-overlay', ui.tab === 'characters' && !ui.supplyMap);
     if (ui.tab === 'characters' && !ui.supplyMap) {
       this.hits = [];
       drawCharacterMarkers(ctx, camera, this.context);
@@ -151,7 +151,6 @@ export class ConstructionOverlay {
     }
     drawPlanning(ctx, camera, this.context);
     drawSupplyMap(ctx, camera, this.context, supplyLabels);
-    drawOccupiedCities(ctx, camera, this.context);
     drawRadarCoverage(ctx, camera, this.context);
     const jobsByProvince = new Map<string, ConstructionJob[]>();
     for (const job of construction.state.queue) {

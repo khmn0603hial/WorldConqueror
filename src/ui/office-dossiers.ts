@@ -1,3 +1,5 @@
+import { colonialPanel } from './colonial';
+import { warSupport } from '../engine/bot-technology';
 import { refreshDiplomacy } from './diplomacy';
 import { armyPanel } from './army';
 import { currentModel, equipmentCategoryLabel, inventoryByModel, modelLabel } from './production-models';
@@ -68,6 +70,8 @@ export function refreshOffice(ctx: UiContext) {
   const nation = game.resources.nations[id];
   const tab = ctx.ui.tab;
   if (tab === 'diplomacy' || tab === 'factions') refreshDiplomacy(ctx, root, id);
+  else if (tab === 'occupation')
+    updateMarkup(root, colonialPanel(ctx, id) || '<h2>점령지</h2><p>점령 중인 지역이 없습니다.</p>');
   else if (tab === 'army') updateMarkup(root, armyPanel(ctx, id));
   else if (tab === 'research') {
     updateMarkup(root, researchDossier(ctx, id));
@@ -95,6 +99,7 @@ export function refreshOffice(ctx: UiContext) {
       effects,
       politics?.popularity,
       legitimacy,
+      warSupport(game.construction, id),
       politics?.appointments,
       game.construction.economy?.[id]?.inflation,
       game.construction.nations[id]?.unemployment,
@@ -103,7 +108,7 @@ export function refreshOffice(ctx: UiContext) {
     root.dataset.law = key;
     updateMarkup(
       root,
-      `<h2>${icon('flag')} 국가</h2>${politicalSupport(ctx, id)}<p>1930년 시작 지도자 · ${leaders[id] ?? '미등록'}</p>${effects}<p>${icon('flag')} 정당성 ${legitimacy.toFixed(1)}/100 · 집권당 지지율 증가 ${growth >= 0 ? '+' : ''}${growth}%</p><h3>진행 중인 국가중점</h3><p>없음</p>`,
+      `<h2>${icon('flag')} 국가</h2><p>전쟁 지지도 ${warSupport(game.construction, id)}%</p>${politicalSupport(ctx, id)}<p>1930년 시작 지도자 · ${leaders[id] ?? '미등록'}</p>${effects}<p>${icon('flag')} 정당성 ${legitimacy.toFixed(1)}/100 · 집권당 지지율 증가 ${growth >= 0 ? '+' : ''}${growth}%</p><h3>진행 중인 국가중점</h3><p>없음</p>`,
     );
   } else if (tab === 'production') {
     const state = game.construction.production ?? emptyProduction();

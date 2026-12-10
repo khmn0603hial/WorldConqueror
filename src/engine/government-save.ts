@@ -229,11 +229,11 @@ export function restoreGovernment(
           ? p.origins.map((origin) => (owned.has(origin) ? origin : ''))
           : undefined,
       regional: Object.keys(regional).length
-        ? id === 'SOV' && !Array.isArray(p.origins)
+        ? id === 'SOV' && p.popularity?.[0] === 100
           ? Object.fromEntries(
               Object.entries(regional).map(([key, value]) => [
                 key,
-                { ...value, popularity: [100, 0, 0, 0] },
+                { ...value, popularity: [70, 10, 10, 10] },
               ]),
             )
           : regional
@@ -277,7 +277,8 @@ export function restoreGovernment(
       result: p.result === '법안 통과' || p.result === '법안 부결' ? p.result : undefined,
       supportVersion: 1,
       popularity:
-        id === 'SOV' && !Array.isArray(p.origins)
+        (id === 'SOV' && p.popularity?.[0] === 100) ||
+        (id === 'USA' && (p.popularity?.[0] || p.popularity?.[3]))
           ? initialPopularity(id)
           : p.supportVersion === 1 &&
               Array.isArray(p.popularity) &&

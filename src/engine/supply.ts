@@ -58,7 +58,9 @@ export function supplyTick(s: ConstructionState, c: ConstructionContext) {
       requested.set(order.to, routes);
     }
   }
-  const seats = [...capitals(c)].filter(([n, id]) => territory(s, c, id) === n);
+  const seats = [...new Map([...capitals(c), ...Object.entries(s.army?.capitals ?? {})])].filter(
+    ([n, id]) => territory(s, c, id) === n,
+  );
   for (const p of c.profiles.values()) {
     const regional = active.get(p.stateId ?? p.id);
     const local = nearby.get(p.id);
@@ -176,9 +178,10 @@ export function supplyField(s: ConstructionState, c: ConstructionContext) {
   const month = supplyMonth(s.tick);
   const rates = new Map<string, number>();
   const losses = new Map<string, { terrain: number; season: number }>();
-  const falloff = [100, 100, 100, 60, 30, 12, 4];
+  const baseline = [100, 100, 100, 60, 30, 12, 4];
   for (const [id, d] of Object.entries(s.supply.deliveries)) {
     if (!d.stock || !supplyAccess(s, c, d.nation, id)) continue;
+    const falloff = [100, ...Array<number>(supplyTech(s, d.nation)).fill(100), ...baseline.slice(1)];
     const hubSeason = seasonalSupply(c, id, month);
     let frontier = new Map([[id, 1]]);
     const best = new Map<string, number>();

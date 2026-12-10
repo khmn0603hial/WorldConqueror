@@ -1,6 +1,8 @@
 import type { ScienceBranch, ScienceModifiers, ScienceTechNode } from '../types/research';
 
 export const SCIENCE_LABELS: Record<ScienceBranch, string> = {
+  MOTOR_INFANTRY: '차량화 보병',
+  MOTOR_ARTILLERY: '차량화 포병',
   LOGISTICS_TECH: '보급·철도',
   CONSTRUCTION_TECH: '공업·건설',
   INDUSTRY_TECH: '산업·생산',
@@ -11,8 +13,10 @@ export const SCIENCE_LABELS: Record<ScienceBranch, string> = {
 
 type Level = [name: string, year: number, days: number, effects: Partial<ScienceModifiers>];
 const branches: Record<ScienceBranch, Level[]> = {
+  MOTOR_INFANTRY: [['보병 수송 트럭', 1933, 42, {}]],
+  MOTOR_ARTILLERY: [['차량 견인 야포', 1934, 42, {}]],
   LOGISTICS_TECH: Array.from({ length: 5 }, (_, i) => [
-    '철도 수송·보급 ' + (i + 1),
+    '철도 수송·보급 (+1 프로빈스) ' + (i + 1),
     1930 + i * 3,
     35 + i * 8,
     {},

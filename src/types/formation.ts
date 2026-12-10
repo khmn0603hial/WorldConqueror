@@ -4,6 +4,7 @@ export type LandWeapon = (typeof landWeapons)[number];
 export interface Battalion {
   weapon: LandWeapon;
   level: number;
+  motorized?: boolean;
 }
 export interface Formation {
   id: number;

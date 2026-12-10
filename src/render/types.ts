@@ -1,6 +1,7 @@
 import type { Coordinate, Lens, World } from '../types';
 
 export interface MapView {
+  capitals?: Record<string, string>;
   territory?: Record<string, string>;
   occupied?: string[];
   territoryVersion?: number;

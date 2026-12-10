@@ -72,14 +72,19 @@ export class WorldMap {
     this.resizeObserver.observe(canvas);
   }
   private territoryKey = '';
-  setTerritory(territory: Record<string, string>, occupied: string[]) {
-    const key = JSON.stringify([territory, occupied]);
+  setTerritory(
+    territory: Record<string, string>,
+    occupied: string[],
+    capitals?: Record<string, string>,
+  ) {
+    const key = JSON.stringify([territory, occupied, capitals]);
     if (key === this.territoryKey) return;
     this.territoryKey = key;
     this.update({
       ...this.view,
       territory: Object.keys(territory).length ? territory : undefined,
       occupied,
+      capitals,
       territoryVersion: (this.view.territoryVersion ?? 0) + 1,
     });
   }

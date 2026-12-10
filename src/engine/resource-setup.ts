@@ -26,6 +26,7 @@ function insideRing([x, y]: Coordinate, ring: Coordinate[]) {
 export function createResourceGeography(world: World, context: ConstructionContext) {
   const provinces: Record<string, ResourceProvince> = {},
     borders: Record<string, Set<string>> = {};
+  const cores = new Map(world.states.map((s) => [s.id, s.coreCountryIds]));
   const ids = new Map(world.provinces.map((p) => [p.id, p]));
   for (const p of world.provinces) {
     const profile = context.profiles.get(p.id)!,
@@ -79,6 +80,8 @@ export function createResourceGeography(world: World, context: ConstructionConte
         lat < 45 &&
         (['JPN', 'KGG', 'CHN'].includes(p.ownerId) || (lat > 7 && lat < 28 && lng > 75 && lng < 110)),
       controllerId: p.controllerId,
+      stateId: p.stateId,
+      cores: cores.get(p.stateId),
       coastal: profile.isCoastal,
       neighborIds: p.neighborIds,
       base: {
@@ -204,7 +207,11 @@ export function initializeResources(
 }
 export function resourceGame(state: ConstructionState, context: ConstructionContext): ResourceGameState {
   if (!state.resources || !context.resourceGeography) throw new Error('자원 데이터 없음');
-  const changed = state.army?.annexed;
+  const army = state.army;
+  const changed =
+    army && (Object.keys(army.control).length || Object.keys(army.annexed ?? {}).length)
+      ? { ...army.annexed, ...army.control }
+      : undefined;
   const provinces = changed
     ? { ...context.resourceGeography.provinces }
     : context.resourceGeography.provinces;

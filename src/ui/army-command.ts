@@ -46,7 +46,7 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
               )
               .join(
                 '',
-              )}${editor.mode() ? '<button data-plan="cancel" aria-label="작전 편집 취소" title="편집 취소 (X)">×</button>' : ''}</div>`
+              )}${editor.mode() ? '<button data-plan="cancel" aria-label="작전 편집 취소" title="편집 취소 (X)">편집 취소</button>' : ''}<button data-plan="close" title="군단 메뉴 닫기" aria-label="군단 메뉴 닫기">×</button></div>`
           : ''
       }<div class="command-cards">${groups.map((g) => `<div class="command-card"><button style="background:${corpsColor(g.id)};color:white" data-focus-command="${g.id}" title="제${g.id}군단" aria-pressed="${activeGroup === g.id}">${g.leader ? '♟' : '＋'}</button><button class="general-edit" data-commander="${g.id}" title="장군 임명·교체">${g.leader ? '↻' : '♟＋'}</button><b>${army!.corps.filter((u) => u.group === g.id).length}</b></div>`).join('')}<button class="command-new" data-form-group title="선택한 사단으로 군단 편성" ${ready ? '' : 'disabled'}>＋</button></div>`,
     );
@@ -83,6 +83,14 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
       selected.clear();
       for (const u of store.state.army?.corps ?? [])
         if (u.group === activeGroup && u.nation === store.nationId) selected.add(u.id);
+      refresh();
+      return;
+    }
+    if (d.plan === 'close') {
+      activeGroup = 0;
+      selected.clear();
+      manual.resetParts();
+      editor.reset();
       refresh();
       return;
     }

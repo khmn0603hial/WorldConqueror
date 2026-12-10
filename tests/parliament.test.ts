@@ -92,30 +92,30 @@ test('Coalition negotiations require a campaign or bill; refusals and notices pe
 test('Lobbying charges cash and power and a successful law charges once at enactment', () => {
   const initial = setup();
   initial.politics.GER.power = 500;
-  const treasury = { ...newResourceNation(), treasury: 149 };
+  const treasury = { ...newResourceNation(), treasury: 29 };
   const initialState = {
     ...initial,
     resources: { version: 1 as const, nextId: 1, deals: [], nations: { GER: treasury } },
   };
   assert.equal(proposeBill(initialState, 'GER', { category: 'trade', law: 'FREE_TRADE' }), initialState);
-  treasury.treasury = 449;
+  treasury.treasury = 329;
   let state = proposeBill(initialState, 'GER', { category: 'trade', law: 'FREE_TRADE' });
-  assert.equal(state.resources!.nations.GER.treasury, 449);
+  assert.equal(state.resources!.nations.GER.treasury, 329);
   state = parliamentAction(state, 'GER', 'lobby');
-  assert.equal(state.resources!.nations.GER.treasury, 149);
+  assert.equal(state.resources!.nations.GER.treasury, 29);
   assert.equal(state.politics!.GER.power, 200);
   assert.equal(parliamentAction(state, 'GER', 'decree'), state);
   state = {
     ...state,
     resources: {
       ...state.resources!,
-      nations: { GER: { ...state.resources!.nations.GER, treasury: 150 } },
+      nations: { GER: { ...state.resources!.nations.GER, treasury: 30 } },
     },
   };
   state = parliamentAction(state, 'GER', 'decree');
   assert.equal(state.resources!.nations.GER.treasury, 0);
   assert.equal(state.resources!.nations.GER.law, 'FREE_TRADE');
-  assert.equal(state.resources!.nations.GER.feeTotals?.legislation, 150);
+  assert.equal(state.resources!.nations.GER.feeTotals?.legislation, 30);
 });
 
 test('AI bills are free to submit and the ruling party defaults to no unless the player approves', () => {

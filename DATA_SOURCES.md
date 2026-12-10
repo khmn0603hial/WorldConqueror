@@ -117,3 +117,10 @@
 ## 1930년 항구 배치
 
 `src/data/ports-1930.ts`에 1930년 무렵 운용되던 주요 항구의 위치를 정리했다. 해안 경계와 항구 위치를 대조해 배치하고, 단순화된 해안에 걸린 일부 하구 항구는 가까운 해안 프로빈스에 둔다. 스위스 호수는 해상 항구에서 제외한다. 지리 참고 자료는 [World Port Index](https://services-eu1.arcgis.com/BuS9rtTsYEV5C0xh/arcgis/rest/services/World_Port_Index/FeatureServer/0)이며, 시대 확인에는 [미국 해사위원회 1936년 연례 보고서](https://www.maritime.dot.gov/sites/marad.dot.gov/files/docs/outreach/history/historical-documents-and-resources/7561/usmcannualreport1936.pdf#page=219), [그디니아 항만청](https://www.port.gdynia.pl/en/o-porcie/port-history/), [부산광역시](https://www.busan.go.kr/eng/historical-overview), [요코하마시](https://www.city.yokohama.lg.jp/lang/overseas/port/about_us/history/history.html) 자료를 참고했다.
+
+### 미국 정치 지도
+
+미국 정치 지도는 미국 인구조사국의 2024년 1:20m 주 경계를 단순화해 1930년의 본토 48개 주를 표시한다. 당색은 1928년 각 주 대선 승리 정당을 따른다. 알래스카와 하와이는 당시 준주였으므로 이 지도에서 제외한다. 기존 시나리오의 전략 주와 프로빈스는 별도로 유지된다.
+
+- 경계 자료 https://www.census.gov/geographies/mapping-files/2024/geo/carto-boundary-file.html
+- 선거 자료 https://www.archives.gov/electoral-college/1928

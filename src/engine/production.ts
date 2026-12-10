@@ -11,6 +11,7 @@ import type { ResourceAmounts, ResourceGameState } from '../types/resources';
 import { emptyResources, TRADE_LAWS } from '../data/resources.ts';
 import { eventModifier } from './weekly-effects.ts';
 import { calculateNationalResources } from './resources.ts';
+import { occupationEfficiency } from './occupation.ts';
 export const equipment = {
   INFANTRY_EQ: { name: '보병 장비', cost: 2, needs: [1, 0, 0] },
   ARTILLERY: { name: '야포', cost: 4, needs: [2, 0, 0] },
@@ -27,7 +28,10 @@ export function factoryOutputs(game: ResourceGameState, nation: string, naval = 
   for (const p of Object.values(game.provinces)) {
     if (p.controllerId !== nation) continue;
     const factories = game.construction.provinces[p.id]?.factorySlots ?? [];
-    const rate = factories.some((f) => f.type === 'POWER_STATION') ? 1.2 : 1;
+    const rate =
+      (factories.some((f) => f.type === 'POWER_STATION') ? 1.2 : 1) *
+      occupationEfficiency(game.construction, p.id, nation, p.stateId, p.cores);
+    if (!rate) continue;
     for (const f of factories)
       if (f.type === (naval ? 'SHIPYARD' : 'MILITARY_ARSENAL')) outputs.push(rate);
   }

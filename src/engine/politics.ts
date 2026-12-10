@@ -33,10 +33,11 @@ import type { Bill, PoliticsState } from '../types/politics';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import { economyLock, economyLaws, initialEconomy, setEconomyLaw } from './economy.ts';
 import { TRADE_LAWS } from '../data/resources.ts';
-export const parties = ['공산·사회주의', '자유·사민주의', '보수·왕당파', '파시스트'];
+export { parties, PARTY_COLORS } from '../data/party-identity.ts';
 export const seats = [15, 35, 35, 15];
 export function initialPopularity(id: string): number[] {
-  if (id === 'SOV') return [100, 0, 0, 0];
+  if (id === 'SOV') return [70, 10, 10, 10];
+  if (id === 'USA') return [0, 42, 58, 0];
   const source = historicalSupport[id] ?? seats;
   const sum = source.reduce((a, b) => a + b, 0);
   return source.map((n) => (100 * n) / sum);
@@ -293,4 +294,4 @@ export function resolveGovernmentEvent(
 }
 export { processPoliticsTick } from './politics-tick.ts';
 
-export const PARTY_COLORS = ['#b85e52', '#588bb7', '#aea05f', '#686573'];
+export { partyNames, partyColors } from '../data/party-identity.ts';

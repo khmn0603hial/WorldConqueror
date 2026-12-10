@@ -1,3 +1,4 @@
+import { flag } from './nation';
 import { subjectParent } from '../data/subjects';
 import type { AtlasApp } from '../app';
 import { finishPeace, occupiedDemands } from '../engine/peace';
@@ -125,7 +126,7 @@ export function bindPeace(app: AtlasApp) {
       app.ctx.ui.peacePreview.claims = v.claims;
       updateMarkup(
         panel,
-        `<h2>강화 협정 · ${v.turn + 1}턴</h2><p>승전국 ${v.order.map((id) => name(id) + ' ' + v.points[id] + '점' + (v.satisfied.includes(id) ? ' ✅' : '')).join(' · ')}</p><p>패전국 ${[loser, ...(accord.subjects ?? [])].map(name).join(' · ')}</p>${puppet(mine && !v.dispute && v.points[active] > 0)}${done ? '<button data-conference="end">협정 종료</button>' : v.dispute ? `<h3>영토 협상 · ${escape(app.ctx.index.states.get(v.dispute.region)?.name ?? '')}</h3><p>${name(v.dispute.high)} · ${v.dispute.bid}점</p><button data-conference="bid" ${!mine || v.points[active] <= v.dispute.bid ? 'disabled' : ''}>입찰 ${v.dispute.bid + 1}점</button><button data-conference="yield" ${!mine ? 'disabled' : ''}>포기</button>` : `<p>${name(active)} 요구 차례</p><div class="peace-states">${states.map((r) => `<button data-demand="${r.id}" ${!mine || r.id === accord.puppetSeat || v.claims[r.id] === active ? 'disabled' : ''}>${escape(r.name)} · ${v.claims[r.id] ? name(v.claims[r.id]) + (mine && v.claims[r.id] !== active ? ' · 재요구 1점' : ' 요구') : r.id === accord.puppetSeat ? '종속국 잔류' : '1점'}</button>`).join('')}</div><button data-conference="pass" ${mine ? '' : 'disabled'}>턴 넘기기</button><button data-conference="satisfied" ${mine ? '' : 'disabled'}>만족</button>`}`,
+        `<h2>강화 협정 · ${v.turn + 1}턴</h2><p>승전국 ${v.order.map((id) => name(id) + ' ' + v.points[id] + '점' + (v.satisfied.includes(id) ? ' ✅' : '')).join(' · ')}</p><p>패전국 ${[loser, ...(accord.subjects ?? [])].map(name).join(' · ')}</p>${puppet(mine && !v.dispute && v.points[active] > 0)}${done ? '<button data-conference="end">협정 종료</button>' : v.dispute ? `<h3>영토 협상 · ${escape(app.ctx.index.states.get(v.dispute.region)?.name ?? '')}</h3><p>${name(v.dispute.high)} · ${v.dispute.bid}점</p><button data-conference="bid" ${!mine || v.points[active] <= v.dispute.bid ? 'disabled' : ''}>입찰 ${v.dispute.bid + 1}점</button><button data-conference="yield" ${!mine ? 'disabled' : ''}>포기</button>` : `<p>${name(active)} 요구 차례</p><div class="peace-states">${states.map((r) => `<button data-demand="${r.id}" ${!mine || r.id === accord.puppetSeat || v.claims[r.id] === active ? 'disabled' : ''}>${escape(r.name)} · ${v.claims[r.id] ? flag(app.ctx.index.countries.get(v.claims[r.id])!) + name(v.claims[r.id]) + (mine && v.claims[r.id] !== active ? ' · 재요구 1점' : ' 요구') : r.id === accord.puppetSeat ? '종속국 잔류' : '1점'}</button>`).join('')}</div><button data-conference="pass" ${mine ? '' : 'disabled'}>턴 넘기기</button><button data-conference="satisfied" ${mine ? '' : 'disabled'}>만족</button>`}`,
       );
       if (!panel.open) panel.show();
       return;
@@ -134,7 +135,7 @@ export function bindPeace(app: AtlasApp) {
       panel,
       `<h2>강화 협정</h2><p>승전국 ${name(accord.winner)} · 패전국 ${[loser, ...(accord.subjects ?? [])].map(name).join(' · ')}</p>${puppet(can)}<div class="peace-states">${states.map((s) => `<button data-demand="${s.id}" aria-pressed="${demands.has(s.id)}" ${can && s.id !== accord.puppetSeat ? '' : 'disabled'}>${escape(s.name)}</button>`).join('')}</div><p>영토 요구 ${demands.size}개 주</p><ul>${states
         .filter((s) => demands.has(s.id))
-        .map((s) => `<li>${escape(s.name)}</li>`)
+        .map((s) => `<li>${flag(app.ctx.index.countries.get(accord.winner)!)} ${escape(s.name)}</li>`)
         .join('')}</ul><button data-finish-peace>협정 종료</button>`,
     );
     if (!panel.open) panel.show();

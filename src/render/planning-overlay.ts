@@ -1,6 +1,7 @@
+import { drawUsPolitics } from './us-politics';
 import { supplyAccess } from '../engine/railway';
 import { stateIndustry } from '../engine/economy';
-import { PARTY_COLORS } from '../engine/politics';
+import { partyColors } from '../engine/politics';
 import { regionalProfile } from '../engine/regional-politics';
 import { pathOf } from './geometry';
 import { canConstruct } from '../engine/construction/rules';
@@ -132,6 +133,10 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
 function drawStateOverlay(g: CanvasRenderingContext2D, camera: CameraFrame, ctx: UiContext, id: string) {
   const store = ctx.construction;
   const economy = ctx.ui.tab === 'economy';
+  if (id === 'USA' && !economy) {
+    drawUsPolitics(g, camera);
+    return;
+  }
   for (const state of ctx.world.states) {
     if (state.controllerId !== id) continue;
     const [left, south, right, north] = state.bounds;
@@ -182,7 +187,7 @@ function drawStateOverlay(g: CanvasRenderingContext2D, camera: CameraFrame, ctx:
       popularity.forEach((value, i) => {
         if (!value) return;
         const end = angle + (Math.PI * 2 * value) / total;
-        g.fillStyle = PARTY_COLORS[i];
+        g.fillStyle = partyColors(state.ownerId)[i];
         g.beginPath();
         g.moveTo(x, y);
         g.arc(x, y, radius, angle, end);

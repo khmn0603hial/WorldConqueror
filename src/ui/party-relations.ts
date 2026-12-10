@@ -1,5 +1,5 @@
 import { relationPairs, relation } from '../engine/coalitions';
-import { parties, PARTY_COLORS } from '../engine/politics';
+import { partyNames, partyColors } from '../engine/politics';
 import type { PoliticsState } from '../types/politics';
 const points = [
   [61, 35],
@@ -7,7 +7,9 @@ const points = [
   [61, 153],
   [269, 153],
 ];
-export function partyRelations(p: PoliticsState) {
+export function partyRelations(p: PoliticsState, id: string) {
+  const parties = partyNames(id),
+    PARTY_COLORS = partyColors(id);
   return `<h3>정당 관계도</h3><svg class="party-relations" viewBox="0 0 330 187" role="img" aria-label="정당 관계도, −5에서 +5">
     <defs>${['#25643d', '#9a352e', '#28578b'].map((c, i) => `<marker id="relation-tip-${i}" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3.5"><path d="M0 0 L7 3.5 L0 7Z" fill="${c}"/></marker>`).join('')}</defs>
     ${relationPairs

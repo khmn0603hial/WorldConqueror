@@ -45,6 +45,8 @@ export interface ResourceProvince {
   id: string;
   controllerId: string;
   coastal: boolean;
+  stateId?: string;
+  cores?: readonly string[];
   location?: [number, number];
   rice?: boolean;
   farmland?: boolean;
@@ -73,6 +75,7 @@ export interface ResourceLedgerRow {
   exports: number;
   imports: number;
   consumption: number;
+  militaryRations?: number;
   net: number;
   shortage: boolean;
 }

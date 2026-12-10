@@ -10,6 +10,7 @@ export interface AIPersonality {
 }
 export type BotActionPlan = { score: number; reason: string } & (
   | { kind: 'build'; provinceId: string; building: BuildingType }
+  | { kind: 'rail'; from: string; to: string }
   | { kind: 'trade'; exporterId: string; resource: ResourceType }
   | { kind: 'law'; law: TradeLaw }
   | { kind: 'policy'; policy: FiscalPolicy }

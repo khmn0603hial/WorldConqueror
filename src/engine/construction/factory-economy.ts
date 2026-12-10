@@ -26,6 +26,7 @@ export function initializeFactoryEconomy(
     );
   return next;
 }
+import { occupationEfficiency } from '../occupation.ts';
 export function assignedFactories(
   state: ConstructionState,
   context: ConstructionContext,
@@ -39,12 +40,19 @@ export function assignedFactories(
   const totals = new Map<string, number>();
   if (controlled && state.queue.length) {
     for (const province of Object.values(state.provinces)) {
-      const id = controlled[province.id]?.controllerId;
+      const profile = controlled[province.id];
+      const id =
+        state.army?.control[province.id] ?? state.army?.annexed?.[province.id] ?? profile?.controllerId;
       if (!id) continue;
       const count = province.factorySlots.filter(
         (factory) => factory.type === 'CIVILIAN_COMPLEX',
       ).length;
-      if (count) totals.set(id, (totals.get(id) ?? 0) + count);
+      if (count)
+        totals.set(
+          id,
+          (totals.get(id) ?? 0) +
+            count * occupationEfficiency(state, province.id, id, profile?.stateId, profile?.cores),
+        );
     }
   }
   for (const job of state.queue) {

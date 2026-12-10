@@ -5,6 +5,8 @@ import { getEquipmentDisplayName, RESEARCH_WEAPONS, WEAPON_YEARS } from './equip
 import { getScienceModifiers, scienceById } from './science-tech.ts';
 
 export const RESEARCH_SLOTS = 3;
+const nationalSlots: Record<string, number> = { GER: 4, GBR: 5, FRA: 4, USA: 6, SOV: 3 };
+const blankSlots = (id: string) => Array<null>(nationalSlots[id] ?? RESEARCH_SLOTS).fill(null);
 type WeaponProject = {
   id: string;
   category: WeaponCategory;
@@ -31,7 +33,13 @@ export function researchName(project: ResearchProject, nation: string) {
     : project.name;
 }
 const initial: NationalResearch = { slots: [null, null, null], unlockedTechLevel: {}, completed: [] };
-export const nationResearch = (state: ConstructionState, id: string) => state.research?.[id] ?? initial;
+export function nationResearch(state: ConstructionState, id: string): NationalResearch {
+  const saved = state.research?.[id] ?? initial;
+  const empty = blankSlots(id);
+  return saved.slots.length === empty.length
+    ? saved
+    : { ...saved, slots: empty.map((_, i) => saved.slots[i] ?? null) };
+}
 export const techLevel = (state: ConstructionState, id: string, category: WeaponCategory) =>
   nationResearch(state, id).unlockedTechLevel[category] ?? 1;
 export const gameYear = (tick: number) =>
@@ -67,7 +75,7 @@ export function assignResearch(
   const project = researchProject(projectId);
   if (!project || researchLock(nation, project)) return state;
   const index = slotIndex ?? nation.slots.findIndex((slot) => !slot);
-  if (!Number.isInteger(index) || index < 0 || index >= RESEARCH_SLOTS || nation.slots[index])
+  if (!Number.isInteger(index) || index < 0 || index >= nation.slots.length || nation.slots[index])
     return state;
   const slots = [...nation.slots] as NationalResearch['slots'];
   slots[index] = { id: projectId, progress: 0 };
@@ -113,7 +121,7 @@ export function restoreResearch(raw: ConstructionState['research'], nations: Set
   for (const id of nations) {
     const saved = raw?.[id];
     if (!saved) continue;
-    const nation: NationalResearch = { slots: [null, null, null], completed: [], unlockedTechLevel: {} };
+    const nation: NationalResearch = { slots: blankSlots(id), completed: [], unlockedTechLevel: {} };
     for (const key of RESEARCH_WEAPONS) {
       const value = saved.unlockedTechLevel?.[key];
       if (Number.isInteger(value) && value! >= 1 && value! <= 10) nation.unlockedTechLevel[key] = value;
@@ -128,7 +136,7 @@ export function restoreResearch(raw: ConstructionState['research'], nations: Set
           nation.completed.push(node.id);
     }
     if (Array.isArray(saved.slots))
-      saved.slots.slice(0, RESEARCH_SLOTS).forEach((slot, i) => {
+      saved.slots.slice(0, nation.slots.length).forEach((slot, i) => {
         const project = typeof slot?.id === 'string' ? researchProject(slot.id) : undefined;
         if (
           project &&

@@ -76,7 +76,7 @@ test('A zero treasury preserves construction progress and funding resumes the sa
   paused.resources!.nations.GER.treasury = 10;
   const running = processConstructionTick(paused, context);
   assert.equal(running.queue[0].investedIC, 5 + 15 * 0.0625 * 1.05);
-  assert.equal(running.resources!.nations.GER.feeTotals?.constructionUpkeep, 0.375);
+  assert.equal(running.resources!.nations.GER.feeTotals?.constructionUpkeep, 0.075);
 });
 
 test('Maximum construction reserves the affordable quantity at the inflated price', () => {

@@ -6,6 +6,8 @@ export type ScienceBranch =
   | 'INDUSTRY_TECH'
   | 'AGRICULTURE_SYNTH_TECH'
   | 'RADAR_TECH'
+  | 'MOTOR_INFANTRY'
+  | 'MOTOR_ARTILLERY'
   | 'LOGISTICS_TECH'
   | 'COMPUTING_NUCLEAR_TECH';
 
@@ -48,7 +50,7 @@ export interface ResearchSlot {
   progress: number;
 }
 export interface NationalResearch {
-  slots: [ResearchSlot | null, ResearchSlot | null, ResearchSlot | null];
+  slots: (ResearchSlot | null)[];
   unlockedTechLevel: Partial<Record<WeaponCategory, number>>;
   completed: string[];
   lastAssigned?: string;

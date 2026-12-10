@@ -273,14 +273,14 @@ test('Sea contracts reserve and release convoys and unfunded production stays pa
   game.construction.production.lines[0].assignedFactories = 1;
   game.construction.production.lines[0].progressIC = 1;
   const initialEquipment = game.construction.production.equipmentStockpile;
-  game.resources.nations.A.treasury = 0.16;
+  game.resources.nations.A.treasury = 0.03;
   const paused = advanceResourceIndustry(game);
   assert.deepEqual(paused.production?.lines[0], game.construction.production.lines[0]);
   assert.deepEqual(paused.production?.equipmentStockpile, initialEquipment);
   game.resources.nations.A.treasury = 10;
   const next = advanceResourceIndustry(game);
   assert.ok((next.production?.lines[0].progressIC ?? 0) > 1);
-  assert.equal(next.resources?.nations.A.feeTotals?.maintenance, 1 / 6);
+  assert.equal(next.resources?.nations.A.feeTotals?.maintenance, 1 / 30);
 });
 
 test('Persistent arrears, food shortage and industrial risk create distinct one-time crisis choices', () => {
@@ -334,7 +334,7 @@ test('Inflation increases fees and removing the last assigned factory stops all 
   game.construction.production = production;
   assert.equal(maintenancePerDay(game.construction, 'A'), 0);
   production.lines[0].assignedFactories = 1;
-  assert.ok(Math.abs(maintenancePerDay(game.construction, 'A') - 3.64 / 3) < 1e-8);
+  assert.ok(Math.abs(maintenancePerDay(game.construction, 'A') - 3.64 / 15) < 1e-8);
   const paid = chargeFee(game.construction, 'A', 'line', 1);
   assert.ok(Math.abs(paid!.resources!.nations.A.treasury - 963.6) < 1e-8);
   production.lines[0].assignedFactories = 0;
@@ -348,10 +348,11 @@ test('Food demand triples for population, troops and other ration use before rat
   game.resources.nations.A.consumption.RATIONS = 3;
   game.resources.nations.A.consumption.STEEL = 7;
   const ledger = calculateNationalResources('A', game);
-  assert.equal(ledger.RATIONS.consumption, 45);
+  assert.equal(ledger.RATIONS.consumption, 51);
+  assert.equal(ledger.RATIONS.militaryRations, 12);
   assert.equal(ledger.STEEL.consumption, 7);
   game.construction.economy = { A: { ...initialEconomy('A'), rationingUntil: 120 } };
-  assert.ok(Math.abs(calculateNationalResources('A', game).RATIONS.consumption - 31.5) < 1e-8);
+  assert.ok(Math.abs(calculateNationalResources('A', game).RATIONS.consumption - 35.7) < 1e-8);
 });
 
 test('Inflation cuts every domestic resource and the real export capacity', () => {

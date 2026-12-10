@@ -38,20 +38,25 @@ export function drawCities(scene: Scene, zoom: number) {
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   const occupied: number[][] = [];
+  const isCapital = (city: Scene['world']['cities'][number]) => {
+    const seat = scene.view.capitals?.[city.ownerId];
+    return seat ? seat === city.provinceId : !!city.capital && !scene.view.territory?.[city.provinceId];
+  };
   const cities = [...scene.world.cities].sort(
     (a, b) =>
-      Number(b.capital ?? false) - Number(a.capital ?? false) ||
+      Number(isCapital(b)) - Number(isCapital(a)) ||
       Number(a.role === 'minor') - Number(b.role === 'minor') ||
       Number(b.ownerId === scene.view.countryId) - Number(a.ownerId === scene.view.countryId),
   );
   for (const city of cities) {
-    if (!isCityVisible(city, zoom)) continue;
+    const capital = isCapital(city);
+    if (!capital && !isCityVisible(city, zoom)) continue;
     const [x, y] = scene.screenPoint(city.mapCoordinate);
     if (x < 0 || y < 0 || x > scene.width || y > scene.height) continue;
-    drawCityMarker(ctx, x, y, !!city.capital, city.role === 'minor' && !city.capital ? 0 : zoom);
+    drawCityMarker(ctx, x, y, capital, city.role === 'minor' && !capital ? 0 : zoom);
     if (
       zoom < 2.8 &&
-      !city.capital &&
+      !capital &&
       !['london', 'berlin', 'moscow', 'tokyo', 'new-york', 'shanghai', 'cairo', 'sydney'].includes(
         city.id,
       )

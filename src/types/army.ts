@@ -34,6 +34,7 @@ export interface Corps {
   retreat?: { from: string; tick: number };
 }
 export interface Army {
+  capitals?: Record<string, string>;
   subjects?: Record<string, string>;
   occupation?: Record<string, { resistance: number; supplied: number }>;
   colonialLaws?: Record<string, 'lenient' | 'balanced' | 'strict'>;

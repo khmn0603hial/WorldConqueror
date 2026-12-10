@@ -31,8 +31,8 @@ export function regionalProfile(state: ConstructionState, region: State) {
       initialPopularity(nation).map(
         (v, i) =>
           v +
-          (i === 0 ? Math.min(30, factories * 1.6) : 0) +
-          (i === ruling && region.isCapital ? 24 : 0),
+          (i === 0 && nation !== 'USA' && nation !== 'SOV' ? Math.min(30, factories * 1.6) : 0) +
+          (i === ruling && region.isCapital && nation !== 'SOV' ? 24 : 0),
       ),
     );
   return { popularity, risk: saved?.risk ?? 10, factories, lastAction: saved?.lastAction };
@@ -139,7 +139,9 @@ export function processRegionalPolitics(
     growth[ruling] *= legitimacyGrowth(politics.legitimacy);
     for (let i = 0; i < growth.length; i++) if (growth[i] > 0) growth[i] *= 0.1;
     const popularity = normalize(
-      profile.popularity.map((v, i) => (v + (nation === 'SOV' ? 0 : 0.002)) * Math.exp(growth[i] / 25)),
+      profile.popularity.map(
+        (v, i) => (v + (nation === 'SOV' || nation === 'USA' ? 0 : 0.002)) * Math.exp(growth[i] / 25),
+      ),
     );
     regional[region.id] = { popularity, risk, lastAction: profile.lastAction };
   }

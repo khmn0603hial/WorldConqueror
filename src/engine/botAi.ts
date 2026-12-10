@@ -1,3 +1,5 @@
+import { botLogistics } from './bot-logistics.ts';
+import { queueRail } from './railway.ts';
 import { subjectTrade } from '../data/subjects.ts';
 import { BUILDING_CATALOG } from '../data/buildings.ts';
 import { RESOURCE_TYPES, TRADE_PRICE } from '../data/resources.ts';
@@ -59,6 +61,7 @@ function dailyPlans(
     !state.queue.some((job) => job.nationId === id) &&
     economyAllocation(state, context, id).available
   ) {
+    if (weekly) candidates.push(...botLogistics(state, context, id));
     for (const profile of profiles) {
       const p = provinceState(state, context, profile.id);
       const land = game.provinces[profile.id];
@@ -76,6 +79,8 @@ function dailyPlans(
         24 + style.industrialFocus / 2 + (profile.industryWeight ?? 0),
         '민수 기반 확장',
       );
+      if (nation.atWarWith.length && !shortages.STEEL)
+        add('MILITARY_ARSENAL', 76 + style.industrialFocus / 5, '군수 생산 확장');
       if (p.infrastructure < 5)
         add('INFRASTRUCTURE', 26 + p.factorySlots.length * 4, '시설 수용력 확장');
       if (shortages.RATIONS && land?.farmland) add('FARM', 110, '식량 비축 부족');
@@ -120,6 +125,10 @@ function execute(
   if (plan.kind === 'build') {
     if (!Object.hasOwn(BUILDING_CATALOG, plan.building)) return state;
     return enqueuePaidBuild(state, context, id, plan.provinceId, plan.building, false).state;
+  }
+  if (plan.kind === 'rail') {
+    const next = queueRail(state, context, id, [plan.from, plan.to]);
+    return next === state ? state : (chargeFee(next, id, 'construction', 1) ?? state);
   }
   if (plan.kind === 'law') return proposeBill(state, id, { category: 'trade', law: plan.law });
   if (plan.kind === 'policy') return toggleFiscalPolicy(state, id, plan.policy);

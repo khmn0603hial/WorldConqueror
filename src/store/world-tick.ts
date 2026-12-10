@@ -1,3 +1,5 @@
+import { advanceBotTechnology } from '../engine/bot-technology';
+import { relocateCapitals } from '../engine/capitals';
 import { occupationTick } from '../engine/occupation';
 import { replenishPersonnel } from '../engine/personnel';
 import { supplyTick } from '../engine/supply';
@@ -29,10 +31,14 @@ export function advanceWorldTick(
   next = supplyTick(next, context);
   next = planBotFronts(joinWars(next, playerId), context, playerId);
   next = advanceFrontPlans(next, context);
-  next = peaceTick(resolveCombatTick(frontOrders(next, context, playerId), context), context, playerId);
+  next = peaceTick(
+    relocateCapitals(resolveCombatTick(frontOrders(next, context, playerId), context), context),
+    context,
+    playerId,
+  );
   next = refreshFronts(next, context);
   if (next.resources) next = advanceResourceIndustry(resources(next), context);
-  next = occupationTick(next, context);
+  next = advanceBotTechnology(occupationTick(next, context), context, playerId);
   next = trainingTick(replenishPersonnel(next, context), context);
   if (playerId && next.resources) {
     next = processNationalCivics(resources(next), playerId, context.politicalStates ?? [], arrears);

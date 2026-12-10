@@ -10,15 +10,27 @@ export const colonialLaws = {
 export type ColonialLaw = keyof typeof colonialLaws;
 export const initialResistance = 20;
 
+export function occupationEfficiency(
+  s: ConstructionState,
+  id: string,
+  owner: string,
+  stateId?: string,
+  cores?: readonly string[],
+) {
+  const army = s.army;
+  if ((!army?.control[id] && !army?.annexed?.[id]) || cores?.includes(owner)) return 1;
+  const resistance = army?.occupation?.[owner + ':' + stateId]?.resistance ?? initialResistance;
+  return 1 - Math.min(100, Math.max(0, resistance)) / 100;
+}
+
 export function colonies(s: ConstructionState, c: ConstructionContext) {
   const army = s.army;
-  if (!army?.annexed || !Object.keys(army.annexed).length) return [];
+  if (!army || (!Object.keys(army.control).length && !Object.keys(army.annexed ?? {}).length)) return [];
   return (c.politicalStates ?? []).flatMap((region) => {
     const counts = new Map<string, number>();
     for (const id of region.provinceIds) {
-      const owner = army.annexed?.[id];
-      if (!owner || region.coreCountryIds.includes(owner) || (army.control[id] ?? owner) !== owner)
-        continue;
+      const owner = army.control[id] ?? army.annexed?.[id];
+      if (!owner || region.coreCountryIds.includes(owner)) continue;
       counts.set(owner, (counts.get(owner) ?? 0) + 1);
     }
     return [...counts].map(([owner, count]) => ({ key: owner + ':' + region.id, region, owner, count }));

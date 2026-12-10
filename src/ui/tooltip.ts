@@ -1,6 +1,6 @@
 import { regionAuthority } from '../engine/region-authority';
 import { stateIndustry } from '../engine/economy';
-import { parties, PARTY_COLORS } from '../engine/politics';
+import { partyNames, partyColors } from '../engine/politics';
 import { regionalProfile } from '../engine/regional-politics';
 import { activePort } from '../engine/resource-routes';
 import { effectiveTradeDeals } from '../engine/resources';
@@ -73,10 +73,10 @@ export function bindTooltip(app: AtlasApp) {
         const { popularity, risk } = regionalProfile(store.state, state);
         tooltip.innerHTML +=
           '<small>주 정당 지지율</small>' +
-          parties
+          partyNames(state.ownerId)
             .map(
               (party, i) =>
-                `<small><b style="color:${PARTY_COLORS[i]}">●</b> ${party} ${popularity[i].toFixed(1)}%</small>`,
+                `<small><b style="color:${partyColors(state.ownerId)[i]}">●</b> ${party} ${popularity[i].toFixed(1)}%</small>`,
             )
             .join('') +
           `<small>주 소요 위험 ${risk.toFixed(0)}%</small>`;

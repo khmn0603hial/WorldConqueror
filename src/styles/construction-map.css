@@ -284,3 +284,7 @@
     display: none;
   }
 }
+
+#construction-map.character-overlay {
+  z-index: 3;
+}
