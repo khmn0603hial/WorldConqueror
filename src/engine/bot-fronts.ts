@@ -1,5 +1,5 @@
 import type { ConstructionContext, ConstructionState } from '../types/construction';
-import { frontage, invasionRoute } from './front-plans.ts';
+import { borderSections, frontage, invasionRoute } from './front-plans.ts';
 
 export function planBotFronts(s: ConstructionState, c: ConstructionContext, player: string | null) {
   if (s.tick % 4 || !s.army || !s.resources) return s;
@@ -24,7 +24,10 @@ export function planBotFronts(s: ConstructionState, c: ConstructionContext, play
       borders ??= frontage(s, c, nation);
       const opponent = relations.atWarWith.find((n) => borders!.get(n)?.length);
       if (!opponent) continue;
-      const front = borders.get(opponent)!;
+      const positions = new Set(corps.filter((u) => u.group === g.id).map((u) => u.location));
+      const sections = borderSections(c, borders.get(opponent)!);
+      const nearby = (ids: string[]) => ids.filter((id) => positions.has(id)).length;
+      const front = sections.sort((a, b) => nearby(b) - nearby(a) || b.length - a.length)[0];
       const targets = new Set(
         front
           .flatMap((id) => c.profiles.get(id)?.neighborIds ?? [])

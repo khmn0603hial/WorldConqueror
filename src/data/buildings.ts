@@ -8,6 +8,7 @@ export const CONSTRUCTION_BALANCE = {
   infrastructureBonus: 0.15,
   cancelRefund: 0.5,
   demolitionSalvage: 0.25,
+  constructionEmploymentPerIC: 0.005,
   unemploymentPerFactory: 0.8,
   startingUnemployment: 20,
   maxUnemployment: 100,

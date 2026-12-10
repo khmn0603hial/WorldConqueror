@@ -3,6 +3,7 @@ import { operations } from '../engine/operation-branches';
 import { operationRunner, borderPath, frontLayers } from './front-trace';
 import { hatchPath } from './front-hatch';
 import { corpsColor } from './corps-color';
+import { troopNames } from './recruitment';
 import { escape } from './icons';
 
 export function coverageShade(divisions: number, provinces: number) {
@@ -33,11 +34,21 @@ export function frontOrders(
       : '';
   const seam = (id: string, other: string) => borderPath(app, id, other);
   const layers = frontLayers(app);
+  const rosters = new Map<number, Map<string, number>>();
+  for (const division of store.state.army?.corps ?? []) {
+    if (!division.group || division.nation !== store.nationId) continue;
+    const counts = rosters.get(division.group) ?? new Map<string, number>();
+    const name = division.formation?.name ?? troopNames[division.type] + '사단';
+    counts.set(name, (counts.get(name) ?? 0) + 1);
+    rosters.set(division.group, counts);
+  }
   for (const unit of store.state.army?.groups ?? []) {
     if (unit.nation !== store.nationId || !unit.plan) continue;
     const color = corpsColor(unit.id),
       f = unit.plan,
-      [x, y] = point(f.front[0]);
+      middle = f.front[Math.floor(f.front.length / 2)],
+      [x, y] = point(middle);
+    const roster = [...(rosters.get(unit.id) ?? [])].map(([name, n]) => `${name} ${n}개`).join(' · ');
     const stack = (id: string) => layers.get(id + ':' + f.opponent)!;
     const width = (id: string) => 8 + 6 * (stack(id).length - 1 - stack(id).indexOf(unit.id));
     nodes.push(
@@ -47,7 +58,7 @@ export function frontOrders(
           (id) =>
             `<path data-remove-front="${unit.id}" d="${seam(id, f.opponent)}" fill="none" stroke="${color}" stroke-width="${width(id)}" stroke-linecap="round"/>`,
         ),
-      `<text x="${x}" y="${y - 8 - stack(f.front[0]).indexOf(unit.id) * 16}" fill="white" stroke="#222" paint-order="stroke" stroke-width="3">${escape(unit.name ?? '제' + unit.id + '군단')}</text>`,
+      `<text x="${x}" y="${y - 32 - stack(middle).indexOf(unit.id) * 18}" fill="white" stroke="#222" paint-order="stroke" stroke-width="3">${escape(unit.name ?? '제' + unit.id + '군단')} · ${escape(roster || '배정 사단 0개')}</text>`,
     );
     for (const [index, branch] of operations(f).entries()) {
       const attrs = `data-remove-route="${unit.id}" data-index="${index}"`;

@@ -23,6 +23,20 @@ export function frontage(s: ConstructionState, c: ConstructionContext, n: string
   }
   return borders;
 }
+export function borderSections(c: ConstructionContext, ids: string[]) {
+  const remaining = new Set(ids);
+  const sections: string[][] = [];
+  for (const start of ids) {
+    if (!remaining.delete(start)) continue;
+    const section = [start];
+    for (let i = 0; i < section.length; i++)
+      for (const adjacent of c.profiles.get(section[i])?.neighborIds ?? [])
+        if (remaining.delete(adjacent)) section.push(adjacent);
+    sections.push(section);
+  }
+  return sections;
+}
+
 export function invasionRoute(
   s: ConstructionState,
   c: ConstructionContext,

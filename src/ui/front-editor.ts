@@ -7,7 +7,7 @@ import { tracePreview, cursorBorder, extendTrace, provinceUnderPointer } from '.
 import '../styles/front-editor.css';
 import type { AtlasApp } from '../app';
 import type { FrontPlan } from '../types/army';
-import { editCorpsPlan, frontage, invasionRoute } from '../engine/front-plans';
+import { borderSections, editCorpsPlan, frontage, invasionRoute } from '../engine/front-plans';
 import { corpsColor } from './corps-color';
 
 export function bindFrontEditor(
@@ -28,6 +28,7 @@ export function bindFrontEditor(
   let hatchIds: string[] = [],
     hatchFrame = '',
     hatch = '';
+  let sections: string[][] = [];
   let borders = new Map<string, string[]>();
   const group = () =>
     store.state.army?.groups?.find((g) => g.id === groupId() && g.nation === store.nationId);
@@ -71,7 +72,7 @@ export function bindFrontEditor(
         const count = store.state.army?.corps.filter((u) => u.group === g?.id).length ?? 0;
         const zones =
           mode === 'front' || mode === 'trace'
-            ? [...borders.values()].map((ids) => ({
+            ? sections.map((ids) => ({
                 ids,
                 pattern: 'assign-' + coverageShade(count, ids.length),
               }))
@@ -133,6 +134,7 @@ export function bindFrontEditor(
     anchor = '';
     trail = [];
     borders = frontage(store.state, store.context, g.nation);
+    sections = [...borders.values()].flatMap((ids) => borderSections(store.context, ids));
     hatchIds = planningArea(app, mode, borders, g.plan);
     hatchFrame = '';
     draw();
@@ -198,6 +200,10 @@ export function bindFrontEditor(
     if (mode === 'front' && el) {
       enemy = el.dataset.other!;
       anchor = el.dataset.front!;
+      const section = borderSections(store.context, borders.get(enemy)!).find((ids) =>
+        ids.includes(anchor),
+      )!;
+      borders.set(enemy, section);
       trail = [anchor];
       if (e.button === 0) {
         change({ plan: { opponent: enemy, front: borders.get(enemy)!, route: [], running: false } });

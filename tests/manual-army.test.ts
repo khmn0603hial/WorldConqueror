@@ -1,6 +1,11 @@
 import { travelTicks as sailingTicks } from '../src/engine/manual-movement.ts';
 import { assignFallback } from '../src/engine/fallback-line.ts';
-import { advanceFrontPlans, frontage, refreshFronts } from '../src/engine/front-plans.ts';
+import {
+  advanceFrontPlans,
+  borderSections,
+  frontage,
+  refreshFronts,
+} from '../src/engine/front-plans.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { manualOrder, travelTicks } from '../src/engine/manual-movement.ts';
@@ -274,4 +279,17 @@ test('Fallback lines require contiguous owned controlled provinces, stage divisi
   s = manualOrder(s, ctx, 'X', new Set([1]), 'B', false);
   assert.equal(advanceFrontPlans(s, ctx), s);
   assert.deepEqual(assignFallback(s, ctx, 2, []).army!.corps[0].march?.path, ['B']);
+});
+
+test('Belgian mainland and colonial frontages form independent French assignments', () => {
+  const profiles = [
+    make('lille', 'FRA', ['sedan', 'bel']),
+    make('sedan', 'FRA', ['lille', 'bel']),
+    make('brazzaville', 'FRA', ['congo']),
+    make('bel', 'BEL', ['lille', 'sedan']),
+    make('congo', 'BEL', ['brazzaville']),
+  ];
+  const c = { profiles: new Map(profiles.map((p) => [p.id, p])) };
+  const borders = frontage(createConstructionState(), c, 'FRA');
+  assert.deepEqual(borderSections(c, borders.get('BEL')!), [['lille', 'sedan'], ['brazzaville']]);
 });

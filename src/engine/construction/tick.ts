@@ -51,9 +51,17 @@ export function processConstructionTick(
           ? jobSpeed(state, context, job.id, assigned) + nation.creditIC
           : budget * (1 + B.infrastructureBonus * province.infrastructure)),
     );
+    const work = job.operation === 'demolish' ? 0 : Math.max(0, progress - job.investedIC);
     next = {
       ...next,
-      nations: { ...next.nations, [nationId]: { ...nation, creditIC: 0 } },
+      nations: {
+        ...next.nations,
+        [nationId]: {
+          ...nation,
+          creditIC: 0,
+          unemployment: Math.max(0, nation.unemployment - work * B.constructionEmploymentPerIC),
+        },
+      },
       queue: next.queue.map((j) => (j.id === job.id ? { ...j, investedIC: progress } : j)),
     };
     if (progress < job.totalCostIC) continue;
