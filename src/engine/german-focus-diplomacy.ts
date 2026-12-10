@@ -8,6 +8,7 @@ import { eliminated, warTargetBlock } from './diplomacy.ts';
 import { guaranteesIndependence } from './guarantees.ts';
 import { removeAnnexedForces } from './annexed-forces.ts';
 import { establishSlovakia } from './focus-territory.ts';
+import { uzhhorodProvinceId } from '../data/czech-partition.ts';
 
 const targets: Record<string, string> = {
   saar: 'GBR',
@@ -65,13 +66,23 @@ function followUp(s: ConstructionState, focus: string, kind: GermanAppeal['follo
     germanFocus: { ...f, appeals: [...f.appeals, { focus, target: 'GER', followUp: kind }] },
   };
 }
-function transfer(s: ConstructionState, c: ConstructionContext, name: string, owner: string) {
+function transfer(
+  s: ConstructionState,
+  c: ConstructionContext,
+  name: string,
+  owner: string,
+  reserve?: string,
+) {
   if (!s.army) return s;
   const army = s.army;
   const ids = (c.politicalStates ?? [])
     .filter((r) => r.ownerId === owner && (!name || (r.historicalRegion ?? r.name).includes(name)))
     .flatMap((r) => r.provinceIds)
-    .filter((id) => (army.control[id] ?? army.annexed?.[id] ?? c.profiles.get(id)?.ownerId) === owner);
+    .filter(
+      (id) =>
+        id !== reserve &&
+        (army.control[id] ?? army.annexed?.[id] ?? c.profiles.get(id)?.ownerId) === owner,
+    );
   const moved = Object.fromEntries(ids.map((id) => [id, 'GER']));
   if (!ids.length) return s;
   return {
@@ -141,7 +152,9 @@ export function resolveGermanAppeal(
   if (pending.followUp === 'austria') return next;
   if (pending.followUp === 'slovakia') {
     const result =
-      accept !== false ? establishSlovakia(next, c) : transfer(next, c, '슬로바키아', 'CZE');
+      accept !== false
+        ? establishSlovakia(next, c)
+        : transfer(transfer(next, c, '슬로바키아', 'CZE'), c, '루테니아', 'CZE');
     return germanReport(result, focus, accept !== false ? '슬로바키아 괴뢰국 수립' : '슬로바키아 합병');
   }
   const block = germanWarFocusBlock(s, c, focus);
@@ -174,7 +187,7 @@ export function resolveGermanAppeal(
       case 'czech':
         state = followUp(
           ['보헤미아', '모라비아', '주데텐', '루테니아'].reduce<ConstructionState>(
-            (result, region) => transfer(result, c, region, 'CZE'),
+            (result, region) => transfer(result, c, region, 'CZE', uzhhorodProvinceId),
             next,
           ),
           focus,

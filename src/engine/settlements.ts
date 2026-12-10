@@ -1,4 +1,5 @@
 import { joseonDisplayName } from '../data/joseon-city-names.ts';
+import { uzhhorodProvinceId } from '../data/czech-partition.ts';
 import type { City, World } from '../types/world.ts';
 /** Add zoom-only settlements without regenerating the frozen political map. */
 export function withMinorCities(world: World, minor: City[]): World {
@@ -13,7 +14,12 @@ export function withMinorCities(world: World, minor: City[]): World {
   );
   const joseon = new Set(world.states.filter((state) => state.name === '조선').map((state) => state.id));
   const displayed = valid.map((city) => {
-    const name = joseon.has(city.stateId) ? joseonDisplayName(city.name) : undefined;
+    const name =
+      city.id === 'minor-' + uzhhorodProvinceId
+        ? '우주호로트'
+        : joseon.has(city.stateId)
+          ? joseonDisplayName(city.name)
+          : undefined;
     return name ? { ...city, name, searchAlias: city.name } : city;
   });
   const byProvince = new Map(displayed.map((c) => [c.provinceId, c]));

@@ -62,7 +62,7 @@ export function bindGermanFocus(app: AtlasApp) {
     }
     const [yes, no] =
       pending.followUp === 'slovakia'
-        ? ['슬로바키아 괴뢰국 수립', '슬로바키아까지 합병']
+        ? ['슬로바키아 괴뢰국 수립 · 우주호로트 포함', '슬로바키아와 우주호로트 합병']
         : (choices[pending.focus] ?? ['요구 수락', '요구 거부']);
     updateMarkup(
       dialog,

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { focusById } from '../src/data/german-focuses.ts';
+import { uzhhorodProvinceId } from '../src/data/czech-partition.ts';
 import { emptyArmy, recruit } from '../src/engine/army.ts';
 import { createConstructionState } from '../src/engine/construction/state.ts';
 import { declareWar, warDeclarationBlock } from '../src/engine/diplomacy.ts';
@@ -10,6 +11,7 @@ import { applyGermanFocus } from '../src/engine/german-focus-effects.ts';
 import { germanFocusLock } from '../src/engine/german-focus.ts';
 import { setIndependenceGuarantee } from '../src/engine/guarantees.ts';
 import { resolveGermanAppeal } from '../src/engine/german-focus-diplomacy.ts';
+import { restoreFocusCores } from '../src/engine/focus-territory.ts';
 import { removeAnnexedForces } from '../src/engine/annexed-forces.ts';
 import { currencyIncome } from '../src/engine/trade-currency.ts';
 import { initialPolitics, processPoliticsTick, proposeBill } from '../src/engine/politics.ts';
@@ -107,6 +109,48 @@ test('The German Benelux focus grants eligible war justifications without declar
   assert.deepEqual(s.politics?.GER.warJustifications, ['HOL', 'LUX']);
   assert.deepEqual(s.resources?.nations.GER.atWarWith, []);
   assert.equal(s.worldTension, 25);
+});
+
+test('The Slovak puppet receives Uzhhorod alone from Ruthenia, including existing puppet saves', () => {
+  const uzhhorod = uzhhorodProvinceId;
+  const eastern = {
+    profiles: new Map([uzhhorod, 'ruthenia-east', 'slovakia'].map((id) => [id, profile(id, 'CZE')])),
+    politicalStates: [
+      { ownerId: 'CZE', historicalRegion: '루테니아', provinceIds: [uzhhorod, 'ruthenia-east'] },
+      { ownerId: 'CZE', historicalRegion: '슬로바키아', provinceIds: ['slovakia'] },
+    ] as State[],
+  };
+  const s = {
+    ...setup(),
+    germanFocus: {
+      branch: 0,
+      completed: ['czech'],
+      appeals: [{ focus: 'czech', target: 'CZE' }],
+      reports: [],
+    },
+  };
+  const choice = resolveGermanAppeal(s, eastern, 'czech', 'CZE', true);
+  assert.equal(choice.army?.annexed?.[uzhhorod], undefined);
+  const puppet = resolveGermanAppeal(choice, eastern, 'czech', 'GER', true);
+  assert.deepEqual(puppet.army?.annexed, { 'ruthenia-east': 'GER', slovakia: 'SLO', [uzhhorod]: 'SLO' });
+  assert.equal(puppet.army?.focusCores?.[uzhhorod], 'SLO');
+  const annexed = resolveGermanAppeal(choice, eastern, 'czech', 'GER', false);
+  assert.equal(annexed.army?.annexed?.[uzhhorod], 'GER');
+  const old = {
+    ...puppet,
+    army: {
+      ...puppet.army!,
+      control: { ...puppet.army!.control, [uzhhorod]: 'GER' },
+      annexed: { ...puppet.army!.annexed, [uzhhorod]: 'GER' },
+      focusCores: { ...puppet.army!.focusCores, [uzhhorod]: 'GER' },
+    },
+  };
+  assert.deepEqual(restoreFocusCores(old, eastern).army?.annexed, puppet.army?.annexed);
+  const occupied = {
+    ...old,
+    army: { ...old.army, control: { ...old.army.control, [uzhhorod]: 'POL' } },
+  };
+  assert.equal(restoreFocusCores(occupied, eastern), occupied);
 });
 
 test('German investment grants ten factories, the Axis recruits Italy, and expansion raises tension', () => {

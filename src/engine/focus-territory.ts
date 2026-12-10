@@ -2,6 +2,7 @@ import type { ConstructionContext, ConstructionState } from '../types/constructi
 import type { World } from '../types/world';
 import { newResourceNation } from './resource-setup.ts';
 import { removeAnnexedForces } from './annexed-forces.ts';
+import { uzhhorodProvinceId } from '../data/czech-partition.ts';
 
 const regions = [
   ['saar', 'SAR', ''],
@@ -14,17 +15,40 @@ const regions = [
 
 export function restoreFocusCores(s: ConstructionState, c: ConstructionContext) {
   const army = s.army;
-  if (!army?.annexed || army.focusCores) return s;
-  const focusCores: Record<string, string> = {};
-  for (const [focus, nation, name] of regions) {
-    if (!s.germanFocus?.completed.includes(focus)) continue;
-    for (const region of c.politicalStates ?? []) {
-      if (region.ownerId !== nation || !(region.historicalRegion ?? region.name).includes(name))
-        continue;
-      for (const id of region.provinceIds) if (army.annexed[id] === 'GER') focusCores[id] = 'GER';
+  if (!army?.annexed) return s;
+  const focusCores: Record<string, string> = { ...army.focusCores };
+  if (!army.focusCores) {
+    for (const [focus, nation, name] of regions) {
+      if (!s.germanFocus?.completed.includes(focus)) continue;
+      for (const region of c.politicalStates ?? []) {
+        if (region.ownerId !== nation || !(region.historicalRegion ?? region.name).includes(name))
+          continue;
+        for (const id of region.provinceIds) if (army.annexed[id] === 'GER') focusCores[id] = 'GER';
+      }
     }
   }
-  return Object.keys(focusCores).length ? { ...s, army: { ...army, focusCores } } : s;
+  const id = uzhhorodProvinceId;
+  if (
+    army.subjects?.SLO === 'GER' &&
+    !army.defeated?.includes('SLO') &&
+    c.profiles.get(id)?.ownerId === 'CZE' &&
+    focusCores[id] === 'GER' &&
+    army.annexed[id] === 'GER' &&
+    (army.control[id] ?? 'GER') === 'GER'
+  ) {
+    return {
+      ...s,
+      army: {
+        ...army,
+        focusCores: { ...focusCores, [id]: 'SLO' },
+        control: { ...army.control, [id]: 'SLO' },
+        annexed: { ...army.annexed, [id]: 'SLO' },
+      },
+    };
+  }
+  return !army.focusCores && Object.keys(focusCores).length
+    ? { ...s, army: { ...army, focusCores } }
+    : s;
 }
 
 export function addSlovakIdentity(world: World) {
@@ -60,7 +84,14 @@ export function establishSlovakia(s: ConstructionState, c: ConstructionContext) 
     (id) => (s.army!.control[id] ?? s.army!.annexed?.[id] ?? 'CZE') === 'CZE',
   );
   if (!ids.length) return s;
-  const ceded = Object.fromEntries(ids.map((id) => [id, 'SLO']));
+  const east = uzhhorodProvinceId;
+  const eastOwner = s.army.annexed?.[east] ?? c.profiles.get(east)?.ownerId;
+  const eastController = s.army.control[east] ?? eastOwner;
+  const includeEast =
+    c.profiles.get(east)?.ownerId === 'CZE' &&
+    eastOwner === eastController &&
+    (eastOwner === 'CZE' || (eastOwner === 'GER' && s.army.focusCores?.[east] === 'GER'));
+  const ceded = Object.fromEntries([...ids, ...(includeEast ? [east] : [])].map((id) => [id, 'SLO']));
   const capital = ids.reduce((best, id) =>
     (c.profiles.get(id)?.victoryPoints ?? 0) > (c.profiles.get(best)?.victoryPoints ?? 0) ? id : best,
   );
