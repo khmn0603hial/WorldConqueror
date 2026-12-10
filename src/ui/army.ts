@@ -21,6 +21,7 @@ import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
 import { battlefield } from '../engine/army';
 import { bindMarchCounters } from './march-counters';
+import { groupDivisionCounters } from '../render/division-counter-groups';
 import { divisionCounterScale, mapDetail } from '../render/map-detail';
 import { refreshOffice } from './office-dossiers';
 import { escape } from './icons';
@@ -83,18 +84,25 @@ export function bindArmy(app: AtlasApp) {
       return;
     }
     const targets = new Set(a.corps.flatMap((u) => (u.target ? [u.target] : [])));
-    const location = (id: string) => {
-      const p = app.ctx.index.provinces.get(id)!;
-      const [x, y] = app.map.screenPoint(p.center);
-      return `left:${x + canvas.offsetLeft}px;top:${y + canvas.offsetTop}px`;
+    const points = new Map<string, [number, number]>();
+    const pointAt = (id: string) => {
+      let point = points.get(id);
+      if (!point) {
+        point = app.map.screenPoint(app.ctx.index.provinces.get(id)!.center);
+        points.set(id, point);
+      }
+      return point;
     };
+    const left = canvas.offsetLeft,
+      top = canvas.offsetTop;
+    const position = (x: number, y: number) => `left:${x + left}px;top:${y + top}px;`;
     const visible = new Map<string, boolean>();
     const canSee = (id: string) => {
       const known = visible.get(id);
       if (known !== undefined) return known;
       const province = app.ctx.index.provinces.get(id);
       if (!province || !viewport) return false;
-      const [x, y] = app.map.screenPoint(province.center);
+      const [x, y] = pointAt(id);
       const result = x >= -64 && x <= viewport.width + 64 && y >= -64 && y <= viewport.height + 220;
       visible.set(id, result);
       return result;
@@ -106,11 +114,21 @@ export function bindArmy(app: AtlasApp) {
       canObserveDivision(store.state, store.context, n, u, location);
     const moving: typeof a.corps = [];
     const parts: string[] = [level >= 2 ? movementGraphics(app, canvas) : ''];
-    {
+    const visibleUnits = a.corps.filter((unit) => canSee(unit.location) && observe(unit));
+    if (zoom < 9) {
+      for (const cluster of groupDivisionCounters(visibleUnits, pointAt)) {
+        const { units, x, y, mixed } = cluster;
+        const u = units[0],
+          count = units.length;
+        const color = app.ctx.index.countries.get(u.nation)?.color ?? '#aaa';
+        const hostile = store.state.resources?.nations[n]?.atWarWith.includes(u.nation);
+        parts.push(
+          `<button class="corps-counter compact-counter ${hostile ? 'hostile-counter' : ''}" data-location="${u.location}" ${u.nation === n ? `data-units="${units.map((unit) => unit.id).join(',')}"` : 'disabled'} style="${position(x / count, y / count)};border-top-color:${color}" aria-label="${count}개 사단">${divisionEmblems[mixed ? 'mixed' : u.type]} <b>${count}</b></button>`,
+        );
+      }
+    } else {
       const stacks = new Map<string, typeof a.corps>();
-      for (const u of a.corps) {
-        if (!canSee(u.location)) continue;
-        if (!observe(u)) continue;
+      for (const u of visibleUnits) {
         const step = u.march?.path[0];
         const key = [
           u.location,
@@ -137,7 +155,7 @@ export function bindArmy(app: AtlasApp) {
         const march = level >= 2 && destination && !u.target && observe(u, destination) ? u.id : null;
         if (march !== null) moving.push(u);
         parts.push(
-          `<button class="corps-counter ${store.state.resources?.nations[n]?.atWarWith.includes(u.nation) ? 'hostile-counter' : ''}" data-location="${id}" ${march === null ? '' : `data-march="${march}"`} ${u.nation === n ? `data-units="${group.map((unit) => unit.id).join(',')}"` : 'disabled'} style="${location(id)};margin-top:-${row * (level >= 3 ? 47 : 37) * scale}px;--counter-scale:${scale};border-top-color:${color}" title="${escape(u.formation?.name ?? names[u.type] + '사단')}">${u.group ? `<span style="display:inline-block;width:7px;height:7px;background:${corpsColor(u.group)}"></span>` : ''} ${divisionEmblems[u.type]} ${group.length}${level >= 3 ? ` <small>${escape(u.formation?.name ?? names[u.type] + '사단')}</small>` : ''} <i class="unit-meter org"><i style="width:${group.reduce((v, u) => v + u.org, 0) / group.length}%"></i></i><i class="unit-meter hp" title="내구도 · 편제 대비 장비 충족률 ${Math.round(group.reduce((v, u) => v + u.strength, 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + u.strength, 0) / group.length}%"></i></i><i class="unit-meter logistics" title="보급 ${Math.round(group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length}%"></i></i></button>`,
+          `<button class="corps-counter ${store.state.resources?.nations[n]?.atWarWith.includes(u.nation) ? 'hostile-counter' : ''}" data-location="${id}" ${march === null ? '' : `data-march="${march}"`} ${u.nation === n ? `data-units="${group.map((unit) => unit.id).join(',')}"` : 'disabled'} style="${position(...pointAt(id))};margin-top:-${row * (level >= 3 ? 47 : 37) * scale}px;--counter-scale:${scale};border-top-color:${color}" title="${escape(u.formation?.name ?? names[u.type] + '사단')}">${u.group ? `<span style="display:inline-block;width:7px;height:7px;background:${corpsColor(u.group)}"></span>` : ''} ${divisionEmblems[u.type]} ${group.length}${level >= 3 ? ` <small>${escape(u.formation?.name ?? names[u.type] + '사단')}</small>` : ''} <i class="unit-meter org"><i style="width:${group.reduce((v, u) => v + u.org, 0) / group.length}%"></i></i><i class="unit-meter hp" title="내구도 · 편제 대비 장비 충족률 ${Math.round(group.reduce((v, u) => v + u.strength, 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + u.strength, 0) / group.length}%"></i></i><i class="unit-meter logistics" title="보급 ${Math.round(group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length}%"></i></i></button>`,
         );
       }
     }

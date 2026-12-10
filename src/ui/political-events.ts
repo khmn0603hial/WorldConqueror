@@ -1,5 +1,6 @@
 import { RESOURCE_VISUALS } from '../data/resources';
-import { autoScheduled, scheduleAutoAnswers } from './auto-resolution';
+import { scheduleAutoAnswers } from './auto-resolution';
+import { updateNewsClock } from './news-clock';
 import { hasAutoPreference, autoNewsControl } from './newspaper-auto';
 import { bindNewspaperDrag, raiseNewspaper } from './newspaper-drag';
 import { weeklyBriefs } from '../data/weekly-events';
@@ -36,9 +37,6 @@ const headlines = {
 };
 const headline = (kind: PoliticalEvent['kind']) =>
   isWeeklyEvent(kind) ? weeklyBriefs[kind].title : headlines[kind];
-let newsSession = -1;
-let pausedForNews = false;
-const pausedNews = new Set<number>();
 function details(event: PoliticalEvent) {
   if (event.kind === 'factory_sale') return ['통과 비용이 부족해 법안이 폐기됐다.', ''];
   const name = event.party === undefined ? '' : parties[event.party];
@@ -157,36 +155,13 @@ export function refreshNewspaper(ctx: UiContext) {
     }
   });
   for (const old of current.values()) old.remove();
-  const session = store.session;
-  if (newsSession !== session) {
-    newsSession = session;
-    pausedNews.clear();
-    pausedForNews = false;
-  }
-  if (store.running) pausedForNews = false;
-  const pending = events.filter((event) => !event.status && isChoiceEvent(event.kind));
-  if (pausedForNews && !pending.length) {
-    pausedForNews = false;
-    queueMicrotask(() => {
-      if (store.session === session && store.nationId === id && !store.running && !document.hidden)
-        store.toggle();
-    });
-  }
-  const urgent = pending.filter((event) => !pausedNews.has(event.id) && !autoScheduled.has(event));
-  const last = urgent.at(-1);
+  const last = updateNewsClock(store, events);
   if (!last) return;
-  for (const event of urgent) pausedNews.add(event.id);
   const front = Array.from(root.children).find(
     (card): card is HTMLElement =>
-      (card as HTMLElement).dataset.eventWindow === `${session}:${last.id}:${last.created}`,
+      (card as HTMLElement).dataset.eventWindow === `${store.session}:${last.id}:${last.created}`,
   );
   if (front) raiseNewspaper(front);
-  queueMicrotask(() => {
-    if (store.session === session && store.nationId === id && store.running) {
-      pausedForNews = true;
-      store.pause();
-    }
-  });
 }
 
 function renderNewspaper(ctx: UiContext, root: HTMLElement, event: PoliticalEvent, id: string) {

@@ -209,3 +209,13 @@
 .battle-balance span + span {
   background: #a33e37;
 }
+
+.compact-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1px 5px;
+  border-top-width: 2px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}

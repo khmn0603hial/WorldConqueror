@@ -4,7 +4,11 @@ export function formatGameDate(hours: number) {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getUTCFullYear()} · ${pad(date.getUTCMonth() + 1)} · ${pad(date.getUTCDate())} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`;
 }
-export function bindClockDisplay(store: ConstructionStore) {
+export function bindClockDisplay(store: ConstructionStore, notify: (message: string) => void) {
+  store.onClockError = (error) => {
+    console.error(error);
+    notify('시간 계산에 문제가 생겼습니다. 스페이스바로 다시 시도할 수 있습니다.');
+  };
   const root = document.querySelector<HTMLElement>('#game-date')!;
   const time = document.createElement('span');
   time.className = 'clock-time';

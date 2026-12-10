@@ -24,7 +24,6 @@ import type {
   ConstructionResult,
   ConstructionState,
 } from '../types/construction';
-
 import { createConstructionState } from '../engine/construction/state';
 import { cancelBuild, moveQueueItem } from '../engine/construction/queue';
 import { damageProvinceInfrastructure } from '../engine/construction/damage';
@@ -54,7 +53,11 @@ export class ConstructionStore {
     factoryTargets: Record<string, number> = {},
   ) {
     this.factoryTargets = factoryTargets;
-    this.liveTicks = new LiveTicks(context);
+    this.liveTicks = new LiveTicks(context, (state, nation) =>
+      advanceWorldTick(state, context, this.allocation / 100, nation, (s) =>
+        this.resourceCache.read(s, context),
+      ),
+    );
     this.key = `iron-and-ink:construction:v1:${fingerprint}`;
     const saved = readConstructionSave(context, this.key, previousFingerprint);
     if (saved) {
@@ -202,18 +205,10 @@ export class ConstructionStore {
     this.commitAction(next);
     return true;
   }
-  private advanceTick() {
-    this.state = advanceWorldTick(
-      this.state,
-      this.context,
-      this.allocation / 100,
-      this.nationId,
-      (state) => this.resourceCache.read(state, this.context),
-    );
-  }
+  onClockError: (message: string) => void = () => {};
   tick() {
     if (!this.nationId || this.peacePaused) return;
-    this.advanceTick();
+    this.state = this.liveTicks.compute(this.state, this.nationId);
     this.changed();
   }
   setSpeed(speed: number) {
@@ -244,7 +239,20 @@ export class ConstructionStore {
       const before = this.state,
         nation = this.nationId;
       if (this.elapsedHours >= 6 && nation)
-        this.liveTicks.request(before, nation, (next) => this.acceptLiveTick(before, nation, next));
+        this.liveTicks.request(before, nation, (result) => {
+          if (
+            !this.running ||
+            this.state !== before ||
+            this.nationId !== nation ||
+            this.elapsedHours < 6
+          )
+            return;
+          if ('state' in result) this.acceptLiveTick(result.state, result.local);
+          else {
+            this.pause();
+            this.onClockError(result.error);
+          }
+        });
     }, 30);
     this.emit();
   }
@@ -260,16 +268,13 @@ export class ConstructionStore {
       (Math.max(0, now - this.clockAnchor) / 1000) * GAME_HOURS_PER_SECOND[this.speed];
     this.clockAnchor = now;
   }
-  private acceptLiveTick(before: ConstructionState, nation: string, next?: ConstructionState) {
-    if (!this.running || this.state !== before || this.nationId !== nation || this.elapsedHours < 6)
-      return;
-    if (next) this.state = next;
-    else this.advanceTick();
+  private acceptLiveTick(next: ConstructionState, local = false) {
+    this.state = next;
     this.elapsedHours -= 6;
     if (this.peacePaused) {
       this.elapsedHours = 0;
       this.pause(false);
-    } else if (this.speed < 5 || this.state.tick % 2 === 0) this.changed(!next);
+    } else if (this.speed < 5 || this.state.tick % 2 === 0) this.changed(local);
   }
   pause(settleClock = true) {
     const wasRunning = this.running;

@@ -96,7 +96,7 @@ export class AtlasApp {
     bindSupply(this);
     bindPeace(this);
     bindDiplomacy(this);
-    bindClockDisplay(this.ctx.construction);
+    bindClockDisplay(construction, (message) => this.toast(message));
     document.addEventListener('contextmenu', (event) => {
       if ((event.target as Element).closest('#app')) {
         event.preventDefault();
