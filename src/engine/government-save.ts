@@ -54,6 +54,10 @@ export function restoreGovernment(
         (b.category === 'tax' && Object.hasOwn(TAX_POLICIES, b.law)) ||
         (b.category === 'economy' && Object.hasOwn(economyLaws, b.law)) ||
         (b.category === 'enabling' && b.law === 'ENABLING_ACT') ||
+        (b.category === 'foreign' &&
+          b.law === 'WAR_JUSTIFICATION' &&
+          b.targetNation !== id &&
+          nations.has(b.targetNation)) ||
         (b.category === 'security' &&
           (b.law === 'CONSCRIPTION' ||
             (b.law === 'BAN_PARTY' && Number.isInteger(b.party) && valid(b.party!, 3)))))
@@ -274,6 +278,9 @@ export function restoreGovernment(
       coalition: p.coalition.filter((x) => Number.isInteger(x) && valid(x, 3)),
       militancy: p.militancy,
       bill,
+      warJustifications: Array.isArray(p.warJustifications)
+        ? [...new Set(p.warJustifications.filter((target) => target !== id && nations.has(target)))]
+        : undefined,
       result: p.result === '법안 통과' || p.result === '법안 부결' ? p.result : undefined,
       supportVersion: 1,
       popularity:

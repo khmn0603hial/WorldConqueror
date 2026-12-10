@@ -5,7 +5,12 @@ export const ELECTION_TICKS = 4 * 365 * 4;
 export const LOBBY_COST = 300;
 export function billCost(bill: BillProposal) {
   if (bill.category === 'enabling' || bill.law === 'TOTAL_MOB') return 300;
-  if (bill.law === 'WAR_ECONOMY' || bill.law === 'BAN_PARTY' || bill.law === 'CLOSED_ECONOMY')
+  if (
+    bill.law === 'WAR_ECONOMY' ||
+    bill.law === 'BAN_PARTY' ||
+    bill.law === 'CLOSED_ECONOMY' ||
+    bill.category === 'foreign'
+  )
     return 225;
   return 150;
 }
@@ -100,6 +105,13 @@ export function billPositions(p: PoliticsState, b: Bill, war: boolean, ruling = 
       return {
         yes: taxPreference,
         reason: taxPreference ? '당의 조세 정책에 부합' : '당의 조세 정책과 충돌',
+      };
+    }
+    if (b.category === 'foreign') {
+      const yes = i === 2 || i === 3;
+      return {
+        yes,
+        reason: yes ? '군사 행동을 승인할 외교 명분을 지지' : '외교적 해결을 우선해 무력 사용에 반대',
       };
     }
     return { yes: preferred, reason: preferred ? policyReasons[i] : opposition[i] };

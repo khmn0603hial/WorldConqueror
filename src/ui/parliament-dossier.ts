@@ -60,17 +60,19 @@ export function parliamentDossier(ctx: UiContext, id: string) {
     .join('');
   const pending = !bill
     ? ''
-    : bill.category === 'economy'
-      ? economyLaws[bill.law].name
-      : bill.category === 'trade'
-        ? TRADE_LAWS[bill.law].name
-        : bill.category === 'tax'
-          ? TAX_POLICIES[bill.law].name
-          : bill.category === 'enabling'
-            ? '전권위임법'
-            : bill.law === 'CONSCRIPTION'
-              ? '징병제 확대'
-              : `${parties[bill.party ?? 0]} 불법화`;
+    : bill.category === 'foreign'
+      ? `전쟁명분 · ${escape(ctx.index.countries.get(bill.targetNation)?.name ?? bill.targetNation)}`
+      : bill.category === 'economy'
+        ? economyLaws[bill.law].name
+        : bill.category === 'trade'
+          ? TRADE_LAWS[bill.law].name
+          : bill.category === 'tax'
+            ? TAX_POLICIES[bill.law].name
+            : bill.category === 'enabling'
+              ? '전권위임법'
+              : bill.law === 'CONSCRIPTION'
+                ? '징병제 확대'
+                : `${parties[bill.party ?? 0]} 불법화`;
   const sponsored = bill?.sponsor !== undefined;
   const source = sponsored ? `${parties[bill!.sponsor!]} 발의 · ` : '';
   return `<h3 data-parliament-view>의석 100석</h3><svg class="hemicycle" viewBox="0 0 276 146" role="img" aria-label="의회 100석">${chart}</svg>

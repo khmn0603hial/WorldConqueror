@@ -4,11 +4,16 @@ import { colonialPanel } from './colonial';
 import { setColonialLaw } from '../engine/occupation';
 import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
-import { declareWar, eliminated, warDeclarationBlock } from '../engine/diplomacy';
+import { declareWar, eliminated, warDeclarationBlock, warTargetBlock } from '../engine/diplomacy';
+import { hasWarJustification } from '../engine/war-justifications';
+import { bindActionConfirmation } from './confirm-action';
+import { proposeBill } from '../engine/politics';
+import { billPrice } from '../engine/treasury';
+import type { BillProposal } from '../types/politics';
 import { escape, icon } from './icons';
 import { flag } from './nation';
 import { nationEffects } from './nation-effects';
-import { manageFaction, factionLeader, factionName } from '../engine/factions';
+import { manageFaction, factionLeader, factionName, sameFaction } from '../engine/factions';
 import { guaranteesIndependence, setIndependenceGuarantee } from '../engine/guarantees';
 import { updateMarkup } from './update-markup';
 import '../styles/diplomacy.css';
@@ -41,6 +46,14 @@ export function refreshDiplomacy(ctx: UiContext, root: HTMLElement, n: string) {
     .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   const target = options.find((country) => country.id === ctx.ui.diplomacyCountry);
   const block = target && warDeclarationBlock(store.state, store.context, n, target.id);
+  const government = store.state.politics?.[n];
+  const bill = government?.bill;
+  const approved = !!target && hasWarJustification(store.state, n, target.id);
+  const pending = bill?.category === 'foreign' && bill.targetNation === target?.id;
+  const justificationBlock =
+    target &&
+    (warTargetBlock(store.state, store.context, n, target.id) ??
+      (bill ? '다른 법안이 심의 중입니다.' : undefined));
   const leader = factionLeader(store.state, n);
   const axis = !!store.state.germanFocus?.completed.includes('axis-charter');
   const bloc = (id: string) => factionName(id, name(id), axis);
@@ -76,6 +89,7 @@ export function refreshDiplomacy(ctx: UiContext, root: HTMLElement, n: string) {
       ${protectors.length || protection ? `<p>독립보장 제공국</p><div class="diplomacy-flags">${protection ? `<span>${flag(ctx.index.countries.get(n)!, false, store.state)} ${name(n)}</span>` : ''}${flags(protectors)}</div>` : ''}
       ${nationEffects(ctx, target.id)}
       <button data-guarantee="${target.id}" aria-pressed="${protection}" ${me?.atWarWith.includes(target.id) ? 'disabled' : ''}>${protection ? '독립보장 철회' : '독립보장'}</button>
+      <button data-justify-war="${target.id}" ${approved || pending || justificationBlock ? 'disabled' : ''} title="${escape(justificationBlock ?? '승인된 전쟁명분으로 이 국가에 선전포고할 수 있습니다.')}">${approved ? '전쟁명분 승인됨' : pending ? '전쟁명분 심의 중' : '전쟁명분 생성'}</button>
       <button data-declare-war="${target.id}" ${block ? 'disabled' : ''}>⚔ 선전포고</button>
       ${block ? `<p>${escape(block)}</p>` : ''}
     </section>`
@@ -96,7 +110,9 @@ export function openTerritoryDiplomacy(app: AtlasApp, id: string, withSelectedUn
   if (!resources?.[target] || eliminated(store.state, store.context, target)) return false;
   if (
     withSelectedUnits &&
-    (resources[n]?.atWarWith.includes(target) || resources[n]?.transitAllies.includes(target))
+    (resources[n]?.atWarWith.includes(target) ||
+      resources[n]?.transitAllies.includes(target) ||
+      sameFaction(store.state, n, target))
   )
     return false;
   ui.diplomacyCountry = target;
@@ -106,6 +122,7 @@ export function openTerritoryDiplomacy(app: AtlasApp, id: string, withSelectedUn
 export function bindDiplomacy(app: AtlasApp) {
   const store = app.ctx.construction,
     over = document.createElement('dialog');
+  const confirm = bindActionConfirmation(store);
   over.className = 'battle-detail';
   over.innerHTML =
     '<h2>게임 오버</h2><p>강화 협정으로 모든 영토를 잃었습니다.</p><button>국가 선택으로</button>';
@@ -168,10 +185,38 @@ export function bindDiplomacy(app: AtlasApp) {
       else store.editGovernment(() => next, 'automatic');
       return;
     }
-    const btn = (e.target as Element).closest<HTMLButtonElement>('[data-declare-war]'),
+    const btn = (e.target as Element).closest<HTMLButtonElement>(
+        '[data-declare-war], [data-justify-war]',
+      ),
       n = store.nationId;
-    const target = btn?.dataset.declareWar;
+    const target = btn?.dataset.declareWar ?? btn?.dataset.justifyWar;
     if (!btn || !n || !target) return;
+    if (btn.dataset.justifyWar) {
+      const proposal: BillProposal = {
+        category: 'foreign',
+        law: 'WAR_JUSTIFICATION',
+        targetNation: target,
+      };
+      const cost = billPrice(store.state, n, proposal);
+      const name = app.ctx.index.countries.get(target)?.name ?? target;
+      const immediate = store.state.politics?.[n]?.parliamentAbolished;
+      confirm(
+        '전쟁명분을 생성하시겠습니까?',
+        `${name} · ${immediate ? '즉시 승인' : '의회 심의 7일'} · 승인 비용 ¤${cost.toFixed(1)}`,
+        true,
+        () => {
+          if (warTargetBlock(store.state, store.context, n, target)) return;
+          const next = proposeBill(store.state, n, proposal);
+          if (next === store.state)
+            app.toast('전쟁명분을 상정할 수 없습니다. 국고와 계류 안건을 확인하세요.');
+          else {
+            store.editGovernment(() => next, 'event');
+            app.toast(immediate ? '전쟁명분을 확보했습니다.' : '전쟁명분을 의회에 상정했습니다.');
+          }
+        },
+      );
+      return;
+    }
     const next = declareWar(store.state, store.context, n, target);
     if (next === store.state) {
       app.toast(warDeclarationBlock(store.state, store.context, n, target) ?? '선전포고할 수 없습니다.');

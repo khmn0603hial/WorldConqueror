@@ -51,6 +51,8 @@ export function billTraits(bill?: Bill): number[] {
       return [2, -3, 0, 3];
     case 'CONSCRIPTION':
       return [-1, -1, 2, 3];
+    case 'WAR_JUSTIFICATION':
+      return [-1, -2, 2, 3];
     case 'BAN_PARTY':
       return [0, -3, 1, 2].map((v, i) => (i === bill.party ? -5 : v));
     case 'LOW':

@@ -7,6 +7,7 @@ type BillTarget =
   | { category: 'trade'; law: TradeLaw }
   | { category: 'tax'; law: TaxLevel }
   | { category: 'security'; law: 'CONSCRIPTION' | 'BAN_PARTY' }
+  | { category: 'foreign'; law: 'WAR_JUSTIFICATION'; targetNation: string }
   | { category: 'enabling'; law: 'ENABLING_ACT' };
 export type BillProposal = BillTarget & { party?: number };
 export type Bill = BillProposal & {
@@ -36,6 +37,7 @@ export interface PoliticsState {
   originVersion?: 1;
   regional?: Record<string, { popularity: number[]; risk: number; lastAction?: number }>;
   bill?: Bill;
+  warJustifications?: string[];
   aiProposal?: { law: TradeLaw; sponsor: number; created: number };
   ignoredAlerts?: IgnoredAlert[];
   result?: string;

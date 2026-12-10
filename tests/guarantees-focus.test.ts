@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { focusById } from '../src/data/german-focuses.ts';
-import { emptyArmy } from '../src/engine/army.ts';
+import { emptyArmy, recruit } from '../src/engine/army.ts';
 import { createConstructionState } from '../src/engine/construction/state.ts';
 import { declareWar, warDeclarationBlock } from '../src/engine/diplomacy.ts';
 import { newResourceNation } from '../src/engine/resource-setup.ts';
@@ -12,6 +12,9 @@ import { setIndependenceGuarantee } from '../src/engine/guarantees.ts';
 import { resolveGermanAppeal } from '../src/engine/german-focus-diplomacy.ts';
 import { removeAnnexedForces } from '../src/engine/annexed-forces.ts';
 import { currencyIncome } from '../src/engine/trade-currency.ts';
+import { initialPolitics, processPoliticsTick, proposeBill } from '../src/engine/politics.ts';
+import { hasWarJustification, warPreparations } from '../src/engine/war-justifications.ts';
+import { planBotFronts } from '../src/engine/bot-fronts.ts';
 import type { Army } from '../src/types/army';
 import type { ConstructionState, ConstructionContext, ProvinceProfile } from '../src/types/construction';
 import type { State } from '../src/types/world';
@@ -42,12 +45,60 @@ test('Guarantees block an attack and British and French guarantors answer a Germ
   assert.deepEqual(initial.army?.factions, { GBR: ['GBR'], SOV: ['SOV'] });
   assert.deepEqual(initial.army?.guarantees?.FRA, ['POL', 'BEL', 'HOL', 'ROM', 'CZE', 'DEN']);
   assert.match(warDeclarationBlock(initial, context, 'GBR', 'DEN') ?? '', /독립을 보장/);
-  const war = declareWar(initial, context, 'GER', 'POL');
+  const justified = {
+    ...initial,
+    politics: { ...initial.politics, GER: { ...initialPolitics('GER'), warJustifications: ['POL'] } },
+  };
+  const war = declareWar(justified, context, 'GER', 'POL');
   for (const guarantor of ['GBR', 'FRA'])
     assert.ok(war.resources?.nations[guarantor].atWarWith.includes('GER'));
   const date = (Date.UTC(1937, 0, 1) - Date.UTC(1930, 0, 1)) / 21600000;
   const later = scenarioDiplomacy({ ...initial, tick: date });
   assert.deepEqual(later.army?.factions?.GBR, ['GBR', 'FRA']);
+});
+
+test('A war justification requires approval, alerts both AI borders, and is consumed on declaration', () => {
+  const initial = setup();
+  const proposal = { category: 'foreign', law: 'WAR_JUSTIFICATION', targetNation: 'POL' } as const;
+  assert.equal(declareWar(initial, context, 'GER', 'POL'), initial);
+  const started = proposeBill(initial, 'GER', proposal);
+  assert.equal(started.politics?.GER.bill?.ticks, 28);
+  assert.ok(warPreparations(started).get('POL')?.has('GER'));
+  assert.ok(warPreparations(started).get('GER')?.has('POL'));
+  const border = {
+    profiles: new Map([
+      ['GER', { ...profile('GER', 'GER'), neighborIds: ['POL'] }],
+      ['POL', { ...profile('POL', 'POL'), neighborIds: ['GER'] }],
+    ]),
+  };
+  const units = recruit(
+    recruit(started, border, 'GER', 'GER', 'infantry', []),
+    border,
+    'POL',
+    'POL',
+    'infantry',
+    [],
+  );
+  const staging = planBotFronts(units, border, null);
+  assert.deepEqual(
+    staging.army?.groups?.map((group) => [group.nation, group.plan?.opponent, group.plan?.running]),
+    [
+      ['GER', 'POL', false],
+      ['POL', 'GER', false],
+    ],
+  );
+  assert.equal(declareWar(started, context, 'GER', 'POL'), started);
+  let next = started;
+  for (let tick = 1; tick <= 28; tick++) next = processPoliticsTick({ ...next, tick }, 'GER');
+  assert.equal(hasWarJustification(next, 'GER', 'POL'), true);
+  assert.equal(hasWarJustification(declareWar(next, context, 'GER', 'POL'), 'GER', 'POL'), false);
+  const dissolved = {
+    ...initial,
+    politics: { GER: { ...initialPolitics('GER'), parliamentAbolished: true } },
+  };
+  const immediate = proposeBill(dissolved, 'GER', proposal);
+  assert.equal(immediate.politics?.GER.bill, undefined);
+  assert.equal(hasWarJustification(immediate, 'GER', 'POL'), true);
 });
 
 test('German investment grants ten factories, the Axis recruits Italy, and expansion raises tension', () => {

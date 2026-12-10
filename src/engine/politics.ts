@@ -31,7 +31,8 @@ import type { ConcessionType } from '../types/parliament';
 import { historicalSupport } from '../data/historical-support.ts';
 import type { Bill, PoliticsState } from '../types/politics';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
-import { economyLock, economyLaws, initialEconomy, setEconomyLaw } from './economy.ts';
+import { economyLock, economyLaws } from './economy.ts';
+import { applyEconomicBill } from './economic-bills.ts';
 import { TRADE_LAWS } from '../data/resources.ts';
 export { parties, PARTY_COLORS } from '../data/party-identity.ts';
 export const seats = [15, 35, 35, 15];
@@ -82,6 +83,13 @@ export function proposeBill(s: ConstructionState, id: string, target: BillPropos
   )
     return s;
   if (target.category === 'trade' && !Object.hasOwn(TRADE_LAWS, target.law)) return s;
+  if (
+    target.category === 'foreign' &&
+    (target.targetNation === id ||
+      !s.resources?.nations[target.targetNation] ||
+      p.warJustifications?.includes(target.targetNation))
+  )
+    return s;
   const rulingBloc = p.rulingBloc ?? scenarioRuling[id] ?? 1;
   const c = chamber(p);
   if (target.category === 'enabling' && (p.parliamentAbolished || coalitionSeats(p, id) < 65)) return s;
@@ -155,32 +163,8 @@ export function finishBill(s: ConstructionState, id: string, p: PoliticsState, a
       id,
       announce({ ...p, bill: undefined, result: '법안 폐기 · 통과 비용 부족' }, 'factory_sale', s.tick),
     );
-  let next = paid,
-    applied = false;
-  if (approved && bill.category === 'economy') {
-    next = setEconomyLaw(paid, id, bill.law);
-    applied = next !== paid;
-  }
-  if (approved && bill.category === 'trade' && s.resources?.nations[id]) {
-    next = {
-      ...paid,
-      resources: {
-        ...paid.resources!,
-        nations: { ...paid.resources!.nations, [id]: { ...paid.resources!.nations[id], law: bill.law } },
-      },
-    };
-    applied = true;
-  }
-  if (approved && bill.category === 'tax') {
-    next = {
-      ...paid,
-      economy: {
-        ...paid.economy,
-        [id]: { ...(paid.economy?.[id] ?? initialEconomy(id)), taxLevel: bill.law },
-      },
-    };
-    applied = true;
-  }
+  const next = approved ? applyEconomicBill(paid, id, bill) : paid;
+  let applied = next !== paid;
   if (approved && bill.category === 'security') {
     const c = chamber(p);
     if (bill.law === 'CONSCRIPTION') p = { ...p, parliament: { ...c, conscription: true } };
@@ -196,6 +180,10 @@ export function finishBill(s: ConstructionState, id: string, p: PoliticsState, a
   }
   if (approved && bill.category === 'enabling') {
     p = { ...p, parliamentAbolished: true };
+    applied = true;
+  }
+  if (approved && bill.category === 'foreign') {
+    p = { ...p, warJustifications: [...new Set([...(p.warJustifications ?? []), bill.targetNation])] };
     applied = true;
   }
   return updatePolitics(applied ? next : s, id, {

@@ -5,6 +5,7 @@ import { emptyArmy } from '../src/engine/army.ts';
 import { newResourceNation } from '../src/engine/resource-setup.ts';
 import { manageFaction } from '../src/engine/factions.ts';
 import { declareWar } from '../src/engine/diplomacy.ts';
+import { initialPolitics } from '../src/engine/politics.ts';
 import { createConference, currentDelegate, negotiate } from '../src/engine/conference.ts';
 import { engagementMap } from '../src/ui/engagement-map.ts';
 import type { ConstructionState } from '../src/types/construction.ts';
@@ -15,6 +16,8 @@ import type { Province } from '../src/types/world.ts';
 test('Common enemy admission, allied war entry, internal truce and faction exit',()=>{
   const c={profiles:new Map()};
   let s:ConstructionState={...createConstructionState(),army:emptyArmy(),resources:{version:1,nextId:1,deals:[],nations:Object.fromEntries(['GER','GBR','FRA','ITA'].map(id=>[id,newResourceNation()]))}};
+  s.politics = Object.fromEntries([['GER', 'FRA'], ['GBR', 'FRA'], ['ITA', 'GER']].map(([actor, target]) =>
+    [actor, { ...initialPolitics(actor), warJustifications: [target] }]));
   s=declareWar(s,c,'GER','FRA');s=declareWar(s,c,'GBR','FRA');
   s=manageFaction(s,'GBR','create');
   s=manageFaction(s,'GBR','invite','GER');

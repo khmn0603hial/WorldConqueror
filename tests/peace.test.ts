@@ -86,6 +86,7 @@ test('Scenario forces, puppet war, overseas route and state annexation', () => {
   assert.ok(eliminated(state, ctx, 'KIA'));
   assert.equal(declareWar(state, ctx, 'JPN', 'KIA'), state);
   assert.equal(divisionVisible(state, ctx, 'USA', home.id), false);
+  state.politics = { ...state.politics, USA: { ...state.politics?.USA!, warJustifications: ['GER', 'FRA'] } };
   const atWar = declareWar(state, ctx, 'USA', 'GER');
   assert.ok(atWar.resources?.nations.USA.atWarWith.includes('GER'));
   assert.ok(atWar.resources?.nations.GER.atWarWith.includes('USA'));
