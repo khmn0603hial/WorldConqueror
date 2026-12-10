@@ -8,11 +8,17 @@ import type {
   ResourceProvince,
 } from '../types/resources';
 import { occupationEfficiency } from './occupation.ts';
-function rawProvinceProduction(p: ResourceProvince, game: ResourceGameState, type: ResourceType) {
+function rawProvinceProduction(
+  p: ResourceProvince,
+  game: ResourceGameState,
+  type: ResourceType,
+  science: ReturnType<typeof getScienceModifiers>,
+) {
   const factories = game.construction.provinces[p.id]?.factorySlots ?? [];
   const count = (building: string) => factories.filter((f) => f.type === building).length;
-  const science = getScienceModifiers(game.construction, p.controllerId);
   if (type === 'RATIONS' && p.location) {
+    const farms = count('FARM');
+    if (!p.base[type] && !farms) return 0;
     const [longitude, latitude] = p.location;
     const day = Math.floor(game.construction.tick / 4) + longitude / 360;
     const month = new Date(Date.UTC(1930, 0, 1) + day * 86_400_000).getUTCMonth();
@@ -22,7 +28,7 @@ function rawProvinceProduction(p: ResourceProvince, game: ResourceGameState, typ
     const seasonality = Math.min(0.92, Math.abs(latitude) / 55);
     const yieldToday =
       (p.base[type] +
-        count('FARM') *
+        farms *
           (p.rice ? 3 : 1) *
           (p.farmland ? 18 : 9) *
           (1 - seasonality + seasonality * summer ** 2)) *
@@ -36,11 +42,11 @@ function rawProvinceProduction(p: ResourceProvince, game: ResourceGameState, typ
     return (
       (p.base[type] + count('SYNTHETIC_PLANT') * 8 * (1 + (science.syntheticOutputBonus ?? 0))) * 1.2
     );
-  return p.base[type] * 1.2 * (1 + count('HEAVY_SMELTER') * 0.5);
+  return p.base[type] ? p.base[type] * 1.2 * (1 + count('HEAVY_SMELTER') * 0.5) : 0;
 }
 export function provinceProduction(p: ResourceProvince, game: ResourceGameState, type: ResourceType) {
   return (
-    rawProvinceProduction(p, game, type) *
+    rawProvinceProduction(p, game, type, getScienceModifiers(game.construction, p.controllerId)) *
     occupationEfficiency(game.construction, p.id, p.controllerId, p.stateId, p.cores)
   );
 }
@@ -66,16 +72,18 @@ export function allDomesticResources(
 ): Record<string, { base: ResourceAmounts; bonus: ResourceAmounts }> {
   if (game.production) return game.production;
   const production: Record<string, ReturnType<typeof domesticResources>> = {};
+  const modifiers = new Map<string, ReturnType<typeof getScienceModifiers>>();
   for (const p of Object.values(game.provinces)) {
     const totals = (production[p.controllerId] ??= { base: emptyResources(), bonus: emptyResources() });
+    let science = modifiers.get(p.controllerId);
+    if (!science) {
+      science = getScienceModifiers(game.construction, p.controllerId);
+      modifiers.set(p.controllerId, science);
+    }
+    const occupied = occupationEfficiency(game.construction, p.id, p.controllerId, p.stateId, p.cores);
     for (const type of RESOURCE_TYPES) {
-      const yieldToday = provinceProduction(p, game, type);
-      const base =
-        type === 'RATIONS'
-          ? yieldToday
-          : p.base[type] *
-            1.2 *
-            occupationEfficiency(game.construction, p.id, p.controllerId, p.stateId, p.cores);
+      const yieldToday = rawProvinceProduction(p, game, type, science) * occupied;
+      const base = type === 'RATIONS' ? yieldToday : p.base[type] * 1.2 * occupied;
       totals.base[type] += base;
       totals.bonus[type] += yieldToday - base;
     }

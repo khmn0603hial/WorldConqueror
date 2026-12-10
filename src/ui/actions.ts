@@ -31,6 +31,7 @@ import type { BuildingType } from '../types/construction';
 import { isFeatureTab } from './context';
 import type { UiState } from './context';
 import { renderList } from './sidebar';
+import { chooseScenario, startScenario } from './scenario-launch';
 export function bindActions(app: AtlasApp) {
   bindGermanFocus(app);
   const { ctx } = app,
@@ -208,6 +209,7 @@ export function bindActions(app: AtlasApp) {
     if (button.id === 'nation-medallion')
       if (store.nationId) app.setTab(ctx.ui.tab === 'nation' ? 'states' : 'nation');
     if (data.country) app.selectCountry(data.country);
+    if (data.scenarioYear) chooseScenario(app, data.scenarioYear);
     if (data.state) {
       app.inspect(data.state, null);
       app.map.focusState(data.state);
@@ -273,7 +275,7 @@ export function bindActions(app: AtlasApp) {
         document.querySelector<HTMLInputElement>('#territory-search')!.focus();
         break;
       case 'start-country':
-        app.start();
+        void startScenario(app);
         break;
       case 'resume':
         app.start(true);

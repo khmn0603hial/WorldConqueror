@@ -1,20 +1,14 @@
-import { focusById, germanBranches, germanFocuses, germanPlans } from '../data/german-focuses';
-import {
-  germanFocus,
-  germanFocusLock,
-  selectGermanBranch,
-  startGermanFocus,
-} from '../engine/german-focus';
+import { focusById } from '../data/german-focuses';
+import { germanFocus, selectGermanBranch, startGermanFocus } from '../engine/german-focus';
 import { appealIs, resolveGermanAppeal } from '../engine/german-focus-diplomacy';
-import { gameYear } from '../engine/research';
 import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
 import { escape, icon } from './icons';
 import { renderList } from './sidebar';
 import { germanRenamed } from '../engine/german-focus-bonuses';
 import { updateMarkup } from './update-markup';
+import { bindGermanFocusTree } from './german-focus-tree';
 
-const categories = { politics: '정치', diplomacy: '외교', research: '연구', industry: '산업' };
 export function germanFocusProgress(ctx: UiContext) {
   const s = ctx.construction.state;
   const active = germanFocus(s).active;
@@ -24,42 +18,13 @@ export function germanFocusProgress(ctx: UiContext) {
   return `<p><b>${node.name}</b> · ${days}일</p><progress aria-label="국가중점 진행률" max="${node.days * 4}" value="${Math.max(0, node.days * 4 + s.tick - active.finish)}"></progress>`;
 }
 export function germanFocusPanel(ctx: UiContext, id: string) {
-  const { state: s, context: c } = ctx.construction;
-  const f = germanFocus(s),
-    year = gameYear(s.tick);
-  const report = f.reports
-    .slice(-6)
+  const report = germanFocus(ctx.construction.state)
+    .reports.slice(-6)
     .reverse()
     .map((entry) => `<li>${escape(entry.text)}</li>`)
     .join('');
-  if (id !== 'GER') return `<h2>독일 국가중점</h2>${germanFocusProgress(ctx)}<ul>${report}</ul>`;
-  const plans = germanPlans
-    .map(([unlock, title]) => {
-      const entries = germanFocuses
-        .filter((node) => node.year === unlock)
-        .map((node) => {
-          const lock = germanFocusLock(s, node.id, c);
-          const label = f.active?.id === node.id ? '진행 중' : lock || categories[node.category];
-          const prior = node.prerequisite && focusById.get(node.prerequisite)?.name;
-          const hint = [categories[node.category], prior ? '선행 중점 ' + prior : '', lock]
-            .filter(Boolean)
-            .join(' · ');
-          return `<li><button data-german-focus="${node.id}" ${lock ? 'disabled' : ''} title="${escape(hint)}">${node.name}</button> <small>${node.days}일 · ${label}</small></li>`;
-        })
-        .join('');
-      const branches =
-        unlock === 1933
-          ? germanBranches
-              .map(
-                (branch, i) =>
-                  `<button data-german-branch="${i}" aria-pressed="${f.branch === i}" ${year < 1933 || f.branch !== undefined ? 'disabled' : ''}>${branch}</button>`,
-              )
-              .join('')
-          : '';
-      return `<details ${unlock === year ? 'open' : ''}><summary><b>${unlock} · ${title}</b></summary>${branches}${entries ? `<ul>${entries}</ul>` : ''}</details>`;
-    })
-    .join('');
-  return `<h2>${icon('target')} 독일 국가중점</h2>${germanFocusProgress(ctx)}${plans}<h3>완료·외교 기록</h3><ul>${report}</ul>`;
+  return `<h2>${icon('target')} 독일 국가중점</h2>${germanFocusProgress(ctx)}
+    ${id === 'GER' ? '<button data-open-focus>계통도 열기</button>' : ''}<ul>${report}</ul>`;
 }
 
 const choices: Record<string, [string, string]> = {
@@ -74,6 +39,7 @@ const choices: Record<string, [string, string]> = {
   proclamation: ['국호 변경 승인', '대륙 경제 통합 승인'],
 };
 export function bindGermanFocus(app: AtlasApp) {
+  bindGermanFocusTree(app);
   const store = app.ctx.construction;
   const dialog = document.createElement('dialog');
   dialog.className = 'battle-detail german-focus-appeal';

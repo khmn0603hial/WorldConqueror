@@ -34,10 +34,11 @@ export class ResourceCache {
       );
     }
     const day = Math.floor(state.tick / 4);
-    const scienceKey = Object.entries(state.research ?? {})
-      .filter(([, value]) => value.completed.length)
-      .map(([id, value]) => `${id}:${value.completed.join(',')}`)
-      .join('|');
+    const scienceKey =
+      Object.entries(state.research ?? {})
+        .filter(([, value]) => value.completed.length)
+        .map(([id, value]) => `${id}:${value.completed.join(',')}`)
+        .join('|') + (state.germanFocus?.completed.join(',') ?? '');
     if (day !== this.day || scienceKey !== this.scienceKey || resistanceKey !== this.resistanceKey) {
       if (this.resistanceKey !== resistanceKey) this.pools = undefined;
       this.resistanceKey = resistanceKey;

@@ -9,6 +9,7 @@ import { $ } from './dom';
 import { icon, escape } from './icons';
 import { refreshNationalStatus } from './national-status';
 import { constructionPanel, refreshConstructionPanel } from './construction-panel';
+import { launchYears } from './scenario-launch';
 
 export function renderSidebar(ctx: UiContext) {
   const { ui, index } = ctx;
@@ -84,5 +85,7 @@ export function renderLaunch(ctx: UiContext) {
   root.hidden = playing(ctx);
   if (playing(ctx)) return;
   const country = ctx.index.countries.get(ctx.ui.candidate)!;
-  root.innerHTML = `<div class="launch-nation">${flag(country)}<b>${country.name}</b><span>1930. 01. 01</span></div><button class="primary" id="start-country">▶ 새 게임 시작</button>${ctx.ui.saved ? `<button class="resume-button" id="resume">↩ ${ctx.index.countries.get(ctx.ui.saved.playerCountryId!)!.name} 이어하기</button>` : ''}`;
+  const progress = ctx.ui.scenarioProgress;
+  const busy = progress !== undefined ? 'disabled' : '';
+  root.innerHTML = `<div class="launch-nation">${flag(country)}<b>${country.name}</b></div>${launchYears(ctx.ui)}<button class="primary" id="start-country" ${busy}>▶ 새 게임 시작</button>${progress !== undefined ? `<p id="scenario-progress" role="status">AI 진행 결과 준비 중 · ${progress}%</p>` : ''}${ctx.ui.saved ? `<button class="resume-button" id="resume" ${busy}>↩ ${ctx.index.countries.get(ctx.ui.saved.playerCountryId!)!.name} 이어하기</button>` : ''}`;
 }

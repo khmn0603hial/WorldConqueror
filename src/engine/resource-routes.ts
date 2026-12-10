@@ -76,21 +76,25 @@ export function routedDeals(game: ResourceGameState): (TradeDeal & { allocatedCo
   });
 }
 
-const portCache = new WeakMap<ResourceGameState, Map<string, ResourceGameState['provinces'][string]>>();
-export function activePort(game: ResourceGameState, nation: string) {
-  let ports = portCache.get(game);
-  if (!ports) {
-    ports = new Map();
-    for (const p of Object.values(game.provinces))
-      if (
-        !ports.has(p.controllerId) &&
-        p.coastal &&
-        (game.construction.provinces[p.id]?.works.NAVAL_PORT ?? 0) > 0
-      )
-        ports.set(p.controllerId, p);
-    portCache.set(game, ports);
+const portCache = new WeakMap<
+  ResourceGameState['provinces'],
+  {
+    works: ResourceGameState['construction']['provinces'];
+    ports: Map<string, ResourceGameState['provinces'][string]>;
   }
-  return ports.get(nation);
+>();
+export function activePort(game: ResourceGameState, nation: string) {
+  const works = game.construction.provinces;
+  let cached = portCache.get(game.provinces);
+  if (cached?.works !== works) {
+    const ports = new Map<string, ResourceGameState['provinces'][string]>();
+    for (const p of Object.values(game.provinces))
+      if (!ports.has(p.controllerId) && p.coastal && (works[p.id]?.works.NAVAL_PORT ?? 0) > 0)
+        ports.set(p.controllerId, p);
+    cached = { works, ports };
+    portCache.set(game.provinces, cached);
+  }
+  return cached.ports.get(nation);
 }
 
 export function convoyUsage(game: ResourceGameState, id: string) {

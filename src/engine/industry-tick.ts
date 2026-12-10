@@ -4,7 +4,7 @@ import { stopDepletedImports } from './trade-depletion.ts';
 import type { ResourceGameState } from '../types/resources';
 import { chargeFee, feeCost, maintenancePerDay } from './treasury.ts';
 import { emptyProduction, processProductionTick } from './production.ts';
-import { processResourceTick } from './resources.ts';
+import { prepareResourceEconomy, processResourceTick } from './resources.ts';
 
 export function advanceResourceIndustry(game: ResourceGameState, c?: ConstructionContext) {
   let state = stopDepletedImports(game);
@@ -18,8 +18,14 @@ export function advanceResourceIndustry(game: ResourceGameState, c?: Constructio
     else paused.add(id);
   }
   const updated = { ...game, construction: state, resources: state.resources ?? game.resources };
-  const production = processProductionTick(updated, state.production ?? emptyProduction(), paused);
-  const resources = processResourceTick(updated, production.consumption).state;
+  const market = prepareResourceEconomy(updated);
+  const production = processProductionTick(
+    updated,
+    state.production ?? emptyProduction(),
+    paused,
+    market,
+  );
+  const resources = processResourceTick(updated, production.consumption, market).state;
   for (const [id, count] of Object.entries(production.convoys)) {
     const nation = resources.nations[id];
     if (nation && count)

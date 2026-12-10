@@ -1,4 +1,4 @@
-import { defensiveFocuses, focusById, germanFocuses } from '../data/german-focuses.ts';
+import { defensiveFocuses, focusById, germanBranches, germanFocuses } from '../data/german-focuses.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { GermanFocusState } from '../types/german-focus';
 import { gameYear } from './research.ts';
@@ -24,14 +24,17 @@ export function germanFocusLock(s: ConstructionState, id: string, c: Constructio
   const f = germanFocus(s);
   const year = gameYear(s.tick);
   const germany = s.resources?.nations.GER;
-  const lost = f.lostSince1944 || (year >= 1944 && cityLoss(s, c, 'GER').percent > 0);
   if (!node) return '알 수 없는 중점';
   if (f.completed.includes(id)) return '완료';
   if (f.active) return '다른 중점 진행 중';
   if (year < node.year && !(id === 'proclamation' && year === 1944)) return `${node.year}년 해금`;
-  if (f.branch !== 0) return '파시즘 분기 필요';
+  if (node.branch !== undefined && f.branch !== node.branch)
+    return `${germanBranches[node.branch]} 분기 필요`;
   if (node.prerequisite && !f.completed.includes(node.prerequisite)) return '선행 중점 필요';
-  if (node.year >= 1944 && defensiveFocuses.has(id) !== !!lost) return '전황 분기 조건 미충족';
+  if (node.year >= 1944) {
+    const lost = f.lostSince1944 || (year >= 1944 && cityLoss(s, c, 'GER').percent > 0);
+    if (defensiveFocuses.has(id) !== !!lost) return '전황 분기 조건 미충족';
+  }
   if (
     id === 'proclamation' &&
     (!f.completed.includes('integration') || (s.politics?.GER?.legitimacy ?? 75) < 50)
@@ -61,7 +64,6 @@ export function startGermanFocus(s: ConstructionState, c: ConstructionContext, i
 export function advanceGermanFocus(s: ConstructionState, c: ConstructionContext, player: string | null) {
   if (!s.resources?.nations.GER || s.army?.defeated?.includes('GER')) return s;
   const year = gameYear(s.tick);
-  if (year < 1933) return s;
   const original = germanFocus(s);
   const war = s.resources.nations.GER.atWarWith.length > 0;
   const firstWar = war ? (original.wasAtWarSince ?? s.tick) : undefined;
@@ -85,8 +87,10 @@ export function advanceGermanFocus(s: ConstructionState, c: ConstructionContext,
   }
   for (const appeal of germanFocus(next).appeals)
     if (appeal.target !== player) next = resolveGermanAppeal(next, c, appeal.focus, appeal.target);
-  if (player !== 'GER' && !germanFocus(next).active) {
-    const candidate = germanFocuses.find((node) => !germanFocusLock(next, node.id, c));
+  if (player !== 'GER' && !germanFocus(next).active && (s.tick % 4 === 0 || !!focus.active)) {
+    const candidate =
+      germanFocuses.find((node) => node.branch !== undefined && !germanFocusLock(next, node.id, c)) ??
+      germanFocuses.find((node) => node.branch === undefined && !germanFocusLock(next, node.id, c));
     if (candidate) next = startGermanFocus(next, c, candidate.id);
   }
   return next;

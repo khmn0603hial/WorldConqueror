@@ -11,9 +11,12 @@ import { initialPolitics } from './politics.ts';
 import { canConstruct } from './construction/rules.ts';
 import { nationState, provinceState } from './construction/state.ts';
 import { focusAppeal, germanReport } from './german-focus-diplomacy.ts';
-import { setEconomyLaw } from './economy.ts';
+import { initialEconomy, setEconomyLaw } from './economy.ts';
 
 const factoryByFocus: Record<string, BuildingType> = {
+  'municipal-infrastructure': 'INFRASTRUCTURE',
+  'public-steel': 'HEAVY_SMELTER',
+  'crown-railworks': 'INFRASTRUCTURE',
   autobahn: 'CIVILIAN_COMPLEX',
   spandau: 'MILITARY_ARSENAL',
   refineries: 'SYNTHETIC_PLANT',
@@ -63,9 +66,10 @@ export function applyGermanFocus(s: ConstructionState, c: ConstructionContext, n
   let next = s;
   if (node.category === 'politics') {
     const p = s.politics?.GER ?? initialPolitics('GER');
+    const supported = node.branch === undefined ? (p.rulingBloc ?? 1) : [3, 1, 0, 2][node.branch];
     const support = node.id === 'mandate' ? 12 : node.id === 'unbroken' ? 6 : 2;
     const popularity = (p.popularity ?? [20, 35, 35, 10]).map(
-      (value, i) => value + (i === 3 ? support : 0),
+      (value, i) => value + (i === supported ? support : 0),
     );
     const sum = popularity.reduce((a, b) => a + b, 0);
     const updated = {
@@ -79,6 +83,13 @@ export function applyGermanFocus(s: ConstructionState, c: ConstructionContext, n
       ...(node.id === 'mandate' ? { rulingBloc: 3, parliamentAbolished: true } : {}),
     };
     next = { ...s, politics: { ...s.politics, GER: updated } };
+    if (node.id === 'bank-stabilization') {
+      const economy = s.economy?.GER ?? initialEconomy('GER');
+      next = {
+        ...next,
+        economy: { ...s.economy, GER: { ...economy, inflation: Math.max(0, economy.inflation - 6) } },
+      };
+    }
     if (node.id === 'total-war') next = setEconomyLaw(next, 'GER', 'TOTAL_MOB');
     if (node.id === 'administration' && next.army?.occupation)
       next = {

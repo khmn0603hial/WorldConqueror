@@ -179,7 +179,7 @@ export class AtlasApp {
     this.updateMap();
     if (focus) this.map.focusCountry(id);
   }
-  start(resume = false) {
+  start(resume = false, snapshot?: Parameters<ConstructionStore['beginSession']>[2]) {
     const { ui, world, construction } = this.ctx;
     ui.game = resume && ui.saved ? ui.saved : chooseCountry(ui.game, world, ui.candidate);
     ui.saved = ui.game;
@@ -197,7 +197,7 @@ export class AtlasApp {
     clearTimeout(this.toastTimer);
     $('#toast').hidden = true;
     $('#tooltip').hidden = true;
-    construction.beginSession(resume && !!ui.saved, ui.candidate);
+    construction.beginSession(resume && !!ui.saved, ui.candidate, snapshot);
     if (resume && !construction.state.resources?.nations[ui.candidate])
       construction.editGovernment((s) => ensureConsoleNation(s, ui.candidate), 'automatic');
     construction.setNation(ui.candidate);

@@ -132,4 +132,4 @@
 
 ### 메멜 주
 
-1930년 메멜은 리투아니아 소유의 별도 전략 주로 표시한다. 1924년 [클라이페다 협약](https://treaties.un.org/doc/Publication/UNTS/LON/Volume%2029/v29.pdf#page=87)의 영토 구분을 참고했으며, 기존 해안 프로빈스 두 개로 경계를 근사한다. 기존 클라이페다 도시 좌표와 모든 프로빈스 ID를 유지한다. `scripts/add_memel_region.py`는 직전 지도 해시에 한해 한 번 적용한다.
+1930년 메멜은 리투아니아 소유의 별도 전략 주로 표시한다. `scripts/delineate_memel.py`는 1924년 클라이페다 협약과 전간기 메멜란트 지도를 근거로 네미르세타부터 스말리닌카이까지의 옛 독일·러시아 국경을 근사하고, 남쪽은 게임 지도의 네만강 쪽 기존 국경에 맞춘다. 클라이페다 좌표와 기존 프로빈스 ID를 유지하며, 경계와 교차하는 프로빈스만 분할한다. [클라이페다 협약](https://treaties.un.org/doc/Publication/UNTS/LON/Volume%2029/v29.pdf#page=89) [1920~1939년 메멜란트 지도](https://www.silutevb.lt/media/public/stories/Virtualios_parodos/hugo_sojaus_170.pdf#page=6)

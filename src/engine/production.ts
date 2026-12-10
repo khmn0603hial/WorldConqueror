@@ -133,13 +133,13 @@ export function processProductionTick(
   game: ResourceGameState,
   state: ProductionState,
   paused = new Set<string>(),
+  market = prepareResourceEconomy(game),
 ) {
   const stock = { ...state.equipmentStockpile },
     variants = { ...state.variantStockpile },
     consumption: Record<string, ResourceAmounts> = {};
   const convoys: Record<string, number> = {};
   const updates = new Map<number, ProductionLine>();
-  const market = prepareResourceEconomy(game);
   const pools = factoryPools(game);
   for (const nation of new Set(state.lines.map((l) => l.nationId))) {
     if (paused.has(nation)) continue;

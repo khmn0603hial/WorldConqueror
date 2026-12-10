@@ -4,8 +4,11 @@ import type { ResourceType } from '../types/resources';
 import type { GameState, Lens, World } from '../types';
 import type { WorldIndex } from '../engine/world-index';
 import type { ConstructionStore } from '../store/construction-store';
+import type { ScenarioYear } from '../store/scenario-simulation';
 
 export interface UiState {
+  scenarioYear?: ScenarioYear;
+  scenarioProgress?: number;
   diplomacyCountry?: string;
   seaSupplyHits?: {
     key: string;

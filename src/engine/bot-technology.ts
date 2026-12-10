@@ -27,6 +27,7 @@ export function advanceBotTechnology(
   state: ConstructionState,
   context: ConstructionContext,
   player: string | null,
+  resources = (s: ConstructionState) => resourceGame(s, context),
 ) {
   if (!state.resources) return state;
   let next = state;
@@ -101,7 +102,7 @@ export function advanceBotTechnology(
     if (!production.lines.some((line) => line.nationId === id && line.equipmentType === 'INFANTRY_EQ')) {
       const capacity = Math.max(
         0,
-        factoryOutputs(resourceGame(next, context), id).length -
+        factoryOutputs(resources(next), id).length -
           production.lines
             .filter((l) => l.nationId === id && l.equipmentType !== 'CONVOY')
             .reduce((sum, l) => sum + l.assignedFactories, 0),

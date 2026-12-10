@@ -8,7 +8,13 @@ import {
 } from '../src/engine/characters.ts';
 import { eventState } from '../src/engine/coalitions.ts';
 import { createConstructionState } from '../src/engine/construction/state.ts';
-import { advanceGermanFocus, germanFocus, selectGermanBranch } from '../src/engine/german-focus.ts';
+import {
+  advanceGermanFocus,
+  germanFocus,
+  germanFocusLock,
+  selectGermanBranch,
+  startGermanFocus,
+} from '../src/engine/german-focus.ts';
 import { germanFascistCabinet, nationalLeader } from '../src/engine/national-leader.ts';
 import { newResourceNation } from '../src/engine/resource-setup.ts';
 import { characters } from '../src/data/characters.ts';
@@ -43,11 +49,35 @@ test('Germany starts and completes focuses autonomously while the player is abro
     resources: { version: 1 as const, nextId: 1, nations: { GER: newResourceNation() }, deals: [] },
   };
   assert.equal(advanceGermanFocus(fresh, context, 'GER'), fresh);
+  assert.equal(
+    germanFocus(advanceGermanFocus({ ...fresh, tick: 4 }, context, 'FRA')).active?.id,
+    'relief-works',
+  );
   const started = advanceGermanFocus(fresh, context, 'FRA');
   assert.equal(germanFocus(started).active?.id, 'mandate');
   const completed = advanceGermanFocus({ ...started, tick: started.tick + 55 * 4 }, context, 'FRA');
   assert.deepEqual(germanFocus(completed).completed, ['mandate']);
   assert.equal(germanFocus(completed).active?.id, 'versailles');
+});
+
+test('Interwar focuses open by year and alternate routes follow the selected branch', () => {
+  const context = { profiles: new Map() } as ConstructionContext;
+  const fresh = createConstructionState();
+  assert.equal(
+    germanFocus(startGermanFocus(fresh, context, 'industrial-survey')).active?.id,
+    'industrial-survey',
+  );
+  assert.equal(germanFocusLock(fresh, 'constitutional-talks', context), '1932년 해금');
+  const available = { ...fresh, tick: yearTick(1934) };
+  for (const [branch, id] of [
+    [1, 'republic-guarantees'],
+    [2, 'workers-councils'],
+    [3, 'federal-crown'],
+  ] as const) {
+    const routed = selectGermanBranch(available, branch);
+    assert.equal(germanFocus(startGermanFocus(routed, context, id)).active?.id, id);
+    assert.equal(germanFocusLock(routed, 'mandate', context), '파시즘 분기 필요');
+  }
 });
 
 test('Characters can be appointed in a fresh game, reassigned, and dismissed', () => {

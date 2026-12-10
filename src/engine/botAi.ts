@@ -23,7 +23,7 @@ import { processPoliticsTick } from './politics-tick.ts';
 import { evaluateWeeklyEvents } from './weekly-events.ts';
 import { processEconomicCrises } from './economic-crises.ts';
 import { adjustTradeDeal, calculateNationalResources, prepareResourceEconomy } from './resources.ts';
-import { chargeFee } from './treasury.ts';
+import { chargeFee, feeCost } from './treasury.ts';
 
 export function botPersonality(id: string): AIPersonality {
   const seed = Array.from(id).reduce((hash, ch) => Math.imul(hash, 31) + ch.charCodeAt(0), 17);
@@ -58,6 +58,7 @@ function dailyPlans(
     RARE_METALS: ledger.RARE_METALS.net < 0,
   };
   if (
+    nation.treasury + 1e-9 >= feeCost(state, id, 'construction') &&
     !state.queue.some((job) => job.nationId === id) &&
     economyAllocation(state, context, id).available
   ) {
@@ -166,12 +167,16 @@ function botEvents(state: ConstructionState, context: ConstructionContext, id: s
   return state;
 }
 
-export function processBotTick(game: ResourceGameState, context: ConstructionContext, playerId: string) {
+export function processBotTick(
+  game: ResourceGameState,
+  context: ConstructionContext,
+  playerId: string | null,
+) {
   let state = game.construction;
   const tick = state.tick;
   const bots = Object.keys(game.resources.nations)
     .map((id, index) => ({ id, phase: index % 28 }))
-    .filter(({ id }) => id !== playerId);
+    .filter(({ id }) => id !== playerId && !state.army?.defeated?.includes(id));
   const log: BotDecisionLog[] = [];
   for (const { id } of bots) if (state.politics?.[id]?.bill) state = processPoliticsTick(state, id);
   const daily = bots.filter(({ phase }) => tick % 4 === phase % 4);

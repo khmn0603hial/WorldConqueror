@@ -1,4 +1,4 @@
-import type { ConstructionContext } from '../types/construction';
+import type { ConstructionContext, ConstructionState } from '../types/construction';
 import { restoreConstruction } from '../engine/construction/persistence';
 
 export function readConstructionSave(
@@ -22,5 +22,19 @@ export function readConstructionSave(
   } catch {
     // Corrupt or unavailable storage still allows a fresh game.
     return undefined;
+  }
+}
+
+export function writeConstructionSave(
+  key: string,
+  state: ConstructionState,
+  elapsedHours: number,
+  speed: number,
+  allocation: number,
+) {
+  try {
+    localStorage.setItem(key, JSON.stringify({ ...state, elapsedHours, speed, allocation }));
+  } catch {
+    // Storage can be disabled.
   }
 }

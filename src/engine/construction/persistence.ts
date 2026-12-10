@@ -1,4 +1,5 @@
 import { restoreGermanFocus } from '../german-focus.ts';
+import { focusById } from '../../data/german-focuses.ts';
 import { normalizeArmyFormationTypes } from '../formation-stats.ts';
 import { validRailPaths } from '../railway.ts';
 import { addMechanizedPresets, registerStartingFormations } from '../recruitment.ts';
@@ -25,10 +26,14 @@ const finite = (n: unknown, low: number, high: number): n is number =>
   typeof n === 'number' && Number.isFinite(n) && n >= low && n <= high;
 const integer = (n: unknown, low: number, high: number): n is number =>
   finite(n, low, high) && Number.isInteger(n);
+const factorySerial = /^factory-job-(\d+)$/;
+const factoryIdentity = (id: unknown): id is string =>
+  typeof id === 'string' &&
+  (factorySerial.test(id) || (id.startsWith('focus-') && focusById.has(id.slice(6))));
 
 /** Reject incompatible saves; recompute cached totals instead of trusting saved aggregates. */
 export function restoreConstruction(raw: string, context: ConstructionContext): ConstructionState {
-  if (raw.length > 2_000_000) throw new Error('건설 저장 데이터가 너무 큽니다.');
+  if (raw.length > 4_800_000) throw new Error('건설 저장 데이터가 너무 큽니다.');
   const data = migrateProvinceAliases(JSON.parse(raw) as ConstructionState, context);
   if (
     data.version !== 1 ||
@@ -107,14 +112,11 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
       !finite(saved.unrestRisk, 0, 1)
     )
       throw new Error('잘못된 프로빈스 건설 저장값');
+    const owner = state.army?.annexed?.[id] ?? profile.ownerId;
     const province: ProvinceConstruction = { ...saved, factorySlots: [], works: { ...saved.works } };
     if (
       saved.factorySlots.length >
-      getMaxAllowedSlots(
-        province,
-        profile.urbanTier,
-        getScienceModifiers(state, profile.ownerId).maxSlotsBonus,
-      )
+      getMaxAllowedSlots(province, profile.urbanTier, getScienceModifiers(state, owner).maxSlotsBonus)
     )
       throw new Error('저장 슬롯 한도 초과');
     for (const key of [
@@ -131,7 +133,7 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
       const definition = BUILDING_CATALOG[factory.type];
       if (
         !definition?.isSlotBuilding ||
-        !/^factory-job-\d+$/.test(factory.id) ||
+        !factoryIdentity(factory.id) ||
         factoryIds.has(factory.id) ||
         !finite(factory.costIC, 1, 1e6) ||
         !integer(factory.completedAt, 0, data.tick)
@@ -141,10 +143,11 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
         throw new Error('건물 수 제한 초과');
       factoryIds.add(factory.id);
       province.factorySlots.push({ ...factory });
-      const nation = state.nations[profile.ownerId] ?? nationState(state, profile.ownerId);
+      const nation = state.nations[owner] ?? nationState(state, owner);
       nation.buildingCounts[factory.type as SlotBuildingType]++;
-      state.nations[profile.ownerId] = nation;
-      state.nextId = Math.max(state.nextId, Number(factory.id.split('-').at(-1)) + 1);
+      state.nations[owner] = nation;
+      const serial = factorySerial.exec(factory.id);
+      if (serial) state.nextId = Math.max(state.nextId, Number(serial[1]) + 1);
     }
     state.provinces[id] = province;
   }
@@ -162,23 +165,25 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
       (job.operation !== undefined && !['build', 'demolish', 'rail'].includes(job.operation)) ||
       (job.operation === 'demolish' &&
         (typeof job.targetId !== 'string' ||
-          !(/^factory-job-\d+$/.test(job.targetId) || job.targetId === job.buildingType))) ||
+          !(factoryIdentity(job.targetId) || job.targetId === job.buildingType))) ||
       !/^job-\d+$/.test(job.id) ||
       jobs.has(job.id) ||
       factoryIds.has(`factory-${job.id}`) ||
       !context.profiles.has(job.provinceId) ||
       !nations.has(job.nationId) ||
       (job.operation === 'rail' && !validRailPaths(context, job.railPaths)) ||
-      (job.operation !== 'rail' &&
-        job.buildingType !== 'SUPPLY_DEPOT' &&
-        (state.army?.annexed?.[job.provinceId] ?? context.profiles.get(job.provinceId)?.ownerId) !==
-          job.nationId) ||
       !BUILDING_CATALOG[job.buildingType] ||
       !finite(job.totalCostIC, 1, 1e6) ||
       !finite(job.investedIC, 0, job.totalCostIC)
     )
-      throw new Error('잘못된 대기열 저장값');
+      throw new Error(`잘못된 대기열 저장값 (${job?.id ?? 'ID 없음'})`);
     jobs.add(job.id);
+    if (job.operation !== 'rail' && job.buildingType !== 'SUPPLY_DEPOT') {
+      const annexed = state.army?.annexed?.[job.provinceId];
+      if (annexed && annexed !== job.nationId) continue;
+      if ((annexed ?? context.profiles.get(job.provinceId)?.ownerId) !== job.nationId)
+        throw new Error(`잘못된 대기열 소유국 (${job.id})`);
+    }
     state.queue.push({ ...job });
     state.nextId = Math.max(state.nextId, Number(job.id.slice(4)) + 1);
   }

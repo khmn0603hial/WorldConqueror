@@ -1,7 +1,9 @@
 import { peaceInvolves } from '../engine/peace';
 import { subjectTrade } from '../data/subjects';
 import { eliminated } from '../engine/diplomacy';
-import { startFront } from '../engine/manchurian-front';
+import { firstScenario, type ScenarioYear } from './scenario-simulation';
+import { readScenario } from './scenario-start';
+import { LiveTicks } from './live-ticks';
 import { advanceWorldTick } from './world-tick';
 import { GAME_HOURS_PER_SECOND } from '../data/time-rates';
 import { enqueuePaidBuild } from '../engine/construction/paid-queue';
@@ -25,7 +27,7 @@ import type {
 import { createConstructionState } from '../engine/construction/state';
 import { cancelBuild, moveQueueItem } from '../engine/construction/queue';
 import { damageProvinceInfrastructure } from '../engine/construction/damage';
-import { readConstructionSave } from './construction-save';
+import { readConstructionSave, writeConstructionSave } from './construction-save';
 export class ConstructionStore {
   state: ConstructionState = createConstructionState();
   nationId: string | null = null;
@@ -39,17 +41,19 @@ export class ConstructionStore {
   private timer = 0;
   private clockAnchor = 0;
   private resourceCache = new ResourceCache();
+  private readonly liveTicks: LiveTicks;
   private saveTimer = 0;
   private listeners = new Set<() => void>();
   private readonly key: string;
 
   constructor(
     readonly context: ConstructionContext,
-    fingerprint: string,
+    private readonly fingerprint: string,
     previousFingerprint?: string | string[],
     factoryTargets: Record<string, number> = {},
   ) {
     this.factoryTargets = factoryTargets;
+    this.liveTicks = new LiveTicks(context);
     this.key = `iron-and-ink:construction:v1:${fingerprint}`;
     const saved = readConstructionSave(context, this.key, previousFingerprint);
     if (saved) {
@@ -79,15 +83,14 @@ export class ConstructionStore {
     this.placement = null;
     this.emit();
   }
-  beginSession(resume: boolean, player: string | null = null) {
+  loadScenario(year: ScenarioYear, progress: (percent: number) => void) {
+    return readScenario(year, this.fingerprint, this.context, this.factoryTargets, progress);
+  }
+  beginSession(resume: boolean, player: string | null = null, snapshot?: ConstructionState) {
     this.pause();
     clearTimeout(this.saveTimer);
     if (!resume) {
-      this.state = initializeResources(
-        ensureScenarioIndustry(createConstructionState(), this.context, this.factoryTargets),
-        this.context,
-      );
-      this.state = startFront(this.state, this.context, player);
+      this.state = snapshot ?? firstScenario(this.context, this.factoryTargets, player);
       this.elapsedHours = 0;
       this.speed = 3;
     }
@@ -236,43 +239,48 @@ export class ConstructionStore {
         this.pause();
         return;
       }
-      const previous = this.state;
-      this.updateClock(1);
-      if (this.state !== previous && (this.speed < 5 || this.state.tick % 2 === 0)) this.changed();
-    }, 80);
+      this.updateClock();
+      const before = this.state,
+        nation = this.nationId;
+      if (this.elapsedHours >= 6 && nation)
+        this.liveTicks.request(before, nation, (next) => this.acceptLiveTick(before, nation, next));
+    }, 30);
     this.emit();
   }
   get displayHours() {
     const fraction = this.running
       ? ((performance.now() - this.clockAnchor) / 1000) * GAME_HOURS_PER_SECOND[this.speed]
       : 0;
-    return this.state.tick * 6 + this.elapsedHours + fraction;
+    return this.state.tick * 6 + Math.min(5.999, this.elapsedHours + fraction);
   }
-  private updateClock(maxTicks = 8) {
+  private updateClock() {
     const now = performance.now();
     this.elapsedHours +=
       (Math.max(0, now - this.clockAnchor) / 1000) * GAME_HOURS_PER_SECOND[this.speed];
     this.clockAnchor = now;
-    let remaining = maxTicks;
-    while (remaining-- > 0 && this.elapsedHours >= 6 && !this.peacePaused) {
-      this.advanceTick();
-      this.elapsedHours -= 6;
-    }
+  }
+  private acceptLiveTick(before: ConstructionState, nation: string, next?: ConstructionState) {
+    if (!this.running || this.state !== before || this.nationId !== nation || this.elapsedHours < 6)
+      return;
+    if (next) this.state = next;
+    else this.advanceTick();
+    this.elapsedHours -= 6;
     if (this.peacePaused) {
       this.elapsedHours = 0;
       this.pause(false);
-    }
+    } else if (this.speed < 5 || this.state.tick % 2 === 0) this.changed(!next);
   }
   pause(settleClock = true) {
     const wasRunning = this.running;
     if (this.running && settleClock) this.updateClock();
+    this.elapsedHours = Math.min(5.999, this.elapsedHours);
     clearInterval(this.timer);
     this.running = false;
     if (wasRunning) this.changed();
     else this.emit();
   }
-  private changed() {
-    if (this.state.production && this.state.resources) {
+  private changed(clamp = true) {
+    if (clamp && this.state.production && this.state.resources) {
       const production = clampProductionFactories(this.resourceGame, this.state.production);
       if (production !== this.state.production) this.state = { ...this.state, production };
     }
@@ -281,18 +289,6 @@ export class ConstructionStore {
     this.saveTimer = window.setTimeout(() => this.persist(), 400);
   }
   private persist() {
-    try {
-      localStorage.setItem(
-        this.key,
-        JSON.stringify({
-          ...this.state,
-          elapsedHours: this.elapsedHours,
-          speed: this.speed,
-          allocation: this.allocation,
-        }),
-      );
-    } catch {
-      /* Storage can be disabled. */
-    }
+    writeConstructionSave(this.key, this.state, this.elapsedHours % 6, this.speed, this.allocation);
   }
 }

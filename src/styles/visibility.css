@@ -23,10 +23,20 @@
 .launch-nation b {
   font-size: 21px;
 }
-.launch-nation > span:last-child {
-  margin-left: auto;
-  font-size: 12px;
-  color: #51452f;
+.scenario-years {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-bottom: 9px;
+}
+.scenario-years button {
+  background: #ddd0ae;
+  color: #2d2b22;
+  border: 1px solid #968463;
+}
+.scenario-years button[aria-pressed='true'] {
+  background: #263c31;
+  color: #fff5d3;
 }
 #scenario-launch button {
   width: 100%;

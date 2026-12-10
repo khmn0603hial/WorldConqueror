@@ -31,6 +31,8 @@ if world['metadata'].get('canadaSubdivision'):
     )
 if world['metadata'].get('memelRegion'):
     result.setdefault('previousWorldSha256s', []).append(world['metadata']['memelRegion']['previousWorldSha256'])
+if world['metadata'].get('memelDelineation'):
+    result.setdefault('previousWorldSha256s', []).append(world['metadata']['memelDelineation']['previousWorldSha256'])
 (ROOT / 'public/construction-profiles.json').write_text(
     json.dumps(result, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 print(f'Coastal provinces: {len(coastal_ids)}; world unchanged: {result["worldSha256"]}')

@@ -127,9 +127,9 @@ export function calculateNationalResources(
 export function processResourceTick(
   game: ResourceGameState,
   productionUse: Record<string, ResourceAmounts> = {},
+  economy = prepareResourceEconomy(game),
 ) {
   const nations = { ...game.resources.nations },
-    economy = prepareResourceEconomy(game),
     deals = economy.deals;
   const depleted: { nationId: string; resourceType: 'OIL' | 'RATIONS' }[] = [];
   for (const [id, nation] of Object.entries(nations)) {

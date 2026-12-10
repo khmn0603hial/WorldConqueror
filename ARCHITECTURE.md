@@ -110,3 +110,5 @@ ui/scroll-rails.ts는 native scrollTop에 연결된 접근 가능한 커스텀 �
 0.8의 소도시는 public/minor-cities.json을 src/engine/settlements.ts에서 원본 정치 지도에 합친다. 원본 주요 도시와 국제 국경을 재생성하지 않는다. 클릭 판정과 렌더러는 city-visibility.ts의 같은 확대 기준을 사용한다. 인구 합계는 country ownership 기준이며 소도시권에 농촌 인구를 포함한다. 국가별 산업 수치는 data/nation-industry.ts, 초기 배치는 engine/construction/initial-industry.ts, 통합된 지도 ID의 저장 승계는 map-migration.ts에 분리했다.
 
 자원·화폐·무역의 단위와 연결 입력은 [RESOURCES.md](RESOURCES.md)에 정리한다. 자원 진행은 ConstructionState.resources에 저장되며 월드 지오메트리와 분리한다.
+
+1936·1939 시작 상태는 `node scripts/build-scenarios.mjs`로 생성한다. 동일한 1930년 시작 상태에서 플레이어 없이 6시간 틱을 계속 진행해 연도별 JSON을 `public/scenarios/`에 기록한다. 맵 해시가 일치하면 시작 화면에서 그 상태를 불러오며, 준비된 상태가 없는 빌드에서는 별도 워커에서 같은 틱을 계산한다. 실제 게임의 자동 시계도 세계 계산을 워커에 위임하며, 진행 중 플레이어 명령으로 상태가 바뀌면 해당 계산을 버리고 새 상태에서 다시 시작한다.

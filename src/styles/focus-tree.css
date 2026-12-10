@@ -1,0 +1,121 @@
+.focus-tree {
+  position: fixed;
+  inset: 0;
+  z-index: 17;
+  width: min(1450px, 96vw);
+  height: min(940px, 88dvh);
+  max-height: none;
+  padding: 0;
+  border: 2px solid #ad9970;
+  background: #202720;
+  color: #f4ebd3;
+  box-shadow: 0 16px 60px #000b;
+}
+.focus-tree[open] {
+  display: flex;
+  flex-direction: column;
+}
+.focus-tree header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 17px;
+  background: #343e31;
+  border-bottom: 1px solid #a89672;
+}
+.focus-tree header h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 20px;
+}
+.focus-tree header button {
+  width: 38px;
+  height: 36px;
+  border: 1px solid #97805d;
+  background: #55382e;
+  color: #fff4df;
+  font-size: 23px;
+}
+.focus-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  cursor: grab;
+  overscroll-behavior: contain;
+  scrollbar-color: #d7c69f #30372d;
+}
+.focus-viewport.is-panning,
+.focus-viewport.is-panning * {
+  cursor: grabbing;
+  user-select: none;
+}
+.focus-chart {
+  position: relative;
+  min-width: 1640px;
+  min-height: 2160px;
+  background: repeating-linear-gradient(#242c24 0 130px, #384338 131px 132px);
+}
+.focus-year {
+  position: absolute;
+  left: 16px;
+  width: 160px;
+  margin: 0;
+  color: #e1d5b9;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.focus-year b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 17px;
+  color: #fff0c9;
+}
+.focus-node {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  width: 157px;
+  height: 72px;
+  padding: 4px 6px;
+  border: 1px solid #7d8b77;
+  border-radius: 5px;
+  background: #384338;
+  color: #e0e7d9;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.focus-node:disabled {
+  opacity: 1;
+}
+.focus-node svg {
+  width: 16px;
+  height: 16px;
+}
+.focus-node.is-complete {
+  border-color: #ffdf75;
+  background: #ddba56;
+  color: #221b0c;
+}
+.focus-node.is-available {
+  border-color: #f0f2f5;
+  background: #cbd1d6;
+  color: #171e24;
+}
+.focus-node.is-current {
+  border-color: #95e3bd;
+  background: #39745d;
+  color: #fff;
+}
+.focus-link {
+  position: absolute;
+  display: block;
+  min-width: 2px;
+  min-height: 2px;
+  background: #8d9983;
+  pointer-events: none;
+}

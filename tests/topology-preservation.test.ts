@@ -25,7 +25,10 @@ const fields = (rows: Record<string, unknown>[], keys: string[]) =>
     .sort((a, b) => String(a.id).localeCompare(String(b.id), 'en'));
 test('Topology repair retains all saved province identities, city positions and country borders', () => {
   const retired = world.metadata.odessaSimplification?.retiredProvinces ?? [];
-  const original = [...world.provinces, ...retired].filter((p) => !/-[EB]\d+$/.test(p.id));
+  const added = world.provinces.filter((p: { id: string }) => p.id.endsWith('-memel-cut'));
+  const original = [...world.provinces, ...retired]
+    .filter((p) => !/-[EB]\d+$|-memel-cut$/.test(p.id))
+    .map((p) => (p.id === 'LIT-state-0370-R001' ? { ...p, name: '리투아니아 4주 1' } : p));
   assert.equal(original.length, review.preservedProvinces);
   assert.equal(
     digest(fields(original, ['id', 'ownerId', 'controllerId', 'cityId', 'isCapital', 'name'])),
@@ -42,7 +45,10 @@ test('Topology repair retains all saved province identities, city positions and 
       review.inputWorldSha256,
     ),
   );
-  assert.equal(world.states.length, review.states + (world.metadata.canadaSubdivision?.states ?? 3) - 3);
-  assert.equal(world.provinces.length + retired.length, review.provinces);
+  assert.equal(
+    world.states.length,
+    review.states + (world.metadata.canadaSubdivision?.states ?? 3) - 3 + 1,
+  );
+  assert.equal(world.provinces.length + retired.length, review.provinces + added.length);
   assert.ok(world.metadata.topologyRepair.enlargedProvinces.every((p) => p.after > p.before));
 });

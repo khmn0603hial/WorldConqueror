@@ -39,11 +39,10 @@ export function advanceWorldTick(
   );
   next = advanceGermanFocus(refreshFronts(next, context), context, playerId);
   if (next.resources) next = advanceResourceIndustry(resources(next), context);
-  next = advanceBotTechnology(occupationTick(next, context), context, playerId);
+  next = advanceBotTechnology(occupationTick(next, context), context, playerId, resources);
   next = trainingTick(replenishPersonnel(next, context), context);
   if (playerId && next.resources) {
     next = processNationalCivics(resources(next), playerId, context.politicalStates ?? [], arrears);
-    return processBotTick(resources(next), context, playerId).state;
   }
-  return next;
+  return next.resources ? processBotTick(resources(next), context, playerId).state : next;
 }

@@ -19,25 +19,56 @@ export const germanPlans = [
 ] as const;
 
 type Category = 'politics' | 'diplomacy' | 'research' | 'industry';
-type Row = [id: string, name: string, category: Category, days: number, prerequisite?: string];
+type Row = [
+  id: string,
+  name: string,
+  category: Category,
+  days: number,
+  prerequisite?: string,
+  branch?: number,
+];
 const chapters: Record<number, Row[]> = {
+  1930: [
+    ['relief-works', '실업자 공공근로', 'industry', 50],
+    ['republic-dialogue', '공화국 내각의 긴급 협의', 'politics', 35],
+    ['industrial-survey', '산업 설비 실태조사', 'research', 45],
+  ],
+  1931: [
+    ['bank-stabilization', '은행 신용 안정화', 'politics', 45],
+    ['municipal-infrastructure', '지방 기반시설 투자', 'industry', 55, 'relief-works'],
+    ['industrial-standards', '산업 표준과 공정 개선', 'research', 55, 'industrial-survey'],
+  ],
+  1932: [
+    ['constitutional-talks', '의회 타협 회담', 'politics', 40, 'republic-dialogue'],
+    ['employment-plan', '전국 고용 회복 계획', 'industry', 55, 'municipal-infrastructure'],
+    ['civilian-technology', '민수 기술 현대화', 'research', 55, 'industrial-standards'],
+  ],
   1934: [
     ['mandate', '화염 속의 전권위임장', 'politics', 55],
     ['versailles', '베르사유 사슬 균열 타진', 'diplomacy', 25, 'mandate'],
     ['civil-engineering', '표준화 토목 공학', 'research', 60],
     ['autobahn', '아우토반 간선·치안 정비', 'industry', 45, 'civil-engineering'],
+    ['republic-guarantees', '공화국 헌정 수호', 'politics', 45, undefined, 1],
+    ['workers-councils', '노동자 평의회 설치', 'politics', 45, undefined, 2],
+    ['federal-crown', '연방 군주국 복원', 'politics', 45, undefined, 3],
   ],
   1935: [
     ['oath', '장교단 충성 서약과 징병 부활', 'politics', 45],
     ['saar', '거대한 외교타협: 해군·자르 담판', 'diplomacy', 60, 'oath'],
     ['assembly', '컨베이어 조립·화기 규격화', 'research', 50],
     ['spandau', '슈판다우 병기창·특수강 증설', 'industry', 45, 'assembly'],
+    ['social-housing', '공공주택과 일자리', 'industry', 60, 'republic-guarantees', 1],
+    ['public-steel', '제철업 공영화', 'industry', 60, 'workers-councils', 2],
+    ['crown-railworks', '왕립 철도 공방', 'industry', 60, 'federal-crown', 3],
   ],
   1936: [
     ['rhineland', '라인란트 진주와 사경제 통제', 'politics', 40],
     ['rome', '로마·발칸 통상 각서', 'diplomacy', 25, 'rhineland'],
     ['coal', '석탄 액화·중공업 단지 연구', 'research', 80],
     ['refineries', '합성 정유·공단 슬롯 확장', 'industry', 55, 'coal'],
+    ['republican-institutes', '공화국 기술연구소', 'research', 60, 'social-housing', 1],
+    ['planned-production', '계획생산 기술학교', 'research', 60, 'public-steel', 2],
+    ['royal-technical-academy', '왕립 기술원', 'research', 60, 'crown-railworks', 3],
   ],
   1937: [
     ['allocation', '전시 자원 할당위원회', 'politics', 45, 'refineries'],
@@ -97,12 +128,13 @@ const chapters: Record<number, Row[]> = {
   1945: [['proclamation', '대게르만국 선포', 'politics', 60, 'recognition']],
 };
 export const germanFocuses = Object.entries(chapters).flatMap(([year, rows]) =>
-  rows.map(([id, name, category, days, prerequisite]) => ({
+  rows.map(([id, name, category, days, prerequisite, branch]) => ({
     id,
     name,
     category,
     days,
     prerequisite,
+    branch: branch ?? (Number(year) >= 1934 ? 0 : undefined),
     year: Number(year),
   })),
 );
