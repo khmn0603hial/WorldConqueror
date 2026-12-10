@@ -3,6 +3,14 @@ import type { Lens } from '../types';
 import { $ } from './dom';
 export function bindMapControls(app: AtlasApp) {
   const { map, ctx } = app;
+  const zoomValue = $('#map-zoom-value');
+  map.onCamera = (zoom) => {
+    const percent = Math.round(zoom * 100);
+    zoomValue.textContent = `${percent}%`;
+    zoomValue.setAttribute('aria-valuenow', String(percent));
+    zoomValue.setAttribute('aria-valuetext', `${percent}%`);
+  };
+  map.onCamera(map.zoomLevel);
   $('.wordmark').onclick = (event) => {
     event.preventDefault();
     map.fitWorld();

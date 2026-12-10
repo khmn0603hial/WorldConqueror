@@ -1,3 +1,4 @@
+import { seedBorderDefense } from '../engine/scenario-defense';
 import { ensureScenarioIndustry } from '../engine/construction/initial-industry';
 import { createConstructionState } from '../engine/construction/state';
 import { startFront } from '../engine/manchurian-front';
@@ -19,7 +20,8 @@ export function firstScenario(
   player: string | null,
 ) {
   const industry = ensureScenarioIndustry(createConstructionState(), context, targets);
-  return scenarioDiplomacy(startFront(initializeResources(industry, context), context, player));
+  const state = scenarioDiplomacy(startFront(initializeResources(industry, context), context, player));
+  return player ? seedBorderDefense(state, context) : state;
 }
 
 export function simulateScenario(

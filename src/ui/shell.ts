@@ -36,6 +36,7 @@ export function mountShell() {
           <button data-lens="terrain" aria-pressed="false">${icon('compass')}<span>지형</span></button><button data-lens="factions" aria-pressed="false">⚐<span>세력</span></button><button data-lens="cores" aria-pressed="false">${icon('target')}<span>코어</span><kbd>4</kbd></button>
         </div>
         <span class="divider"></span>
+        <span id="map-zoom-value" class="zoom-value" role="meter" aria-label="지도 확대율" aria-valuemax="10000" aria-valuenow="100">100%</span>
         ${resourceLens()}
         <button data-supply-map aria-pressed="false" title="보급 지도" aria-label="보급 지도">▣ <span>보급</span></button>
         <button class="toggle-button" id="toggle-terrain" aria-pressed="true">${icon('layers')}<span>강</span></button>

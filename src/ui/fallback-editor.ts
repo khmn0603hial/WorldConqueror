@@ -5,6 +5,10 @@ import { corpsColor } from './corps-color';
 
 export function crosses(points: number[][], color: string, id: number) {
   if (!points.length) return '';
+  if (points.length === 1) {
+    const [x, y] = points[0];
+    return `<g data-fallback="${id}" transform="translate(${x} ${y})"><circle r="8" fill="#282820"/><path d="M-4 -4 4 4 M4 -4 -4 4" stroke="${color}" stroke-width="2"/></g>`;
+  }
   let marks = '',
     carry = 0;
   for (let i = 1; i < points.length; i++) {
