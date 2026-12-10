@@ -40,13 +40,13 @@ test('Saving updates deployed divisions by template ID and deleting the entry pr
   assert.deepEqual(
     s.army?.formations?.A.map((f) => [f.id, f.name, f.type]),
     [
-      [1, '보병사단 1', 'armor'],
+      [1, '보병사단 1', 'mechanized'],
       [2, '보병사단 2', 'infantry'],
     ],
   );
   const [updated, untouched] = s.army!.corps;
   assert.deepEqual(updated.formation, s.army!.formations!.A[0]);
-  assert.equal(updated.type, 'armor');
+  assert.equal(updated.type, 'mechanized');
   assert.equal(updated.org, 47);
   assert.deepEqual(updated.equipment, { 'INFANTRY_EQ:1': 20, 'ARMOR:1': 0 });
   assert.equal(updated.personnel, 200000 / 2800);
@@ -147,7 +147,7 @@ test('Changing a division uses exact equipment models and recruitable personnel 
   const short = { ...c, resourceGeography: { ...c.resourceGeography!, population: { A: 250000 } } };
   assert.equal(changeDivisionFormation(initial, short, 'A', ids, newer.id).state, initial);
   const { state } = changeDivisionFormation(initial, c, 'A', ids, newer.id);
-  assert.equal(state.army?.corps[0].type, 'motor');
+  assert.equal(state.army?.corps[0].type, 'infantry');
   assert.equal(state.army?.corps[0].equipment?.['INFANTRY_EQ:2'], 40);
   assert.equal(state.production?.variantStockpile?.A['INFANTRY_EQ:1'], 20);
   assert.deepEqual(manpowerBalance(state, c, 'A'), {

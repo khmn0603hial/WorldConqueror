@@ -1,3 +1,4 @@
+import { normalizeArmyFormationTypes } from '../formation-stats.ts';
 import { validRailPaths } from '../railway.ts';
 import { addMechanizedPresets, registerStartingFormations } from '../recruitment.ts';
 import { corpsTypes } from '../../types/army.ts';
@@ -69,7 +70,9 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
         Number.isFinite(u.org),
     )
   )
-    state.army = addMechanizedPresets(registerStartingFormations(data.army));
+    state.army = normalizeArmyFormationTypes(
+      addMechanizedPresets(registerStartingFormations(data.army)),
+    );
   if (data.supply?.rails && Array.isArray(data.supply.jobs) && data.supply.deliveries)
     state.supply = data.supply;
   const research = restoreResearch(data.research, nations, state.tick);

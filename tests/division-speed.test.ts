@@ -38,8 +38,23 @@ test('1936 armor is substantially faster and older tanks limit mixed formations'
   unit.formation.line.push({ weapon: 'ARMOR', level: level - 1 });
   assert.equal(divisionSpeedKmh('mechanized', unit.formation.line), tankSpeedKmh(level - 1));
   unit.formation.line.push({ weapon: 'INFANTRY_EQ', level: 1 });
-  assert.equal(formationType('infantry', unit.formation.line), 'armor');
+  assert.equal(formationType('infantry', unit.formation.line), 'mechanized');
   assert.equal(divisionSpeedKmh('armor', unit.formation.line), divisionSpeedKmh('infantry'));
   unit.formation.line.shift();
-  assert.equal(formationType('infantry', unit.formation.line), 'infantry');
+  assert.equal(formationType('infantry', unit.formation.line), 'mechanized');
+});
+
+test('Mobility follows actual battalions, while the 50 percent armor threshold sets the role', () => {
+  const motor = { weapon: 'INFANTRY_EQ', level: 1, motorized: true } as const;
+  const oldTank = { weapon: 'ARMOR', level: 1 } as const;
+  const newTank = { weapon: 'ARMOR', level: 4 } as const;
+  const foot = { weapon: 'INFANTRY_EQ', level: 1 } as const;
+  assert.equal(formationType('motor', [motor, motor]), 'infantry');
+  assert.equal(formationType('motor', [motor, motor, newTank]), 'mixed');
+  assert.equal(formationType('infantry', [motor, newTank]), 'mechanized');
+  assert.equal(formationType('infantry', [newTank]), 'mechanized');
+  assert.equal(divisionSpeedKmh('infantry', [motor, motor, newTank]), 10);
+  assert.equal(divisionSpeedKmh('mechanized', [motor, newTank]), 10);
+  assert.equal(divisionSpeedKmh('motor', [motor, newTank, oldTank]), 5);
+  assert.equal(divisionSpeedKmh('motor', [motor, newTank, foot]), 4);
 });

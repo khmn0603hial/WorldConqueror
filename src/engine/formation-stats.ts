@@ -1,12 +1,44 @@
 import type { Formation } from '../types/formation';
-import type { CorpsType } from '../types/army';
+import type { Army, CorpsType } from '../types/army';
 import { getEquipmentBaseStats } from './equipment-models.ts';
 export const armorShare = (line: Formation['line']) =>
   line.filter((b) => b.weapon === 'ARMOR').length / Math.max(1, line.length);
 export function formationType(type: CorpsType, line: Formation['line']): CorpsType {
-  if (armorShare(line) > 0.5) return 'armor';
-  return type === 'armor' ? 'infantry' : type;
+  if (!line.length) return type;
+  const share = armorShare(line);
+  if (share >= 0.5) return 'mechanized';
+  return share > 0 ? 'mixed' : 'infantry';
 }
+export function normalizeArmyFormationTypes(army: Army): Army {
+  const normalize = (formation: Formation) => {
+    if (!Array.isArray(formation.line)) return formation;
+    const type = formationType(formation.type, formation.line);
+    return type === formation.type ? formation : { ...formation, type };
+  };
+  return {
+    ...army,
+    ...(army.formations && {
+      formations: Object.fromEntries(
+        Object.entries(army.formations).map(([nation, list]) => [nation, list.map(normalize)]),
+      ),
+    }),
+    ...(army.training && {
+      training: army.training.map((job) => ({ ...job, formation: normalize(job.formation) })),
+    }),
+    corps: army.corps.map((unit) => {
+      if (!unit.formation) return unit;
+      const formation = normalize(unit.formation);
+      if (formation === unit.formation && formation.type === unit.type) return unit;
+      return {
+        ...unit,
+        formation,
+        type: formation.type,
+        modelKey: JSON.stringify([formation.type, formation.line, formation.support]),
+      };
+    }),
+  };
+}
+
 export function formationStats(f: Formation) {
   let soft = 0,
     hard = 0,

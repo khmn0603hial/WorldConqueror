@@ -151,8 +151,10 @@ export function supplyTick(s: ConstructionState, c: ConstructionContext) {
     const reserve = Math.max(0, Math.min(100, unit.supplyReserve ?? 100));
     const size =
       (unit.formation?.line.length ?? 1) + (unit.formation?.support.length ?? unit.support.length) / 2;
-    const consumption =
-      Math.max(2, 3 * size) * (['armor', 'motor', 'mechanized'].includes(unit.type) ? 1.5 : 1);
+    const usesVehicles = unit.formation?.line.length
+      ? unit.formation.line.some((b) => b.weapon === 'ARMOR' || b.motorized)
+      : ['armor', 'motor', 'mechanized'].includes(unit.type);
+    const consumption = Math.max(2, 3 * size) * (usesVehicles ? 1.5 : 1);
     const remaining =
       coverage < reserve ? Math.max(coverage, reserve - consumption * (1 - coverage / 100)) : coverage;
     if (remaining === unit.supplyReserve) return unit;

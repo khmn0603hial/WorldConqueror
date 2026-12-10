@@ -43,7 +43,9 @@ export function planBotFronts(s: ConstructionState, c: ConstructionContext, play
           opponent,
           front,
           route,
-          kind: units.some((u) => u.type === 'armor' || u.type === 'motor') ? 'advance' : 'offensive',
+          kind: units.some((u) => u.type === 'armor' || u.type === 'motor' || u.type === 'mechanized')
+            ? 'advance'
+            : 'offensive',
           running: true,
         },
       };

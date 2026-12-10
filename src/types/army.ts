@@ -1,4 +1,4 @@
-export const corpsTypes = ['infantry', 'armor', 'mountain', 'motor', 'mechanized'] as const;
+export const corpsTypes = ['infantry', 'armor', 'mountain', 'motor', 'mechanized', 'mixed'] as const;
 export const supports = ['artillery', 'engineer', 'flak', 'scout', 'logistics'] as const;
 export type CorpsType = (typeof corpsTypes)[number];
 export type Support = (typeof supports)[number];

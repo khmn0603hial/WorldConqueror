@@ -52,8 +52,8 @@ export function addMechanizedPresets(army: Army): Army {
     const list = formations[nation] ?? [];
     if (list.some((form) => form.type === 'mechanized')) continue;
     const line = [
-      ...Array.from({ length: 4 }, () => ({ weapon: 'INFANTRY_EQ' as const, level: 1 })),
-      ...Array.from({ length: 2 }, () => ({ weapon: 'ARMOR' as const, level: 1 })),
+      ...Array.from({ length: 3 }, () => ({ weapon: 'INFANTRY_EQ' as const, level: 1 })),
+      ...Array.from({ length: 3 }, () => ({ weapon: 'ARMOR' as const, level: 1 })),
     ];
     formations[nation] = [
       ...list,
@@ -62,10 +62,6 @@ export function addMechanizedPresets(army: Army): Army {
   }
   return { ...army, formations, next, mechanizedPreset: true };
 }
-
-export const validMechanized = (f: Formation) =>
-  f.type !== 'mechanized' ||
-  (f.line.some((b) => b.weapon === 'ARMOR') && f.line.some((b) => b.weapon === 'INFANTRY_EQ'));
 
 export function motorizationUnlocked(s: ConstructionState, n: string, weapon: LandWeapon) {
   const branch =
@@ -79,7 +75,6 @@ export function saveFormation(s: ConstructionState, n: string, f: Formation) {
     !f.name.trim() ||
     !corpsTypes.includes(f.type) ||
     !f.line.length ||
-    !validMechanized({ ...f, type }) ||
     f.line.length > 10 ||
     f.line.some(
       (b) =>

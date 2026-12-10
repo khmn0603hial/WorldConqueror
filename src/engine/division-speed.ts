@@ -2,24 +2,18 @@ import type { Corps, CorpsType } from '../types/army';
 import type { Formation } from '../types/formation';
 import { tankSpeedKmh } from './equipment-models.ts';
 import { getGreatCircleDistanceKm } from '../utils/mapWrap.ts';
-import { formationType } from './formation-stats.ts';
 
 export function divisionSpeedKmh(type: CorpsType, line: Formation['line'] = []) {
-  const armor = line.filter((b) => b.weapon === 'ARMOR');
-  if (armor.length && line.some((b) => b.weapon !== 'ARMOR' && !b.motorized))
-    return Math.min(4, ...armor.map((b) => tankSpeedKmh(b.level)));
-  const role = line.length ? formationType(type, line) : type;
-  if (role === 'armor' || role === 'mechanized') {
-    const oldest = armor.length ? Math.min(...armor.map((b) => b.level)) : 1;
-    const pace = tankSpeedKmh(oldest);
-    return line.some((b) => b.motorized)
-      ? Math.min(10, pace)
-      : role === 'mechanized'
-        ? Math.min(11, pace)
-        : pace;
+  if (!line.length) {
+    if (type === 'armor' || type === 'mechanized') return tankSpeedKmh(1);
+    return type === 'motor' ? 10 : 4;
   }
-  if (line.length && line.every((b) => b.motorized)) return 10;
-  return type === 'motor' && !line.length ? 10 : 4;
+  return Math.min(
+    ...line.map((b) => {
+      if (b.weapon === 'ARMOR') return tankSpeedKmh(b.level);
+      return b.motorized ? 10 : 4;
+    }),
+  );
 }
 
 export function landTravelTicks(u: Corps, terrain: number, a?: [number, number], b?: [number, number]) {

@@ -11,13 +11,12 @@ import {
   saveFormation,
   equipmentNeeds,
   motorizationUnlocked,
-  validMechanized,
 } from '../engine/recruitment';
 import { divisionSpeedKmh } from '../engine/division-speed';
 import { cancelTraining } from '../engine/disband';
 import { armorShare, formationStats, formationType } from '../engine/formation-stats';
 import { manpowerBalance } from '../engine/manpower';
-import { corpsTypes, supports, type CorpsType, type Support } from '../types/army';
+import { supports, type CorpsType, type Support } from '../types/army';
 import { landWeapons, type LandWeapon, type Formation } from '../types/formation';
 import { techLevel } from '../engine/research';
 import { getEquipmentDisplayName, weaponLabels } from '../engine/equipment-models';
@@ -29,6 +28,7 @@ export const troopNames = {
   mountain: '산악',
   motor: '차량화',
   mechanized: '기계화',
+  mixed: '혼합',
   artillery: '포병',
   engineer: '공병',
   flak: '방공',
@@ -40,6 +40,7 @@ export const divisionEmblems: Record<CorpsType, string> = {
   armor: '⬭',
   motor: '⊡',
   mechanized: '⊞',
+  mixed: '◈',
   mountain: '△',
 };
 export function recruitmentPanel(ctx: UiContext, n: string) {
@@ -98,15 +99,12 @@ export function bindDesigner(app: AtlasApp) {
         .join('');
     updateMarkup(
       dialog,
-      `<header><b><span aria-label="${troopNames[type]} 엠블럼" role="img">${divisionEmblems[type]}</span> 사단 편제 설계</b><button data-design-close aria-label="편제 닫기">×</button></header><label>편제명 <input id="formation-name" maxlength="45" value="${escape(f.name)}"></label><label>병종 <select id="formation-type" ${type === 'armor' ? 'disabled title="전차 대대 과반으로 기갑 자동 분류"' : ''}>${corpsTypes
-        .filter((t) => t !== 'armor' || type === 'armor')
-        .map((t) => `<option value="${t}" ${t === type ? 'selected' : ''}>${troopNames[t]}</option>`)
-        .join('')}</select></label>
+      `<header><b><span aria-label="${troopNames[type]} 엠블럼" role="img">${divisionEmblems[type]}</span> 사단 편제 설계</b><button data-design-close aria-label="편제 닫기">×</button></header><label>편제명 <input id="formation-name" maxlength="45" value="${escape(f.name)}"></label><p>병종 <b>${troopNames[type]}</b></p>
   <h3>전투 대대 · ${f.line.length}/10</h3><div class="regiments">${landWeapons.map((type) => `<section><b>${weaponLabels[type]}</b>${f.line.map((b, i) => (b.weapon === type ? `<button data-remove-bn="${i}" title="이 대대 제거">${b.motorized ? '차량화 ' : ''}${escape(getEquipmentDisplayName(nation, type, b.level))} ×</button>` : '')).join('')}</section>`).join('')}</div><select aria-label="추가할 장비" id="formation-weapon">${options}</select> <button data-add-bn ${f.line.length >= 10 ? 'disabled' : ''}>대대 추가</button>
   <fieldset><legend>지원 대대 · ${f.support.length}/2</legend>${supports.map((t) => `<button aria-pressed="${f.support.includes(t)}" data-design-support="${t}" ${!f.support.includes(t) && f.support.length >= 2 ? 'disabled' : ''}>${troopNames[t]}</button>`).join(' ')}</fieldset>
   <p>대인 공격 ${(stats.soft + (f.support.includes('artillery') ? 5 : 0)).toFixed(1)} · 대전차 ${(stats.hard + (f.support.includes('flak') ? 2 : 0)).toFixed(1)} · 방어 ${stats.defense.toFixed(1)} · 돌파 ${stats.breakthrough.toFixed(1)} · 전장 밀도 ${stats.density}</p>
   <p>평지 이동속도 ${divisionSpeedKmh(type, f.line).toFixed(1)} km/h</p>
-  ${!validMechanized(model) ? '<p>기계화 편제에는 보병과 전차 대대가 각각 필요합니다.</p>' : ''}
+
   <label>전차 대대 비율 ${Math.round(armorShare(f.line) * 100)}% <progress max="1" value="${armorShare(f.line)}"></progress></label><p>필요 인력 ${stats.men}</p><h3>장비 소요 · 비축</h3>${[
     ...equipmentNeeds(f),
   ]
@@ -120,24 +118,15 @@ export function bindDesigner(app: AtlasApp) {
     })
     .join(
       '',
-    )}<button data-design-save ${!f.line.length || !validMechanized(model) ? 'disabled' : ''}>편제 저장</button>${editingId ? '<button data-design-copy>새 편제로 복제</button><button data-design-delete>편제 삭제</button>' : ''}
+    )}<button data-design-save ${!f.line.length ? 'disabled' : ''}>편제 저장</button>${editingId ? '<button data-design-copy>새 편제로 복제</button><button data-design-delete>편제 삭제</button>' : ''}
   ${deleting ? '<p>이 편제를 목록에서 삭제할까요? <button data-design-confirm-delete>삭제</button> <button data-design-cancel-delete>취소</button></p>' : ''}`,
     );
-    const select = dialog.querySelector<HTMLSelectElement>('#formation-type')!;
-    if (select.value !== type) select.value = type;
     const input = dialog.querySelector<HTMLInputElement>('#formation-name')!;
     if (input.value !== f.name) input.value = f.name;
   }
   dialog.addEventListener('input', (e) => {
     const el = e.target as HTMLInputElement;
     if (el.id === 'formation-name') f.name = el.value;
-  });
-  dialog.addEventListener('change', (e) => {
-    const el = e.target as HTMLSelectElement;
-    if (el.id === 'formation-type') {
-      f.type = el.value as CorpsType;
-      render();
-    }
   });
   document.addEventListener('click', (e) => {
     const b = (e.target as Element).closest('button');

@@ -52,8 +52,8 @@ export function advanceBotArmy(s: ConstructionState, c: ConstructionContext, id:
     major &&
     year >= 1939 &&
     role('완전 기계화사단', 'mechanized', [
-      ...Array.from({ length: 6 }, () => ({ weapon: 'INFANTRY_EQ' as const, level, motorized: true })),
-      ...Array.from({ length: 3 }, () => ({
+      ...Array.from({ length: 4 }, () => ({ weapon: 'INFANTRY_EQ' as const, level, motorized: true })),
+      ...Array.from({ length: 5 }, () => ({
         weapon: 'ARMOR' as const,
         level: pickModel('ARMOR'),
       })),
@@ -130,7 +130,9 @@ export function advanceBotArmy(s: ConstructionState, c: ConstructionContext, id:
     available >= formationStats(f).men &&
     [...equipmentNeeds(f)].every(([model, count]) => reserve.available(model) >= count);
   const template =
-    mechanized && !units.some((u) => u.formation?.name === mechanized.name) && affordable(mechanized)
+    mechanized &&
+    !units.some((u) => u.type === 'mechanized' && u.formation?.name === mechanized.name) &&
+    affordable(mechanized)
       ? mechanized
       : infantry;
   return affordable(template) ? enqueueTraining(next, c, id, seat, registered(template)) : next;
