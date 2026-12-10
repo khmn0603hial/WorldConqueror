@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
+import { restoreRhineAdjacency } from '../src/engine/rhine-adjacency.ts';
+import { borderSections, frontage } from '../src/engine/front-plans.ts';
+import { createConstructionState } from '../src/engine/construction/state.ts';
+import { extendTrace } from '../src/ui/front-trace.ts';
+import type { ConstructionContext } from '../src/types/construction';
 const world = JSON.parse(fs.readFileSync('public/world.json', 'utf8'));
 const review = JSON.parse(fs.readFileSync('data/topology-review.json', 'utf8'));
 function stable(x: unknown): unknown {
@@ -51,4 +56,32 @@ test('Topology repair retains all saved province identities, city positions and 
   );
   assert.equal(world.provinces.length + retired.length, review.provinces + added.length);
   assert.ok(world.metadata.topologyRepair.enlargedProvinces.every((p) => p.after > p.before));
+});
+
+test('Alsace–Lorraine and Baden share one selectable frontier from either side', () => {
+  const restored = restoreRhineAdjacency(world);
+  assert.equal(restoreRhineAdjacency(restored), restored);
+  const provinces = new Map(restored.provinces.map((p) => [p.id, p]));
+  const context = { profiles: provinces } as unknown as ConstructionContext;
+  const changed = restored.provinces.filter((p, i) => p !== world.provinces[i]);
+  assert.equal(
+    changed.reduce(
+      (count, p) =>
+        count + p.neighborIds.length - world.provinces.find((old) => old.id === p.id).neighborIds.length,
+      0,
+    ),
+    6,
+  );
+  for (const p of changed)
+    for (const id of p.neighborIds) assert.ok(provinces.get(id)?.neighborIds.includes(p.id));
+  for (const [nation, opponent, start, end] of [
+    ['FRA', 'GER', 'FRA-state-0062-R010', 'FRA-state-0061-R006'],
+    ['GER', 'FRA', 'GER-state-0020-R017', 'GER-state-0020-R008'],
+  ]) {
+    const border = frontage(createConstructionState(), context, nation).get(opponent)!;
+    assert.equal(borderSections(context, border).length, 1);
+    const traced = extendTrace([start], end, border, (id) => provinces.get(id)!.neighborIds);
+    assert.equal(traced.at(-1), end);
+    assert.ok(traced.length > 2);
+  }
 });

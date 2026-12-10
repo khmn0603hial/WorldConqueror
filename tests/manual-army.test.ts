@@ -1,5 +1,6 @@
 import { travelTicks as sailingTicks } from '../src/engine/manual-movement.ts';
 import { assignFallback } from '../src/engine/fallback-line.ts';
+import { orderedCorpsCards, reorderCorps } from '../src/engine/army-groups.ts';
 import {
   advanceFrontPlans,
   borderSections,
@@ -24,6 +25,18 @@ import type {
   ConstructionContext,
   ProvinceProfile,
 } from '../src/types/construction.ts';
+
+test('Dragging a corps card changes the national order without replacing generals or other countries’ corps', () => {
+  const first = { id: 1, nation: 'GER', leader: 11 };
+  const allied = { id: 2, nation: 'ITA', leader: 22 };
+  const last = { id: 3, nation: 'GER', leader: 33 };
+  const army = { next: 4, mobilized: [], corps: [], control: {}, groups: [first, allied, last] };
+  const reordered = reorderCorps(army, 'GER', first.id, last.id, true);
+  assert.equal(reordered.groups, army.groups);
+  assert.deepEqual(orderedCorpsCards(reordered, 'GER'), [last, first]);
+  assert.deepEqual(orderedCorpsCards(reordered, 'ITA'), [allied]);
+  assert.equal(reorderCorps(army, 'GER', first.id, allied.id, true), army);
+});
 const make = (
   id: string,
   ownerId: string,

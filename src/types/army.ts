@@ -48,6 +48,7 @@ export interface Army {
   mechanizedPreset?: true;
   formations?: Record<string, import('./formation').Formation[]>;
   training?: import('./formation').TrainingJob[];
+  corpsCardOrder?: Record<string, number[]>;
   groups?: {
     id: number;
     nation: string;

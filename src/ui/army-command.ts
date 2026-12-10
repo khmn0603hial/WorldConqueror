@@ -4,11 +4,12 @@ import type { OperationStance } from '../types/army';
 import { bindFrontEditor } from './front-editor';
 import { escape } from './icons';
 import { corpsColor } from './corps-color';
-import { mergeCorps } from '../engine/army-groups';
+import { mergeCorps, orderedCorpsCards } from '../engine/army-groups';
 import { bindManualInput } from './manual-input';
 import type { AtlasApp } from '../app';
 import { updateMarkup } from './update-markup';
 import type { Commander } from '../types/army';
+import { bindCommandCardOrder } from './command-card-order';
 export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters: () => void) {
   const store = app.ctx.construction,
     selected = new Set<number>();
@@ -17,6 +18,7 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
   bar.className = 'command-bar';
   picker.className = 'battle-detail commander-picker';
   markers.after(bar);
+  bindCommandCardOrder(bar, store);
   document.body.append(picker);
   let activeGroup = 0;
   const editor = bindFrontEditor(app, () => activeGroup, draw, selected);
@@ -25,7 +27,7 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
     const army = store.state.army,
       n = store.nationId;
     bar.hidden = !n;
-    const groups = (army?.groups ?? []).filter((g) => g.nation === n);
+    const groups = orderedCorpsCards(army, n);
     const ready = (army?.corps ?? []).filter((u) => u.nation === n && selected.has(u.id)).length;
     const focused = groups.find((g) => g.id === activeGroup);
     updateMarkup(
@@ -60,7 +62,7 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
                 : ''
             }${editor.mode() ? '<button data-plan="cancel" aria-label="작전 편집 취소" title="편집 취소 (X)">편집 취소</button>' : ''}<button data-plan="close" title="군단 메뉴 닫기" aria-label="군단 메뉴 닫기">×</button></div>`
           : ''
-      }<div class="command-cards">${groups.map((g) => `<div class="command-card"><button style="background:${corpsColor(g.id)};color:white" data-focus-command="${g.id}" title="제${g.id}군단" aria-pressed="${activeGroup === g.id}">${g.leader ? '♟' : '＋'}</button><button class="general-edit" data-commander="${g.id}" title="장군 임명·교체">${g.leader ? '↻' : '♟＋'}</button><b>${army!.corps.filter((u) => u.group === g.id).length}</b></div>`).join('')}<button class="command-new" data-form-group title="선택한 사단으로 군단 편성" ${ready ? '' : 'disabled'}>＋</button></div>`,
+      }<div class="command-cards">${groups.map((g) => `<div class="command-card" data-corps-card="${g.id}"><button draggable="true" style="background:${corpsColor(g.id)};color:white" data-focus-command="${g.id}" title="제${g.id}군단 · 드래그하여 순서 변경" aria-pressed="${activeGroup === g.id}">${g.leader ? '♟' : '＋'}</button><button class="general-edit" data-commander="${g.id}" title="장군 임명·교체">${g.leader ? '↻' : '♟＋'}</button><b>${army!.corps.filter((u) => u.group === g.id).length}</b></div>`).join('')}<button class="command-new" data-form-group title="선택한 사단으로 군단 편성" ${ready ? '' : 'disabled'}>＋</button></div>`,
     );
     const active = groups.find((g) => g.id === group);
     if (!picker.open || !active) return;

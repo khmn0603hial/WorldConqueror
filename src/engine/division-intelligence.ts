@@ -1,7 +1,22 @@
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import { techLevel } from './research.ts';
+import { sameFaction } from './factions.ts';
+import type { Corps } from '../types/army';
 
 export const divisionReconRange = (level: number) => 1 + 3 * Math.max(0, level - 1);
+export function canObserveDivision(
+  s: ConstructionState,
+  c: ConstructionContext,
+  viewer: string,
+  unit: Pick<Corps, 'nation' | 'location'>,
+  location = unit.location,
+) {
+  return (
+    unit.nation === viewer ||
+    sameFaction(s, viewer, unit.nation) ||
+    divisionVisible(s, c, viewer, location)
+  );
+}
 const cache = new WeakMap<ConstructionState, Map<ConstructionContext, Map<string, Set<string>>>>();
 
 export function divisionVisible(

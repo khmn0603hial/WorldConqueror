@@ -1,5 +1,5 @@
 import type { AtlasApp } from '../app';
-import { frontEdges } from '../render/front-edges';
+import { frontEdges } from '../utils/front-edges.ts';
 
 export function cursorBorder(
   app: AtlasApp,
@@ -100,6 +100,37 @@ export function frontLayers(app: AtlasApp) {
 export function provinceUnderPointer(app: AtlasApp, map: HTMLCanvasElement, e: PointerEvent) {
   const r = map.getBoundingClientRect();
   return app.map.provinceAt(e.clientX - r.left, e.clientY - r.top)?.id;
+}
+
+export function dragFront(
+  app: AtlasApp,
+  map: HTMLCanvasElement,
+  e: PointerEvent,
+  borders: Map<string, string[]>,
+  enemy: string,
+  trail: string[],
+) {
+  const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<SVGElement>('[data-front]');
+  const r = map.getBoundingClientRect();
+  const id =
+    hit?.dataset.other === enemy
+      ? hit.dataset.front
+      : cursorBorder(
+          app,
+          provinceUnderPointer(app, map, e),
+          e.clientX - r.left,
+          e.clientY - r.top,
+          borders,
+          enemy,
+        )?.id;
+  return id
+    ? extendTrace(
+        trail,
+        id,
+        borders.get(enemy) ?? [],
+        (province) => app.ctx.index.provinces.get(province)!.neighborIds,
+      )
+    : trail;
 }
 
 export function tracePreview(

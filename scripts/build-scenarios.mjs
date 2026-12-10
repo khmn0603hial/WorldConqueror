@@ -12,6 +12,7 @@ const {
       export { addManchurianFront } from './src/engine/manchurian-front';
       export { correctNorthSakhalin } from './src/engine/sakhalin';
       export { withMinorCities } from './src/engine/settlements';
+      export { restoreRhineAdjacency } from './src/engine/rhine-adjacency';
       export { createConstructionContext } from './src/engine/construction/context';
       export { STARTING_INDUSTRY } from './src/data/nation-industry';
       export { firstScenario, scenarioRevision, scenarioTick, simulateScenario } from './src/store/scenario-simulation';
@@ -38,7 +39,10 @@ const [map, profiles, minor, borders, front] = await Promise.all(
 const world = engine.addColonialSubjects(
   engine.addSubject(
     engine.addManchurianFront(
-      engine.correctNorthSakhalin(engine.withMinorCities(map, minor), borders),
+      engine.correctNorthSakhalin(
+        engine.withMinorCities(engine.restoreRhineAdjacency(map), minor),
+        borders,
+      ),
       front,
     ),
   ),

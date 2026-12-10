@@ -1,6 +1,7 @@
 import { addColonialSubjects } from './engine/colonial-subjects';
 import { addSubject } from './engine/war-setup';
 import { addSlovakIdentity } from './engine/focus-territory';
+import { restoreRhineAdjacency } from './engine/rhine-adjacency';
 import { addManchurianFront, type FrontPatch } from './engine/manchurian-front';
 import { correctNorthSakhalin, type SakhalinBorders } from './engine/sakhalin';
 import { withMinorCities } from './engine/settlements';
@@ -28,7 +29,10 @@ async function boot() {
     addSlovakIdentity(
       addColonialSubjects(
         addSubject(
-          addManchurianFront(correctNorthSakhalin(withMinorCities(world, minor), borders), front),
+          addManchurianFront(
+            correctNorthSakhalin(withMinorCities(restoreRhineAdjacency(world), minor), borders),
+            front,
+          ),
         ),
       ),
     ),

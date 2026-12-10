@@ -1,5 +1,6 @@
 import { seaCourse } from '../engine/sea-regions';
-import { divisionVisible } from '../engine/diplomacy';
+import { canObserveDivision } from '../engine/division-intelligence';
+import { sameFaction } from '../engine/factions';
 import type { AtlasApp } from '../app';
 import type { Corps } from '../types/army';
 import { travelTicks, isSeaLeg } from '../engine/manual-movement';
@@ -33,8 +34,8 @@ export function movementGraphics(app: AtlasApp, canvas: HTMLCanvasElement) {
       u.nation !== store.nationId &&
       (!retreat ||
         !store.nationId ||
-        !divisionVisible(store.state, store.context, store.nationId, u.location) ||
-        !divisionVisible(store.state, store.context, store.nationId, u.retreat!.from))
+        !canObserveDivision(store.state, store.context, store.nationId, u) ||
+        !canObserveDivision(store.state, store.context, store.nationId, u, u.retreat!.from))
     )
       continue;
     const path = retreat ? [u.location] : (u.march?.path ?? (u.target ? [u.target] : []));
@@ -54,7 +55,8 @@ export function movementGraphics(app: AtlasApp, canvas: HTMLCanvasElement) {
           ? '#46a5ec'
           : holder === u.nation
             ? '#f9cd55'
-            : store.state.resources?.nations[u.nation]?.transitAllies.includes(holder ?? '')
+            : store.state.resources?.nations[u.nation]?.transitAllies.includes(holder ?? '') ||
+                (holder && sameFaction(store.state, u.nation, holder))
               ? '#61c882'
               : '#e65f51';
       const fraction = retreat

@@ -1,8 +1,8 @@
 import { corpsColor } from './corps-color';
-import { factionLeader } from '../engine/factions';
 import { unitStock } from '../engine/supply';
 import type { CameraFrame } from '../render/types';
-import { divisionVisible } from '../engine/diplomacy';
+import { canObserveDivision } from '../engine/division-intelligence';
+import type { Corps } from '../types/army';
 import {
   recruitmentPanel,
   chosenFormation,
@@ -102,21 +102,16 @@ export function bindArmy(app: AtlasApp) {
     commandView.drawPlan();
     const level = mapDetail(zoom);
     const scale = divisionCounterScale(zoom);
+    const observe = (u: Corps, location = u.location) =>
+      canObserveDivision(store.state, store.context, n, u, location);
     const moving: typeof a.corps = [];
     const parts: string[] = [level >= 2 ? movementGraphics(app, canvas) : ''];
     {
       const stacks = new Map<string, typeof a.corps>();
       for (const u of a.corps) {
         if (!canSee(u.location)) continue;
-        if (
-          u.nation !== n &&
-          !(
-            factionLeader(store.state, n) &&
-            factionLeader(store.state, n) === factionLeader(store.state, u.nation)
-          ) &&
-          !divisionVisible(store.state, store.context, n, u.location)
-        )
-          continue;
+        if (!observe(u)) continue;
+        const step = u.march?.path[0];
         const key = [
           u.location,
           u.nation,
@@ -124,7 +119,7 @@ export function bindArmy(app: AtlasApp) {
           level >= 2 ? (u.group ?? 0) : 0,
           level >= 3 ? (u.formation?.id ?? '') : '',
           level >= 3 ? (u.modelKey ?? '') : '',
-          level >= 2 ? (u.march?.path[0] ?? '') : '',
+          level >= 2 && step && observe(u, step) ? step : '',
           commandView.parts.get(u.id) ?? 0,
         ].join('|');
         const group = stacks.get(key) ?? [];
@@ -138,7 +133,8 @@ export function bindArmy(app: AtlasApp) {
         rows.set(id, row + 1);
         const u = group[0],
           color = app.ctx.index.countries.get(u.nation)?.color ?? '#aaa';
-        const march = level >= 2 && u.march && !u.target ? u.id : null;
+        const destination = u.march?.path[0];
+        const march = level >= 2 && destination && !u.target && observe(u, destination) ? u.id : null;
         if (march !== null) moving.push(u);
         parts.push(
           `<button class="corps-counter ${store.state.resources?.nations[n]?.atWarWith.includes(u.nation) ? 'hostile-counter' : ''}" data-location="${id}" ${march === null ? '' : `data-march="${march}"`} ${u.nation === n ? `data-units="${group.map((unit) => unit.id).join(',')}"` : 'disabled'} style="${location(id)};margin-top:-${row * (level >= 3 ? 47 : 37) * scale}px;--counter-scale:${scale};border-top-color:${color}" title="${escape(u.formation?.name ?? names[u.type] + '사단')}">${u.group ? `<span style="display:inline-block;width:7px;height:7px;background:${corpsColor(u.group)}"></span>` : ''} ${divisionEmblems[u.type]} ${group.length}${level >= 3 ? ` <small>${escape(u.formation?.name ?? names[u.type] + '사단')}</small>` : ''} <i class="unit-meter org"><i style="width:${group.reduce((v, u) => v + u.org, 0) / group.length}%"></i></i><i class="unit-meter hp" title="내구도 · 편제 대비 장비 충족률 ${Math.round(group.reduce((v, u) => v + u.strength, 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + u.strength, 0) / group.length}%"></i></i><i class="unit-meter logistics" title="보급 ${Math.round(group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length}%"></i></i></button>`,
@@ -151,8 +147,9 @@ export function bindArmy(app: AtlasApp) {
       if (!b.left.units.length || ![...b.left.units, ...b.right.units].some((u) => u.nation === n))
         continue;
       const chance = b.right.units[0]?.nation === n ? b.chance : 100 - b.chance;
+      const observedAttackers = b.right.units.filter((unit) => observe(unit));
       parts.push(
-        `<button class="war-bubble" style="${bubblePlacement(app, canvas, id, b.right.units)};background:${chance > 55 ? '#34704c' : chance < 45 ? '#9e413a' : '#927322'}" data-battle="${id}" aria-label="교전 상세 · 아군 우세도 ${chance}%">${chance}%</button>`,
+        `<button class="war-bubble" style="${bubblePlacement(app, canvas, id, observedAttackers)};background:${chance > 55 ? '#34704c' : chance < 45 ? '#9e413a' : '#927322'}" data-battle="${id}" aria-label="교전 상세 · 아군 우세도 ${chance}%">${chance}%</button>`,
       );
       if (detail.open && selected === id) {
         const column = (title: string, side: typeof b.left) =>
@@ -172,13 +169,17 @@ export function bindArmy(app: AtlasApp) {
               ([label, v]) =>
                 `<label>${label}<progress max="${label === '내구도 · 장비' ? 100 : Math.max(100, b.left.strength, b.right.strength, b.left.defense, b.right.defense, b.left.breakthrough, b.right.breakthrough, b.left.soft, b.right.soft, b.left.hard, b.right.hard)}" value="${v}"></progress>${Math.round(v)}${label === '내구도 · 장비' ? '%' : ''}</label>`,
             )
-            .join(
-              '',
-            )}${side.units.map((u) => `<p>제${u.id} ${names[u.type]}군단 · 조직 ${Math.round(u.org)} / 장비 ${Math.round(u.strength)}%</p>`).join('')}</section>`;
+            .join('')}${side.units
+            .filter((unit) => observe(unit))
+            .map(
+              (u) =>
+                `<p>제${u.id} ${names[u.type]}군단 · 조직 ${Math.round(u.org)} / 장비 ${Math.round(u.strength)}%</p>`,
+            )
+            .join('')}</section>`;
         const p = app.ctx.index.provinces.get(id)!;
         updateMarkup(
           detail,
-          `<header><b>${escape(p.name)} · 교전</b><button data-close-battle>×</button></header><div class="battle-balance" aria-label="방어 우세 ${100 - b.chance}% · 공격 우세 ${b.chance}%"><span style="flex:${100 - b.chance}">방어 ${100 - b.chance}%</span><span style="flex:${b.chance}">공격 ${b.chance}%</span></div>${engagementMap(app.ctx, p, new Set(b.right.units.map((u) => u.location)))}<p>방어국 항복도 ${cityLoss(store.state, store.context, b.left.units[0]?.nation ?? p.ownerId).percent}% · 아군 우세도 ${chance}% · 밀도 한계 ${b.capacity} · ${{ NORMAL: '보통', FROZEN: '동결', MUD: '진창', SCORCHED: '초토화' }[b.environment]}</p><div class="battle-columns">${column('방어', b.left)}${column('공격', b.right)}</div>`,
+          `<header><b>${escape(p.name)} · 교전</b><button data-close-battle>×</button></header><div class="battle-balance" aria-label="방어 우세 ${100 - b.chance}% · 공격 우세 ${b.chance}%"><span style="flex:${100 - b.chance}">방어 ${100 - b.chance}%</span><span style="flex:${b.chance}">공격 ${b.chance}%</span></div>${engagementMap(app.ctx, p, new Set(observedAttackers.map((u) => u.location)))}<p>방어국 항복도 ${cityLoss(store.state, store.context, b.left.units[0]?.nation ?? p.ownerId).percent}% · 아군 우세도 ${chance}% · 밀도 한계 ${b.capacity} · ${{ NORMAL: '보통', FROZEN: '동결', MUD: '진창', SCORCHED: '초토화' }[b.environment]}</p><div class="battle-columns">${column('방어', b.left)}${column('공격', b.right)}</div>`,
         );
       }
     }

@@ -162,6 +162,24 @@
 .command-card button[aria-pressed='true'] {
   box-shadow: inset 0 0 0 3px #f1d75b;
 }
+.command-card button[draggable='true'] {
+  cursor: grab;
+}
+.command-card button[draggable='true']:active {
+  cursor: grabbing;
+}
+.command-card[data-card-drop]::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: #fff0a4;
+  pointer-events: none;
+}
+.command-card[data-card-drop='after']::after {
+  left: auto;
+  right: 0;
+}
 .command-new {
   background: #211e1b;
   color: #ff9e8c;

@@ -3,7 +3,7 @@ import { assignFront, removeOperation } from '../engine/operation-branches';
 import { bindFallback } from './fallback-editor';
 import { bindFrontHandles } from './front-handles';
 import { planningArea, hatchPath } from './front-hatch';
-import { tracePreview, cursorBorder, extendTrace, provinceUnderPointer } from './front-trace';
+import { tracePreview, cursorBorder, dragFront, extendTrace, provinceUnderPointer } from './front-trace';
 import '../styles/front-editor.css';
 import type { AtlasApp } from '../app';
 import type { FrontPlan } from '../types/army';
@@ -250,17 +250,14 @@ export function bindFrontEditor(
       }
       return;
     }
-    const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<SVGElement>('[data-front]');
-    const id =
-      mode === 'front' && hit?.dataset.other === enemy
-        ? hit.dataset.front
-        : provinceUnderPointer(app, map, e);
-    if (!id) return;
     if (mode === 'front') {
-      if (borders.get(enemy)?.includes(id) && !trail.includes(id)) trail.push(id);
+      const next = dragFront(app, map, e, borders, enemy, trail);
+      if (next === trail) return;
+      trail = next;
     } else {
+      const id = provinceUnderPointer(app, map, e);
       const p = group()?.plan;
-      if (p) trail = invasionRoute(store.state, store.context, p.front, p.opponent, id);
+      if (p && id) trail = invasionRoute(store.state, store.context, p.front, p.opponent, id);
     }
     draw();
   };

@@ -1,5 +1,6 @@
 import { cityLoss } from '../engine/peace';
-import { factionLeader, factionName } from '../engine/factions';
+import { factionLeader, factionName, sameFaction } from '../engine/factions';
+import { canObserveDivision } from '../engine/division-intelligence';
 import { historicalCountryName } from '../engine/german-focus-bonuses';
 import { flag } from './nation';
 import type { AtlasApp } from '../app';
@@ -31,10 +32,14 @@ export function bindWarReport(app: AtlasApp) {
     const bar = (id: string) => {
       const v = cityLoss(store.state, store.context, id);
       const country = app.ctx.index.countries.get(id);
-      const divisions = store.state.army?.corps.filter((u) => u.nation === id).length ?? 0;
+      const allied = n === id || sameFaction(store.state, n!, id);
+      const divisions =
+        store.state.army?.corps.filter(
+          (u) => u.nation === id && canObserveDivision(store.state, store.context, n!, u),
+        ).length ?? 0;
       const troops = store.state.resources?.nations[id]?.militaryManpower ?? 0;
       const casualties = Math.round(store.state.army?.casualties?.[id] ?? 0);
-      return `<label>${country ? flag(country, false, store.state) : ''}${show(id)} · 항복도 ${v.percent}% <progress max="100" value="${v.percent}"></progress><small>사단 ${divisions} · 군복무 ${troops.toLocaleString()}명 · 누적 사상자 ${casualties.toLocaleString()}명</small></label>`;
+      return `<label>${country ? flag(country, false, store.state) : ''}${show(id)} · 항복도 ${v.percent}% <progress max="100" value="${v.percent}"></progress><small>${allied ? '사단' : '탐지 사단'} ${divisions} · 군복무 ${troops.toLocaleString()}명 · 누적 사상자 ${casualties.toLocaleString()}명</small></label>`;
     };
     const wars = new Map<string, string[]>();
     for (const enemy of nation.atWarWith) {

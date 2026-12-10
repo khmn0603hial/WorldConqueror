@@ -3,7 +3,7 @@ import { crosses } from './fallback-editor';
 import type { AtlasApp } from '../app';
 import type { Coordinate } from '../types/world';
 import type { FrontPlan } from '../types/army';
-import { frontEdges } from '../render/front-edges';
+import { frontEdges } from '../utils/front-edges';
 import { frontage } from '../engine/front-plans';
 import { cursorBorder, extendTrace, borderPath } from './front-trace';
 
