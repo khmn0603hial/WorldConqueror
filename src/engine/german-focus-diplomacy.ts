@@ -8,8 +8,9 @@ import { eliminated, warTargetBlock } from './diplomacy.ts';
 import { guaranteesIndependence } from './guarantees.ts';
 import { removeAnnexedForces } from './annexed-forces.ts';
 import { establishSlovakia } from './focus-territory.ts';
-import { signPartitionPact } from './partition-pacts.ts';
+import { breakGermanSovietPact, signPartitionPact } from './partition-pacts.ts';
 import { uzhhorodProvinceId } from '../data/czech-partition.ts';
+import { gameYear } from './research.ts';
 
 const targets: Record<string, string> = {
   saar: 'GBR',
@@ -36,6 +37,13 @@ export const beneluxTargets = (s: ConstructionState, c: ConstructionContext) =>
     (id) => !warTargetBlock(s, c, 'GER', id) && !s.politics?.GER?.warJustifications?.includes(id),
   );
 export function germanWarFocusBlock(s: ConstructionState, c: ConstructionContext, focus: string) {
+  if (focus === 'barbarossa') {
+    if (gameYear(s.tick) < 1941) return '1941년부터 시작할 수 있습니다.';
+    const surrendered = new Set([...(s.army?.capitulated ?? []), ...(s.army?.defeated ?? [])]);
+    if (!['FRA', 'BEL', 'HOL', 'LUX'].every((id) => surrendered.has(id)))
+      return '프랑스·벨기에·네덜란드·룩셈부르크가 모두 항복해야 합니다.';
+    return warTargetBlock(breakGermanSovietPact(s), c, 'GER', 'SOV') ?? '';
+  }
   if (focus === 'benelux-bypass')
     return beneluxTargets(s, c).length ? '' : '전쟁명분을 얻을 수 있는 베네룩스 국가가 없습니다.';
   if (!ultimatums.has(focus)) return '';

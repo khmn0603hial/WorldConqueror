@@ -7,6 +7,8 @@ import type { ConstructionContext, ConstructionState } from '../types/constructi
 import { ResourceCache } from './resource-cache';
 import { advanceWorldTick } from './world-tick';
 import { scenarioDiplomacy } from '../engine/scenario-diplomacy';
+import { seedBorderForts } from '../engine/construction/initial-forts';
+import { releaseAiDeployment } from '../engine/deployment-control';
 
 export const scenarioYears = [1930, 1936, 1939] as const;
 export const scenarioRevision = 2;
@@ -19,7 +21,10 @@ export function firstScenario(
   targets: Record<string, number>,
   player: string | null,
 ) {
-  const industry = ensureScenarioIndustry(createConstructionState(), context, targets);
+  const industry = seedBorderForts(
+    ensureScenarioIndustry(createConstructionState(), context, targets),
+    context,
+  );
   return scenarioDiplomacy(startFront(initializeResources(industry, context), context, player));
 }
 
@@ -29,19 +34,8 @@ export function openingScenario(
   player: string | null,
   snapshot?: ConstructionState,
 ) {
-  const state = snapshot ?? firstScenario(context, targets, player);
-  const army = state.army;
-  if (!army || !player) return seedBorderDefense(state, context, player);
-  const fronts = new Set(
-    (army.groups ?? []).filter((g) => g.nation === player && g.plan).map((g) => g.id),
-  );
-  const groups = army.groups?.map((g) => (fronts.has(g.id) ? { ...g, plan: undefined } : g));
-  const corps = army.corps.map((u) =>
-    u.group && fronts.has(u.group) && u.planOrder
-      ? { ...u, planOrder: undefined, target: undefined, march: undefined }
-      : u,
-  );
-  return seedBorderDefense({ ...state, army: { ...army, groups, corps } }, context, player);
+  const state = snapshot ? seedBorderForts(snapshot, context) : firstScenario(context, targets, player);
+  return seedBorderDefense(player ? releaseAiDeployment(state, player) : state, context, player);
 }
 
 export function simulateScenario(

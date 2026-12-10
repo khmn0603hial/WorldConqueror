@@ -14,6 +14,7 @@ const contingent = new Set([
   'pact',
   'administration',
   'benelux-bypass',
+  'barbarossa',
   'labor',
   'minister',
   'total-war',
@@ -54,6 +55,7 @@ export function germanFocusLock(s: ConstructionState, id: string, c: Constructio
     return `${germanBranches[node.branch]} 분기 필요`;
   if (node.prerequisite && !f.completed.includes(node.prerequisite)) return '선행 중점 필요';
   if (
+    id !== 'barbarossa' &&
     !f.completed.some((done) => (focusById.get(done)?.year ?? 0) >= node.year) &&
     !(node.year === 1934 && f.branch !== undefined) &&
     previousChapter(node.year).some((prior) => !f.completed.includes(prior))

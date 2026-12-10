@@ -15,6 +15,7 @@ import { beneluxTargets, focusAppeal, germanReport } from './german-focus-diplom
 import { initialEconomy, setEconomyLaw } from './economy.ts';
 import { formAxis } from './scenario-diplomacy.ts';
 import { generalForFocus, germanGenerals } from './german-generals.ts';
+import { breakGermanSovietPact } from './partition-pacts.ts';
 
 const factoryByFocus: Record<string, BuildingType> = {
   'municipal-infrastructure': 'INFRASTRUCTURE',
@@ -85,15 +86,19 @@ function grantIndustry(
 export function applyGermanFocus(s: ConstructionState, c: ConstructionContext, node: GermanFocus) {
   if (!s.resources?.nations.GER || s.army?.defeated?.includes('GER')) return s;
   let next = node.id === 'axis-charter' ? formAxis(s) : s;
-  if (node.id === 'benelux-bypass') {
+  if (node.id === 'benelux-bypass' || node.id === 'barbarossa') {
     const government = s.politics?.GER ?? initialPolitics('GER');
-    const targets = beneluxTargets(s, c);
+    const targets = node.id === 'barbarossa' ? ['SOV'] : beneluxTargets(s, c);
     if (!targets.length) return s;
+    const state = node.id === 'barbarossa' ? breakGermanSovietPact(next) : next;
     next = {
-      ...s,
+      ...state,
       politics: {
-        ...s.politics,
-        GER: { ...government, warJustifications: [...(government.warJustifications ?? []), ...targets] },
+        ...state.politics,
+        GER: {
+          ...government,
+          warJustifications: [...new Set([...(government.warJustifications ?? []), ...targets])],
+        },
       },
     };
   }

@@ -3,7 +3,7 @@ import type { ConstructionContext, ConstructionState } from '../types/constructi
 import { enterWar } from './subject-wars.ts';
 import { controller, muster } from './army.ts';
 import { registerStartingFormations } from './recruitment.ts';
-import { breakGermanSovietPact, endWars, signPartitionPact } from './partition-pacts.ts';
+import { endWars, signPartitionPact } from './partition-pacts.ts';
 import { establishExile, europeNews, frenchSettlement, offerExile } from './europe-governments.ts';
 
 export function prepare1939Diplomacy(s: ConstructionState) {
@@ -20,8 +20,6 @@ export function prepare1939Diplomacy(s: ConstructionState) {
     army: { ...signed.army, europe: { ...signed.army.europe, historicalStart: true as const } },
   };
 }
-
-const startBarbarossa = (Date.UTC(1941, 5, 22) - Date.UTC(1930, 0, 1)) / 21600000;
 
 export function europeWarTick(s: ConstructionState, c: ConstructionContext, player: string | null) {
   if (!s.army?.europe && s.germanFocus?.pact) s = signPartitionPact(s);
@@ -46,7 +44,6 @@ export function europeWarTick(s: ConstructionState, c: ConstructionContext, play
     (s.tick >= invasion + 64 || s.army.capitulated?.includes('POL'))
   )
     next = enterWar(next, 'SOV', 'POL');
-  if (s.tick >= startBarbarossa && s.germanFocus?.pact) next = breakGermanSovietPact(next);
   const french = next.politics?.GER?.events?.history.find(
     (event) => event.kind === 'french_settlement' && !event.status,
   );

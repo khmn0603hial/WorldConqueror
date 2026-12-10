@@ -20,6 +20,7 @@ import { escape, icon } from './icons';
 import { updateMarkup } from './update-markup';
 
 const accords: Record<string, string> = {
+  barbarossa: '독소 불가침 조약을 파기하고 소련에 대한 전쟁명분을 획득합니다.',
   'benelux-bypass':
     '독일이 벨기에·네덜란드·룩셈부르크 중 외교 조건을 충족하는 국가에 대한 전쟁명분을 획득합니다.',
   'axis-charter': '독일이 추축국을 창설하고 이탈리아를 가입시킵니다.',
@@ -99,9 +100,11 @@ export function bindGermanFocusDetail(app: AtlasApp) {
     const effects = describe(selected)
       .map((effect) => `<li>${escape(effect)}</li>`)
       .join('');
+    const conditions =
+      selected.id === 'barbarossa' ? '<p>1941년 이후 · 프랑스·벨기에·네덜란드·룩셈부르크 항복</p>' : '';
     const content = `<header><h2 id="focus-detail-title">${escape(selected.name)}</h2><button data-focus-detail-close aria-label="중점 상세창 닫기">×</button></header>
       <div class="focus-detail-body"><p>${icon('target')} ${selected.year}년 · 소요 ${selected.days}일${prior ? ` · 선행 ${escape(prior)}` : ''}</p>
-      <h3>완료 효과</h3><ul>${effects}</ul>
+      ${conditions}<h3>완료 효과</h3><ul>${effects}</ul>
       ${active ? focusRemaining(state, selected.id) : block ? `<p class="focus-condition">${escape(block)}</p>` : ''}
       <footer>${active ? '<button data-focus-cancel title="취소하면 중점 진행도가 초기화됩니다.">중점 취소</button>' : `<button data-focus-start ${block ? 'disabled' : ''}>중점 시작</button>`}</footer></div>`;
     if (content !== view) updateMarkup(dialog, (view = content));

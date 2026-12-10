@@ -8,7 +8,8 @@ import { declareWar, warDeclarationBlock } from '../src/engine/diplomacy.ts';
 import { newResourceNation } from '../src/engine/resource-setup.ts';
 import { scenarioDiplomacy } from '../src/engine/scenario-diplomacy.ts';
 import { applyGermanFocus } from '../src/engine/german-focus-effects.ts';
-import { germanFocusLock } from '../src/engine/german-focus.ts';
+import { advanceGermanFocus, germanFocusLock, startGermanFocus } from '../src/engine/german-focus.ts';
+import { europeWarTick } from '../src/engine/europe-war.ts';
 import { setIndependenceGuarantee } from '../src/engine/guarantees.ts';
 import { resolveGermanAppeal } from '../src/engine/german-focus-diplomacy.ts';
 import { restoreFocusCores } from '../src/engine/focus-territory.ts';
@@ -113,6 +114,35 @@ test('The German Benelux focus grants eligible war justifications without declar
   assert.deepEqual(s.politics?.GER.warJustifications, ['HOL', 'LUX']);
   assert.deepEqual(s.resources?.nations.GER.atWarWith, []);
   assert.equal(s.worldTension, 25);
+});
+
+test('Barbarossa opens in 1941 only after all four western countries surrender', () => {
+  const tick = (Date.UTC(1941, 0, 1) - Date.UTC(1930, 0, 1)) / 21_600_000;
+  const current = setup();
+  current.tick = tick;
+  current.germanFocus = { branch: 0, completed: [], appeals: [], reports: [], pact: true };
+  current.army!.capitulated = ['FRA', 'BEL', 'HOL'];
+  current.army!.europe = { neutral: [] };
+  assert.match(germanFocusLock(current, 'barbarossa', context), /룩셈부르크/);
+  assert.equal(
+    europeWarTick({ ...current, tick: tick + 1_000 }, context, 'GER').germanFocus?.pact,
+    true,
+  );
+  current.army!.defeated = ['LUX'];
+  assert.match(germanFocusLock({ ...current, tick: tick - 1 }, 'barbarossa', context), /1941/);
+  const planned = startGermanFocus(current, context, 'barbarossa');
+  assert.equal(planned.germanFocus!.active!.id, 'barbarossa');
+  assert.ok(warPreparations(planned, context).get('SOV')?.has('GER'));
+  const completed = advanceGermanFocus(
+    { ...planned, tick: planned.germanFocus!.active!.finish },
+    context,
+    'GER',
+  );
+  assert.equal(completed.germanFocus?.pact, false);
+  assert.equal(completed.worldTension, 25);
+  assert.ok(hasWarJustification(completed, 'GER', 'SOV'));
+  const war = declareWar(completed, context, 'GER', 'SOV');
+  assert.ok(war.resources?.nations.SOV.atWarWith.includes('GER'));
 });
 
 test('The Slovak puppet receives Uzhhorod alone from Ruthenia, including existing puppet saves', () => {

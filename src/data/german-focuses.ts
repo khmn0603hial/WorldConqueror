@@ -108,6 +108,7 @@ const chapters: Record<number, Row[]> = {
     ['occupied-rails', '점령지 공장·철도망 개조', 'industry', 50, 'administration'],
   ],
   1941: [
+    ['barbarossa', '바르바로사 작전', 'diplomacy', 60],
     ['labor', '전시 노동 총동원령', 'politics', 55],
     ['axis', '추축·동방 참전 외교', 'diplomacy', 30],
     ['winter', '동부 혹한·기갑 보급 기술', 'research', 70],
@@ -200,6 +201,7 @@ export const treasuryFocuses = new Set([
   'monarchist-treasury',
 ]);
 export const expansionFocuses = new Set([
+  'barbarossa',
   'benelux-bypass',
   'saar',
   'rhineland',

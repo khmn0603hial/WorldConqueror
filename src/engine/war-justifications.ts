@@ -35,6 +35,8 @@ export function warPreparations(state: ConstructionState, context?: Construction
   if (focus && context && !germanWarFocusBlock(state, context, focus)) {
     if (focus === 'benelux-bypass') {
       for (const target of beneluxTargets(state, context)) warn('GER', target);
+    } else if (focus === 'barbarossa') {
+      warn('GER', 'SOV');
     } else if (['anschluss', 'munich', 'czech', 'memel', 'danzig'].includes(focus)) {
       const target = focusAppeal(state, focus)?.target;
       if (target) warn('GER', target);

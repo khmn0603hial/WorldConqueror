@@ -10,6 +10,7 @@ import { advanceFrontPlans, editCorpsPlan, refreshFronts } from '../src/engine/f
 import { newResourceNation } from '../src/engine/resource-setup.ts';
 import type { ConstructionState, ProvinceProfile } from '../src/types/construction';
 import { appendOperation, removeOperation } from '../src/engine/operation-branches.ts';
+import { seedBorderForts } from '../src/engine/construction/initial-forts.ts';
 
 const province = (
   id: string,
@@ -70,12 +71,26 @@ test('The AI targets industrial or victory provinces beyond the border and revis
   assert.equal(revised.army?.groups?.[0].plan?.route.at(-1), 'industry');
 });
 
-test('Overwhelming pressure stops AI attacks and assigns a protected line with extra troops on weak ground', () => {
+test('Overwhelming pressure only allows defense in depth from 20% surrender progress', () => {
+  const c = {
+    profiles: new Map([
+      ...context.profiles,
+      ['lost-capital', { ...province('lost-capital', 'GER', [], 5), homeland: true }],
+      [
+        'intact-city',
+        { ...province('intact-city', 'GER', [], 1), homeland: true, surrenderPopulation: 100 },
+      ],
+    ]),
+  };
   let s = setup();
   for (let i = 0; i < 2; i++) s = recruit(s, context, 'GER', 'front', 'infantry', []);
-  s = planBotFronts(s, context, 'FRA');
+  s = planBotFronts(s, c, 'FRA');
   for (let i = 0; i < 9; i++) s = recruit(s, context, 'FRA', 'enemy-border', 'infantry', []);
-  s = planBotFronts({ ...s, tick: 4 }, context, 'FRA');
+  s = planBotFronts({ ...s, tick: 4 }, c, 'FRA');
+  assert.equal(s.army?.groups?.[0].plan?.defense, 'hold');
+  assert.equal(s.army?.groups?.[0].plan?.depthLine, undefined);
+  s.army!.control['lost-capital'] = 'FRA';
+  s = planBotFronts({ ...s, tick: 8 }, c, 'FRA');
   const plan = s.army?.groups?.[0].plan;
   assert.equal(plan?.running, false);
   assert.equal(plan?.defense, 'depth');
@@ -130,7 +145,7 @@ test('Liberation returns allied cores while ordinary allied colonies stay under 
   assert.equal(liberatedController(s, c, 'colony', 'GER'), 'GER');
 });
 
-test('Taking over an AI country releases automatic defenses and keeps player orders', () => {
+test('Opening a new campaign releases automatic defenses and keeps player orders', () => {
   const s = setup();
   const [unit] = s.army!.corps;
   const plan = { opponent: 'FRA', front: ['front'], route: [], running: false };
@@ -152,6 +167,38 @@ test('Taking over an AI country releases automatic defenses and keeps player ord
   assert.equal(next.army!.groups![3].plan, plan);
   assert.equal(next.army!.corps[0].march, undefined);
   assert.deepEqual(next.army!.corps[1].march, s.army!.corps[1].march);
+});
+
+test('Handing a country to the AI puts its manual corps under AI control, then preserves plans on return', () => {
+  const s = setup();
+  const corps = s.army!.corps[0];
+  corps.group = 10;
+  s.army!.groups = [
+    {
+      id: 10,
+      nation: 'GER',
+      deploymentControl: 'player',
+      plan: { opponent: 'FRA', front: ['front'], route: [], running: false },
+    },
+  ];
+  const handedOver = planBotFronts(s, context, 'FRA', 'GER', true);
+  assert.equal(handedOver.army!.groups![0].id, 10);
+  assert.equal(handedOver.army!.groups![0].deploymentControl, 'ai');
+  assert.equal(handedOver.army!.corps[0].group, 10);
+  const returned = planBotFronts(handedOver, context, 'GER', 'FRA', true);
+  assert.equal(returned.army!.groups![0], handedOver.army!.groups![0]);
+});
+
+test('The adjacent French and German homeland provinces start with level ten and five forts', () => {
+  const c = {
+    profiles: new Map([...context.profiles].map(([id, p]) => [id, { ...p, homeland: true }])),
+  };
+  const original = setup();
+  const fortified = seedBorderForts(original, c);
+  assert.equal(fortified.provinces.front.works.FORTIFICATIONS, 5);
+  assert.equal(fortified.provinces['enemy-border'].works.FORTIFICATIONS, 10);
+  assert.equal(fortified.provinces['rear-flat'], original.provinces['rear-flat']);
+  assert.equal(seedBorderForts(fortified, c), fortified);
 });
 
 test('AI skips neutral borders and collapses duplicate automated fronts after justification', () => {

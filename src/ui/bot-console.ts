@@ -1,4 +1,3 @@
-import { releaseAiDeployment } from '../engine/deployment-control';
 import { seedBorderDefense } from '../engine/scenario-defense';
 import { ensureConsoleNation, grantLatestEquipment, unlockAllResearch } from '../engine/console-cheats';
 import type { AtlasApp } from '../app';
@@ -50,10 +49,7 @@ export function bindBotConsole(app: AtlasApp) {
       app.ctx.ui.saved = chooseCountry(app.ctx.ui.game, app.ctx.world, id, true);
       app.start(true);
       if (previous && previous !== id && store.nationId === id)
-        store.editGovernment(
-          (s) => seedBorderDefense(releaseAiDeployment(s, id), store.context, id, previous),
-          'automatic',
-        );
+        store.editGovernment((s) => seedBorderDefense(s, store.context, id, previous), 'automatic');
       input.value = '';
       console.hidden = true;
     } catch {

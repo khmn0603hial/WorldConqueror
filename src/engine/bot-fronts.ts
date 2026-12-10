@@ -4,6 +4,7 @@ import { depthDefense, frontHolder, frontPosture, strategicAdvance } from './bot
 import { sameFaction } from './factions.ts';
 import type { Corps, FrontPlan } from '../types/army';
 import { desiredDefensePosts, matchDefensePosts } from './bot-defense-layout.ts';
+import { cityLoss } from './peace.ts';
 
 export function planBotFronts(
   s: ConstructionState,
@@ -14,10 +15,7 @@ export function planBotFronts(
 ): ConstructionState {
   if ((!force && s.tick % 4) || !s.army || !s.resources) return s;
   const oldGroups = s.army.groups ?? [];
-  const groups = oldGroups.filter(
-    (g) =>
-      g.nation === player || (onlyNation && g.nation !== onlyNation) || g.deploymentControl === 'player',
-  );
+  const groups = oldGroups.filter((g) => g.nation === player || (onlyNation && g.nation !== onlyNation));
   const retained = new Set(groups.map((g) => g.id));
   const wars = warPreparations(s, c);
   const assignments = new Map<number, { id: number; clear: boolean }>();
@@ -46,6 +44,7 @@ export function planBotFronts(
     if (!units?.length) continue;
     const opponents = s.resources.nations[nation]?.atWarWith ?? [];
     const posts = desiredDefensePosts(s, c, nation, units.length, opponents, wars.get(nation), ports);
+    let canDefendInDepth: boolean | undefined;
     const assigned = matchDefensePosts(
       c,
       nation,
@@ -70,11 +69,14 @@ export function planBotFronts(
           plan.kind = 'offensive';
           plan.running = plan.route.length > 1;
         } else {
-          plan.defense = posture;
           if (posture === 'depth') {
-            const friendly = (id?: string) => id === nation || (!!id && sameFaction(s, nation, id));
-            plan.depthLine = depthDefense(s, c, front, friendly, troops.length);
+            canDefendInDepth ??= cityLoss(s, c, nation).percent >= 20;
+            if (canDefendInDepth) {
+              const friendly = (id?: string) => id === nation || (!!id && sameFaction(s, nation, id));
+              plan.depthLine = depthDefense(s, c, front, friendly, troops.length);
+            }
           }
+          plan.defense = plan.depthLine?.length ? 'depth' : 'hold';
         }
         return plan;
       },

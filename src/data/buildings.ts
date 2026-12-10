@@ -98,7 +98,7 @@ export const BUILDING_CATALOG: Record<BuildingType, BuildingDefinition> = {
     name: '지상 요새선',
     costIC: 80,
     isSlotBuilding: false,
-    maxLevel: 5,
+    maxLevel: 10,
     effect: '방어력 +12%/레벨',
   },
   FLAK_BATTERY: {
