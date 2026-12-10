@@ -4,14 +4,19 @@ import { borderSections, frontage } from './front-plans.ts';
 import { fallbackSite } from './fallback-line.ts';
 import { getGreatCircleDistanceKm } from '../utils/mapWrap.ts';
 
-export function seedBorderDefense(s: ConstructionState, c: ConstructionContext): ConstructionState {
+export function seedBorderDefense(
+  s: ConstructionState,
+  c: ConstructionContext,
+  player: string | null,
+): ConstructionState {
   const army = s.army;
   if (!army) return s;
   const groups: NonNullable<Army['groups']> = [...(army.groups ?? [])];
   const ordered = new Set(groups.filter((g) => g.plan || g.fallback?.length).map((g) => g.id));
   const available = new Map<string, Corps[]>();
   for (const unit of army.corps) {
-    if (unit.target || unit.march || (unit.group && ordered.has(unit.group))) continue;
+    if (unit.nation === player || unit.target || unit.march || (unit.group && ordered.has(unit.group)))
+      continue;
     const units = available.get(unit.nation) ?? [];
     units.push(unit);
     available.set(unit.nation, units);

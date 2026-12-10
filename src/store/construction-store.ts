@@ -1,7 +1,7 @@
 import { peaceInvolves } from '../engine/peace';
 import { subjectTrade } from '../data/subjects';
 import { eliminated } from '../engine/diplomacy';
-import { firstScenario, type ScenarioYear } from './scenario-simulation';
+import { openingScenario, type ScenarioYear } from './scenario-simulation';
 import { readScenario } from './scenario-start';
 import { LiveTicks } from './live-ticks';
 import { scenarioDiplomacy } from '../engine/scenario-diplomacy';
@@ -94,7 +94,7 @@ export class ConstructionStore {
     this.pause();
     clearTimeout(this.saveTimer);
     if (!resume) {
-      this.state = snapshot ?? firstScenario(this.context, this.factoryTargets, player);
+      this.state = openingScenario(this.context, this.factoryTargets, player, snapshot);
       this.elapsedHours = 0;
       this.speed = 3;
     } else this.state = scenarioDiplomacy(this.state);

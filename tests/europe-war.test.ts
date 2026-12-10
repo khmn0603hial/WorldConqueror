@@ -198,3 +198,20 @@ test('Scenario snapshots seed 20 and 45 Polish divisions and counters follow map
   assert.equal(divisionCounterScale(2), 2 * divisionCounterScale(1));
   assert.equal(divisionCounterScale(9), 1);
 });
+
+test('1939 German divisions deploy with Kar98k and Panzer III J equipment', () => {
+  const read = (file: string) =>
+    JSON.parse(readFileSync(new URL('../public/' + file, import.meta.url), 'utf8'));
+  const c = createConstructionContext(read('world.json'), read('construction-profiles.json'));
+  const seeded = seedScenarioArmies(read('scenarios/1939.json').state, c, 1939);
+  const divisions = seeded.army!.corps.filter((u) => u.nation === 'GER');
+  assert.equal(divisions.length, 160);
+  assert.equal(divisions.filter((u) => u.formation?.name === '3호전차사단').length, 10);
+  for (const unit of divisions) {
+    assert.ok(unit.formation);
+    for (const b of unit.formation.line) {
+      if (b.weapon === 'INFANTRY_EQ') assert.equal(b.level, 3);
+      if (b.weapon === 'ARMOR') assert.equal(b.level, 6);
+    }
+  }
+});

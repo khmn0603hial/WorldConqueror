@@ -1,3 +1,4 @@
+import { nationResearch, techLevel } from './research.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { Corps } from '../types/army';
 import type { Formation } from '../types/formation';
@@ -86,12 +87,11 @@ export function seedScenarioArmies(s: ConstructionState, c: ConstructionContext,
     : s;
   const germany = s.army.corps.filter((unit) => unit.nation === 'GER');
   const regular = germany.find((unit) => unit.type === 'infantry' && unit.formation?.line.length);
-  if (!regular?.formation || germany.length >= 160) return next;
+  if (!regular?.formation || germany.length >= 160) return standardizeGermanEquipment(next);
   const count = germany.filter((unit) => unit.formation?.name === '3호전차사단').length;
   const armor = next.army?.formations?.GER?.find((formation) => formation.name === '3호전차사단');
-  const infantryLevel = regular.formation.line.find((b) => b.weapon === 'INFANTRY_EQ')?.level ?? 1;
-  const tank = { weapon: 'ARMOR', level: 4 } as const; // 3호 전차 E형
-  const motor = { weapon: 'INFANTRY_EQ', level: infantryLevel, motorized: true } as const;
+  const tank = { weapon: 'ARMOR', level: 6 } as const; // 3호 전차 J형
+  const motor = { weapon: 'INFANTRY_EQ', level: 3, motorized: true } as const;
   next = seedDivisions(
     next,
     c,
@@ -108,5 +108,48 @@ export function seedScenarioArmies(s: ConstructionState, c: ConstructionContext,
   );
   const remaining =
     160 - (next.army?.corps.filter((unit) => unit.nation === 'GER').length ?? germany.length);
-  return seedDivisions(next, c, 'GER', regular, regular.formation, remaining);
+  return standardizeGermanEquipment(
+    seedDivisions(next, c, 'GER', regular, regular.formation, remaining),
+  );
+}
+
+function standardizeGermanEquipment(s: ConstructionState): ConstructionState {
+  const army = s.army;
+  if (!army || !army.formations?.GER || army.defeated?.includes('GER')) return s;
+  const normalize = (form: Formation): Formation => ({
+    ...form,
+    line: form.line.map((b) => ({
+      ...b,
+      level: b.weapon === 'INFANTRY_EQ' ? 3 : b.weapon === 'ARMOR' ? 6 : techLevel(s, 'GER', b.weapon),
+    })),
+  });
+  const german = army.formations.GER.map(normalize);
+  const byId = new Map(german.map((f) => [f.id, f]));
+  const corps = army.corps.map((u) => {
+    if (u.nation !== 'GER' || !u.formation) return u;
+    const formation = byId.get(u.formation.id) ?? normalize(u.formation);
+    return {
+      ...u,
+      formation,
+      modelKey: JSON.stringify([formation.type, formation.line, formation.support]),
+      equipment: Object.fromEntries(equipmentNeeds(formation)),
+      strength: 100,
+    };
+  });
+  const current = nationResearch(s, 'GER');
+  return {
+    ...s,
+    army: { ...army, corps, formations: { ...army.formations, GER: german } },
+    research: {
+      ...s.research,
+      GER: {
+        ...current,
+        unlockedTechLevel: {
+          ...current.unlockedTechLevel,
+          INFANTRY_EQ: Math.max(3, techLevel(s, 'GER', 'INFANTRY_EQ')),
+          ARMOR: Math.max(6, techLevel(s, 'GER', 'ARMOR')),
+        },
+      },
+    },
+  };
 }

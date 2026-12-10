@@ -20,8 +20,28 @@ export function firstScenario(
   player: string | null,
 ) {
   const industry = ensureScenarioIndustry(createConstructionState(), context, targets);
-  const state = scenarioDiplomacy(startFront(initializeResources(industry, context), context, player));
-  return player ? seedBorderDefense(state, context) : state;
+  return scenarioDiplomacy(startFront(initializeResources(industry, context), context, player));
+}
+
+export function openingScenario(
+  context: ConstructionContext,
+  targets: Record<string, number>,
+  player: string | null,
+  snapshot?: ConstructionState,
+) {
+  const state = snapshot ?? firstScenario(context, targets, player);
+  const army = state.army;
+  if (!army || !player) return seedBorderDefense(state, context, player);
+  const fronts = new Set(
+    (army.groups ?? []).filter((g) => g.nation === player && g.plan).map((g) => g.id),
+  );
+  const groups = army.groups?.map((g) => (fronts.has(g.id) ? { ...g, plan: undefined } : g));
+  const corps = army.corps.map((u) =>
+    u.group && fronts.has(u.group) && u.planOrder
+      ? { ...u, planOrder: undefined, target: undefined, march: undefined }
+      : u,
+  );
+  return seedBorderDefense({ ...state, army: { ...army, groups, corps } }, context, player);
 }
 
 export function simulateScenario(

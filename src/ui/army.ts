@@ -115,8 +115,8 @@ export function bindArmy(app: AtlasApp) {
     const moving: typeof a.corps = [];
     const parts: string[] = [level >= 2 ? movementGraphics(app, canvas) : ''];
     const visibleUnits = a.corps.filter((unit) => canSee(unit.location) && observe(unit));
-    if (zoom < 9) {
-      for (const cluster of groupDivisionCounters(visibleUnits, pointAt)) {
+    if (Math.round(zoom * 100) < 2426) {
+      for (const cluster of groupDivisionCounters(visibleUnits, pointAt, n)) {
         const { units, x, y, mixed } = cluster;
         const u = units[0],
           count = units.length;
@@ -130,16 +130,19 @@ export function bindArmy(app: AtlasApp) {
       const stacks = new Map<string, typeof a.corps>();
       for (const u of visibleUnits) {
         const step = u.march?.path[0];
-        const key = [
-          u.location,
-          u.nation,
-          u.type,
-          level >= 2 ? (u.group ?? 0) : 0,
-          level >= 3 ? (u.formation?.id ?? '') : '',
-          level >= 3 ? (u.modelKey ?? '') : '',
-          level >= 2 && step && observe(u, step) ? step : '',
-          commandView.parts.get(u.id) ?? 0,
-        ].join('|');
+        const key =
+          u.nation !== n
+            ? [u.location, u.nation, u.type].join('|')
+            : [
+                u.location,
+                u.nation,
+                u.type,
+                level >= 2 ? (u.group ?? 0) : 0,
+                level >= 3 ? (u.formation?.id ?? '') : '',
+                level >= 3 ? (u.modelKey ?? '') : '',
+                level >= 2 && step && observe(u, step) ? step : '',
+                commandView.parts.get(u.id) ?? 0,
+              ].join('|');
         const group = stacks.get(key) ?? [];
         group.push(u);
         stacks.set(key, group);
@@ -152,10 +155,13 @@ export function bindArmy(app: AtlasApp) {
         const u = group[0],
           color = app.ctx.index.countries.get(u.nation)?.color ?? '#aaa';
         const destination = u.march?.path[0];
-        const march = level >= 2 && destination && !u.target && observe(u, destination) ? u.id : null;
+        const march =
+          u.nation === n && level >= 2 && destination && !u.target && observe(u, destination)
+            ? u.id
+            : null;
         if (march !== null) moving.push(u);
         parts.push(
-          `<button class="corps-counter ${store.state.resources?.nations[n]?.atWarWith.includes(u.nation) ? 'hostile-counter' : ''}" data-location="${id}" ${march === null ? '' : `data-march="${march}"`} ${u.nation === n ? `data-units="${group.map((unit) => unit.id).join(',')}"` : 'disabled'} style="${position(...pointAt(id))};margin-top:-${row * (level >= 3 ? 47 : 37) * scale}px;--counter-scale:${scale};border-top-color:${color}" title="${escape(u.formation?.name ?? names[u.type] + '사단')}">${u.group ? `<span style="display:inline-block;width:7px;height:7px;background:${corpsColor(u.group)}"></span>` : ''} ${divisionEmblems[u.type]} ${group.length}${level >= 3 ? ` <small>${escape(u.formation?.name ?? names[u.type] + '사단')}</small>` : ''} <i class="unit-meter org"><i style="width:${group.reduce((v, u) => v + u.org, 0) / group.length}%"></i></i><i class="unit-meter hp" title="내구도 · 편제 대비 장비 충족률 ${Math.round(group.reduce((v, u) => v + u.strength, 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + u.strength, 0) / group.length}%"></i></i><i class="unit-meter logistics" title="보급 ${Math.round(group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length}%"></i></i></button>`,
+          `<button class="corps-counter ${store.state.resources?.nations[n]?.atWarWith.includes(u.nation) ? 'hostile-counter' : ''}" data-location="${id}" ${march === null ? '' : `data-march="${march}"`} ${u.nation === n ? `data-units="${group.map((unit) => unit.id).join(',')}"` : 'disabled'} style="${position(...pointAt(id))};margin-top:-${row * (level >= 3 ? 47 : 37) * scale}px;--counter-scale:${scale};border-top-color:${color}" title="${escape((u.nation === n ? u.formation?.name : undefined) ?? names[u.type] + '사단')}">${u.nation === n && u.group ? `<span style="display:inline-block;width:7px;height:7px;background:${corpsColor(u.group)}"></span>` : ''} ${divisionEmblems[u.type]} ${group.length}${level >= 3 ? ` <small>${escape((u.nation === n ? u.formation?.name : undefined) ?? names[u.type] + '사단')}</small>` : ''} <i class="unit-meter org"><i style="width:${group.reduce((v, u) => v + u.org, 0) / group.length}%"></i></i><i class="unit-meter hp" title="내구도 · 편제 대비 장비 충족률 ${Math.round(group.reduce((v, u) => v + u.strength, 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + u.strength, 0) / group.length}%"></i></i><i class="unit-meter logistics" title="보급 ${Math.round(group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length}%"></i></i></button>`,
         );
       }
     }
