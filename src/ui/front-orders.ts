@@ -5,13 +5,14 @@ import { hatchPath } from './front-hatch';
 import { corpsColor } from './corps-color';
 import { troopNames } from './recruitment';
 import { escape } from './icons';
+import { divisionCounterScale, mapDetail } from '../render/map-detail';
 
 export function coverageShade(divisions: number, provinces: number) {
   const ratio = divisions / Math.max(1, provinces);
   return ratio >= 1 ? 'green' : ratio >= 0.7 ? 'yellow' : 'red';
 }
 
-export const assignmentPatterns = ['green', 'yellow', 'red']
+const assignmentPatterns = ['green', 'yellow', 'red']
   .map(
     (id, i) =>
       `<pattern id="assign-${id}" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="${['#4ae678', '#ffdb48', '#ff554a'][i]}" stroke-width="3"/></pattern>`,
@@ -34,6 +35,9 @@ export function frontOrders(
       : '';
   const seam = (id: string, other: string) => borderPath(app, id, other);
   const layers = frontLayers(app);
+  const zoom = app.map.zoomLevel;
+  const detailed = mapDetail(zoom) >= 3;
+  const font = Math.max(7, 16 * divisionCounterScale(zoom));
   const rosters = new Map<number, Map<string, number>>();
   for (const division of store.state.army?.corps ?? []) {
     if (!division.group || division.nation !== store.nationId) continue;
@@ -48,7 +52,12 @@ export function frontOrders(
       f = unit.plan,
       middle = f.front[Math.floor(f.front.length / 2)],
       [x, y] = point(middle);
-    const roster = [...(rosters.get(unit.id) ?? [])].map(([name, n]) => `${name} ${n}개`).join(' · ');
+    const counts = [...(rosters.get(unit.id) ?? [])];
+    const total = counts.reduce((sum, [, n]) => sum + n, 0);
+    const roster =
+      detailed && counts.length
+        ? counts.map(([name, n]) => `${name} ${n}개`).join(' · ')
+        : `사단 ${total}개`;
     const stack = (id: string) => layers.get(id + ':' + f.opponent)!;
     const width = (id: string) => 8 + 6 * (stack(id).length - 1 - stack(id).indexOf(unit.id));
     nodes.push(
@@ -58,7 +67,7 @@ export function frontOrders(
           (id) =>
             `<path data-remove-front="${unit.id}" d="${seam(id, f.opponent)}" fill="none" stroke="${color}" stroke-width="${width(id)}" stroke-linecap="round"/>`,
         ),
-      `<text x="${x}" y="${y - 32 - stack(middle).indexOf(unit.id) * 18}" fill="white" stroke="#222" paint-order="stroke" stroke-width="3">${escape(unit.name ?? '제' + unit.id + '군단')} · ${escape(roster || '배정 사단 0개')}</text>`,
+      `<text class="front-assignment-label" x="${x}" y="${y - font * (2 + stack(middle).indexOf(unit.id) * 1.15)}" font-size="${font}" fill="white" stroke="#222" paint-order="stroke" stroke-width="${Math.max(1, font * 0.1875)}">${escape(unit.name ?? '제' + unit.id + '군단')} · ${escape(roster)}</text>`,
     );
     for (const [index, branch] of operations(f).entries()) {
       const attrs = `data-remove-route="${unit.id}" data-index="${index}"`;
@@ -86,4 +95,13 @@ export function frontOrders(
     }
   }
   return nodes;
+}
+
+export function frontMarkup(nodes: string[]) {
+  return (
+    '<defs><marker id="front-wide" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L12 6L0 12L4 6Z" fill="context-stroke"/></marker><marker id="front-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker><pattern id="front-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#ffd383"/></pattern>' +
+    assignmentPatterns +
+    '</defs>' +
+    nodes.join('')
+  );
 }

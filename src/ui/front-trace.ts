@@ -180,5 +180,5 @@ export function operationRunner(app: AtlasApp, nation: string, plan: import('../
     plan.route
       .map((id) => app.map.screenPoint(app.ctx.index.provinces.get(id)!.center).join(','))
       .join(' L');
-  return `<path class="front-runner" d="M-9 -6L5 0L-9 6L-5 0Z" style="offset-path:path('${d}');animation-delay:${-(performance.now() % 1800)}ms"/>`;
+  return `<path class="front-runner" d="M-9 -6L5 0L-9 6L-5 0Z" style="offset-path:path('${d}')"/>`;
 }

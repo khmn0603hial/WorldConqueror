@@ -1,4 +1,4 @@
-import { assignmentPatterns, coverageShade, frontOrders } from './front-orders';
+import { coverageShade, frontOrders, frontMarkup } from './front-orders';
 import { assignFront, removeOperation } from '../engine/operation-branches';
 import { bindFallback } from './fallback-editor';
 import { bindFrontHandles } from './front-handles';
@@ -44,6 +44,7 @@ export function bindFrontEditor(
     (line) => fallback.save(line),
   );
   const fallback = bindFallback(app, svg, map, () => mode, groupId, draw, reset);
+  let previousMarkup = '';
   function draw() {
     Object.assign(svg.style, {
       left: map.offsetLeft + 'px',
@@ -60,6 +61,7 @@ export function bindFrontEditor(
       )
     ) {
       if (svg.childNodes.length) svg.replaceChildren();
+      previousMarkup = '';
       svg.style.pointerEvents = 'none';
       return;
     }
@@ -89,11 +91,8 @@ export function bindFrontEditor(
     const grips = handles.markup();
     nodes.push(fallback.markup(handles.hidingFallback), grips);
     svg.classList.toggle('editing', Boolean(mode || grips));
-    svg.innerHTML =
-      '<defs><marker id="front-wide" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L12 6L0 12L4 6Z" fill="context-stroke"/></marker><marker id="front-tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker><pattern id="front-hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#ffd383"/></pattern>' +
-      assignmentPatterns +
-      '</defs>' +
-      nodes.join('');
+    const markup = frontMarkup(nodes);
+    if (markup !== previousMarkup) svg.innerHTML = previousMarkup = markup;
     svg.style.pointerEvents = mode ? 'auto' : 'none';
     svg.classList.toggle('front-pulse', mode === 'delete');
   }

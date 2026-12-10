@@ -156,6 +156,9 @@ export class WorldMap {
     this.camera.zoom(factor, x, y);
     this.refresh();
   }
+  get zoomLevel() {
+    return this.camera.k / this.camera.baseScale;
+  }
   pan(dx: number, dy: number) {
     this.camera.pan(dx, dy);
     this.requestDraw();
