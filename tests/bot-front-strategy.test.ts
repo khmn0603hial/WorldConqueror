@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { releaseAiDeployment } from '../src/engine/deployment-control.ts';
-import { emptyArmy, recruit } from '../src/engine/army.ts';
+import { emptyArmy, recruit, resolveCombatTick } from '../src/engine/army.ts';
+import { declarePreparedBotWars } from '../src/engine/bot-war-declarations.ts';
+import { initialPolitics } from '../src/engine/politics.ts';
 import { createConstructionState, provinceState } from '../src/engine/construction/state.ts';
 import { planBotFronts } from '../src/engine/bot-fronts.ts';
 import { advanceFrontPlans, editCorpsPlan } from '../src/engine/front-plans.ts';
@@ -149,4 +151,42 @@ test('Taking over an AI country releases automatic defenses and keeps player ord
   assert.equal(next.army!.groups![3].plan, plan);
   assert.equal(next.army!.corps[0].march, undefined);
   assert.deepEqual(next.army!.corps[1].march, s.army!.corps[1].march);
+});
+
+test('AI skips neutral borders and collapses duplicate automated fronts after justification', () => {
+  const s = setup();
+  s.resources!.nations.GER.atWarWith = [];
+  s.resources!.nations.FRA.atWarWith = [];
+  const [unit] = s.army!.corps;
+  const plan = { opponent: 'FRA', front: ['front'], route: [], running: false };
+  s.army!.groups = [1, 2].map((id) => ({ id, nation: 'GER', plan, deploymentControl: 'ai' }));
+  s.army!.corps = [
+    { ...unit, group: 1 },
+    { ...unit, id: unit.id + 1, group: 2 },
+  ];
+  assert.equal(planBotFronts(s, context, 'FRA').army!.groups!.length, 0);
+  s.politics = { GER: { ...initialPolitics('GER'), warJustifications: ['FRA'] } };
+  const planned = planBotFronts(s, context, 'FRA');
+  assert.equal(planned.army!.groups!.length, 1);
+  assert.equal(planned.army!.groups![0].plan!.preparing, true);
+  const staging = structuredClone(planned);
+  staging.army!.corps[0].location = 'rear-flat';
+  assert.equal(declarePreparedBotWars(staging, context, 'FRA'), staging);
+  assert.equal(declarePreparedBotWars(planned, context, 'GER'), planned);
+  assert.deepEqual(declarePreparedBotWars(planned, context, 'FRA').resources!.nations.GER.atWarWith, [
+    'FRA',
+  ]);
+});
+
+test('Peacetime units are repatriated from neutral territory but can remain in allied territory', () => {
+  const s = setup();
+  s.resources!.nations.GER.atWarWith = [];
+  s.resources!.nations.FRA.atWarWith = [];
+  s.army!.corps[0].location = 'enemy-border';
+  s.army!.corps[0].target = 'capital';
+  const returned = resolveCombatTick(s, context).army!.corps[0];
+  assert.equal(returned.location, 'front');
+  assert.equal(returned.target, undefined);
+  s.army!.factions = { FRA: ['FRA', 'GER'] };
+  assert.equal(resolveCombatTick(s, context).army!.corps[0].location, 'enemy-border');
 });

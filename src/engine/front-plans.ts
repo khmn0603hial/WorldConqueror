@@ -73,6 +73,7 @@ export function refreshFronts(s: ConstructionState, c: ConstructionContext) {
   if (!s.army?.groups?.some((g) => g.plan)) return s;
   const holder = (id: string) => s.army!.control[id] ?? c.profiles.get(id)?.ownerId;
   const finished = new Set<number>();
+  const assigned = new Map<string, Set<string>>();
   let changed = false;
   const groups = s.army.groups.map((g) => {
     const p = g.plan;
@@ -82,11 +83,18 @@ export function refreshFronts(s: ConstructionState, c: ConstructionContext) {
       for (const adj of c.profiles.get(id)?.neighborIds ?? [])
         if (friendlyFront(s, g.nation, holder(adj)) || !friendlyFront(s, g.nation, holder(id)))
           candidates.add(adj);
+    const claimed =
+      g.deploymentControl === 'ai' ? (assigned.get(g.nation) ?? new Set<string>()) : undefined;
     const front = [...candidates].filter(
       (id) =>
+        !claimed?.has(id) &&
         friendlyFront(s, g.nation, holder(id)) &&
         c.profiles.get(id)?.neighborIds.some((adj) => holder(adj) === p.opponent),
     );
+    if (claimed) {
+      for (const id of front) claimed.add(id);
+      assigned.set(g.nation, claimed);
+    }
     const original = operations(p);
     const remaining = original.flatMap((branch) => {
       let endpoint = branch.route.length - 1;

@@ -1,3 +1,4 @@
+import { repatriateDivisions } from './repatriation.ts';
 import { liberatedController } from './liberation.ts';
 import { unitSupply } from './supply.ts';
 import { commanderSpecialties, groupCommander } from './german-generals.ts';
@@ -213,6 +214,7 @@ export function resolveCombatTick(s: ConstructionState, c: ConstructionContext) 
   if (!s.army?.corps.length) return s;
   const army = structuredClone(s.army),
     next = { ...s, army };
+  repatriateDivisions(next, c);
   advanceMarches(next, c);
   const targets = new Set(army.corps.flatMap((u) => (u.target ? [u.target] : [])));
   for (const u of army.corps)

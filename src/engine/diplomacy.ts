@@ -41,7 +41,13 @@ export function warDeclarationBlock(
       : '의회에서 이 국가에 대한 전쟁명분을 승인받아야 합니다.')
   );
 }
-export function declareWar(s: ConstructionState, c: ConstructionContext, from: string, to: string) {
+export function declareWar(
+  s: ConstructionState,
+  c: ConstructionContext,
+  from: string,
+  to: string,
+  player: string | null = from,
+) {
   if (warDeclarationBlock(s, c, from, to)) return s;
   const side = (id: string) => s.army?.factions?.[factionLeader(s, id) ?? ''] ?? [id];
   let next = s;
@@ -65,6 +71,6 @@ export function declareWar(s: ConstructionState, c: ConstructionContext, from: s
       },
     };
   }
-  return notifyWarEntries(s, joinWars(next, from), [from, to]);
+  return notifyWarEntries(s, joinWars(next, player), [from, to]);
 }
 export { divisionVisible } from './division-intelligence.ts';

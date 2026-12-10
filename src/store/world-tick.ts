@@ -7,6 +7,7 @@ import { occupationTick } from '../engine/occupation';
 import { replenishPersonnel } from '../engine/personnel';
 import { supplyTick } from '../engine/supply';
 import { planBotFronts } from '../engine/bot-fronts';
+import { declarePreparedBotWars } from '../engine/bot-war-declarations';
 import { advanceFrontPlans, refreshFronts } from '../engine/front-plans';
 import { peaceTick } from '../engine/peace';
 import { joinWars } from '../engine/subject-wars';
@@ -34,6 +35,7 @@ export function advanceWorldTick(
   next = europeWarTick(next, context, playerId);
   next = supplyTick(next, context);
   next = planBotFronts(joinWars(next, playerId), context, playerId);
+  next = declarePreparedBotWars(next, context, playerId);
   next = advanceFrontPlans(next, context);
   next = peaceTick(
     relocateCapitals(resolveCombatTick(frontOrders(next, context, playerId), context), context),

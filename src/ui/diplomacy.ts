@@ -77,26 +77,26 @@ export function refreshDiplomacy(ctx: UiContext, root: HTMLElement, n: string) {
   updateMarkup(
     root,
     `<h2>${icon('flag')} ${ctx.ui.tab === 'factions' ? '세력' : '외교'}</h2>
-    ${parent ? `<p>종주국 · ${name(parent)}</p>` : ''}${subjects.length ? `<p>종속국 · ${subjects.join(' · ')}</p>` : ''}
-    <section><h3>교전국</h3><div class="diplomacy-flags">${flags(enemies) || '없음'}</div></section>
-    ${ctx.ui.tab === 'factions' ? `<section><h3>세력</h3>${leader ? `<p>${bloc(leader)} · 종주국 ${name(leader)} · ${store.state.army!.factions![leader].map(name).join(' · ')}</p>` : ''}<button data-faction="${!leader ? 'create' : leader === n ? 'dissolve' : 'leave'}">${!leader ? '세력 창설' : leader === n ? '세력 해체' : '세력 탈퇴'}</button>${target && leader === n && !factionLeader(store.state, target.id) ? '<button data-faction="invite">선택 국가 초대</button>' : ''}</section>` : ''}
-    ${ctx.ui.tab === 'diplomacy' ? `<section><h3>독립보장 국가</h3><div class="diplomacy-flags">${flags(protectedCountries) || '없음'}</div></section>${colonialPanel(ctx, n)}` : ''}
     <label>상대국 <select id="diplomacy-country"><option value="">국가 선택</option>${options.map((c) => `<option value="${c.id}">${name(c.id)}${me?.atWarWith.includes(c.id) ? ' (교전 중)' : ''}</option>`).join('')}</select></label>
     ${
       target && ctx.ui.tab !== 'factions'
         ? `<section class="diplomacy-target" aria-label="상대국 정보">
       <header>${flag(target, true, store.state)}<h3>${name(target.id)}</h3></header>
-      <p>${me?.atWarWith.includes(target.id) ? '교전 중' : leader && targetLeader === leader ? '같은 세력' : protection ? '독립보장 중' : me?.transitAllies.includes(target.id) ? '우호국' : '중립'}${targetLeader ? ` · ${bloc(targetLeader)}` : ''}</p>
-      ${protectors.length || protection ? `<p>독립보장 제공국</p><div class="diplomacy-flags">${protection ? `<span>${flag(ctx.index.countries.get(n)!, false, store.state)} ${name(n)}</span>` : ''}${flags(protectors)}</div>` : ''}
-      ${nationEffects(ctx, target.id)}
       ${store.state.germanFocus?.pact && [n, target.id].includes('GER') && [n, target.id].includes('SOV') ? '<button data-break-pact>독소 불가침 조약 파기</button>' : ''}
       <button data-guarantee="${target.id}" aria-pressed="${protection}" ${me?.atWarWith.includes(target.id) ? 'disabled' : ''}>${protection ? '독립보장 철회' : '독립보장'}</button>
       <button data-justify-war="${target.id}" ${approved || pending || justificationBlock ? 'disabled' : ''} title="${escape(justificationBlock ?? '승인된 전쟁명분으로 이 국가에 선전포고할 수 있습니다.')}">${approved ? '전쟁명분 승인됨' : pending ? '전쟁명분 심의 중' : '전쟁명분 생성'}</button>
       <button data-declare-war="${target.id}" ${block ? 'disabled' : ''}>⚔ 선전포고</button>
       ${block ? `<p>${escape(block)}</p>` : ''}
+      <p>${me?.atWarWith.includes(target.id) ? '교전 중' : leader && targetLeader === leader ? '같은 세력' : protection ? '독립보장 중' : me?.transitAllies.includes(target.id) ? '우호국' : '중립'}${targetLeader ? ` · ${bloc(targetLeader)}` : ''}</p>
+      ${protectors.length || protection ? `<p>독립보장 제공국</p><div class="diplomacy-flags">${protection ? `<span>${flag(ctx.index.countries.get(n)!, false, store.state)} ${name(n)}</span>` : ''}${flags(protectors)}</div>` : ''}
+      ${nationEffects(ctx, target.id)}
     </section>`
         : ''
-    }`,
+    }
+    ${parent ? `<p>종주국 · ${name(parent)}</p>` : ''}${subjects.length ? `<p>종속국 · ${subjects.join(' · ')}</p>` : ''}
+    <section><h3>교전국</h3><div class="diplomacy-flags">${flags(enemies) || '없음'}</div></section>
+    ${ctx.ui.tab === 'factions' ? `<section><h3>세력</h3>${leader ? `<p>${bloc(leader)} · 종주국 ${name(leader)} · ${store.state.army!.factions![leader].map(name).join(' · ')}</p>` : ''}<button data-faction="${!leader ? 'create' : leader === n ? 'dissolve' : 'leave'}">${!leader ? '세력 창설' : leader === n ? '세력 해체' : '세력 탈퇴'}</button>${target && leader === n && !factionLeader(store.state, target.id) ? '<button data-faction="invite">선택 국가 초대</button>' : ''}</section>` : ''}
+    ${ctx.ui.tab === 'diplomacy' ? `<section><h3>독립보장 국가</h3><div class="diplomacy-flags">${flags(protectedCountries) || '없음'}</div></section>${colonialPanel(ctx, n)}` : ''}`,
   );
   const select = root.querySelector<HTMLSelectElement>('#diplomacy-country')!;
   const value = target?.id ?? '';
