@@ -10,6 +10,7 @@ import { eventState } from '../src/engine/coalitions.ts';
 import { createConstructionState } from '../src/engine/construction/state.ts';
 import {
   advanceGermanFocus,
+  cancelGermanFocus,
   germanFocus,
   germanFocusLock,
   selectGermanBranch,
@@ -78,6 +79,18 @@ test('Interwar focuses open by year and alternate routes follow the selected bra
     assert.equal(germanFocus(startGermanFocus(routed, context, id)).active?.id, id);
     assert.equal(germanFocusLock(routed, 'mandate', context), '파시즘 분기 필요');
   }
+});
+
+test('Cancelling a focus clears its remaining time without applying its completion effects', () => {
+  const context = { profiles: new Map() } as ConstructionContext;
+  const fresh = createConstructionState();
+  const active = startGermanFocus(fresh, context, 'relief-works');
+  assert.equal(cancelGermanFocus(active, 'industrial-survey'), active);
+  const cancelled = cancelGermanFocus(active, 'relief-works');
+  assert.equal(germanFocus(cancelled).active, undefined);
+  assert.deepEqual(germanFocus(cancelled).completed, []);
+  const restarted = startGermanFocus({ ...cancelled, tick: 16 }, context, 'relief-works');
+  assert.equal(germanFocus(restarted).active?.finish, 216);
 });
 
 test('Characters can be appointed in a fresh game, reassigned, and dismissed', () => {

@@ -30,6 +30,7 @@ const factoryByFocus: Record<string, BuildingType> = {
   integration: 'INFRASTRUCTURE',
   fortify: 'FORTIFICATIONS',
 };
+export const focusIndustry = (id: string) => factoryByFocus[id] ?? 'CIVILIAN_COMPLEX';
 function addFocusIndustry(
   s: ConstructionState,
   c: ConstructionContext,
@@ -108,7 +109,7 @@ export function applyGermanFocus(s: ConstructionState, c: ConstructionContext, n
       };
   }
   if (node.category === 'industry') {
-    next = addFocusIndustry(next, c, node.id, factoryByFocus[node.id] ?? 'CIVILIAN_COMPLEX');
+    next = addFocusIndustry(next, c, node.id, focusIndustry(node.id));
     const nation = nationState(next, 'GER');
     next = {
       ...next,

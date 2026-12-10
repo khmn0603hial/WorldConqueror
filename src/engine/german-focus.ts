@@ -61,6 +61,11 @@ export function startGermanFocus(s: ConstructionState, c: ConstructionContext, i
   if (!node || germanFocusLock(s, id, c)) return s;
   return { ...s, germanFocus: { ...germanFocus(s), active: { id, finish: s.tick + node.days * 4 } } };
 }
+export function cancelGermanFocus(s: ConstructionState, id: string) {
+  const focus = germanFocus(s);
+  if (focus.active?.id !== id) return s;
+  return { ...s, germanFocus: { ...focus, active: undefined } };
+}
 export function advanceGermanFocus(s: ConstructionState, c: ConstructionContext, player: string | null) {
   if (!s.resources?.nations.GER || s.army?.defeated?.includes('GER')) return s;
   const year = gameYear(s.tick);

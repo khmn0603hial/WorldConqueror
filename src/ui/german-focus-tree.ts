@@ -5,6 +5,7 @@ import type { AtlasApp } from '../app';
 import { bindResearchPan } from './research-pan';
 import { escape, icon } from './icons';
 import { updateMarkup } from './update-markup';
+import { germanFocusProgress } from './focus-progress';
 
 const columnWidth = 179;
 const rowHeight = 132;
@@ -78,7 +79,7 @@ function renderTree(app: AtlasApp) {
           : effects[node.category];
       const hint = [lock, node.days + '일', benefit].filter(Boolean).join(' · ');
       cards.push(
-        `<button class="focus-node ${done ? 'is-complete' : active ? 'is-current' : lock ? '' : 'is-available'}" style="left:${x}px;top:${y}px" data-german-focus="${node.id}" ${lock ? 'disabled' : ''} title="${escape(hint)}">${icon(categories[node.category])}<b>${exclusive ? '&lt; ' : ''}${escape(node.name)}${exclusive ? ' &gt;' : ''}</b><small>${escape(status)}</small></button>`,
+        `<button class="focus-node ${done ? 'is-complete' : active ? 'is-current' : lock ? '' : 'is-available'}" style="left:${x}px;top:${y}px" data-german-focus="${node.id}" title="${escape(hint)}">${icon(categories[node.category])}<b>${exclusive ? '&lt; ' : ''}${escape(node.name)}${exclusive ? ' &gt;' : ''}</b><small>${escape(status)}</small></button>`,
       );
     }
   }
@@ -93,10 +94,11 @@ export function bindGermanFocusTree(app: AtlasApp) {
   const dialog = document.createElement('dialog');
   dialog.className = 'focus-tree';
   dialog.setAttribute('aria-labelledby', 'focus-tree-title');
-  dialog.innerHTML = `<header><h2 id="focus-tree-title">${icon('target')} 독일 국가중점</h2><button aria-label="계통도 닫기" data-close-focus>×</button></header><div class="focus-viewport" tabindex="0" aria-label="국가중점 계통도"><div class="focus-chart"></div></div>`;
+  dialog.innerHTML = `<header><h2 id="focus-tree-title">${icon('target')} 독일 국가중점</h2><div class="focus-tree-progress"></div><button aria-label="계통도 닫기" data-close-focus>×</button></header><div class="focus-viewport" tabindex="0" aria-label="국가중점 계통도"><div class="focus-chart"></div></div>`;
   document.body.append(dialog);
   const viewport = dialog.querySelector<HTMLElement>('.focus-viewport')!;
   const chart = dialog.querySelector('.focus-chart')!;
+  const countdown = dialog.querySelector('.focus-tree-progress')!;
   bindResearchPan(viewport);
   let previous = '';
   const refresh = () => {
@@ -106,6 +108,7 @@ export function bindGermanFocusTree(app: AtlasApp) {
       return;
     }
     const state = store.state;
+    updateMarkup(countdown, germanFocusProgress(app.ctx));
     const key = JSON.stringify([
       Math.floor(state.tick / 4),
       state.germanFocus,

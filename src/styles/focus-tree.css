@@ -19,6 +19,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 10px 17px;
   background: #343e31;
   border-bottom: 1px solid #a89672;
@@ -30,13 +31,95 @@
   margin: 0;
   font-size: 20px;
 }
-.focus-tree header button {
+.focus-tree [data-close-focus],
+.focus-detail [data-focus-detail-close] {
   width: 38px;
   height: 36px;
   border: 1px solid #97805d;
   background: #55382e;
   color: #fff4df;
   font-size: 23px;
+}
+.focus-tree-progress {
+  width: min(290px, 43vw);
+}
+.focus-progress {
+  display: grid;
+  gap: 5px;
+  margin-block: 4px 10px;
+}
+.focus-progress button {
+  text-align: left;
+}
+.focus-countdown {
+  display: grid;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.focus-countdown progress {
+  width: 100%;
+  height: 13px;
+  accent-color: #c79f46;
+}
+.focus-detail {
+  position: fixed;
+  z-index: 21;
+  inset: 0;
+  width: min(470px, 92vw);
+  max-height: 85dvh;
+  overflow: auto;
+  padding: 0;
+  border: 2px solid #a78c60;
+  background: #eee3c9;
+  color: #2e2920;
+  box-shadow: 0 14px 44px #0008;
+}
+.focus-detail > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 12px 16px;
+  background: #303a30;
+  color: #fff4d8;
+}
+.focus-detail h2 {
+  margin: 0;
+  font-size: 21px;
+}
+.focus-detail-body {
+  padding: 14px 16px;
+}
+.focus-detail-body h3 {
+  margin-block: 10px 4px;
+}
+.focus-detail-body p,
+.focus-detail-body ul {
+  margin-block: 0 10px;
+}
+.focus-detail-body ul {
+  padding-left: 1.3em;
+}
+.focus-detail-body li + li {
+  margin-top: 4px;
+}
+.focus-detail footer {
+  margin-top: 14px;
+}
+.focus-detail footer button {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid #80694c;
+  background: #31523f;
+  color: #fff6dd;
+  font-weight: bold;
+}
+.focus-detail footer [data-focus-cancel] {
+  background: #753e34;
+}
+.focus-detail footer button:disabled {
+  background: #d4c7ad;
+  color: #534b3a;
 }
 .focus-viewport {
   flex: 1;

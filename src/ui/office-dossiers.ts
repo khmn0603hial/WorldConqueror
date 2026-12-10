@@ -1,5 +1,6 @@
 import { nationalLeader } from '../engine/national-leader';
-import { germanFocusPanel, germanFocusProgress } from './german-focus';
+import { germanFocusPanel } from './german-focus';
+import { germanFocusProgress } from './focus-progress';
 import { colonialPanel } from './colonial';
 import { warSupport } from '../engine/bot-technology';
 import { refreshDiplomacy } from './diplomacy';
