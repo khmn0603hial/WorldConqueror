@@ -114,8 +114,10 @@ export function bindArmy(app: AtlasApp) {
       canObserveDivision(store.state, store.context, n, u, location);
     const moving: typeof a.corps = [];
     const parts: string[] = [level >= 2 ? movementGraphics(app, canvas) : ''];
-    const visibleUnits = a.corps.filter((unit) => canSee(unit.location) && observe(unit));
-    if (Math.round(zoom * 100) < 2426) {
+    const zoomPercent = Math.round(zoom * 100);
+    const visibleUnits =
+      zoomPercent > 220 ? a.corps.filter((unit) => canSee(unit.location) && observe(unit)) : [];
+    if (zoomPercent < 2426) {
       for (const cluster of groupDivisionCounters(visibleUnits, pointAt, n)) {
         const { units, x, y, mixed } = cluster;
         const u = units[0],
