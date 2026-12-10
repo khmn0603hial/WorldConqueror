@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { releaseAiDeployment } from '../src/engine/deployment-control.ts';
 import { emptyArmy, recruit } from '../src/engine/army.ts';
 import { createConstructionState, provinceState } from '../src/engine/construction/state.ts';
 import { planBotFronts } from '../src/engine/bot-fronts.ts';
-import { advanceFrontPlans } from '../src/engine/front-plans.ts';
+import { advanceFrontPlans, editCorpsPlan } from '../src/engine/front-plans.ts';
 import { newResourceNation } from '../src/engine/resource-setup.ts';
 import type { ConstructionState, ProvinceProfile } from '../src/types/construction';
 
@@ -124,4 +125,28 @@ test('Liberation returns allied cores while ordinary allied colonies stay under 
   s.army!.control = { allied: 'FRA', colony: 'FRA' };
   assert.equal(liberatedController(s, c, 'allied', 'GER'), 'GBR');
   assert.equal(liberatedController(s, c, 'colony', 'GER'), 'GER');
+});
+
+test('Taking over an AI country releases automatic defenses and keeps player orders', () => {
+  const s = setup();
+  const [unit] = s.army!.corps;
+  const plan = { opponent: 'FRA', front: ['front'], route: [], running: false };
+  s.army!.groups = [
+    { id: 10, nation: 'GER', plan, deploymentControl: 'ai' },
+    { id: 11, nation: 'GER', fallback: ['front'] },
+    { id: 12, nation: 'GER' },
+    { id: 13, nation: 'FRA', plan, deploymentControl: 'ai' },
+  ];
+  s.army!.corps = [
+    { ...unit, id: 1, group: 10, planOrder: true, march: { path: ['rear-hill'], elapsed: 1 } },
+    { ...unit, id: 2, group: 11, march: { path: ['rear-flat'], elapsed: 1 } },
+    { ...unit, id: 3, group: 12 },
+  ];
+  const next = releaseAiDeployment(editCorpsPlan(s, 12, { plan }), 'GER');
+  assert.equal(next.army!.groups![0].plan, undefined);
+  assert.equal(next.army!.groups![1].fallback, undefined);
+  assert.equal(next.army!.groups![2].plan, plan);
+  assert.equal(next.army!.groups![3].plan, plan);
+  assert.equal(next.army!.corps[0].march, undefined);
+  assert.deepEqual(next.army!.corps[1].march, s.army!.corps[1].march);
 });

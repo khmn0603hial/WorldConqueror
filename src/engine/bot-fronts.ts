@@ -113,8 +113,8 @@ export function planBotFronts(s: ConstructionState, c: ConstructionContext, play
           running: false,
           ...(planned?.has(opponent) ? { preparing: true } : {}),
         };
-        if (JSON.stringify(g.plan) === JSON.stringify(plan)) continue;
-        groups[i] = { ...g, plan };
+        if (g.deploymentControl === 'ai' && JSON.stringify(g.plan) === JSON.stringify(plan)) continue;
+        groups[i] = { ...g, plan, deploymentControl: 'ai' };
         if (g.plan?.running) halt.add(g.id);
         changed = true;
         continue;
@@ -138,9 +138,9 @@ export function planBotFronts(s: ConstructionState, c: ConstructionContext, play
           plan.depthLine = depthDefense(s, c, front, friendly, assigned.length);
         }
       }
-      if (JSON.stringify(g.plan) === JSON.stringify(plan)) continue;
+      if (g.deploymentControl === 'ai' && JSON.stringify(g.plan) === JSON.stringify(plan)) continue;
       if (g.plan?.running && !plan.running) halt.add(g.id);
-      groups[i] = { ...g, plan };
+      groups[i] = { ...g, plan, deploymentControl: 'ai' };
       changed = true;
     }
   }

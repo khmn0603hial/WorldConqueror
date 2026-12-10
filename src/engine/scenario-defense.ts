@@ -32,7 +32,7 @@ export function seedBorderDefense(
   let next = army.next;
   const assign = (group: Omit<NonNullable<Army['groups']>[number], 'id'>, units: Corps[]) => {
     const id = next++;
-    groups.push({ ...group, id });
+    groups.push({ ...group, id, deploymentControl: 'ai' });
     for (const unit of units) placements.set(unit.id, id);
   };
   const ports = [...c.profiles.values()].filter((p) => (s.provinces[p.id]?.works.NAVAL_PORT ?? 0) > 0);

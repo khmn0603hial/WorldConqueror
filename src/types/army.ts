@@ -68,6 +68,7 @@ export interface Army {
     name?: string;
     plan?: FrontPlan;
     fallback?: string[];
+    deploymentControl?: 'ai' | 'player';
   }[];
   generals?: { id: number; nation: string; stats: Commander }[];
   corps: Corps[];

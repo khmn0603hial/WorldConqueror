@@ -248,7 +248,13 @@ export function editCorpsPlan(
         )
       : s.army.corps;
   const groups = s.army.groups?.map((g) =>
-    g.id === id ? { ...g, ...('plan' in patch ? { fallback: undefined } : {}), ...patch } : g,
+    g.id === id
+      ? {
+          ...g,
+          ...('plan' in patch ? { fallback: undefined, deploymentControl: 'player' as const } : {}),
+          ...patch,
+        }
+      : g,
   );
   return { ...s, army: { ...s.army, corps, groups } };
 }

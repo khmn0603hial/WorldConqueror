@@ -10,7 +10,7 @@ export function assignFallback(
   c: ConstructionContext,
   groupId: number,
   line: string[],
-) {
+): ConstructionState {
   const army = s.army,
     group = army?.groups?.find((g) => g.id === groupId);
   if (
@@ -30,7 +30,14 @@ export function assignFallback(
     army: {
       ...army,
       groups: army.groups!.map((g) =>
-        g === group ? { ...g, plan: undefined, fallback: line.length ? [...line] : undefined } : g,
+        g === group
+          ? {
+              ...g,
+              plan: undefined,
+              fallback: line.length ? [...line] : undefined,
+              deploymentControl: 'player',
+            }
+          : g,
       ),
       corps: army.corps.map((u) =>
         u.group === groupId && u.planOrder
