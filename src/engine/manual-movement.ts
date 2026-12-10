@@ -240,6 +240,18 @@ function seaRoute(s: ConstructionState, c: ConstructionContext, u: Corps, from: 
       (s.provinces[p.id]?.works.NAVAL_PORT ?? 0) > 0 &&
       ['home', 'ally'].includes(relation(s, c, u.nation, p.id)),
   );
+  const reachableByLand = (start: string) => {
+    const visited = new Set([start]);
+    for (const id of visited)
+      for (const adjacent of c.profiles.get(id)?.neighborIds ?? []) {
+        if (visited.has(adjacent)) continue;
+        const side = relation(s, c, u.nation, adjacent);
+        if (side === 'home' || side === 'ally') visited.add(adjacent);
+      }
+    return visited;
+  };
+  const fromLand = reachableByLand(from);
+  const goalLand = landing ? undefined : reachableByLand(goal);
   const nearest = (id: string) =>
     [...ports].sort(
       (a, b) =>
@@ -248,7 +260,10 @@ function seaRoute(s: ConstructionState, c: ConstructionContext, u: Corps, from: 
   const land = (a: string, b: string) => {
     return fastestRoute(s, c, u, a, b, true);
   };
-  for (const departure of nearest(from)) {
+  const arrivals = goalLand ? nearest(goal).filter((port) => goalLand.has(port.id)) : [];
+  if (!landing && !arrivals.length) return null;
+  const arrivalRoutes = new Map<string, string[] | null>();
+  for (const departure of nearest(from).filter((port) => fromLand.has(port.id))) {
     const first = land(from, departure.id);
     if (!first) continue;
     const reachable = (id: string) => {
@@ -257,10 +272,12 @@ function seaRoute(s: ConstructionState, c: ConstructionContext, u: Corps, from: 
     };
     if (landing && reachable(goal) && isSeaLeg(c, departure.id, goal)) return [...first, goal];
     if (landing) continue;
-    for (const arrival of nearest(goal)) {
+    for (const arrival of arrivals) {
       if (arrival === departure || !isSeaLeg(c, departure.id, arrival.id)) continue;
-      const end = land(arrival.id, goal);
-      if (end && reachable(arrival.id)) return [...first, arrival.id, ...end];
+      if (!reachable(arrival.id)) continue;
+      if (!arrivalRoutes.has(arrival.id)) arrivalRoutes.set(arrival.id, land(arrival.id, goal));
+      const end = arrivalRoutes.get(arrival.id);
+      if (end) return [...first, arrival.id, ...end];
     }
   }
   return null;

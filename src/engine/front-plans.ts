@@ -220,8 +220,7 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
             slots[i % slots.length],
           )
         : preferred;
-      if (goal && u.location !== goal)
-        moves.set(u.id, { goal, source: !attack && plan.defense ? 'fallback' : 'plan' });
+      if (goal && u.location !== goal) moves.set(u.id, { goal, source: attack ? 'plan' : 'fallback' });
     }
   }
   return issueMovementOrders(next, c, moves);
