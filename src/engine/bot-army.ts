@@ -73,7 +73,13 @@ export function advanceBotArmy(s: ConstructionState, c: ConstructionContext, id:
         )
       )
         continue;
-      if (available <= 0) break;
+      const reserve =
+        available <= 0
+          ? production.lines.find(
+              (l) => l.nationId === id && l.equipmentType === 'INFANTRY_EQ' && l.assignedFactories > 1,
+            )
+          : undefined;
+      if (available <= 0 && !reserve) break;
       const added = addProductionLine(
         production,
         id,
@@ -86,11 +92,15 @@ export function advanceBotArmy(s: ConstructionState, c: ConstructionContext, id:
         production: {
           ...added,
           lines: added.lines.map((l) =>
-            l.id === production.nextId ? { ...l, assignedFactories: 1 } : l,
+            l.id === production.nextId
+              ? { ...l, assignedFactories: 1 }
+              : l.id === reserve?.id
+                ? { ...l, assignedFactories: l.assignedFactories - 1 }
+                : l,
           ),
         },
       };
-      available--;
+      if (!reserve) available--;
     }
   }
   function registered(f: Formation) {

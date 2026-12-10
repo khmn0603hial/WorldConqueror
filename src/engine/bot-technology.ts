@@ -58,6 +58,12 @@ export function advanceBotTechnology(
       );
       if ((line.modelLevel ?? 1) >= level || !line.assignedFactories) continue;
       if (
+        line.equipmentType === 'SUPPORT_EQ' &&
+        (line.modelLevel ?? 1) === 1 &&
+        line.assignedFactories === 1
+      )
+        continue;
+      if (
         !production.lines.some(
           (l) => l.nationId === id && l.equipmentType === line.equipmentType && l.modelLevel === level,
         )
