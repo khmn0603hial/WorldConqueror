@@ -212,6 +212,8 @@ export function bindActions(app: AtlasApp) {
     }
     if (data.province) app.inspect(ctx.index.provinces.get(data.province)!.stateId, data.province);
     if (data.city) app.focusCity(data.city);
+    const menu = (event.target as Element).closest<HTMLDetailsElement>('.left-feature-rail');
+    if (menu && (event.target as Element).closest('.feature-menu button')) menu.open = false;
     if (data.tab && store.nationId) app.setTab(data.tab as UiState['tab']);
     if (data.provinceFocus) app.focusProvince(data.provinceFocus);
     if (data.build) {

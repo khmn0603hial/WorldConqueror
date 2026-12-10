@@ -25,6 +25,10 @@ elif world['metadata'].get('topologyRepair'):
     result['previousWorldSha256'] = world['metadata']['topologyRepair']['inputSha256']
 elif world['metadata'].get('connectedRiverRepair'):
     result['previousWorldSha256'] = world['metadata']['connectedRiverRepair']['inputSha256']
+if world['metadata'].get('canadaSubdivision'):
+    result.setdefault('previousWorldSha256s', []).append(
+        world['metadata']['canadaSubdivision']['previousWorldSha256']
+    )
 (ROOT / 'public/construction-profiles.json').write_text(
     json.dumps(result, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 print(f'Coastal provinces: {len(coastal_ids)}; world unchanged: {result["worldSha256"]}')

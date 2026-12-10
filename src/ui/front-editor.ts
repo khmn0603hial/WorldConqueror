@@ -122,7 +122,8 @@ export function bindFrontEditor(
       return;
     }
     if (value === 'execute') {
-      if (g.plan?.route.length) change({ plan: { ...g.plan, running: !g.plan.running } });
+      if (g.plan && (g.plan.route.length || g.plan.stance === 'aggressive'))
+        change({ plan: { ...g.plan, running: !g.plan.running } });
       return;
     }
     if (mode === value) {
@@ -192,7 +193,7 @@ export function bindFrontEditor(
         borders.get(enemy)!,
         (id) => app.ctx.index.provinces.get(id)!.neighborIds,
       );
-      change({ plan: { opponent: enemy, front: trail, route: [], running: false } });
+      change({ plan: { opponent: enemy, front: trail, route: [], running: false, stance: 'active' } });
       reset();
       return;
     }
@@ -206,7 +207,15 @@ export function bindFrontEditor(
       borders.set(enemy, section);
       trail = [anchor];
       if (e.button === 0) {
-        change({ plan: { opponent: enemy, front: borders.get(enemy)!, route: [], running: false } });
+        change({
+          plan: {
+            opponent: enemy,
+            front: borders.get(enemy)!,
+            route: [],
+            running: false,
+            stance: 'active',
+          },
+        });
         reset();
         return;
       }
@@ -257,7 +266,8 @@ export function bindFrontEditor(
   };
   svg.onpointerup = () => {
     if (mode === 'trace' || !anchor) return;
-    if (mode === 'front') change({ plan: { opponent: enemy, front: trail, route: [], running: false } });
+    if (mode === 'front')
+      change({ plan: { opponent: enemy, front: trail, route: [], running: false, stance: 'active' } });
     else if (group()?.plan && trail.length > 1)
       change({
         plan: {

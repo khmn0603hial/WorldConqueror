@@ -6,12 +6,15 @@ import { createHash } from 'node:crypto';
 test('Reviewed upgraded map and coastal profile hashes stay synchronized', () => {
   const data = readFileSync(new URL('../public/world.json', import.meta.url));
   const digest = createHash('sha256').update(data).digest('hex');
-  assert.equal(digest, 'ec6a1f6235dc34ddf152091d578366d2165fa34f15b15ab6dd3b0d5db1c3b489');
+  assert.equal(digest, '087529d1393c0ff797173513d39c4af146c3a8b135ffa0e88f55d11181194d4c');
   const profiles = JSON.parse(
     readFileSync(new URL('../public/construction-profiles.json', import.meta.url), 'utf8'),
   );
   assert.equal(profiles.worldSha256, digest);
   const world = JSON.parse(data.toString());
+  const canada = world.states.filter((state: { ownerId: string }) => state.ownerId === 'CAN');
+  assert.equal(canada.length, 9);
+  assert.ok(canada.every((state: { provinceIds: string[] }) => state.provinceIds.length >= 5));
   const ids = new Set(world.provinces.map((p: { id: string }) => p.id));
   assert.ok(profiles.coastalProvinceIds.every((id: string) => ids.has(id)));
   assert.equal(new Set(profiles.coastalProvinceIds).size, profiles.coastalProvinceIds.length);

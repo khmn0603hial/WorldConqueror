@@ -31,16 +31,27 @@ export function advanceBotTechnology(
   if (!state.resources) return state;
   let next = state;
   const year = gameYear(state.tick);
-  for (const [index, id] of Object.keys(state.resources.nations).entries()) {
-    if (state.tick % 28 !== index % 28) continue;
-    if (id === player || next.army?.defeated?.includes(id)) continue;
-    const prefersMilitary = warSupport(next, id) >= 50;
-    const candidates = [...SCIENCE_TREE, ...weaponProjects].sort((a, b) => {
+  const priorities = new Map<
+    boolean,
+    ((typeof weaponProjects)[number] | (typeof SCIENCE_TREE)[number])[]
+  >();
+  const candidatesFor = (prefersMilitary: boolean) => {
+    const cached = priorities.get(prefersMilitary);
+    if (cached) return cached;
+    const sorted = [...SCIENCE_TREE, ...weaponProjects].sort((a, b) => {
       const score = (p: typeof a) =>
         Math.max(0, p.targetYear - year) * 3 +
         (('category' in p || p.id.includes('MOTOR_')) === prefersMilitary ? 0 : 2);
       return score(a) - score(b);
     });
+    priorities.set(prefersMilitary, sorted);
+    return sorted;
+  };
+  for (const [index, id] of Object.keys(state.resources.nations).entries()) {
+    if (state.tick % 28 !== index % 28) continue;
+    if (id === player || next.army?.defeated?.includes(id)) continue;
+    const prefersMilitary = warSupport(next, id) >= 50;
+    const candidates = candidatesFor(prefersMilitary);
     for (const project of candidates) {
       const research = nationResearch(next, id);
       if (research.slots.every(Boolean)) break;

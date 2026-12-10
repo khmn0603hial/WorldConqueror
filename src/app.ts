@@ -1,3 +1,4 @@
+import { ensureConsoleNation } from './engine/console-cheats';
 import { bindSupply, disableSupplyOverlay } from './ui/supply';
 import { bindDiplomacy } from './ui/diplomacy';
 import { bindPeace } from './ui/peace';
@@ -197,6 +198,8 @@ export class AtlasApp {
     $('#toast').hidden = true;
     $('#tooltip').hidden = true;
     construction.beginSession(resume && !!ui.saved, ui.candidate);
+    if (resume && !construction.state.resources?.nations[ui.candidate])
+      construction.editGovernment((s) => ensureConsoleNation(s, ui.candidate), 'automatic');
     construction.setNation(ui.candidate);
     try {
       localStorage.setItem(SCENARIO_KEY, JSON.stringify(ui.game));

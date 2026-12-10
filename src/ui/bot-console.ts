@@ -1,3 +1,4 @@
+import { ensureConsoleNation, grantLatestEquipment, unlockAllResearch } from '../engine/console-cheats';
 import type { AtlasApp } from '../app';
 import { chooseCountry } from '../game';
 
@@ -18,14 +19,32 @@ export function bindBotConsole(app: AtlasApp) {
   );
   console.addEventListener('submit', (event) => {
     event.preventDefault();
-    const match = /^tag(?:\s+([\w-]+)|\(([\w-]+)\))$/i.exec(input.value.trim());
+    const match = /^(tag|gun|tec)(?:\s+([\w-]+)|\s*\(([\w-]+)\))$/i.exec(input.value.trim());
     if (!match || !app.ctx.construction.nationId) {
-      output.textContent = '게임 중 tag GER 또는 tag(GER) 형식으로 입력하세요.';
+      output.textContent = '게임 중 tag GER · gun GER · tec GER 형식으로 입력하세요.';
       return;
     }
-    const id = (match[1] ?? match[2]).toUpperCase();
+    const requested = (match[2] ?? match[3]).toUpperCase();
+    const id = app.ctx.world.countries.find((country) => country.id.toUpperCase() === requested)?.id;
+    const command = match[1].toLowerCase();
+    if (!id) {
+      output.textContent = `존재하지 않는 국가 코드 · ${requested}`;
+      return;
+    }
+    const store = app.ctx.construction;
+    if (command !== 'tag') {
+      store.editGovernment(
+        (s) => (command === 'gun' ? grantLatestEquipment(s, id) : unlockAllResearch(s, id)),
+        'automatic',
+      );
+      output.textContent = command === 'gun' ? `${id} 최신 장비 지급` : `${id} 전체 기술 완료`;
+      input.select();
+      return;
+    }
+
     try {
-      app.ctx.ui.saved = chooseCountry(app.ctx.ui.game, app.ctx.world, id);
+      store.editGovernment((s) => ensureConsoleNation(s, id, true), 'automatic');
+      app.ctx.ui.saved = chooseCountry(app.ctx.ui.game, app.ctx.world, id, true);
       app.start(true);
       input.value = '';
       console.hidden = true;

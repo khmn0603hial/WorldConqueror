@@ -215,3 +215,50 @@
 .left-panel:has(#resume) #left-footer {
   display: block;
 }
+.left-feature-rail > summary {
+  list-style: none;
+  cursor: pointer;
+  width: 52px;
+  padding: 6px 4px;
+  text-align: center;
+  color: #302b20;
+  background: #e7d6ad;
+  border: 1px solid #947956;
+  border-radius: 6px;
+}
+.left-feature-rail > summary::-webkit-details-marker,
+.left-feature-rail:not([open]) .tabs-close-label,
+.left-feature-rail[open] .tabs-open-label {
+  display: none;
+}
+.left-feature-rail .feature-menu {
+  width: min(270px, calc(100vw - 24px));
+  max-height: min(52dvh, 386px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 5px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid #947956;
+  border-radius: 6px;
+  background: #38392e;
+}
+.workspace .left-feature-rail .feature-menu button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: auto;
+  min-height: 40px;
+  padding: 4px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+.left-feature-rail .feature-menu button::after {
+  content: attr(aria-label);
+  font-size: 12px;
+  font-weight: bold;
+}

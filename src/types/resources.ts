@@ -64,6 +64,7 @@ export interface ResourceGameState {
   population?: Readonly<Record<string, number>>;
   production?: Record<string, { base: ResourceAmounts; bonus: ResourceAmounts }>;
   ports?: ReadonlySet<string>;
+  factoryPools?: Map<string, number[]>;
   resources: ResourceState;
   construction: ConstructionState;
   provinces: Readonly<Record<string, ResourceProvince>>;

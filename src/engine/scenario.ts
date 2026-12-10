@@ -11,9 +11,14 @@ export const createGame = (): GameState => ({
 });
 
 /** The only domain transition in v0.1; no tick loop or placeholder combat. */
-export function chooseCountry(state: GameState, world: World, countryId: string): GameState {
+export function chooseCountry(
+  state: GameState,
+  world: World,
+  countryId: string,
+  force = false,
+): GameState {
   const country = world.countries.find((c) => c.id === countryId);
-  if (!country?.playable || !country.ownedStateIds.length)
+  if (!country || (!force && (!country.playable || !country.ownedStateIds.length)))
     throw new Error('플레이 가능한 국가가 아닙니다.');
   return {
     ...state,
@@ -21,7 +26,7 @@ export function chooseCountry(state: GameState, world: World, countryId: string)
     playerCountryId: countryId,
     relations: Object.fromEntries(
       world.countries
-        .filter((c) => c.playable)
+        .filter((c) => c.playable || c.id === countryId)
         .map((c) => [c.id, c.id === countryId ? 'PLAYER' : 'ENEMY']),
     ),
   };
@@ -40,7 +45,7 @@ export function restoreGame(raw: string, world: World): GameState {
     throw new Error('저장 데이터 형식이 올바르지 않습니다.');
   }
   // Never trust persisted relations, date or feature switches.
-  return chooseCountry(createGame(), world, data.playerCountryId);
+  return chooseCountry(createGame(), world, data.playerCountryId, true);
 }
 
 export function countryStats(world: World, countryId: string) {

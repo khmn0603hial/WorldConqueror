@@ -209,7 +209,7 @@ export function resolveCombatTick(s: ConstructionState, c: ConstructionContext) 
   advanceMarches(next, c);
   const targets = new Set(army.corps.flatMap((u) => (u.target ? [u.target] : [])));
   for (const u of army.corps)
-    if (!u.target && !targets.has(u.location))
+    if (!u.target && u.org < 100 && !targets.has(u.location))
       u.org = Math.min(100, u.org + (2 * unitSupply(next, c, u)) / 100);
   for (const target of targets) {
     const b = battlefield(next, c, target);

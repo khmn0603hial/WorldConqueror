@@ -30,6 +30,12 @@ import { updateMarkup } from './update-markup';
 import { researchStarted } from './sound';
 import { renderList } from './sidebar';
 
+const motorBranches = {
+  MOTOR_INFANTRY: SCIENCE_LABELS.MOTOR_INFANTRY,
+  MOTOR_ARTILLERY: SCIENCE_LABELS.MOTOR_ARTILLERY,
+};
+const motorBranch = (branch: string): branch is keyof typeof motorBranches =>
+  Object.hasOwn(motorBranches, branch);
 const effectLabels: Record<keyof ScienceModifiers, string> = {
   maxSlotsBonus: '공장 슬롯',
   constructionSpeedBonus: '건설 속도',
@@ -110,7 +116,9 @@ export function refreshResearchMap(ctx: UiContext) {
   ]);
   if (root.dataset.researchKey === key) return;
   root.dataset.researchKey = key;
-  const labels = science ? SCIENCE_LABELS : weaponLabels;
+  const labels = science
+    ? Object.fromEntries(Object.entries(SCIENCE_LABELS).filter(([id]) => !motorBranch(id)))
+    : { ...weaponLabels, ...motorBranches };
   updateMarkup(
     map.querySelector('#research-branches')!,
     Object.entries(labels)
@@ -135,6 +143,7 @@ export function refreshResearchMap(ctx: UiContext) {
         : 'effects' in project
           ? effectHint(project.effects)
           : '',
+      'branch' in project && motorBranch(project.branch) ? '차량화 대대 해금 · 평지 10 km/h' : '',
       ahead ? `현 연도 기준 기본 연구 속도의 ${(projectedRate(project, year) * 100).toFixed(1)}%` : '',
       lock,
     ]
@@ -148,10 +157,16 @@ export function refreshResearchMap(ctx: UiContext) {
         ${active ? '<span class="research-active">연구 중</span>' : done ? '<span class="approved-stamp">연구 완료</span>' : ahead ? `<small class="negative">${ahead}년 앞서감</small>` : ''}
       </button></div>`;
   };
-  const title = science ? SCIENCE_LABELS[scienceBranch] : weaponLabels[weaponCategory];
+  const title = science
+    ? SCIENCE_LABELS[scienceBranch]
+    : motorBranch(weaponCategory)
+      ? motorBranches[weaponCategory]
+      : weaponLabels[weaponCategory];
   const projects = science
     ? SCIENCE_TREE.filter((node) => node.branch === scienceBranch)
-    : weaponProjects.filter((node) => node.category === weaponCategory);
+    : motorBranch(weaponCategory)
+      ? SCIENCE_TREE.filter((node) => node.branch === weaponCategory)
+      : weaponProjects.filter((node) => node.category === weaponCategory);
   updateMarkup(
     root,
     `<section class="research-branch"><h3>${title}</h3><div>${projects.map(tile).join('')}</div></section>`,
@@ -182,6 +197,9 @@ export function handleResearchAction(app: AtlasApp, data: DOMStringMap) {
     if (project && 'category' in project) {
       ui.researchView = 'equipment';
       ui.researchWeaponCategory = project.category;
+    } else if (project && motorBranch(project.branch)) {
+      ui.researchView = 'equipment';
+      ui.researchWeaponCategory = project.branch;
     } else if (project) {
       ui.researchView = 'science';
       ui.researchScienceBranch = project.branch;
@@ -202,8 +220,11 @@ export function handleResearchAction(app: AtlasApp, data: DOMStringMap) {
     const branch = data.researchBranch;
     if (ui.researchView === 'science' && Object.hasOwn(SCIENCE_LABELS, branch))
       ui.researchScienceBranch = branch as ScienceBranch;
-    else if (ui.researchView !== 'science' && RESEARCH_WEAPONS.includes(branch as WeaponCategory))
-      ui.researchWeaponCategory = branch as WeaponCategory;
+    else if (
+      ui.researchView !== 'science' &&
+      (motorBranch(branch) || RESEARCH_WEAPONS.includes(branch as WeaponCategory))
+    )
+      ui.researchWeaponCategory = motorBranch(branch) ? branch : (branch as WeaponCategory);
     refreshResearchMap(app.ctx);
     document.querySelector('#research-tree')?.scrollTo(0, 0);
     return true;

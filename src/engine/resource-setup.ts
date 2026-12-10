@@ -205,6 +205,14 @@ export function initializeResources(
     context,
   );
 }
+const occupationGeography = new WeakMap<
+  ConstructionContext,
+  {
+    key: string;
+    base: NonNullable<ConstructionContext['resourceGeography']>['provinces'];
+    provinces: ResourceGameState['provinces'];
+  }
+>();
 export function resourceGame(state: ConstructionState, context: ConstructionContext): ResourceGameState {
   if (!state.resources || !context.resourceGeography) throw new Error('자원 데이터 없음');
   const army = state.army;
@@ -212,9 +220,21 @@ export function resourceGame(state: ConstructionState, context: ConstructionCont
     army && (Object.keys(army.control).length || Object.keys(army.annexed ?? {}).length)
       ? { ...army.annexed, ...army.control }
       : undefined;
-  const provinces = changed
-    ? { ...context.resourceGeography.provinces }
-    : context.resourceGeography.provinces;
+  const base = context.resourceGeography.provinces;
+  let provinces = base;
+  if (changed) {
+    const key = JSON.stringify(changed);
+    const existing = occupationGeography.get(context);
+    if (existing?.key === key && existing.base === base)
+      return {
+        resources: state.resources,
+        construction: state,
+        ...context.resourceGeography,
+        provinces: existing.provinces,
+      };
+    provinces = { ...base };
+    occupationGeography.set(context, { key, base, provinces });
+  }
   if (changed)
     for (const [id, owner] of Object.entries(changed))
       if (provinces[id]?.controllerId !== owner && provinces[id])

@@ -42,7 +42,7 @@ test('Topology repair retains all saved province identities, city positions and 
       review.inputWorldSha256,
     ),
   );
-  assert.equal(world.states.length, review.states);
+  assert.equal(world.states.length, review.states + (world.metadata.canadaSubdivision?.states ?? 3) - 3);
   assert.equal(world.provinces.length + retired.length, review.provinces);
   assert.ok(world.metadata.topologyRepair.enlargedProvinces.every((p) => p.after > p.before));
 });

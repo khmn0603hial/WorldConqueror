@@ -1,3 +1,6 @@
+import { operationStances } from '../engine/operation-stance';
+import { editCorpsPlan } from '../engine/front-plans';
+import type { OperationStance } from '../types/army';
 import { bindFrontEditor } from './front-editor';
 import { escape } from './icons';
 import { corpsColor } from './corps-color';
@@ -44,9 +47,18 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
                 ([id, label]) =>
                   `<button aria-pressed="${id === 'execute' ? !!focused.plan?.running : id === editor.mode()}" data-plan="${id}" ${!focused.plan && !['front', 'trace', 'fallback', 'rename', 'assign'].includes(id) && !(id === 'delete' && focused.fallback?.length) ? 'disabled' : ''}>${id === 'execute' && focused.plan?.running ? (store.state.resources?.nations[n!]?.atWarWith.includes(focused.plan.opponent) ? '작전 실행 중' : '개전 대기') : label}</button>`,
               )
-              .join(
-                '',
-              )}${editor.mode() ? '<button data-plan="cancel" aria-label="작전 편집 취소" title="편집 취소 (X)">편집 취소</button>' : ''}<button data-plan="close" title="군단 메뉴 닫기" aria-label="군단 메뉴 닫기">×</button></div>`
+              .join('')}${
+              focused.plan
+                ? `<select aria-label="작전 태세" data-operation-stance>${Object.entries(
+                    operationStances,
+                  )
+                    .map(
+                      ([id, label]) =>
+                        `<option value="${id}" ${id === (focused.plan!.stance ?? 'active') ? 'selected' : ''}>${label}</option>`,
+                    )
+                    .join('')}</select>`
+                : ''
+            }${editor.mode() ? '<button data-plan="cancel" aria-label="작전 편집 취소" title="편집 취소 (X)">편집 취소</button>' : ''}<button data-plan="close" title="군단 메뉴 닫기" aria-label="군단 메뉴 닫기">×</button></div>`
           : ''
       }<div class="command-cards">${groups.map((g) => `<div class="command-card"><button style="background:${corpsColor(g.id)};color:white" data-focus-command="${g.id}" title="제${g.id}군단" aria-pressed="${activeGroup === g.id}">${g.leader ? '♟' : '＋'}</button><button class="general-edit" data-commander="${g.id}" title="장군 임명·교체">${g.leader ? '↻' : '♟＋'}</button><b>${army!.corps.filter((u) => u.group === g.id).length}</b></div>`).join('')}<button class="command-new" data-form-group title="선택한 사단으로 군단 편성" ${ready ? '' : 'disabled'}>＋</button></div>`,
     );
@@ -72,6 +84,17 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
       );
     draw();
   }
+  bar.addEventListener('change', (event) => {
+    const input = event.target as HTMLSelectElement;
+    if (!input.matches('[data-operation-stance]') || !Object.hasOwn(operationStances, input.value))
+      return;
+    store.editGovernment((s) => {
+      const group = s.army?.groups?.find((g) => g.id === activeGroup && g.nation === store.nationId);
+      return group?.plan
+        ? editCorpsPlan(s, group.id, { plan: { ...group.plan, stance: input.value as OperationStance } })
+        : s;
+    }, 'automatic');
+  });
   const manual = bindManualInput(app, markers, selected, refresh, redrawCounters);
   document.addEventListener('click', (e) => {
     const b = (e.target as Element).closest('button');

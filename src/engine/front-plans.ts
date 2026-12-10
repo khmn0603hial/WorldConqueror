@@ -1,3 +1,4 @@
+import { operationTarget } from './operation-stance.ts';
 import { deployFallback } from './fallback-line.ts';
 import type { FrontPlan } from '../types/army';
 import { subjectParent } from '../data/subjects.ts';
@@ -98,7 +99,7 @@ export function refreshFronts(s: ConstructionState, c: ConstructionContext) {
                   route: remaining[0]?.route ?? [],
                   kind: remaining[0]?.kind,
                   branches: remaining.slice(1),
-                  running: !!remaining.length && p.running,
+                  running: (remaining.length > 0 || p.stance === 'aggressive') && p.running,
                 }
               : {}),
           }
@@ -122,6 +123,17 @@ export function refreshFronts(s: ConstructionState, c: ConstructionContext) {
 }
 export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) {
   let next = s;
+  const defenders = new Map<string, NonNullable<ConstructionState['army']>['corps']>();
+  const byGroup = new Map<number, NonNullable<ConstructionState['army']>['corps']>();
+  for (const unit of s.army?.corps ?? []) {
+    const stationed = defenders.get(unit.location) ?? [];
+    stationed.push(unit);
+    defenders.set(unit.location, stationed);
+    if (!unit.group) continue;
+    const grouped = byGroup.get(unit.group) ?? [];
+    grouped.push(unit);
+    byGroup.set(unit.group, grouped);
+  }
   for (const group of s.army?.groups ?? []) {
     if (group.fallback?.length) {
       next = deployFallback(next, c, group.id, group.nation, group.fallback);
@@ -134,9 +146,9 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
     if (!sites.length) continue;
     const supply = supplyField(s, c);
     sites.sort((a, b) => (supply.get(b) ?? 0) - (supply.get(a) ?? 0));
-    const units = s
-      .army!.corps.filter((u) => u.group === group.id)
-      .sort((a, b) => (b.formation?.line.length ?? 1) - (a.formation?.line.length ?? 1));
+    const units = (byGroup.get(group.id) ?? []).sort(
+      (a, b) => (b.formation?.line.length ?? 1) - (a.formation?.line.length ?? 1),
+    );
     const attack = plan.running && s.resources?.nations[group.nation]?.atWarWith.includes(plan.opponent);
     const branches = operations(plan);
     const orders = branches.map((branch) => {
@@ -154,15 +166,28 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
       if (u.retreat?.tick === s.tick) continue;
       if (u.target || u.march) {
         const destination = u.march?.path.at(-1) ?? u.target!;
-        if (!u.planOrder || !attack || objectives.includes(destination)) continue;
+        if (!u.planOrder || !attack || plan.stance || objectives.includes(destination)) continue;
       }
-      const goal = attack
+      const preferred = attack
         ? objectives[
             branches[branch]?.kind === 'offensive'
               ? Math.floor(i / orders.length) % objectives.length
               : 0
           ]
         : sites[i % sites.length];
+      const goal = attack
+        ? operationTarget(
+            s,
+            c,
+            u,
+            plan.opponent,
+            plan.stance,
+            objectives,
+            preferred,
+            defenders,
+            sites[i % sites.length],
+          )
+        : preferred;
       if (goal && u.location !== goal)
         next = manualOrder(next, c, group.nation, new Set([u.id]), goal, false, 'plan');
     }

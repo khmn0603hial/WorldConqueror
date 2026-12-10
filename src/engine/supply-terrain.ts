@@ -3,6 +3,7 @@ import { crossesRiver } from './combat-geography.ts';
 import { edgeKey } from './railway.ts';
 
 const crossings = new WeakMap<ConstructionContext, Map<string, boolean>>();
+const factors = new WeakMap<ConstructionContext, Map<string, number>>();
 const supplySeasons = [
   { name: '겨울', factor: 0.5 },
   { name: '봄', factor: 0.85 },
@@ -24,6 +25,14 @@ export function seasonalSupply(c: ConstructionContext, id: string, month: number
 }
 
 export function supplyTerrainFactor(c: ConstructionContext, from: string, to: string, rail = false) {
+  let weights = factors.get(c);
+  if (!weights) {
+    weights = new Map();
+    factors.set(c, weights);
+  }
+  const direction = from + '>' + to + (rail ? '/r' : '');
+  const found = weights.get(direction);
+  if (found !== undefined) return found;
   let cache = crossings.get(c);
   if (!cache) {
     cache = new Map();
@@ -38,5 +47,7 @@ export function supplyTerrainFactor(c: ConstructionContext, from: string, to: st
     cache.set(key, river);
   }
   const mountain = b?.mountain ? (rail ? 0.9 : 0.7) : 1;
-  return mountain * (river ? (rail ? 0.95 : 0.85) : 1);
+  const value = mountain * (river ? (rail ? 0.95 : 0.85) : 1);
+  weights.set(direction, value);
+  return value;
 }

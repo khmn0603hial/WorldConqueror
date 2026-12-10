@@ -46,7 +46,7 @@ export interface UiState {
   researchMap?: boolean;
   researchView?: 'equipment' | 'science';
   researchScienceBranch?: ScienceBranch;
-  researchWeaponCategory?: WeaponCategory;
+  researchWeaponCategory?: WeaponCategory | 'MOTOR_INFANTRY' | 'MOTOR_ARTILLERY';
   researchSlot?: number;
   researchSeen?: string;
   personPlacement?: number;

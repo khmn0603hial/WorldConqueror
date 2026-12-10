@@ -236,9 +236,10 @@ export class ConstructionStore {
         this.pause();
         return;
       }
-      this.updateClock();
-      this.changed();
-    }, 250);
+      const previous = this.state;
+      this.updateClock(1);
+      if (this.state !== previous && (this.speed < 5 || this.state.tick % 2 === 0)) this.changed();
+    }, 80);
     this.emit();
   }
   get displayHours() {
@@ -247,12 +248,13 @@ export class ConstructionStore {
       : 0;
     return this.state.tick * 6 + this.elapsedHours + fraction;
   }
-  private updateClock() {
+  private updateClock(maxTicks = 8) {
     const now = performance.now();
     this.elapsedHours +=
       (Math.max(0, now - this.clockAnchor) / 1000) * GAME_HOURS_PER_SECOND[this.speed];
     this.clockAnchor = now;
-    while (this.elapsedHours >= 6 && !this.peacePaused) {
+    let remaining = maxTicks;
+    while (remaining-- > 0 && this.elapsedHours >= 6 && !this.peacePaused) {
       this.advanceTick();
       this.elapsedHours -= 6;
     }
