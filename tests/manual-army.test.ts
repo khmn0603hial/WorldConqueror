@@ -1,4 +1,5 @@
 import { travelTicks as sailingTicks } from '../src/engine/manual-movement.ts';
+import { sharedMovementPath } from '../src/engine/movement-cache.ts';
 import { assignFallback } from '../src/engine/fallback-line.ts';
 import { orderedCorpsCards, reorderCorps } from '../src/engine/army-groups.ts';
 import {
@@ -98,7 +99,7 @@ test('Manual waypoint orders use fastest allowed path, preserve progress and can
   assert.deepEqual(s.army!.corps[0].march!.path, ['C', 'D']);
   s = resolveCombatTick(s, ctx);
   s = manualOrder(s, ctx, 'X', ids, 'E', true);
-  assert.deepEqual(s.army!.corps[0].march, { path: ['C', 'D', 'E'], elapsed: 1 });
+  assert.deepEqual(s.army!.corps[0].march, { path: ['C', 'D', 'E'], elapsed: 1, stops: ['D', 'E'] });
   for (let i = 0; i < 5; i++) s = resolveCombatTick(s, ctx);
   assert.equal(s.army!.corps[0].location, 'D');
   s = recruit(s, ctx, 'Y', 'E', 'infantry', []);
@@ -305,4 +306,45 @@ test('Belgian mainland and colonial frontages form independent French assignment
   const c = { profiles: new Map(profiles.map((p) => [p.id, p])) };
   const borders = frontage(createConstructionState(), c, 'FRA');
   assert.deepEqual(borderSections(c, borders.get('BEL')!), [['lille', 'sedan'], ['brazzaville']]);
+});
+
+test('Matching orders reuse a cached route and blocked marches retain shift waypoints', () => {
+  let s = setup();
+  const [u] = s.army!.corps;
+  const other = { ...u, id: 2 };
+  const paths = new Set(['C', 'B', 'D']);
+  let searches = 0;
+  const cached = (unit: typeof u) =>
+    sharedMovementPath(
+      s,
+      ctx,
+      unit,
+      'test',
+      'A',
+      'D',
+      false,
+      (_from, to) => paths.has(to),
+      () => {
+        searches++;
+        return [paths.has('C') ? 'C' : 'B', 'D'];
+      },
+    );
+  assert.equal(cached(other), cached(u));
+  assert.equal(searches, 1);
+  paths.delete('C');
+  assert.deepEqual(cached(other), ['B', 'D']);
+  assert.equal(searches, 2);
+
+  s = manualOrder(s, ctx, 'X', new Set([u.id]), 'D', false);
+  s = manualOrder(s, ctx, 'X', new Set([u.id]), 'E', true);
+  s.army!.control.C = 'Z';
+  s = resolveCombatTick(s, ctx);
+  assert.deepEqual(s.army!.corps[0].march?.path, ['B', 'D']);
+  s.army!.control.B = 'Z';
+  s = resolveCombatTick(s, ctx);
+  assert.deepEqual(s.army!.corps[0].march?.stops, ['D', 'E']);
+  assert.deepEqual(s.army!.corps[0].march?.path, []);
+  s.army!.control.C = 'X';
+  for (let i = 0; i < 20; i++) s = resolveCombatTick(s, ctx);
+  assert.equal(s.army!.corps[0].location, 'E');
 });

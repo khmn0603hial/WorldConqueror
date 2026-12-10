@@ -6,6 +6,7 @@ import { changeDivisionFormation } from '../engine/formation-change';
 import { escape } from './icons';
 import type { AtlasApp } from '../app';
 import { manualOrder } from '../engine/manual-movement';
+import { bindDivisionFormationInfo } from './division-formation-info';
 import { updateMarkup } from './update-markup';
 
 export function bindManualInput(
@@ -26,6 +27,7 @@ export function bindManualInput(
   markers.after(list, box);
   decision.className = 'battle-detail division-decision';
   document.body.append(decision);
+  const showFormation = bindDivisionFormationInfo();
   let afterDecision: (() => void) | undefined;
   decision.addEventListener('close', () => {
     const apply = afterDecision;
@@ -79,9 +81,19 @@ export function bindManualInput(
         list,
         `<header><b>선택 사단 · ${units.length}</b><button data-disband-selected title="선택 사단 해산 · 남은 장비와 인력 반환">삭제</button></header>
         ${forms.length ? `<select data-change-formation aria-label="선택 사단의 편제 변경" title="부족한 장비와 인력을 비축고 및 징집 인력에서 충당"><option value="">편제 변경</option>${forms.map((form) => `<option value="${form.id}">${escape(form.name)}</option>`).join('')}</select>` : ''}
-        ${units.map((u) => `<button data-units="${u.id}" title="${escape(u.formation?.name ?? '보병사단')}">${u.group ? `<span style="color:${corpsColor(u.group)}">■</span> ` : ''}제${u.id}사단 <small>조직 ${Math.round(u.org)} · 장비 ${Math.round(u.strength)}% · 인력 ${Math.round(u.personnel ?? 100)}% · 보급 ${Math.round(unitStock(store.state, store.context, u))}%</small></button>`).join('')}`,
+        ${units.map((u) => `<button data-units="${u.id}" title="${escape(u.formation?.name ?? '보병사단')} · 우클릭으로 편제 정보">${u.group ? `<span style="color:${corpsColor(u.group)}">■</span> ` : ''}제${u.id}사단 <small>조직 ${Math.round(u.org)} · 장비 ${Math.round(u.strength)}% · 인력 ${Math.round(u.personnel ?? 100)}% · 보급 ${Math.round(unitStock(store.state, store.context, u))}%</small></button>`).join('')}`,
       );
   }
+  list.addEventListener('contextmenu', (event) => {
+    const row = (event.target as Element).closest<HTMLButtonElement>('[data-units]');
+    if (!row) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const unit = store.state.army?.corps.find(
+      (u) => u.nation === store.nationId && u.id === Number(row.dataset.units),
+    );
+    if (unit) showFormation(unit);
+  });
   list.addEventListener('change', (event) => {
     const select = (event.target as Element).closest<HTMLSelectElement>('[data-change-formation]');
     if (!select?.value || !store.nationId) return;

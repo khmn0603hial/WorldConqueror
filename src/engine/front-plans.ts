@@ -3,7 +3,7 @@ import { deployFallback } from './fallback-line.ts';
 import type { FrontPlan } from '../types/army';
 import { subjectParent } from '../data/subjects.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
-import { manualOrder } from './manual-movement.ts';
+import { issueMovementOrders, type MoveOrder } from './manual-movement.ts';
 import { supplyField } from './supply.ts';
 import { operations } from './operation-branches.ts';
 import { sameFaction } from './factions.ts';
@@ -136,6 +136,7 @@ export function refreshFronts(s: ConstructionState, c: ConstructionContext) {
 }
 export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) {
   let next = s;
+  const moves = new Map<number, MoveOrder>();
   const defenders = new Map<string, NonNullable<ConstructionState['army']>['corps']>();
   const byGroup = new Map<number, NonNullable<ConstructionState['army']>['corps']>();
   for (const unit of s.army?.corps ?? []) {
@@ -190,7 +191,7 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
       const objectives = orders[branch] ?? [];
       if (u.retreat?.tick === s.tick) continue;
       if (u.target || u.march) {
-        const destination = u.march?.path.at(-1) ?? u.target!;
+        const destination = u.march?.stops?.at(-1) ?? u.march?.path.at(-1) ?? u.target!;
         if (
           !u.planOrder ||
           (attack
@@ -220,18 +221,10 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
           )
         : preferred;
       if (goal && u.location !== goal)
-        next = manualOrder(
-          next,
-          c,
-          group.nation,
-          new Set([u.id]),
-          goal,
-          false,
-          !attack && plan.defense ? 'fallback' : 'plan',
-        );
+        moves.set(u.id, { goal, source: !attack && plan.defense ? 'fallback' : 'plan' });
     }
   }
-  return next;
+  return issueMovementOrders(next, c, moves);
 }
 
 export function editCorpsPlan(

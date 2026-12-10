@@ -13,7 +13,7 @@ import { manpowerBalance } from '../src/engine/manpower.ts';
 import { emptyArmy, recruit } from '../src/engine/army.ts';
 import type { ConstructionContext, ProvinceProfile } from '../src/types/construction.ts';
 
-test('Saving updates deployed divisions by template ID and deleting the entry preserves those units', () => {
+test('Saving updates deployed divisions by template ID and blocks deleting a template in use', () => {
   const a = { ...basicFormation(), id: 1, name: '보병사단 1' };
   const b = { ...basicFormation(), id: 2, name: '보병사단 2' };
   const initial = createConstructionState();
@@ -53,8 +53,14 @@ test('Saving updates deployed divisions by template ID and deleting the entry pr
   assert.equal(updated.location, home.id);
   assert.deepEqual(untouched.formation, b);
   assert.equal(saveFormation(s, 'A', { ...a, id: 99 }), s);
-  s = deleteFormation(s, 'A', a.id);
-  assert.deepEqual(s.army?.formations?.A, [b]);
+  assert.equal(deleteFormation(s, 'A', a.id), s);
+  const unused = saveFormation(s, 'A', { ...b, id: 0, name: 'Unused' });
+  assert.equal(unused.army?.formations?.A.length, 3);
+  const unusedId = unused.army!.formations!.A.find((f) => f.name === 'Unused')!.id;
+  assert.deepEqual(deleteFormation(unused, 'A', unusedId).army?.formations?.A, [
+    s.army!.formations!.A[0],
+    b,
+  ]);
   assert.deepEqual(s.army?.corps[0].formation, updated.formation);
 });
 
@@ -142,10 +148,19 @@ test('Changing a division uses exact equipment models and recruitable personnel 
     variantStockpile: { A: { 'INFANTRY_EQ:1': 40 } },
   };
   const ids = new Set([u.id]);
-  assert.equal(changeDivisionFormation(initial, c, 'A', ids, newer.id).state, initial);
+  const unequipped = changeDivisionFormation(initial, c, 'A', ids, newer.id).state;
+  assert.equal(unequipped.army?.corps[0].strength, 0);
+  assert.deepEqual(unequipped.army?.corps[0].equipment, { 'INFANTRY_EQ:2': 0 });
   initial.production.variantStockpile!.A = { 'INFANTRY_EQ:2': 40 };
-  const short = { ...c, resourceGeography: { ...c.resourceGeography!, population: { A: 250000 } } };
-  assert.equal(changeDivisionFormation(initial, short, 'A', ids, newer.id).state, initial);
+  initial.army!.corps[0].personnel = 1;
+  const reserve = (population: number) => ({
+    ...c,
+    resourceGeography: { ...c.resourceGeography!, population: { A: population } },
+  });
+  assert.match(changeDivisionFormation(initial, reserve(134000), 'A', ids, newer.id).reason ?? '', /1%/);
+  const minimum = changeDivisionFormation(initial, reserve(135000), 'A', ids, newer.id).state;
+  assert.equal(minimum.army?.corps[0].personnel, 1.125);
+  initial.army!.corps[0].personnel = 100;
   const { state } = changeDivisionFormation(initial, c, 'A', ids, newer.id);
   assert.equal(state.army?.corps[0].type, 'infantry');
   assert.equal(state.army?.corps[0].equipment?.['INFANTRY_EQ:2'], 40);

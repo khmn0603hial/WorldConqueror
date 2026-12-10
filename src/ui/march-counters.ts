@@ -9,10 +9,17 @@ export function bindMarchCounters(app: AtlasApp, parent: HTMLElement) {
   let animation = 0;
   return (units: readonly Corps[], pixelsPerDegree: number) => {
     cancelAnimationFrame(animation);
+    if (!units.length) return;
+    const markers = new Map(
+      [...parent.querySelectorAll<HTMLElement>('[data-march]')].map((el) => [
+        Number(el.dataset.march),
+        el,
+      ]),
+    );
     const moving = units.flatMap((unit) => {
       const destination = unit.march?.path[0];
       if (!destination || unit.target) return [];
-      const element = parent.querySelector<HTMLElement>(`[data-march="${unit.id}"]`);
+      const element = markers.get(unit.id);
       const from = store.context.profiles.get(unit.location)?.center;
       const to = store.context.profiles.get(destination)?.center;
       if (!element || !from || !to) return [];

@@ -32,7 +32,7 @@ export interface Corps {
   equipment?: Partial<Record<`${import('./production').EquipmentType}:${number}`, number>>;
   manpowerReserved?: boolean;
   modelKey?: string;
-  march?: { path: string[]; elapsed: number };
+  march?: { path: string[]; elapsed: number; stops?: string[]; friendlyOnly?: boolean };
   retreat?: { from: string; tick: number };
 }
 export interface Army {

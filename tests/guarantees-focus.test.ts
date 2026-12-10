@@ -60,17 +60,20 @@ test('Guarantees block an attack and British and French guarantors answer a Germ
 });
 
 test('A war justification requires approval, alerts both AI borders, and is consumed on declaration', () => {
-  const initial = setup();
+  const initial = scenarioDiplomacy(setup());
   const proposal = { category: 'foreign', law: 'WAR_JUSTIFICATION', targetNation: 'POL' } as const;
   assert.equal(declareWar(initial, context, 'GER', 'POL'), initial);
   const started = proposeBill(initial, 'GER', proposal);
   assert.equal(started.politics?.GER.bill?.ticks, 28);
   assert.ok(warPreparations(started).get('POL')?.has('GER'));
   assert.ok(warPreparations(started).get('GER')?.has('POL'));
+  assert.ok(warPreparations(started).get('FRA')?.has('GER'));
+  assert.ok(warPreparations(started).get('GBR')?.has('GER'));
   const border = {
     profiles: new Map([
-      ['GER', { ...profile('GER', 'GER'), neighborIds: ['POL'] }],
+      ['GER', { ...profile('GER', 'GER'), neighborIds: ['POL', 'FRA'] }],
       ['POL', { ...profile('POL', 'POL'), neighborIds: ['GER'] }],
+      ['FRA', { ...profile('FRA', 'FRA'), neighborIds: ['GER'] }],
     ]),
   };
   const units = recruit(
@@ -81,11 +84,12 @@ test('A war justification requires approval, alerts both AI borders, and is cons
     'infantry',
     [],
   );
-  const staging = planBotFronts(units, border, null);
+  const staging = planBotFronts(recruit(units, border, 'FRA', 'FRA', 'infantry', []), border, null);
   assert.deepEqual(
     staging.army?.groups?.map((group) => [group.nation, group.plan?.opponent, group.plan?.running]),
     [
       ['GER', 'POL', false],
+      ['FRA', 'GER', false],
       ['POL', 'GER', false],
     ],
   );

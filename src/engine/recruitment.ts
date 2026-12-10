@@ -108,10 +108,18 @@ export function saveFormation(s: ConstructionState, n: string, f: Formation) {
   const next = { ...s, army };
   return found < 0 ? next : updateDeployedFormation(next, n, copy);
 }
+export function formationInUse(s: ConstructionState, n: string, id: number) {
+  return (
+    (s.army?.corps.some((u) => u.nation === n && u.formation?.id === id) ||
+      s.army?.training?.some((job) => job.nation === n && job.formation.id === id)) ??
+    false
+  );
+}
+
 export function deleteFormation(s: ConstructionState, n: string, id: number) {
   const army = s.army;
   const current = army?.formations?.[n];
-  if (!army || !current?.some((f) => f.id === id)) return s;
+  if (!army || !current?.some((f) => f.id === id) || formationInUse(s, n, id)) return s;
   const formations = { ...army.formations, [n]: current.filter((f) => f.id !== id) };
   return { ...s, army: { ...army, formations } };
 }

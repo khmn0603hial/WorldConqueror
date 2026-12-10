@@ -28,6 +28,21 @@ export function movementGraphics(app: AtlasApp, canvas: HTMLCanvasElement) {
   if (!army) return '';
   const output: string[] = [],
     painted = new Set<string>();
+  const left = canvas.offsetLeft,
+    top = canvas.offsetTop;
+  const right = left + canvas.clientWidth,
+    bottom = top + canvas.clientHeight;
+  const points = new Map<string, [number, number]>();
+  const project = (id: string) => {
+    const known = points.get(id);
+    if (known) return known;
+    const province = app.ctx.index.provinces.get(id);
+    if (!province) return;
+    const [x, y] = app.map.screenPoint(province.center);
+    const result: [number, number] = [x + left, y + top];
+    points.set(id, result);
+    return result;
+  };
   for (const u of army.corps) {
     const retreat = u.retreat && store.state.tick - u.retreat.tick < 2;
     if (
@@ -41,17 +56,12 @@ export function movementGraphics(app: AtlasApp, canvas: HTMLCanvasElement) {
     const path = retreat ? [u.location] : (u.march?.path ?? (u.target ? [u.target] : []));
     let from = retreat ? u.retreat!.from : u.location;
     for (let i = 0; i < path.length; i++) {
-      const to = path[i],
-        a = point(app, canvas, from),
-        b = point(app, canvas, to);
-      if (!a || !b) break;
-      const dx = app.map.wrappedScreenDelta(a[0], b[0]),
-        dy = b[1] - a[1],
-        len = Math.hypot(dx, dy);
+      const to = path[i];
+      const sailing = isSeaLeg(store.context, from, to);
       const holder = army.control[to] ?? store.context.profiles.get(to)?.ownerId;
       const color = retreat
         ? '#9dabb2'
-        : isSeaLeg(store.context, from, to)
+        : sailing
           ? '#46a5ec'
           : holder === u.nation
             ? '#f9cd55'
@@ -67,19 +77,33 @@ export function movementGraphics(app: AtlasApp, canvas: HTMLCanvasElement) {
             : 1
           : 0;
       const key = [from, to, color, fraction].join('/');
-      const start = store.context.profiles.get(from)?.center;
-      const end = store.context.profiles.get(to)?.center;
-      const sailing = isSeaLeg(store.context, from, to);
+      const origin = from;
       from = to;
+      if (painted.has(key)) continue;
+      painted.add(key);
+      const a = project(origin),
+        b = project(to);
+      if (!a || !b) break;
+      const dx = app.map.wrappedScreenDelta(a[0], b[0]),
+        dy = b[1] - a[1];
+      const endX = a[0] + dx;
+      if (
+        !sailing &&
+        (Math.max(a[0], endX) < left - 16 ||
+          Math.min(a[0], endX) > right + 16 ||
+          Math.max(a[1], b[1]) < top - 16 ||
+          Math.min(a[1], b[1]) > bottom + 16)
+      )
+        continue;
+      const start = store.context.profiles.get(origin)?.center;
+      const end = store.context.profiles.get(to)?.center;
       if (sailing && start && end && !retreat) {
-        if (painted.has(key)) continue;
-        painted.add(key);
         let x = a[0];
         const d = seaCourse(start, end)
           .map((p, index) => {
             const screen = app.map.screenPoint(p);
-            x += app.map.wrappedScreenDelta(x, screen[0] + canvas.offsetLeft);
-            return `${index ? 'L' : 'M'}${x} ${screen[1] + canvas.offsetTop}`;
+            x += app.map.wrappedScreenDelta(x, screen[0] + left);
+            return `${index ? 'L' : 'M'}${x} ${screen[1] + top}`;
           })
           .join(' ');
         output.push(
@@ -87,8 +111,8 @@ export function movementGraphics(app: AtlasApp, canvas: HTMLCanvasElement) {
         );
         continue;
       }
-      if (len < 4 || painted.has(key)) continue;
-      painted.add(key);
+      const len = Math.hypot(dx, dy);
+      if (len < 4) continue;
       const head = Math.min(14, len * 0.35),
         w = Math.min(4, len * 0.13);
       const d = `M0,${-w}H${len - head}V${-2 * w}L${len},0 L${len - head},${2 * w}V${w}H0Z`,

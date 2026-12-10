@@ -1,45 +1,22 @@
 import { seaDistance } from './sea-regions.ts';
 import { unitSupply } from './supply.ts';
-import { getWrappedDistance } from '../utils/mapWrap.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { Corps } from '../types/army';
-import { crossesRiver, defensePartner } from './combat-geography.ts';
-import { sameFaction } from './factions.ts';
-import { landTravelTicks } from './division-speed.ts';
+import { defensePartner } from './combat-geography.ts';
+import { sharedMovementPath } from './movement-cache.ts';
+import {
+  distance,
+  isSeaLeg,
+  movementCost,
+  movementProfile,
+  portOpen,
+  relation,
+  travelTicks,
+  usableSeaLeg,
+} from './movement-geography.ts';
 
-const crossingCache = new WeakMap<ConstructionContext, Map<string, boolean>>();
-export function travelTicks(c: ConstructionContext, u: Corps, from: string, to: string) {
-  const a = c.profiles.get(from)!,
-    b = c.profiles.get(to)!;
-  if (isSeaLeg(c, from, to))
-    return Math.max(
-      2,
-      Math.ceil(
-        (a.center && b.center ? seaDistance(a.center, b.center) : distance(a.center, b.center)) / 3,
-      ),
-    );
-  let crossings = crossingCache.get(c);
-  if (!crossings) {
-    crossings = new Map();
-    crossingCache.set(c, crossings);
-  }
-  const key = [from, to].sort().join('|');
-  if (!crossings.has(key)) crossings.set(key, crossesRiver(a.center, b.center, c.rivers));
-  const terrain =
-    3 +
-    (b.mountain && u.type !== 'mountain' ? 4 : 0) +
-    (crossings.get(key) && !u.support.includes('engineer') ? 2 : 0);
-  return landTravelTicks(u, terrain / 3, a.center, b.center);
-}
-function relation(s: ConstructionState, c: ConstructionContext, n: string, id: string) {
-  const holder = s.army?.control[id] ?? s.army?.annexed?.[id] ?? c.profiles.get(id)?.ownerId;
-  const foreign = s.resources?.nations[n];
-  if (holder === n) return 'home';
-  if (holder && foreign?.atWarWith.includes(holder)) return 'enemy';
-  return holder && (foreign?.transitAllies.includes(holder) || sameFaction(s, n, holder))
-    ? 'ally'
-    : 'neutral';
-}
+export { isSeaLeg, travelTicks } from './movement-geography.ts';
+
 export function fastestRoute(
   s: ConstructionState,
   c: ConstructionContext,
@@ -49,6 +26,8 @@ export function fastestRoute(
   friendlyOnly = false,
 ) {
   if (!c.profiles.has(goal) || relation(s, c, u.nation, goal) === 'neutral') return null;
+  const profile = movementProfile(u);
+  const access = new Map<string, boolean>();
   const costs = new Map([[from, 0]]),
     parent = new Map<string, string>(),
     buckets: string[][] = [[from]];
@@ -61,9 +40,15 @@ export function fastestRoute(
         return route.reverse();
       }
       for (const id of c.profiles.get(here)!.neighborIds) {
-        const side = relation(s, c, u.nation, id);
-        if (!c.profiles.has(id) || side === 'neutral' || (friendlyOnly && side === 'enemy')) continue;
-        const cost = t + travelTicks(c, u, here, id);
+        if (!access.has(id)) {
+          const side = relation(s, c, u.nation, id);
+          access.set(
+            id,
+            c.profiles.has(id) && side !== 'neutral' && !(friendlyOnly && side === 'enemy'),
+          );
+        }
+        if (!access.get(id)) continue;
+        const cost = t + movementCost(c, profile, here, id);
         if (cost >= (costs.get(id) ?? Infinity)) continue;
         costs.set(id, cost);
         parent.set(id, here);
@@ -72,6 +57,33 @@ export function fastestRoute(
     }
   return null;
 }
+function movementPath(
+  s: ConstructionState,
+  c: ConstructionContext,
+  u: Corps,
+  from: string,
+  goal: string,
+  friendlyOnly: boolean,
+) {
+  const profile = movementProfile(u).join(':');
+  return sharedMovementPath(
+    s,
+    c,
+    u,
+    profile,
+    from,
+    goal,
+    friendlyOnly,
+    (a, b) => canTraverse(s, c, u, a, b, friendlyOnly),
+    () =>
+      fastestRoute(s, c, u, from, goal, friendlyOnly) ??
+      (friendlyOnly ? null : seaRoute(s, c, u, from, goal)),
+  );
+}
+
+type MoveSource = 'manual' | 'plan' | 'fallback';
+export type MoveOrder = { goal: string; append?: boolean; source: MoveSource };
+
 export function manualOrder(
   s: ConstructionState,
   c: ConstructionContext,
@@ -79,50 +91,102 @@ export function manualOrder(
   ids: Set<number>,
   goal: string,
   append: boolean,
-  source: 'manual' | 'plan' | 'fallback' = 'manual',
+  source: MoveSource = 'manual',
 ) {
-  if (!s.army) return s;
+  return issueMovementOrders(s, c, new Map([...ids].map((id) => [id, { goal, append, source }])), n);
+}
+
+function remainingStops(u: Corps) {
+  const destination = u.march?.path.at(-1) ?? u.target;
+  return u.march?.stops ?? (destination ? [destination] : []);
+}
+
+export function issueMovementOrders(
+  s: ConstructionState,
+  c: ConstructionContext,
+  orders: ReadonlyMap<number, MoveOrder>,
+  nation?: string,
+) {
+  const army = s.army;
+  if (!army || !orders.size) return s;
+  const stationed = new Map<string, Set<string>>();
+  for (const u of army.corps) {
+    const nations = stationed.get(u.location) ?? new Set<string>();
+    nations.add(u.nation);
+    stationed.set(u.location, nations);
+  }
   let changed = false;
-  const corps = s.army.corps.map((u) => {
-    if (u.nation !== n || !ids.has(u.id) || u.retreat?.tick === s.tick) return u;
-    const existing =
-      append && source === 'manual' && u.planOrder
-        ? []
-        : (u.march?.path ?? (u.target ? [u.target] : []));
-    const from = append ? (existing.at(-1) ?? u.location) : u.location;
-    const route =
-      fastestRoute(s, c, u, from, goal, source === 'fallback') ??
-      (source === 'fallback' ? null : seaRoute(s, c, u, from, goal));
+  const corps = army.corps.map((u) => {
+    const order = orders.get(u.id);
+    if (!order || (nation && u.nation !== nation) || u.retreat?.tick === s.tick) return u;
+    const { goal, append, source } = order;
+    const keepOrder = append && !(source === 'manual' && u.planOrder);
+    const existing = keepOrder ? (u.march?.path ?? (u.target ? [u.target] : [])) : [];
+    const stops = keepOrder ? remainingStops(u) : [];
+    const from = stops.at(-1) ?? u.location;
+    const friendlyOnly = source === 'fallback';
+    const route = movementPath(s, c, u, from, goal, friendlyOnly);
     if (!route) return u;
-    const path = append ? [...existing, ...route] : route;
-    const same = path[0] === existing[0];
-    changed = true;
+    const path = stops.length && !existing.length ? [] : [...existing, ...route];
+    const first = path[0];
+    const holder = army.control[first] ?? army.annexed?.[first] ?? c.profiles.get(first)?.ownerId;
     const target =
-      path[0] &&
-      !isSeaLeg(c, u.location, path[0]) &&
-      relation(s, c, n, path[0]) === 'enemy' &&
-      s.army!.corps.some(
-        (d) =>
-          d.location === path[0] &&
-          d.nation !== n &&
-          defensePartner(
-            s,
-            s.army?.control[path[0]] ?? s.army?.annexed?.[path[0]] ?? c.profiles.get(path[0])?.ownerId,
-            d.nation,
-          ),
-      )
-        ? path[0]
+      first &&
+      !isSeaLeg(c, u.location, first) &&
+      relation(s, c, u.nation, first) === 'enemy' &&
+      [...(stationed.get(first) ?? [])].some((n) => n !== u.nation && defensePartner(s, holder, n))
+        ? first
         : undefined;
+    const pending = [...stops, ...(goal === from ? [] : [goal])];
     const updated: Corps = {
       ...u,
       target,
-      march: path.length ? { path, elapsed: same ? (u.march?.elapsed ?? 0) : 0 } : undefined,
+      march:
+        path.length || pending.length
+          ? {
+              path,
+              elapsed: first && first === u.march?.path[0] ? u.march.elapsed : 0,
+              ...(pending.length > 1 || (!path.length && pending.length) ? { stops: pending } : {}),
+              ...(friendlyOnly ? { friendlyOnly } : {}),
+            }
+          : undefined,
     };
-    if (source !== 'manual') updated.planOrder = true;
-    else delete updated.planOrder;
+    if (source === 'manual') delete updated.planOrder;
+    else updated.planOrder = true;
+    changed = true;
     return updated;
   });
-  return changed ? { ...s, army: { ...s.army, corps } } : s;
+  return changed ? { ...s, army: { ...army, corps } } : s;
+}
+
+function canTraverse(
+  s: ConstructionState,
+  c: ConstructionContext,
+  u: Corps,
+  from: string,
+  to: string,
+  friendlyOnly = false,
+) {
+  const side = relation(s, c, u.nation, to);
+  if (side === 'neutral' || (friendlyOnly && side === 'enemy')) return false;
+  return !isSeaLeg(c, from, to) || (!friendlyOnly && usableSeaLeg(s, c, u, from, to));
+}
+
+function reroute(s: ConstructionState, c: ConstructionContext, u: Corps) {
+  const stops = remainingStops(u).filter((id, i) => i > 0 || id !== u.location);
+  const friendlyOnly = u.march?.friendlyOnly;
+  delete u.target;
+  if (!stops.length) {
+    delete u.march;
+    return;
+  }
+  const path = movementPath(s, c, u, u.location, stops[0], !!friendlyOnly);
+  u.march = {
+    path: path ? [...path] : [],
+    elapsed: 0,
+    stops,
+    ...(friendlyOnly ? { friendlyOnly } : {}),
+  };
 }
 
 // Called on the tick's private army copy. Enemy entry waits for combat resolution.
@@ -130,15 +194,11 @@ export function advanceMarches(s: ConstructionState, c: ConstructionContext) {
   const a = s.army!;
   for (const u of a.corps) {
     if (!u.march) continue;
-    const id = u.march.path[0];
-    if (
-      (!c.profiles.get(u.location)?.neighborIds.includes(id) &&
-        !usableSeaLeg(s, c, u, u.location, id)) ||
-      relation(s, c, u.nation, id) === 'neutral'
-    ) {
-      delete u.march;
-      delete u.target;
-      continue;
+    let id = u.march.path[0];
+    if (!id || !canTraverse(s, c, u, u.location, id, u.march.friendlyOnly)) {
+      reroute(s, c, u);
+      id = u.march?.path[0] ?? '';
+      if (!id || !u.march) continue;
     }
     const duration = travelTicks(c, u, u.location, id);
     u.march.elapsed = Math.min(duration, u.march.elapsed + (0.35 + (0.65 * unitSupply(s, c, u)) / 100));
@@ -165,26 +225,11 @@ export function arrive(u: Corps, id: string) {
   if (u.march) {
     u.march.path.shift();
     u.march.elapsed = 0;
-    if (!u.march.path.length) delete u.march;
+    if (u.march.stops?.[0] === id) u.march.stops.shift();
+    if (!u.march.path.length && !u.march.stops?.length) delete u.march;
   }
 }
 
-function distance(a?: [number, number], b?: [number, number]) {
-  return a && b ? getWrappedDistance(...a, ...b) : 360;
-}
-export const isSeaLeg = (c: ConstructionContext, from: string, to: string) =>
-  !c.profiles.get(from)?.neighborIds.includes(to);
-function portOpen(s: ConstructionState, c: ConstructionContext, id: string) {
-  return !!c.profiles.get(id)?.isCoastal && (s.provinces[id]?.works.NAVAL_PORT ?? 0) > 0;
-}
-function usableSeaLeg(s: ConstructionState, c: ConstructionContext, u: Corps, from: string, to: string) {
-  return (
-    portOpen(s, c, from) &&
-    portOpen(s, c, to) &&
-    ['home', 'ally'].includes(relation(s, c, u.nation, from)) &&
-    relation(s, c, u.nation, to) !== 'neutral'
-  );
-}
 function seaRoute(s: ConstructionState, c: ConstructionContext, u: Corps, from: string, goal: string) {
   const landing = relation(s, c, u.nation, goal) === 'enemy';
   if (landing ? !portOpen(s, c, goal) : !['home', 'ally'].includes(relation(s, c, u.nation, goal)))
@@ -201,8 +246,7 @@ function seaRoute(s: ConstructionState, c: ConstructionContext, u: Corps, from: 
         distance(c.profiles.get(id)?.center, a.center) - distance(c.profiles.get(id)?.center, b.center),
     );
   const land = (a: string, b: string) => {
-    const path = fastestRoute(s, c, u, a, b);
-    return path?.every((id) => ['home', 'ally'].includes(relation(s, c, u.nation, id))) ? path : null;
+    return fastestRoute(s, c, u, a, b, true);
   };
   for (const departure of nearest(from)) {
     const first = land(from, departure.id);

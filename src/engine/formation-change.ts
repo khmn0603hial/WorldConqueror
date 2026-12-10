@@ -4,8 +4,6 @@ import { basicFormation, equipmentNeeds } from './recruitment.ts';
 import { formationStats, formationType } from './formation-stats.ts';
 import { manpowerBalance } from './manpower.ts';
 import { equipmentOnHand } from './reinforcement.ts';
-import { getEquipmentDisplayName } from './equipment-models.ts';
-import type { WeaponCategory } from '../types/research';
 
 export function changeDivisionFormation(
   s: ConstructionState,
@@ -28,13 +26,17 @@ export function changeDivisionFormation(
     return sum + Math.round((formationStats(old).men * (unit.personnel ?? 100)) / 100);
   }, 0);
   const personnel = manpowerBalance(s, c, nation);
-  const delta = targets.length * formationStats(form).men - oldMen;
-  const missing: string[] = [];
-  const fmt = (value: number) => value.toLocaleString('ko-KR');
-  if (delta > personnel.available)
-    missing.push(
-      `징집 인력 ${fmt(delta - personnel.available)}명 부족 (필요 ${fmt(delta)}명 · 가용 ${fmt(personnel.available)}명)`,
-    );
+  const menPerDivision = formationStats(form).men;
+  const minimum = Math.ceil(menPerDivision / 100) * targets.length;
+  const usableMen = oldMen + personnel.available;
+  if (usableMen < minimum)
+    return {
+      state: s,
+      reason: `편제 변경에 필요한 최소 인력(1%)이 부족합니다. 필요 ${minimum.toLocaleString('ko-KR')}명 · 가용 ${usableMen.toLocaleString('ko-KR')}명`,
+    };
+  const assignedMen = Math.min(usableMen, menPerDivision * targets.length);
+  const share = (total: number, i: number) =>
+    Math.floor(total / targets.length) + Number(i < total % targets.length);
   const stock = equipmentLedger(
     s.production ?? { nextId: 1, lines: [], equipmentStockpile: {} },
     nation,
@@ -43,46 +45,46 @@ export function changeDivisionFormation(
     for (const [key, count] of Object.entries(equipmentOnHand(unit)))
       stock.add(key as Model, Math.floor(count ?? 0));
   const requirements = equipmentNeeds(form);
-  for (const [key, count] of requirements) {
-    const required = count * targets.length;
-    const available = stock.available(key);
-    if (stock.take(key, required)) continue;
-    const [weapon, level] = key.split(':') as [WeaponCategory, string];
-    missing.push(
-      `${getEquipmentDisplayName(nation, weapon, Number(level))} ${fmt(Math.ceil(required - available))}개 부족 (필요 ${fmt(required)}개 · 가용 ${fmt(Math.floor(available))}개)`,
-    );
-  }
-  if (missing.length) return { state: s, reason: missing.join('\n') };
-  const equipment = Object.fromEntries(requirements);
-  const changed = new Set(targets.map((unit) => unit.id));
+  const available = [...requirements].map(([key, count]) => {
+    const total = Math.min(count * targets.length, Math.floor(stock.available(key)));
+    stock.take(key, total);
+    return [key, total] as const;
+  });
+  const required = [...requirements.values()].reduce((sum, count) => sum + count, 0);
+  const changed = new Map(targets.map((unit, i) => [unit.id, i]));
   const modelKey = JSON.stringify([form.type, form.line, form.support]);
   return {
     state: {
       ...s,
       army: {
         ...army,
-        corps: army.corps.map((unit) =>
-          changed.has(unit.id)
-            ? {
-                ...unit,
-                formation: structuredClone(form),
-                modelKey,
-                type: form.type,
-                support: [...form.support],
-                equipment: { ...equipment },
-                strength: 100,
-                personnel: 100,
-                manpowerReserved: true,
-              }
-            : unit,
-        ),
+        corps: army.corps.map((unit) => {
+          const i = changed.get(unit.id);
+          if (i === undefined) return unit;
+          const equipment = Object.fromEntries(available.map(([key, total]) => [key, share(total, i)]));
+          const held = Object.values(equipment).reduce((sum, count) => sum + count, 0);
+          return {
+            ...unit,
+            formation: structuredClone(form),
+            modelKey,
+            type: form.type,
+            support: [...form.support],
+            equipment,
+            strength: required ? (100 * held) / required : 100,
+            personnel: menPerDivision ? (100 * share(assignedMen, i)) / menPerDivision : 100,
+            manpowerReserved: true,
+          };
+        }),
       },
       production: stock.result(),
       resources: {
         ...s.resources!,
         nations: {
           ...s.resources!.nations,
-          [nation]: { ...country, militaryManpower: Math.max(0, personnel.inService + delta) },
+          [nation]: {
+            ...country,
+            militaryManpower: Math.max(0, personnel.inService - oldMen + assignedMen),
+          },
         },
       },
     },

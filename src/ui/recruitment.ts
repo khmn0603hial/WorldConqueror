@@ -8,6 +8,7 @@ import {
   basicFormation,
   canDeployInCore,
   deleteFormation,
+  formationInUse,
   deployTraining,
   saveFormation,
   equipmentNeeds,
@@ -45,12 +46,18 @@ export const divisionEmblems: Record<CorpsType, string> = {
   mixed: '◈',
   mountain: '△',
 };
+function deleteAttributes(ctx: UiContext, nation: string, id: number) {
+  return formationInUse(ctx.construction.state, nation, id)
+    ? 'disabled title="사단이 사용 중인 편제"'
+    : 'title="편제 삭제"';
+}
+
 export function recruitmentPanel(ctx: UiContext, n: string) {
   const a = ctx.construction.state.army,
     forms = a?.formations?.[n] ?? [basicFormation()];
   const personnel = manpowerBalance(ctx.construction.state, ctx.construction.context, n);
   const count = (value: number) => value.toLocaleString('ko-KR');
-  return `<p>민간인 <b>${count(personnel.civilian)}</b> · 징집 인력 <b>${count(personnel.available)}</b> · 배정 인력 <b>${count(personnel.inService)}</b></p><h3>편제</h3><div class="formation-catalog"><div id="formation-cards" class="rail-viewport">${forms.map((f) => `<article><button data-design-formation="${f.id}" aria-label="${escape(f.name)}"><span aria-hidden="true">${divisionEmblems[formationType(f.type, f.line)]}</span> ${escape(f.name)} <small>· ${divisionSpeedKmh(f.type, f.line).toFixed(1)} km/h</small></button><button data-recruit="${f.id}" ${ctx.ui.armyPlacement ? 'disabled' : ''} aria-label="${escape(f.name)} 훈련">훈련</button>${f.id ? `<button data-remove-formation="${f.id}" aria-label="${escape(f.name)} 삭제" title="편제 삭제">×</button>` : ''}</article>`).join('')}</div>${scrollRail('formation-cards', '편제 목록 스크롤')}</div>
+  return `<p>민간인 <b>${count(personnel.civilian)}</b> · 징집 인력 <b>${count(personnel.available)}</b> · 배정 인력 <b>${count(personnel.inService)}</b></p><h3>편제</h3><div class="formation-catalog"><div id="formation-cards" class="rail-viewport">${forms.map((f) => `<article><button data-design-formation="${f.id}" aria-label="${escape(f.name)}"><span aria-hidden="true">${divisionEmblems[formationType(f.type, f.line)]}</span> ${escape(f.name)} <small>· ${divisionSpeedKmh(f.type, f.line).toFixed(1)} km/h</small></button><button data-recruit="${f.id}" ${ctx.ui.armyPlacement ? 'disabled' : ''} aria-label="${escape(f.name)} 훈련">훈련</button>${f.id ? `<button data-remove-formation="${f.id}" aria-label="${escape(f.name)} 삭제" ${deleteAttributes(ctx, n, f.id)}>×</button>` : ''}</article>`).join('')}</div>${scrollRail('formation-cards', '편제 목록 스크롤')}</div>
   <button data-new-formation>＋ 새 편제</button>${ctx.ui.armyPlacement ? '<button data-cancel-deployment>집결지 선택 취소 · Esc</button>' : ''}<h3>훈련 대기열</h3>
  ${(a?.training ?? [])
    .filter((j) => j.nation === n)
@@ -79,6 +86,7 @@ export function bindDesigner(app: AtlasApp) {
   const confirm = bindActionConfirmation(store);
   const confirmDelete = (name: string, owner: string, id: number) =>
     confirm('편제를 삭제하시겠습니까?', name, false, () => {
+      if (formationInUse(store.state, owner, id)) return;
       store.editGovernment((state) => deleteFormation(state, owner, id), 'automatic');
       if (dialog.open) dialog.close();
     });
@@ -125,7 +133,7 @@ export function bindDesigner(app: AtlasApp) {
     })
     .join(
       '',
-    )}<button data-design-save ${!f.line.length ? 'disabled' : ''}>편제 저장</button>${editingId ? '<button data-design-copy>새 편제로 복제</button><button data-design-delete>편제 삭제</button>' : ''}
+    )}<button data-design-save ${!f.line.length ? 'disabled' : ''}>편제 저장</button>${editingId ? `<button data-design-copy>새 편제로 복제</button><button data-design-delete ${deleteAttributes(app.ctx, nation, editingId)}>편제 삭제</button>` : ''}
 `,
     );
     const input = dialog.querySelector<HTMLInputElement>('#formation-name')!;
