@@ -30,7 +30,7 @@
 .ledger-head,
 .ledger-row {
   display: grid;
-  grid-template-columns: 22px repeat(5, 1fr) 1.25fr;
+  grid-template-columns: 22px repeat(6, minmax(0, 1fr)) 1.2fr;
   gap: 2px;
   align-items: center;
   text-align: right;
@@ -44,6 +44,10 @@
   min-height: 36px;
   border-bottom: 1px solid #8c744a55;
   font-variant-numeric: tabular-nums;
+}
+.ration-cell {
+  border-left: 1px solid #8c744a55;
+  white-space: nowrap;
 }
 .resource-symbol {
   display: inline-grid;

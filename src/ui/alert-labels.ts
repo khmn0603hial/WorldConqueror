@@ -8,4 +8,5 @@ export const alertLabels = {
   appointment: '미배치 인물 있음',
   research_idle: '빈 연구 슬롯 있음',
   research_done: '연구 완료',
+  focus_idle: '진행 중인 국가중점 없음',
 };

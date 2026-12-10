@@ -24,6 +24,10 @@ export function germanFocusBonuses(s: ConstructionState, id: string): Partial<Sc
 }
 export const germanRenamed = (s: ConstructionState) =>
   !!s.germanFocus?.completed.includes('proclamation');
+export const germanRegime = (s: ConstructionState) =>
+  germanRenamed(s) ? 'empire' : s.politics?.GER?.rulingBloc === 3 ? 'reich' : 'republic';
 export function historicalCountryName(s: ConstructionState, id: string, fallback: string) {
-  return id === 'GER' && germanRenamed(s) ? '대게르만국' : fallback;
+  if (id !== 'GER') return fallback;
+  const regime = germanRegime(s);
+  return regime === 'empire' ? '대게르만국' : regime === 'reich' ? '독일제3제국' : fallback;
 }

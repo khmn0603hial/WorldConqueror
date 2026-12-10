@@ -1,4 +1,10 @@
-import { focusById, type GermanFocus } from '../data/german-focuses';
+import {
+  expansionFocuses,
+  focusById,
+  industrialInvestments,
+  treasuryFocuses,
+  type GermanFocus,
+} from '../data/german-focuses';
 import { BUILDING_CATALOG } from '../data/buildings';
 import {
   cancelGermanFocus,
@@ -13,6 +19,7 @@ import { escape, icon } from './icons';
 import { updateMarkup } from './update-markup';
 
 const accords: Record<string, string> = {
+  'axis-charter': '독일이 추축국을 창설하고 이탈리아를 가입시킵니다.',
   saar: '영국이 수락하면 자르가 독일로 편입됩니다.',
   anschluss: '오스트리아에 합병을 요구합니다. 거부하면 교전이 시작됩니다.',
   munich: '체코슬로바키아에 주데텐란트 할양을 요구합니다. 거부하면 교전이 시작됩니다.',
@@ -39,7 +46,7 @@ function describe(node: GermanFocus) {
   switch (node.category) {
     case 'industry':
       effects = [
-        `건설 가능한 독일 프로빈스에 ${BUILDING_CATALOG[focusIndustry(node.id)].name} 1단계 증설`,
+        `건설 가능한 독일 프로빈스에 ${BUILDING_CATALOG[focusIndustry(node.id)].name} ${industrialInvestments.has(node.id) ? '최대 10개' : '1단계'} 증설`,
         '실업률 −1%p · 철강 +40 · 석유 +60',
         '건설 속도 +2% · 공장 생산량 +2.5% (누적 상한 적용)',
       ];
@@ -59,6 +66,8 @@ function describe(node: GermanFocus) {
       if (node.id !== 'mandate' && node.id !== 'unbroken') effects.push('정당성 +3');
   }
   if (extra[node.id]) effects.push(extra[node.id]);
+  if (treasuryFocuses.has(node.id)) effects.push('일일 세입 +10%');
+  if (expansionFocuses.has(node.id)) effects.push('세계 긴장도 +25%p');
   return effects;
 }
 

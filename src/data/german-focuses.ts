@@ -51,9 +51,14 @@ const chapters: Record<number, Row[]> = {
     ['republic-guarantees', '공화국 헌정 수호', 'politics', 45, undefined, 1],
     ['workers-councils', '노동자 평의회 설치', 'politics', 45, undefined, 2],
     ['federal-crown', '연방 군주국 복원', 'politics', 45, undefined, 3],
+    ['fascist-treasury', '국가 세입 확충', 'politics', 35, 'mandate', 0],
+    ['democratic-treasury', '의회 예산 개혁', 'politics', 35, 'republic-guarantees', 1],
+    ['communist-treasury', '공영 기업 배당', 'politics', 35, 'workers-councils', 2],
+    ['monarchist-treasury', '왕실 세입 정비', 'politics', 35, 'federal-crown', 3],
   ],
   1935: [
     ['oath', '장교단 충성 서약과 징병 부활', 'politics', 45],
+    ['daimler-investment', '다임러-벤츠 투자', 'industry', 45],
     ['saar', '거대한 외교타협: 해군·자르 담판', 'diplomacy', 60, 'oath'],
     ['assembly', '컨베이어 조립·화기 규격화', 'research', 50],
     ['spandau', '슈판다우 병기창·특수강 증설', 'industry', 45, 'assembly'],
@@ -64,6 +69,7 @@ const chapters: Record<number, Row[]> = {
   1936: [
     ['rhineland', '라인란트 진주와 사경제 통제', 'politics', 40],
     ['rome', '로마·발칸 통상 각서', 'diplomacy', 25, 'rhineland'],
+    ['axis-charter', '로마·베를린 추축 창설', 'diplomacy', 40, 'rome'],
     ['coal', '석탄 액화·중공업 단지 연구', 'research', 80],
     ['refineries', '합성 정유·공단 슬롯 확장', 'industry', 55, 'coal'],
     ['republican-institutes', '공화국 기술연구소', 'research', 60, 'social-housing', 1],
@@ -71,12 +77,14 @@ const chapters: Record<number, Row[]> = {
     ['royal-technical-academy', '왕립 기술원', 'research', 60, 'crown-railworks', 3],
   ],
   1937: [
+    ['krupp-investment', '크루프 투자', 'industry', 45],
     ['allocation', '전시 자원 할당위원회', 'politics', 45, 'refineries'],
     ['nordic', '북유럽 철광석·추축 결속', 'diplomacy', 35, 'allocation'],
     ['chassis', '전차 차체·공작기계 표준화', 'research', 70],
     ['waterway', '내륙 수운·군수병기창 확충', 'industry', 50, 'chassis'],
   ],
   1938: [
+    ['rheinmetall-investment', '라인메탈 투자', 'industry', 45],
     ['command', '총통 직할 작전명령 계통', 'politics', 40],
     ['anschluss', '안슐루스 — 빈으로 가는 행진', 'diplomacy', 35, 'command'],
     ['munich', '뮌헨 협정 — 벼랑 끝 중재 담판', 'diplomacy', 60, 'anschluss'],
@@ -141,3 +149,23 @@ export const germanFocuses = Object.entries(chapters).flatMap(([year, rows]) =>
 export type GermanFocus = (typeof germanFocuses)[number];
 export const focusById = new Map(germanFocuses.map((focus) => [focus.id, focus]));
 export const defensiveFocuses = new Set(['emergency', 'armistice', 'late-defense', 'fortify']);
+export const industrialInvestments = new Set([
+  'daimler-investment',
+  'krupp-investment',
+  'rheinmetall-investment',
+]);
+export const treasuryFocuses = new Set([
+  'fascist-treasury',
+  'democratic-treasury',
+  'communist-treasury',
+  'monarchist-treasury',
+]);
+export const expansionFocuses = new Set([
+  'saar',
+  'rhineland',
+  'anschluss',
+  'munich',
+  'czech',
+  'memel',
+  'danzig',
+]);

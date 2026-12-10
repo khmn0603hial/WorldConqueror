@@ -39,6 +39,8 @@ export interface Army {
   occupation?: Record<string, { resistance: number; supplied: number }>;
   colonialLaws?: Record<string, 'lenient' | 'balanced' | 'strict'>;
   factions?: Record<string, string[]>;
+  guarantees?: Record<string, string[]>;
+  scenarioDiplomacy?: 1 | 2;
   capitulated?: string[];
   casualties?: Record<string, number>;
   mechanizedPreset?: true;

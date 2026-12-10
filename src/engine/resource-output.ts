@@ -1,6 +1,6 @@
 import { getScienceModifiers } from './science-tech.ts';
 import { assignedPeople } from './characters.ts';
-import { RESOURCE_TYPES, TRADE_LAWS, emptyResources } from '../data/resources.ts';
+import { BASE_FOOD_OUTPUT, RESOURCE_TYPES, TRADE_LAWS, emptyResources } from '../data/resources.ts';
 import type {
   ResourceAmounts,
   ResourceGameState,
@@ -32,12 +32,12 @@ function rawProvinceProduction(
           (p.rice ? 3 : 1) *
           (p.farmland ? 18 : 9) *
           (1 - seasonality + seasonality * summer ** 2)) *
-      1.2 *
+      BASE_FOOD_OUTPUT *
       (1 + (science.foodOutputBonus ?? 0)) *
       (winter ? 2 : 1);
     return winter && yieldToday > 0 ? Math.max(9, yieldToday) : yieldToday;
   }
-  if (type === 'RATIONS') return p.base[type] * 1.2 * (1 + (science.foodOutputBonus ?? 0));
+  if (type === 'RATIONS') return p.base[type] * BASE_FOOD_OUTPUT * (1 + (science.foodOutputBonus ?? 0));
   if (type === 'OIL')
     return (
       (p.base[type] + count('SYNTHETIC_PLANT') * 8 * (1 + (science.syntheticOutputBonus ?? 0))) * 1.2

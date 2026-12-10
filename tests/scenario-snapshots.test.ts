@@ -42,11 +42,15 @@ test('Campaign snapshots match the current map and preserve the AI timeline betw
   ] as const) {
     const state = snapshot.state;
     assert.equal(snapshot.world, map.worldSha256);
+    assert.equal(snapshot.revision, 2);
     assert.equal(state.tick, (Date.UTC(year, 0, 1) - Date.UTC(1930, 0, 1)) / 21_600_000);
     assert.ok(state.army.corps.length);
     assert.equal(state.germanFocus.branch, 0);
     assert.ok(state.germanFocus.completed.includes('relief-works'));
     assert.ok(state.germanFocus.completed.includes('mandate'));
+    assert.ok(state.army.guarantees.GBR.includes('POL'));
+    assert.equal(state.army.factions.GBR.includes('FRA'), year === 1939);
+    assert.ok(state.germanFocus.completed.includes('daimler-investment'));
     assert.ok(
       Object.values(state.research).some(
         (research) => (research as { completed: string[] }).completed.length,

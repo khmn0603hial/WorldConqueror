@@ -24,10 +24,11 @@ function path(from: Point, to: Point) {
   const x1 = from.x + nodeWidth / 2,
     x2 = to.x + nodeWidth / 2;
   const first = from.y + nodeHeight,
-    middle = Math.round((first + to.y) / 2);
+    last = to.y > from.y ? to.y : to.y + nodeHeight;
+  const middle = last > first ? Math.round((first + last) / 2) : Math.max(first, last) + 13;
   return `<i class="focus-link" style="left:${x1}px;top:${first}px;height:${middle - first}px"></i>
     <i class="focus-link" style="left:${Math.min(x1, x2)}px;top:${middle}px;width:${Math.abs(x2 - x1)}px"></i>
-    <i class="focus-link" style="left:${x2}px;top:${middle}px;height:${to.y - middle}px"></i>`;
+    <i class="focus-link" style="left:${x2}px;top:${Math.min(last, middle)}px;height:${Math.abs(last - middle)}px"></i>`;
 }
 
 function renderTree(app: AtlasApp) {
@@ -97,7 +98,8 @@ export function bindGermanFocusTree(app: AtlasApp) {
   dialog.innerHTML = `<header><h2 id="focus-tree-title">${icon('target')} 독일 국가중점</h2><div class="focus-tree-progress"></div><button aria-label="계통도 닫기" data-close-focus>×</button></header><div class="focus-viewport" tabindex="0" aria-label="국가중점 계통도"><div class="focus-chart"></div></div>`;
   document.body.append(dialog);
   const viewport = dialog.querySelector<HTMLElement>('.focus-viewport')!;
-  const chart = dialog.querySelector('.focus-chart')!;
+  const chart = dialog.querySelector<HTMLElement>('.focus-chart')!;
+  chart.style.minWidth = `${195 + Math.max(...germanPlans.map(([year]) => germanFocuses.filter((node) => node.year === year).length)) * columnWidth}px`;
   const countdown = dialog.querySelector('.focus-tree-progress')!;
   bindResearchPan(viewport);
   let previous = '';

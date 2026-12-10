@@ -14,6 +14,9 @@ import { buildingIcon } from './building-visuals';
 import type { UiContext, UiState } from './context';
 import { escape, icon } from './icons';
 import { updateMarkup } from './update-markup';
+import { germanFocuses } from '../data/german-focuses';
+import { germanFocus, germanFocusLock } from '../engine/german-focus';
+import { gameYear } from '../engine/research';
 
 const destinations: Record<AlertKind, [UiState['tab'], string]> = {
   construction: ['construction', '.construction-catalog-box'],
@@ -25,6 +28,7 @@ const destinations: Record<AlertKind, [UiState['tab'], string]> = {
   appointment: ['characters', '#character-view'],
   research_idle: ['research', '#research-slots'],
   research_done: ['research', '#research-slots'],
+  focus_idle: ['focus', '[data-open-focus]'],
 };
 const symbols: Record<AlertKind, string> = {
   construction: icon('city'),
@@ -36,6 +40,7 @@ const symbols: Record<AlertKind, string> = {
   appointment: icon('person'),
   research_idle: icon('research'),
   research_done: icon('research'),
+  focus_idle: icon('flag'),
 };
 
 export function refreshTopAlerts(ctx: UiContext) {
@@ -91,6 +96,13 @@ export function refreshTopAlerts(ctx: UiContext) {
   if (ctx.ui.tab === 'research') ctx.ui.researchSeen = completedKey;
   if (project && completedKey !== ctx.ui.researchSeen)
     conditions.set('research_done', researchName(project, id));
+  if (
+    id === 'GER' &&
+    !germanFocus(state).active &&
+    ((germanFocus(state).branch === undefined && gameYear(state.tick) >= 1933) ||
+      germanFocuses.some((node) => !germanFocusLock(state, node.id, store.context)))
+  )
+    conditions.set('focus_idle', '국가중점 계통도 열기');
   const ignored = politics?.ignoredAlerts ?? [];
   if (ignored.some((entry) => !entry.resolved && !conditions.has(entry.kind))) {
     queueMicrotask(() => {
@@ -158,6 +170,7 @@ export function bindTopAlerts(app: AtlasApp) {
     if (kind === 'construction') setConstructionCatalog(true);
     const target = document.querySelector<HTMLElement>(selector);
     if (!target) return;
+    if (kind === 'focus_idle') target.click();
     target.scrollIntoView({ block: 'nearest' });
     for (const highlighted of document.querySelectorAll('.alert-destination'))
       highlighted.classList.remove('alert-destination');

@@ -120,7 +120,7 @@ test('Eight imports lease two factories and pay currency; cancellation frees con
   assert.ok(deal.ok);
   game = adopt(game, deal.state);
   assert.equal(game.resources.deals[0].paidCivilianIC, 2);
-  assert.equal(game.resources.deals[0].paidCurrencyPerDay, 2);
+  assert.equal(game.resources.deals[0].paidCurrencyPerDay, 0.5);
   game.construction.queue = [
     {
       id: 'j',
@@ -134,10 +134,19 @@ test('Eight imports lease two factories and pay currency; cancellation frees con
   assert.equal(assignedFactories(game.construction, context).get('j'), 3);
   assert.equal(jobSpeed(game.construction, context, 'j', 3), 3 * 0.0625 * 1.45 * 1.05);
   const next = processResourceTick(game);
-  assert.equal(next.state.nations.A.treasury, 1000 + 0.25 / 4 - 0.5);
-  assert.equal(next.state.nations.B.treasury, 1000 + 0.25 / 4 + 0.5);
+  assert.equal(next.state.nations.A.treasury, 1000 + 0.25 / 4 - 0.125);
+  assert.equal(next.state.nations.B.treasury, 1000 + 0.25 / 4 + 0.125);
   assert.equal(calculateNationalResources('A', game).STEEL.imports, 8);
   assert.equal(tradeCivilianIC(adjustTradeDeal('A', 'B', 'STEEL', 0, game).state, 'A'), 0);
+});
+test('Basic food output is four times the prior production and is separate from military ration use', () => {
+  const game = fixture();
+  game.provinces.A.base.RATIONS = 12;
+  game.resources.nations.A.militaryManpower = 2000;
+  const row = calculateNationalResources('A', game).RATIONS;
+  assert.equal(row.base, 12 * 1.2 * 4);
+  assert.equal(row.militaryRations, 6);
+  assert.equal(row.net, row.base - row.exports + row.imports - row.consumption);
 });
 test('Trade validates shared capacity, factory budget, unit multiples and transit permissions', () => {
   let game = fixture();
@@ -191,7 +200,7 @@ test('Resource save restoration recomputes contract prices and sanitizes untrust
   const restored = restoreResources(saved, fixture().resources);
   assert.equal(restored.nations.A.treasury, 123.5);
   assert.equal(restored.deals[0].paidCivilianIC, 2);
-  assert.equal(restored.deals[0].paidCurrencyPerDay, 2);
+  assert.equal(restored.deals[0].paidCurrencyPerDay, 0.5);
   assert.deepEqual(restoreResources(null, game.resources), game.resources);
 });
 test('Initial ports cover every coastal nation but no landlocked province; rebuilding is immutable', () => {
@@ -273,14 +282,14 @@ test('Sea contracts reserve and release convoys and unfunded production stays pa
   game.construction.production.lines[0].assignedFactories = 1;
   game.construction.production.lines[0].progressIC = 1;
   const initialEquipment = game.construction.production.equipmentStockpile;
-  game.resources.nations.A.treasury = 0.03;
+  game.resources.nations.A.treasury = 0.0075;
   const paused = advanceResourceIndustry(game);
   assert.deepEqual(paused.production?.lines[0], game.construction.production.lines[0]);
   assert.deepEqual(paused.production?.equipmentStockpile, initialEquipment);
   game.resources.nations.A.treasury = 10;
   const next = advanceResourceIndustry(game);
   assert.ok((next.production?.lines[0].progressIC ?? 0) > 1);
-  assert.equal(next.resources?.nations.A.feeTotals?.maintenance, 1 / 30);
+  assert.equal(next.resources?.nations.A.feeTotals?.maintenance, 1 / 120);
 });
 
 test('Persistent arrears, food shortage and industrial risk create distinct one-time crisis choices', () => {
@@ -334,9 +343,9 @@ test('Inflation increases fees and removing the last assigned factory stops all 
   game.construction.production = production;
   assert.equal(maintenancePerDay(game.construction, 'A'), 0);
   production.lines[0].assignedFactories = 1;
-  assert.ok(Math.abs(maintenancePerDay(game.construction, 'A') - 3.64 / 15) < 1e-8);
+  assert.ok(Math.abs(maintenancePerDay(game.construction, 'A') - 3.64 / 60) < 1e-8);
   const paid = chargeFee(game.construction, 'A', 'line', 1);
-  assert.ok(Math.abs(paid!.resources!.nations.A.treasury - 963.6) < 1e-8);
+  assert.ok(Math.abs(paid!.resources!.nations.A.treasury - 990.9) < 1e-8);
   production.lines[0].assignedFactories = 0;
   assert.equal(maintenancePerDay(game.construction, 'A'), 0);
 });

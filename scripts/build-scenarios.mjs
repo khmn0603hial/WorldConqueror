@@ -14,7 +14,7 @@ const {
       export { withMinorCities } from './src/engine/settlements';
       export { createConstructionContext } from './src/engine/construction/context';
       export { STARTING_INDUSTRY } from './src/data/nation-industry';
-      export { firstScenario, simulateScenario } from './src/store/scenario-simulation';
+      export { firstScenario, scenarioRevision, scenarioTick, simulateScenario } from './src/store/scenario-simulation';
     `,
   },
   platform: 'node',
@@ -56,13 +56,25 @@ const targets = Object.fromEntries(
 const output = new URL('../public/scenarios/', import.meta.url);
 await mkdir(output, { recursive: true });
 let state = engine.firstScenario(context, targets, null);
-for (const year of [1936, 1939]) {
+const years = [1936, 1939];
+if (process.argv.includes('--from-1936')) {
+  const checkpoint = await load('scenarios/1936.json');
+  if (
+    checkpoint.world !== profiles.worldSha256 ||
+    checkpoint.revision !== engine.scenarioRevision ||
+    checkpoint.state?.tick !== engine.scenarioTick(1936)
+  )
+    throw new Error('현재 지도와 규칙에 맞는 1936년 시작 상태가 필요합니다.');
+  state = checkpoint.state;
+  years.shift();
+}
+for (const year of years) {
   state = engine.simulateScenario(context, state, year, (tick) => {
     if (tick % 364 === 0) process.stdout.write(`${tick} ticks\n`);
   });
   await writeFile(
     new URL(`${year}.json`, output),
-    JSON.stringify({ world: profiles.worldSha256, state }),
+    JSON.stringify({ world: profiles.worldSha256, revision: engine.scenarioRevision, state }),
   );
   console.log(`Saved ${year}, tick ${state.tick}`);
 }

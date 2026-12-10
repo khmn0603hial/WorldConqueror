@@ -5,8 +5,10 @@ import { initializeResources } from '../engine/resource-setup';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import { ResourceCache } from './resource-cache';
 import { advanceWorldTick } from './world-tick';
+import { scenarioDiplomacy } from '../engine/scenario-diplomacy';
 
 export const scenarioYears = [1930, 1936, 1939] as const;
+export const scenarioRevision = 2;
 export type ScenarioYear = (typeof scenarioYears)[number];
 export const scenarioTick = (year: ScenarioYear) =>
   (Date.UTC(year, 0, 1) - Date.UTC(1930, 0, 1)) / 21_600_000;
@@ -17,7 +19,7 @@ export function firstScenario(
   player: string | null,
 ) {
   const industry = ensureScenarioIndustry(createConstructionState(), context, targets);
-  return startFront(initializeResources(industry, context), context, player);
+  return scenarioDiplomacy(startFront(initializeResources(industry, context), context, player));
 }
 
 export function simulateScenario(

@@ -1,5 +1,5 @@
 import type { ConstructionContext, ConstructionState } from '../types/construction';
-import { firstScenario, scenarioTick, type ScenarioYear } from './scenario-simulation';
+import { firstScenario, scenarioRevision, scenarioTick, type ScenarioYear } from './scenario-simulation';
 
 export async function readScenario(
   year: ScenarioYear,
@@ -9,12 +9,16 @@ export async function readScenario(
   progress: (value: number) => void,
 ): Promise<ConstructionState> {
   const end = scenarioTick(year);
-  const url = `${import.meta.env.BASE_URL}scenarios/${year}.json?world=${encodeURIComponent(fingerprint)}`;
+  const url = `${import.meta.env.BASE_URL}scenarios/${year}.json?world=${encodeURIComponent(fingerprint)}&v=${scenarioRevision}`;
   try {
     const response = await fetch(url);
     if (response.ok) {
-      const { world, state } = (await response.json()) as { world: string; state: ConstructionState };
-      if (world === fingerprint && state.tick === end) return state;
+      const { world, revision, state } = (await response.json()) as {
+        world: string;
+        revision?: number;
+        state: ConstructionState;
+      };
+      if (world === fingerprint && revision === scenarioRevision && state.tick === end) return state;
     }
   } catch {
     // The local build can regenerate snapshots from its own rules.

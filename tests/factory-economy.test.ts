@@ -76,7 +76,7 @@ test('A zero treasury preserves construction progress and funding resumes the sa
   paused.resources!.nations.GER.treasury = 10;
   const running = processConstructionTick(paused, context);
   assert.equal(running.queue[0].investedIC, 5 + 15 * 0.0625 * 1.05);
-  assert.equal(running.resources!.nations.GER.feeTotals?.constructionUpkeep, 0.075);
+  assert.equal(running.resources!.nations.GER.feeTotals?.constructionUpkeep, 0.01875);
 });
 
 test('Maximum construction reserves the affordable quantity at the inflated price', () => {
@@ -86,7 +86,7 @@ test('Maximum construction reserves the affordable quantity at the inflated pric
     version: 1,
     nextId: 1,
     deals: [],
-    nations: { GER: { ...newResourceNation(), treasury: 75 } },
+    nations: { GER: { ...newResourceNation(), treasury: 20.4 } },
   };
   const result = enqueuePaidBuild(state, context, 'GER', '10', 'INFRASTRUCTURE', true);
   assert.equal(result.ok, true);

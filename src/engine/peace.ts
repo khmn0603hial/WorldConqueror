@@ -1,4 +1,5 @@
 import { TRADE_PRICE } from '../data/resources.ts';
+import { removeAnnexedForces } from './annexed-forces.ts';
 import { subjectTrade } from '../data/subjects.ts';
 import { joinWars } from './subject-wars.ts';
 import { subjectRelations, subjectParent } from '../data/subjects.ts';
@@ -231,9 +232,20 @@ export function finishPeace(
         };
       }),
     };
-    return joinWars({ ...s, army, resources }, player);
+    return joinWars(
+      {
+        ...s,
+        army: removeAnnexedForces(
+          army,
+          c,
+          members.filter((id) => id !== loser),
+        ),
+        resources,
+      },
+      player,
+    );
   }
-  return { ...s, army };
+  return { ...s, army: removeAnnexedForces(army, c, members) };
 }
 
 function releaseOccupation(control: Army['control'], annexed: Army['annexed'], id: string) {

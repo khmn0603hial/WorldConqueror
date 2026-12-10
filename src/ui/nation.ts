@@ -1,13 +1,19 @@
 import { FLAG_BACKGROUNDS } from '../data/flag-backgrounds';
+import { germanRegime, historicalCountryName } from '../engine/german-focus-bonuses';
+import type { ConstructionState } from '../types/construction';
 import type { Country } from '../types';
 import type { UiContext } from './context';
 import { playing } from './context';
 import { icon, number, escape } from './icons';
 
-export const flag = (country: Country, large = false) => `
-  <span class="country-flag ${large ? 'large' : ''} flag-${country.id}" style="--country:${country.color};${FLAG_BACKGROUNDS[country.id] ? `background:${FLAG_BACKGROUNDS[country.id]}` : ''}">
+export const flag = (country: Country, large = false, state?: ConstructionState) => {
+  const iron = country.id === 'GER' && state && germanRegime(state) !== 'republic';
+  const background = iron ? undefined : FLAG_BACKGROUNDS[country.id];
+  return `
+  <span class="country-flag ${large ? 'large' : ''} flag-${country.id}${iron ? ' flag-iron-cross' : ''}" style="--country:${country.color};${background ? `background:${background}` : ''}">
     <span>${country.id}</span>
   </span>`;
+};
 export const badge = (ctx: UiContext, country: Country) =>
   !playing(ctx)
     ? ''
@@ -22,8 +28,8 @@ export function nationDossier(ctx: UiContext) {
   return `
     <div class="dossier-top"><span class="eyebrow">${playing(ctx) ? 'NATION DOSSIER' : 'SELECTED NATION'}</span>
       <span class="document-code">${country.id} / 1930</span></div>
-    ${flag(country, true)}
-    <div class="country-title"><h2>${country.name}</h2>${badge(ctx, country)}</div>
+    ${flag(country, true, playing(ctx) ? ctx.construction.state : undefined)}
+    <div class="country-title"><h2>${playing(ctx) ? historicalCountryName(ctx.construction.state, country.id, country.name) : country.name}</h2>${badge(ctx, country)}</div>
     <p class="full-name">${country.fullName}</p><div class="rule"></div>
     <div class="stats-grid">
       <div><b>${stats.states}</b><span>보유 주</span></div>

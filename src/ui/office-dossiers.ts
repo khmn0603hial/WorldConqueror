@@ -34,7 +34,7 @@ export function cashFlow(ctx: UiContext, id: string) {
     );
   }
   const upkeep = maintenancePerDay(game.construction, id);
-  if (upkeep) lines.push(`생산라인 유지 −${upkeep.toFixed(1)}/일`);
+  if (upkeep) lines.push(`생산라인 유지 −${upkeep.toFixed(2)}/일`);
   const totals = game.resources.nations[id]?.feeTotals;
   const labels = {
     construction: '건설 예약',
@@ -115,7 +115,7 @@ export function refreshOffice(ctx: UiContext) {
     if (!root.querySelector('form'))
       root.innerHTML = `<h2>${icon('lever')} 생산</h2><button data-production-map>자원 지도</button><section class="equipment-picker"><h3>장비</h3><p id="production-fees"></p><div id="equipment-options"></div></section><div id="production-lines"></div>`;
     root.querySelector('#production-fees')!.textContent =
-      `개설·전환 ¤${feeCost(game.construction, id, 'line').toFixed(1)} · 공장 추가 ¤${feeCost(game.construction, id, 'assignment').toFixed(1)} · 유지 ¤${feeCost(game.construction, id, 'maintenance').toFixed(1)}/일(배정 공장당)`;
+      `개설·전환 ¤${feeCost(game.construction, id, 'line').toFixed(1)} · 공장 추가 ¤${feeCost(game.construction, id, 'assignment').toFixed(1)} · 유지 ¤${feeCost(game.construction, id, 'maintenance').toFixed(2)}/일(배정 공장당)`;
     const options = root.querySelector('#equipment-options')!;
     const cards = equipmentCards(ctx, id);
     if (options.innerHTML !== cards) options.innerHTML = cards;

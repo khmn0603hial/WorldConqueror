@@ -5,7 +5,7 @@ import { gameYear } from './research.ts';
 import { cityLoss } from './peace.ts';
 import { initialPolitics } from './politics.ts';
 import { applyGermanFocus } from './german-focus-effects.ts';
-import { resolveGermanAppeal } from './german-focus-diplomacy.ts';
+import { germanReport, germanWarFocusBlock, resolveGermanAppeal } from './german-focus-diplomacy.ts';
 
 const empty: GermanFocusState = { completed: [], appeals: [], reports: [] };
 export const germanFocus = (s: ConstructionState) => s.germanFocus ?? empty;
@@ -31,6 +31,8 @@ export function germanFocusLock(s: ConstructionState, id: string, c: Constructio
   if (node.branch !== undefined && f.branch !== node.branch)
     return `${germanBranches[node.branch]} 분기 필요`;
   if (node.prerequisite && !f.completed.includes(node.prerequisite)) return '선행 중점 필요';
+  const warBlock = germanWarFocusBlock(s, c, id);
+  if (warBlock) return warBlock;
   if (node.year >= 1944) {
     const lost = f.lostSince1944 || (year >= 1944 && cityLoss(s, c, 'GER').percent > 0);
     if (defensiveFocuses.has(id) !== !!lost) return '전황 분기 조건 미충족';
@@ -82,7 +84,9 @@ export function advanceGermanFocus(s: ConstructionState, c: ConstructionContext,
   if (focus.active && focus.active.finish <= s.tick) {
     const node = focusById.get(focus.active.id);
     next = { ...next, germanFocus: { ...focus, active: undefined } };
-    if (node && (node.year < 1944 || defensiveFocuses.has(node.id) === !!lost)) {
+    const warBlock = node && germanWarFocusBlock(next, c, node.id);
+    if (node && warBlock) next = germanReport(next, node.id, warBlock);
+    else if (node && (node.year < 1944 || defensiveFocuses.has(node.id) === !!lost)) {
       next = {
         ...next,
         germanFocus: { ...germanFocus(next), completed: [...focus.completed, node.id] },

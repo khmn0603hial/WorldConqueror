@@ -1,4 +1,4 @@
-import { historicalCountryName, germanRenamed } from '../engine/german-focus-bonuses';
+import { historicalCountryName, germanRegime } from '../engine/german-focus-bonuses';
 import { subjectName } from '../data/subjects';
 import { controlledCountryLabels } from './controlled-country-labels';
 import type { Coordinate } from '../types';
@@ -25,7 +25,7 @@ export class LiveCountryLabels {
     if (this.canvas.hidden) return;
     const army = this.ctx.construction.state.army;
     const control = army?.control ?? {},
-      ownerKey = JSON.stringify([control, army?.subjects, germanRenamed(this.ctx.construction.state)]);
+      ownerKey = JSON.stringify([control, army?.subjects, germanRegime(this.ctx.construction.state)]);
     const key = JSON.stringify([ownerKey, f]);
     if (key === this.previous) return;
     this.previous = key;

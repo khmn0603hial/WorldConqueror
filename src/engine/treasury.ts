@@ -3,12 +3,12 @@ import type { ConstructionState } from '../types/construction';
 import type { BillProposal } from '../types/politics';
 import type { ProductionLine, ProductionState } from '../types/production';
 export const fees = {
-  construction: 40,
-  constructionUpkeep: 0.005,
-  trade: 10,
-  line: 20,
-  assignment: 10,
-  maintenance: 2 / 15,
+  construction: 10,
+  constructionUpkeep: 0.00125,
+  trade: 2.5,
+  line: 5,
+  assignment: 2.5,
+  maintenance: 1 / 30,
   lobby: 300,
   legislation: 60,
   politicalAction: 300,

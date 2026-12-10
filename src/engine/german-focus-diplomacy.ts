@@ -4,6 +4,9 @@ import { focusById } from '../data/german-focuses.ts';
 import { enterWar, joinWars } from './subject-wars.ts';
 import { notifyWarEntries } from './factions.ts';
 import { initialPolitics } from './politics.ts';
+import { eliminated } from './diplomacy.ts';
+import { guaranteesIndependence } from './guarantees.ts';
+import { removeAnnexedForces } from './annexed-forces.ts';
 
 const targets: Record<string, string> = {
   saar: 'GBR',
@@ -24,6 +27,19 @@ const targets: Record<string, string> = {
   unbroken: 'GER',
   proclamation: 'GER',
 };
+const ultimatums = new Set(['anschluss', 'munich', 'czech', 'memel', 'danzig']);
+export function germanWarFocusBlock(s: ConstructionState, c: ConstructionContext, focus: string) {
+  if (!ultimatums.has(focus)) return '';
+  const target = targets[focus];
+  if (!s.resources?.nations[target] || eliminated(s, c, target))
+    return '요구 대상 국가가 존재하지 않습니다.';
+  if (
+    guaranteesIndependence(s, 'GER', target) ||
+    (focus === 'danzig' && guaranteesIndependence(s, 'GER', 'DZG'))
+  )
+    return '독일의 독립보장이 유지되는 동안 진행할 수 없습니다.';
+  return '';
+}
 export function focusAppeal(s: ConstructionState, focus: string) {
   const target = focus === 'armistice' ? s.resources?.nations.GER?.atWarWith[0] : targets[focus];
   return target && s.resources?.nations[target] ? { focus, target } : undefined;
@@ -43,15 +59,18 @@ function transfer(s: ConstructionState, c: ConstructionContext, name: string, ow
     .flatMap((r) => r.provinceIds)
     .filter((id) => (army.control[id] ?? army.annexed?.[id] ?? c.profiles.get(id)?.ownerId) === owner);
   const moved = Object.fromEntries(ids.map((id) => [id, 'GER']));
-  const defeated = name ? army.defeated : [...new Set([...(army.defeated ?? []), owner])];
+  if (!ids.length) return s;
   return {
     ...s,
-    army: {
-      ...army,
-      control: { ...army.control, ...moved },
-      annexed: { ...army.annexed, ...moved },
-      defeated,
-    },
+    army: removeAnnexedForces(
+      {
+        ...army,
+        control: { ...army.control, ...moved },
+        annexed: { ...army.annexed, ...moved },
+      },
+      c,
+      [owner],
+    ),
   };
 }
 function endGermanWar(s: ConstructionState, target: string) {
@@ -107,13 +126,11 @@ export function resolveGermanAppeal(
     },
   };
   let state: ConstructionState = next;
+  const block = germanWarFocusBlock(s, c, focus);
+  if (block) return germanReport(next, focus, block);
   if (!yes) {
-    if (['anschluss', 'munich', 'czech', 'memel', 'danzig'].includes(focus)) {
+    if (ultimatums.has(focus)) {
       state = enterWar(next, 'GER', target);
-      if (focus === 'danzig')
-        for (const ally of ['GBR', 'FRA'])
-          if (state.resources?.nations[ally] && !state.army?.defeated?.includes(ally))
-            state = enterWar(state, ally, 'GER');
       state = notifyWarEntries(s, joinWars(state));
     } else if (focus === 'armistice') {
       const politics = state.politics?.GER ?? initialPolitics('GER');

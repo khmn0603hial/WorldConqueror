@@ -1,4 +1,4 @@
-import { germanRenamed } from '../engine/german-focus-bonuses';
+import { germanRegime } from '../engine/german-focus-bonuses';
 import type { UiContext } from '../ui/context';
 import type { WorldMap } from './world-map';
 
@@ -15,9 +15,9 @@ export function syncPoliticalMap(context: UiContext, map: WorldMap) {
       );
     })
     .map(([id]) => id);
-  const colors: Record<string, string> = germanRenamed(context.construction.state)
-    ? { GER: '#141416' }
-    : {};
+  const regime = germanRegime(context.construction.state);
+  const colors: Record<string, string> =
+    !army || regime === 'republic' ? {} : { GER: regime === 'reich' ? '#42464b' : '#141416' };
   const factions: Record<string, string> = {};
   for (const [leader, members] of Object.entries(army?.factions ?? {})) {
     const color = colors[leader] ?? context.index.countries.get(leader)?.color;

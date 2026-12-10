@@ -14,6 +14,7 @@ export const ALERT_KINDS = [
   'appointment',
   'research_idle',
   'research_done',
+  'focus_idle',
 ] as const;
 export type AlertKind = (typeof ALERT_KINDS)[number];
 export type IgnoredAlert = { kind: AlertKind; tick: number; resolved?: true };

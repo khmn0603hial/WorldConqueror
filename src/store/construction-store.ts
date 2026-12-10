@@ -4,6 +4,7 @@ import { eliminated } from '../engine/diplomacy';
 import { firstScenario, type ScenarioYear } from './scenario-simulation';
 import { readScenario } from './scenario-start';
 import { LiveTicks } from './live-ticks';
+import { scenarioDiplomacy } from '../engine/scenario-diplomacy';
 import { advanceWorldTick } from './world-tick';
 import { GAME_HOURS_PER_SECOND } from '../data/time-rates';
 import { enqueuePaidBuild } from '../engine/construction/paid-queue';
@@ -93,7 +94,7 @@ export class ConstructionStore {
       this.state = snapshot ?? firstScenario(this.context, this.factoryTargets, player);
       this.elapsedHours = 0;
       this.speed = 3;
-    }
+    } else this.state = scenarioDiplomacy(this.state);
     this.placement = null;
     this.session++;
     this.changed();

@@ -16,6 +16,7 @@ import {
 } from '../src/engine/supply.ts';
 import { queueRail, edgeKey } from '../src/engine/railway.ts';
 import { setSeaSupplyRoute } from '../src/engine/sea-supply.ts';
+import { supplyReach } from '../src/engine/supply-reach.ts';
 function profile(id: string, links: string[], extra: Partial<ProvinceProfile> = {}): ProvinceProfile {
   return {
     id,
@@ -28,6 +29,33 @@ function profile(id: string, links: string[], extra: Partial<ProvinceProfile> = 
     ...extra,
   };
 }
+test('Cached land coverage updates when transit becomes hostile or control changes', () => {
+  const profiles = [profile('home', ['foreign']), profile('foreign', ['home'], { ownerId: 'B' })];
+  const context: ConstructionContext = { profiles: new Map(profiles.map((p) => [p.id, p])) };
+  const initial = recruit(createConstructionState(), context, 'A', 'home', 'infantry', []);
+  const nation = { ...newResourceNation(), transitAllies: ['B'] };
+  const friendly = {
+    ...initial,
+    resources: { version: 1 as const, nextId: 1, deals: [], nations: { A: nation } },
+  };
+  assert.deepEqual(
+    supplyReach(friendly, context)('A', 'home').map((p) => p.id),
+    ['home', 'foreign'],
+  );
+  const hostile = {
+    ...friendly,
+    resources: { ...friendly.resources, nations: { A: { ...nation, atWarWith: ['B'] } } },
+  };
+  assert.deepEqual(
+    supplyReach(hostile, context)('A', 'home').map((p) => p.id),
+    ['home'],
+  );
+  const reclaimed = { ...hostile, army: { ...hostile.army!, control: { foreign: 'A' } } };
+  assert.deepEqual(
+    supplyReach(reclaimed, context)('A', 'home').map((p) => p.id),
+    ['home', 'foreign'],
+  );
+});
 test('Rail shipments travel before delivering, feed two adjacent provinces, and stop when their line is cut', () => {
   const profiles = [
     profile('capital', ['middle', 'loop'], { victoryPoints: 5 }),

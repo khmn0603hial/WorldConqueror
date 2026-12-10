@@ -2,12 +2,18 @@ import { initialPolitics } from './politics.ts';
 import { announce } from './coalitions.ts';
 import type { ConstructionState } from '../types/construction';
 import { scenarioRuling } from './parliament.ts';
-import { enterWar, joinWars } from './subject-wars.ts';
+import { joinExistingWar, joinWars } from './subject-wars.ts';
 
 export const factionLeader = (s: ConstructionState, id: string) =>
   Object.entries(s.army?.factions ?? {}).find(([, members]) => members.includes(id))?.[0];
 
-export function manageFaction(s: ConstructionState, n: string, action: string, target?: string) {
+export function manageFaction(
+  s: ConstructionState,
+  n: string,
+  action: string,
+  target?: string,
+  scripted = false,
+) {
   if (!s.army || !s.resources?.nations[n]) return s;
   const factions = { ...s.army.factions };
   const leader = factionLeader(s, n);
@@ -21,13 +27,19 @@ export function manageFaction(s: ConstructionState, n: string, action: string, t
     if (!other || factions[n].some((member) => other.atWarWith.includes(member))) return s;
     const ruling = (id: string) => s.politics?.[id]?.rulingBloc ?? scenarioRuling[id] ?? 1;
     const enemies = new Set(factions[n].flatMap((id) => s.resources!.nations[id].atWarWith));
-    if (ruling(n) !== ruling(target) && !other.atWarWith.some((id) => enemies.has(id))) return s;
+    if (!scripted && ruling(n) !== ruling(target) && !other.atWarWith.some((id) => enemies.has(id)))
+      return s;
     factions[n] = [...factions[n], target];
     for (const id of other.atWarWith) enemies.add(id);
-    for (const member of factions[n]) for (const enemy of enemies) next = enterWar(next, member, enemy);
+    for (const member of factions[n])
+      for (const enemy of enemies) next = joinExistingWar(next, member, enemy);
   } else return s;
   return notifyWarEntries(s, joinWars({ ...next, army: { ...next.army!, factions } }, n));
 }
+
+const factionNames: Record<string, string> = { GBR: '연합국', SOV: '코민테른' };
+export const factionName = (id: string, fallback: string, axis: boolean) =>
+  id === 'GER' && axis ? '추축국' : (factionNames[id] ?? fallback);
 
 export function notifyWarEntries(
   before: ConstructionState,

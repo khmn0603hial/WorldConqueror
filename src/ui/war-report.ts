@@ -1,5 +1,6 @@
 import { cityLoss } from '../engine/peace';
-import { factionLeader } from '../engine/factions';
+import { factionLeader, factionName } from '../engine/factions';
+import { historicalCountryName } from '../engine/german-focus-bonuses';
 import { flag } from './nation';
 import type { AtlasApp } from '../app';
 import { escape } from './icons';
@@ -15,7 +16,8 @@ export function bindWarReport(app: AtlasApp) {
   panel.hidden = true;
   document.body.append(panel);
   const store = app.ctx.construction;
-  const show = (id: string) => escape(app.ctx.index.countries.get(id)?.name ?? id);
+  const show = (id: string) =>
+    escape(historicalCountryName(store.state, id, app.ctx.index.countries.get(id)?.name ?? id));
   function draw() {
     const n = store.nationId,
       nation = n && store.state.resources?.nations[n];
@@ -32,7 +34,7 @@ export function bindWarReport(app: AtlasApp) {
       const divisions = store.state.army?.corps.filter((u) => u.nation === id).length ?? 0;
       const troops = store.state.resources?.nations[id]?.militaryManpower ?? 0;
       const casualties = Math.round(store.state.army?.casualties?.[id] ?? 0);
-      return `<label>${country ? flag(country) : ''}${show(id)} · 항복도 ${v.percent}% <progress max="100" value="${v.percent}"></progress><small>사단 ${divisions} · 군복무 ${troops.toLocaleString()}명 · 누적 사상자 ${casualties.toLocaleString()}명</small></label>`;
+      return `<label>${country ? flag(country, false, store.state) : ''}${show(id)} · 항복도 ${v.percent}% <progress max="100" value="${v.percent}"></progress><small>사단 ${divisions} · 군복무 ${troops.toLocaleString()}명 · 누적 사상자 ${casualties.toLocaleString()}명</small></label>`;
     };
     const wars = new Map<string, string[]>();
     for (const enemy of nation.atWarWith) {
@@ -49,7 +51,7 @@ export function bindWarReport(app: AtlasApp) {
       ]
         .map(
           (enemies, i) =>
-            `<h3>전쟁 ${i + 1}</h3><div><section><h3>아군</h3>${own
+            `<h3>전쟁 ${i + 1} · ${factionName(factionLeader(store.state, enemies[0]) ?? '', show(enemies[0]), !!store.state.germanFocus?.completed.includes('axis-charter'))}</h3><div><section><h3>아군</h3>${own
               .filter((id) =>
                 enemies.some((enemy) => store.state.resources?.nations[id]?.atWarWith.includes(enemy)),
               )

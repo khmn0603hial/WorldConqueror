@@ -1,4 +1,5 @@
 import { advanceGermanFocus } from '../engine/german-focus';
+import { scenarioDiplomacy } from '../engine/scenario-diplomacy';
 import { advanceBotTechnology } from '../engine/bot-technology';
 import { relocateCapitals } from '../engine/capitals';
 import { occupationTick } from '../engine/occupation';
@@ -28,7 +29,7 @@ export function advanceWorldTick(
   resources: (state: ConstructionState) => ResourceGameState,
 ) {
   const arrears = playerId ? constructionCashBlocked(state, playerId) : false;
-  let next = processResearchTick(processConstructionTick(state, context, allocation));
+  let next = scenarioDiplomacy(processResearchTick(processConstructionTick(state, context, allocation)));
   next = supplyTick(next, context);
   next = planBotFronts(joinWars(next, playerId), context, playerId);
   next = advanceFrontPlans(next, context);

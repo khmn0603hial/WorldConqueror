@@ -9,16 +9,23 @@ import { nationState } from '../engine/construction/state';
 import { assignedFactories } from '../engine/construction/factory-economy';
 import { urbanPopulation } from '../engine/city-population';
 import { manpowerBalance } from '../engine/manpower';
+import { warSupport } from '../engine/bot-technology';
+import { historicalCountryName } from '../engine/german-focus-bonuses';
 export function refreshNationalStatus(ctx: UiContext) {
   const nationId = ctx.ui.game.playerCountryId ?? ctx.ui.candidate;
   const country = ctx.index.countries.get(nationId)!;
+  const state = ctx.construction.state;
+  const name = ctx.ui.game.playerCountryId
+    ? historicalCountryName(state, nationId, country.name)
+    : country.name;
   const nation = nationState(ctx.construction.state, nationId);
   const badge = document.querySelector<HTMLElement>('#nation-medallion')!;
-  if (badge.dataset.nation !== nationId) {
+  if (badge.dataset.nation !== nationId || badge.dataset.nationName !== name) {
     badge.dataset.nation = nationId;
-    badge.innerHTML = flag(country);
-    badge.title = country.name;
-    badge.setAttribute('aria-label', country.name + ' 국기 · 국가 탭 열기');
+    badge.dataset.nationName = name;
+    badge.innerHTML = flag(country, false, ctx.ui.game.playerCountryId ? state : undefined);
+    badge.title = name;
+    badge.setAttribute('aria-label', name + ' 국기 · 국가 탭 열기');
   }
   const ownedJobs = new Set(
     ctx.construction.state.queue.filter((j) => j.nationId === nationId).map((j) => j.id),
@@ -34,6 +41,20 @@ export function refreshNationalStatus(ctx: UiContext) {
     ? convoyUsage(ctx.construction.resourceGame, nationId)
     : { free: 0, total: 0, used: 0 };
   const metrics = [
+    [
+      'war-support',
+      icon('flag'),
+      `${warSupport(state, nationId)}%`,
+      '전쟁 지지도',
+      '교전 상태와 경제 동원법의 영향을 받습니다.',
+    ],
+    [
+      'world-tension',
+      icon('globe'),
+      `${state.worldTension ?? 0}%`,
+      '세계 긴장도',
+      '선전포고와 독일 확장 중점에 따라 상승합니다.',
+    ],
     [
       'political-power',
       icon('target'),

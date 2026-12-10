@@ -3,7 +3,20 @@ import type { ConstructionState } from '../types/construction';
 import { initialPolitics } from './politics.ts';
 import { eventState } from './coalitions.ts';
 import { EVENT_LIFETIME } from '../types/political-events.ts';
+import { guaranteesIndependence } from './guarantees.ts';
 export function enterWar(s: ConstructionState, a: string, b: string) {
+  if (guaranteesIndependence(s, a, b)) return s;
+  let next = joinExistingWar(s, a, b);
+  if (next === s) return s;
+  const offense = Object.values(s.army?.factions ?? {}).find((members) => members.includes(a)) ?? [a];
+  for (const [guarantor, targets] of Object.entries(s.army?.guarantees ?? {})) {
+    if (!targets.includes(b) || offense.includes(guarantor) || s.army?.defeated?.includes(guarantor))
+      continue;
+    for (const attacker of offense) next = joinExistingWar(next, guarantor, attacker);
+  }
+  return next;
+}
+export function joinExistingWar(s: ConstructionState, a: string, b: string) {
   const r = s.resources,
     left = r?.nations[a],
     right = r?.nations[b];
@@ -41,11 +54,11 @@ export function joinWars(state: ConstructionState, player: string | null = null)
         },
       };
     }
-    for (const opponent of b.atWarWith) if (opponent !== child) s = enterWar(s, child, opponent);
+    for (const opponent of b.atWarWith) if (opponent !== child) s = joinExistingWar(s, child, opponent);
     for (const opponent of a.atWarWith) {
       if (opponent === parent || s.resources!.nations[parent].atWarWith.includes(opponent)) continue;
       if (parent !== player) {
-        s = enterWar(s, parent, opponent);
+        s = joinExistingWar(s, parent, opponent);
         continue;
       }
       const key = [parent, child, opponent].join(':');
@@ -88,6 +101,6 @@ export function answerSubjectCall(
     call &&
     subjectParent(call.child, s.army) === parent &&
     s.resources?.nations[call.child]?.atWarWith.includes(call.opponent)
-    ? joinWars(enterWar(s, parent, call.opponent), parent)
+    ? joinWars(joinExistingWar(s, parent, call.opponent), parent)
     : s;
 }

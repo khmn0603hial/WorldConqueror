@@ -4,8 +4,8 @@ import { appealIs, resolveGermanAppeal } from '../engine/german-focus-diplomacy'
 import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
 import { escape, icon } from './icons';
-import { renderList } from './sidebar';
-import { germanRenamed } from '../engine/german-focus-bonuses';
+import { renderSidebar } from './sidebar';
+import { germanRegime } from '../engine/german-focus-bonuses';
 import { updateMarkup } from './update-markup';
 import { bindGermanFocusTree } from './german-focus-tree';
 import { bindGermanFocusDetail } from './german-focus-detail';
@@ -40,13 +40,13 @@ export function bindGermanFocus(app: AtlasApp) {
   dialog.setAttribute('aria-label', '국가중점 전보');
   document.body.append(dialog);
   let resume = false;
-  let renamed = false;
+  let regime = germanRegime(store.state);
   const current = () => appealIs(germanFocus(store.state).appeals, store.nationId ?? '');
   const render = () => {
-    const identity = germanRenamed(store.state);
-    if (identity !== renamed) {
-      renamed = identity;
-      renderList(app.ctx);
+    const identity = germanRegime(store.state);
+    if (identity !== regime) {
+      regime = identity;
+      renderSidebar(app.ctx);
     }
     const pending = current();
     if (!pending) {

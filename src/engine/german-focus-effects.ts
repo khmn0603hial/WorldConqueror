@@ -1,9 +1,10 @@
-import type { GermanFocus } from '../data/german-focuses';
+import { expansionFocuses, industrialInvestments, type GermanFocus } from '../data/german-focuses.ts';
 import { BUILDING_CATALOG } from '../data/buildings.ts';
 import type {
   BuildingType,
   ConstructionContext,
   ConstructionState,
+  ProvinceProfile,
   SlotBuildingType,
   WorkType,
 } from '../types/construction';
@@ -12,6 +13,7 @@ import { canConstruct } from './construction/rules.ts';
 import { nationState, provinceState } from './construction/state.ts';
 import { focusAppeal, germanReport } from './german-focus-diplomacy.ts';
 import { initialEconomy, setEconomyLaw } from './economy.ts';
+import { formAxis } from './scenario-diplomacy.ts';
 
 const factoryByFocus: Record<string, BuildingType> = {
   'municipal-infrastructure': 'INFRASTRUCTURE',
@@ -30,7 +32,8 @@ const factoryByFocus: Record<string, BuildingType> = {
   integration: 'INFRASTRUCTURE',
   fortify: 'FORTIFICATIONS',
 };
-export const focusIndustry = (id: string) => factoryByFocus[id] ?? 'CIVILIAN_COMPLEX';
+export const focusIndustry = (id: string) =>
+  industrialInvestments.has(id) ? 'MILITARY_ARSENAL' : (factoryByFocus[id] ?? 'CIVILIAN_COMPLEX');
 function addFocusIndustry(
   s: ConstructionState,
   c: ConstructionContext,
@@ -40,8 +43,22 @@ function addFocusIndustry(
   const candidates = [...c.profiles.values()]
     .filter((p) => (s.army?.control[p.id] ?? s.army?.annexed?.[p.id] ?? p.ownerId) === 'GER')
     .sort((a, b) => (b.industryWeight ?? 0) - (a.industryWeight ?? 0));
-  const site = candidates.find((p) => canConstruct(s, c, 'GER', p.id, building).ok);
-  if (!site) return s;
+  const investment = industrialInvestments.has(id);
+  let next = s;
+  for (let i = 0; i < (investment ? 10 : 1); i++) {
+    const site = candidates.find((p) => canConstruct(next, c, 'GER', p.id, building).ok);
+    if (!site) break;
+    next = grantIndustry(next, c, site, building, investment ? undefined : id);
+  }
+  return next;
+}
+function grantIndustry(
+  s: ConstructionState,
+  c: ConstructionContext,
+  site: ProvinceProfile,
+  building: BuildingType,
+  focus?: string,
+) {
   const current = provinceState(s, c, site.id);
   const province = { ...current, works: { ...current.works }, factorySlots: [...current.factorySlots] };
   const nation = nationState(s, 'GER');
@@ -49,7 +66,7 @@ function addFocusIndustry(
   if (BUILDING_CATALOG[building].isSlotBuilding) {
     const type = building as SlotBuildingType;
     province.factorySlots.push({
-      id: 'focus-' + id,
+      id: focus ? 'focus-' + focus : 'factory-job-' + s.nextId,
       type,
       costIC: BUILDING_CATALOG[building].costIC,
       completedAt: s.tick,
@@ -59,12 +76,13 @@ function addFocusIndustry(
   else province.works[building as Exclude<WorkType, 'INFRASTRUCTURE'>]++;
   return {
     ...s,
+    nextId: s.nextId + (!focus && BUILDING_CATALOG[building].isSlotBuilding ? 1 : 0),
     provinces: { ...s.provinces, [site.id]: province },
     nations: { ...s.nations, GER: { ...nation, buildingCounts: counts } },
   };
 }
 export function applyGermanFocus(s: ConstructionState, c: ConstructionContext, node: GermanFocus) {
-  let next = s;
+  let next = node.id === 'axis-charter' ? formAxis(s) : s;
   if (node.category === 'politics') {
     const p = s.politics?.GER ?? initialPolitics('GER');
     const supported = node.branch === undefined ? (p.rulingBloc ?? 1) : [3, 1, 0, 2][node.branch];
@@ -145,5 +163,7 @@ export function applyGermanFocus(s: ConstructionState, c: ConstructionContext, n
       ...next,
       germanFocus: { ...next.germanFocus, appeals: [...next.germanFocus.appeals, appeal] },
     };
+  if (expansionFocuses.has(node.id))
+    next = { ...next, worldTension: Math.min(100, (next.worldTension ?? 0) + 25) };
   return germanReport(next, node.id, node.name + ' 완료');
 }

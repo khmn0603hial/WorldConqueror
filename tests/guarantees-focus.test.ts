@@ -1,0 +1,123 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { focusById } from '../src/data/german-focuses.ts';
+import { emptyArmy } from '../src/engine/army.ts';
+import { createConstructionState } from '../src/engine/construction/state.ts';
+import { declareWar, warDeclarationBlock } from '../src/engine/diplomacy.ts';
+import { newResourceNation } from '../src/engine/resource-setup.ts';
+import { scenarioDiplomacy } from '../src/engine/scenario-diplomacy.ts';
+import { applyGermanFocus } from '../src/engine/german-focus-effects.ts';
+import { germanFocusLock } from '../src/engine/german-focus.ts';
+import { setIndependenceGuarantee } from '../src/engine/guarantees.ts';
+import { resolveGermanAppeal } from '../src/engine/german-focus-diplomacy.ts';
+import { removeAnnexedForces } from '../src/engine/annexed-forces.ts';
+import { currencyIncome } from '../src/engine/trade-currency.ts';
+import type { Army } from '../src/types/army';
+import type { ConstructionState, ConstructionContext, ProvinceProfile } from '../src/types/construction';
+import type { State } from '../src/types/world';
+
+const ids = ['GER', 'ITA', 'GBR', 'FRA', 'SOV', 'POL', 'BEL', 'HOL', 'ROM', 'CZE', 'DEN', 'AUS'];
+const profile = (id: string, ownerId: string): ProvinceProfile => ({
+  id,
+  ownerId,
+  name: id,
+  urbanTier: 'METROPOLIS',
+  isCoastal: false,
+  neighborIds: [],
+});
+const setup = (): ConstructionState => ({
+  ...createConstructionState(),
+  army: emptyArmy(),
+  resources: {
+    version: 1,
+    nextId: 1,
+    deals: [],
+    nations: Object.fromEntries(ids.map((id) => [id, newResourceNation()])),
+  },
+});
+const context: ConstructionContext = { profiles: new Map(ids.map((id) => [id, profile(id, id)])) };
+
+test('Guarantees block an attack and British and French guarantors answer a German invasion', () => {
+  const initial = scenarioDiplomacy(setup());
+  assert.deepEqual(initial.army?.factions, { GBR: ['GBR'], SOV: ['SOV'] });
+  assert.deepEqual(initial.army?.guarantees?.FRA, ['POL', 'BEL', 'HOL', 'ROM', 'CZE', 'DEN']);
+  assert.match(warDeclarationBlock(initial, context, 'GBR', 'DEN') ?? '', /독립을 보장/);
+  const war = declareWar(initial, context, 'GER', 'POL');
+  for (const guarantor of ['GBR', 'FRA'])
+    assert.ok(war.resources?.nations[guarantor].atWarWith.includes('GER'));
+  const date = (Date.UTC(1937, 0, 1) - Date.UTC(1930, 0, 1)) / 21600000;
+  const later = scenarioDiplomacy({ ...initial, tick: date });
+  assert.deepEqual(later.army?.factions?.GBR, ['GBR', 'FRA']);
+});
+
+test('German investment grants ten factories, the Axis recruits Italy, and expansion raises tension', () => {
+  const sites = new Map([
+    ['a', profile('a', 'GER')],
+    ['b', profile('b', 'GER')],
+  ]);
+  const invested = applyGermanFocus(setup(), { profiles: sites }, focusById.get('daimler-investment')!);
+  assert.equal(invested.nations.GER.buildingCounts.MILITARY_ARSENAL, 10);
+  assert.equal(
+    new Set(Object.values(invested.provinces).flatMap((p) => p.factorySlots.map((f) => f.id))).size,
+    10,
+  );
+  const axis = applyGermanFocus(invested, context, focusById.get('axis-charter')!);
+  assert.deepEqual(axis.army?.factions?.GER, ['GER', 'ITA']);
+  const tense = applyGermanFocus({ ...axis, worldTension: 50 }, context, focusById.get('saar')!);
+  assert.equal(tense.worldTension, 75);
+  const treasury = {
+    ...tense,
+    germanFocus: { completed: ['democratic-treasury'], appeals: [], reports: [] },
+  };
+  const game = {
+    provinces: {},
+    landBorders: {},
+    construction: treasury,
+    resources: treasury.resources!,
+  };
+  treasury.nations.GER.buildingCounts.CIVILIAN_COMPLEX = 20;
+  assert.equal(currencyIncome('GER', game), 1.1);
+});
+
+test('An ultimatum cannot target a protected or eliminated country and full annexation clears its forces', () => {
+  const ready: ConstructionState = {
+    ...setup(),
+    tick: 13000,
+    germanFocus: {
+      branch: 0,
+      completed: ['command'],
+      appeals: [{ focus: 'anschluss', target: 'AUS' }],
+      reports: [],
+    },
+  };
+  assert.match(
+    germanFocusLock(setIndependenceGuarantee(ready, 'GER', 'AUS', true), 'anschluss', context),
+    /독립보장/,
+  );
+  const army = {
+    ...ready.army!,
+    corps: [
+      { id: 1, nation: 'AUS' },
+      { id: 2, nation: 'GER' },
+    ],
+    training: [{ nation: 'AUS' }],
+  } as Army;
+  const region = { id: 'austria', ownerId: 'AUS', provinceIds: ['AUS'] } as State;
+  const annexed = resolveGermanAppeal(
+    { ...ready, army },
+    { ...context, politicalStates: [region] },
+    'anschluss',
+    'AUS',
+    true,
+  );
+  assert.deepEqual(
+    annexed.army?.corps.map((unit) => unit.id),
+    [2],
+  );
+  assert.deepEqual(annexed.army?.training, []);
+  assert.match(germanFocusLock(annexed, 'anschluss', context), /존재하지/);
+  assert.equal(
+    removeAnnexedForces({ ...army, annexed: { BEL: 'GER' } }, context, ['AUS']).corps.length,
+    2,
+  );
+});

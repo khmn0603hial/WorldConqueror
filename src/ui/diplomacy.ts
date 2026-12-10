@@ -8,7 +8,8 @@ import { declareWar, eliminated, warDeclarationBlock } from '../engine/diplomacy
 import { escape, icon } from './icons';
 import { flag } from './nation';
 import { nationEffects } from './nation-effects';
-import { manageFaction, factionLeader } from '../engine/factions';
+import { manageFaction, factionLeader, factionName } from '../engine/factions';
+import { guaranteesIndependence, setIndependenceGuarantee } from '../engine/guarantees';
 import { updateMarkup } from './update-markup';
 import '../styles/diplomacy.css';
 
@@ -41,19 +42,40 @@ export function refreshDiplomacy(ctx: UiContext, root: HTMLElement, n: string) {
   const target = options.find((country) => country.id === ctx.ui.diplomacyCountry);
   const block = target && warDeclarationBlock(store.state, store.context, n, target.id);
   const leader = factionLeader(store.state, n);
+  const axis = !!store.state.germanFocus?.completed.includes('axis-charter');
+  const bloc = (id: string) => factionName(id, name(id), axis);
+  const enemies = options.filter((country) => me?.atWarWith.includes(country.id));
+  const protectedCountries = options.filter((country) =>
+    guaranteesIndependence(store.state, n, country.id),
+  );
+  const protection = !!target && guaranteesIndependence(store.state, n, target.id);
+  const protectors = target
+    ? options.filter((country) => guaranteesIndependence(store.state, country.id, target.id))
+    : [];
+  const flags = (items: typeof options) =>
+    items
+      .map(
+        (country) =>
+          `<button data-diplomacy-target="${country.id}" title="${name(country.id)}">${flag(country, false, store.state)}<span>${name(country.id)}</span></button>`,
+      )
+      .join('');
+  const targetLeader = target && factionLeader(store.state, target.id);
   updateMarkup(
     root,
     `<h2>${icon('flag')} ${ctx.ui.tab === 'factions' ? '세력' : '외교'}</h2>
     ${parent ? `<p>종주국 · ${name(parent)}</p>` : ''}${subjects.length ? `<p>종속국 · ${subjects.join(' · ')}</p>` : ''}
-    <p>현재 교전국 ${me?.atWarWith.map(name).join(' · ') || '없음'}</p>
-    ${ctx.ui.tab === 'factions' ? `<section><h3>세력</h3>${leader ? `<p>종주국 ${name(leader)} · ${store.state.army!.factions![leader].map(name).join(' · ')}</p>` : ''}<button data-faction="${!leader ? 'create' : leader === n ? 'dissolve' : 'leave'}">${!leader ? '세력 창설' : leader === n ? '세력 해체' : '세력 탈퇴'}</button>${target && leader === n && !factionLeader(store.state, target.id) ? '<button data-faction="invite">선택 국가 초대</button>' : ''}</section>` : ''}
-    ${ctx.ui.tab === 'diplomacy' ? colonialPanel(ctx, n) : ''}
+    <section><h3>교전국</h3><div class="diplomacy-flags">${flags(enemies) || '없음'}</div></section>
+    ${ctx.ui.tab === 'factions' ? `<section><h3>세력</h3>${leader ? `<p>${bloc(leader)} · 종주국 ${name(leader)} · ${store.state.army!.factions![leader].map(name).join(' · ')}</p>` : ''}<button data-faction="${!leader ? 'create' : leader === n ? 'dissolve' : 'leave'}">${!leader ? '세력 창설' : leader === n ? '세력 해체' : '세력 탈퇴'}</button>${target && leader === n && !factionLeader(store.state, target.id) ? '<button data-faction="invite">선택 국가 초대</button>' : ''}</section>` : ''}
+    ${ctx.ui.tab === 'diplomacy' ? `<section><h3>독립보장 국가</h3><div class="diplomacy-flags">${flags(protectedCountries) || '없음'}</div></section>${colonialPanel(ctx, n)}` : ''}
     <label>상대국 <select id="diplomacy-country"><option value="">국가 선택</option>${options.map((c) => `<option value="${c.id}">${name(c.id)}${me?.atWarWith.includes(c.id) ? ' (교전 중)' : ''}</option>`).join('')}</select></label>
     ${
       target && ctx.ui.tab !== 'factions'
         ? `<section class="diplomacy-target" aria-label="상대국 정보">
-      <header>${flag(target, true)}<h3>${name(target.id)}</h3></header>
+      <header>${flag(target, true, store.state)}<h3>${name(target.id)}</h3></header>
+      <p>${me?.atWarWith.includes(target.id) ? '교전 중' : leader && targetLeader === leader ? '같은 세력' : protection ? '독립보장 중' : me?.transitAllies.includes(target.id) ? '우호국' : '중립'}${targetLeader ? ` · ${bloc(targetLeader)}` : ''}</p>
+      ${protectors.length || protection ? `<p>독립보장 제공국</p><div class="diplomacy-flags">${protection ? `<span>${flag(ctx.index.countries.get(n)!, false, store.state)} ${name(n)}</span>` : ''}${flags(protectors)}</div>` : ''}
       ${nationEffects(ctx, target.id)}
+      <button data-guarantee="${target.id}" aria-pressed="${protection}" ${me?.atWarWith.includes(target.id) ? 'disabled' : ''}>${protection ? '독립보장 철회' : '독립보장'}</button>
       <button data-declare-war="${target.id}" ${block ? 'disabled' : ''}>⚔ 선전포고</button>
       ${block ? `<p>${escape(block)}</p>` : ''}
     </section>`
@@ -114,6 +136,31 @@ export function bindDiplomacy(app: AtlasApp) {
     if (root) refreshDiplomacy(app.ctx, root, store.nationId);
   });
   document.addEventListener('click', (e) => {
+    const links = (e.target as Element).closest<HTMLElement>(
+      '[data-diplomacy-target], [data-guarantee]',
+    );
+    const actor = store.nationId;
+    if (links && actor) {
+      const nextTarget = links.dataset.diplomacyTarget;
+      const guaranteed = links.dataset.guarantee;
+      if (nextTarget) {
+        app.ctx.ui.diplomacyCountry = nextTarget;
+        const root = links.closest<HTMLElement>('#office-dossier');
+        if (root) refreshDiplomacy(app.ctx, root, actor);
+      }
+      if (guaranteed && !eliminated(store.state, store.context, guaranteed))
+        store.editGovernment(
+          (s) =>
+            setIndependenceGuarantee(
+              s,
+              actor,
+              guaranteed,
+              !guaranteesIndependence(s, actor, guaranteed),
+            ),
+          'automatic',
+        );
+      return;
+    }
     const action = (e.target as Element).closest<HTMLElement>('[data-faction]')?.dataset.faction;
     if (action && store.nationId) {
       const next = manageFaction(store.state, store.nationId, action, app.ctx.ui.diplomacyCountry);

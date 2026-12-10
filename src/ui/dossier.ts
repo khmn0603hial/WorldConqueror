@@ -8,6 +8,7 @@ import { flag, badge } from './nation';
 import { icon, escape } from './icons';
 import { $ } from './dom';
 import { refreshProvinceConstruction } from './province-construction';
+import { historicalCountryName } from '../engine/german-focus-bonuses';
 
 export function renderDossier(ctx: UiContext) {
   const featureOpen = playing(ctx) && isFeatureTab(ctx.ui.tab);
@@ -87,20 +88,21 @@ export function refreshDossierSupply(ctx: UiContext) {
     if (node.textContent !== value) node.textContent = value;
   };
   const { owners, controllers } = regionAuthority(region, store.state.army, ctx.ui.provinceId);
+  const nationName = (id: string) =>
+    historicalCountryName(store.state, id, ctx.index.countries.get(id)?.name ?? id);
   const format = (rows: [string, number][]) =>
     rows
-      .map(
-        ([nation, count]) =>
-          (ctx.index.countries.get(nation)?.name ?? nation) + (rows.length > 1 ? ` (${count})` : ''),
-      )
+      .map(([nation, count]) => nationName(nation) + (rows.length > 1 ? ` (${count})` : ''))
       .join(' · ');
   update($('[data-region-owners]'), format(owners));
   update($('[data-region-controllers]'), format(controllers));
   const holder = ctx.index.countries.get(controllers[0]?.[0] ?? region.controllerId)!;
   const header = $('[data-region-holder]');
-  if (header.dataset.country !== holder.id) {
-    header.dataset.country = holder.id;
-    header.innerHTML = flag(holder) + `<div><b>${escape(holder.name)}</b>${badge(ctx, holder)}</div>`;
+  const holderName = nationName(holder.id);
+  if (header.dataset.country !== holder.id + ':' + holderName) {
+    header.dataset.country = holder.id + ':' + holderName;
+    header.innerHTML =
+      flag(holder, false, store.state) + `<div><b>${escape(holderName)}</b>${badge(ctx, holder)}</div>`;
   }
   const percent = (n: number) => Math.round(n * 10) / 10;
   update(field, `${name} · 기본 보급 ${percent(factor * 100)}%`);

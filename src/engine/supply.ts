@@ -3,6 +3,7 @@ import type { Corps } from '../types/army';
 import { subjectTrade } from '../data/subjects.ts';
 import { seasonalSupply, supplyMonth, supplyTerrainFactor } from './supply-terrain.ts';
 import { homePort, naturalSeaLeg, seaSupplyEditor } from './sea-supply.ts';
+import { supplyReach } from './supply-reach.ts';
 import {
   capitals,
   connectStartingPorts,
@@ -180,35 +181,20 @@ export function supplyField(s: ConstructionState, c: ConstructionContext) {
   const month = supplyMonth(s.tick);
   const rates = new Map<string, number>();
   const losses = new Map<string, { terrain: number; season: number }>();
-  const baseline = [100, 100, 100, 60, 30, 12, 4];
+  const reach = supplyReach(s, c);
   for (const [id, d] of Object.entries(s.supply.deliveries)) {
     if (!d.stock || !supplyAccess(s, c, d.nation, id)) continue;
-    const falloff = [100, ...Array<number>(supplyTech(s, d.nation)).fill(100), ...baseline.slice(1)];
     const hubSeason = seasonalSupply(c, id, month);
-    let frontier = new Map([[id, 1]]);
-    const best = new Map<string, number>();
-    for (let dist = 0; frontier.size && dist < falloff.length; dist++) {
-      const next = new Map<string, number>();
-      for (const [p, factor] of frontier) {
-        if (factor <= (best.get(p) ?? 0)) continue;
-        best.set(p, factor);
-        const season = Math.min(hubSeason, seasonalSupply(c, p, month));
-        const coverage = falloff[dist] * factor * season;
-        const afterTerrain = falloff[dist] * factor * (d.terrainFactor ?? 1);
-        const final = afterTerrain * season;
-        if (final > (values.get(p) ?? 0)) {
-          values.set(p, final);
-          losses.set(p, { terrain: falloff[dist] - afterTerrain, season: afterTerrain - final });
-        }
-        rates.set(p, Math.max(rates.get(p) ?? 0, (coverage * d.stock) / 100));
-        if (dist + 1 === falloff.length) continue;
-        for (const q of c.profiles.get(p)?.neighborIds ?? []) {
-          if (!supplyAccess(s, c, d.nation, q)) continue;
-          const reach = factor * supplyTerrainFactor(c, p, q);
-          if (reach > Math.max(best.get(q) ?? 0, next.get(q) ?? 0)) next.set(q, reach);
-        }
+    for (const { id: p, factor, ceiling } of reach(d.nation, id)) {
+      const season = Math.min(hubSeason, seasonalSupply(c, p, month));
+      const coverage = ceiling * factor * season;
+      const afterTerrain = ceiling * factor * (d.terrainFactor ?? 1);
+      const final = afterTerrain * season;
+      if (final > (values.get(p) ?? 0)) {
+        values.set(p, final);
+        losses.set(p, { terrain: ceiling - afterTerrain, season: afterTerrain - final });
       }
-      frontier = next;
+      rates.set(p, Math.max(rates.get(p) ?? 0, (coverage * d.stock) / 100));
     }
   }
   fields.set(s.supply, { tick: s.tick, values, rates, losses });

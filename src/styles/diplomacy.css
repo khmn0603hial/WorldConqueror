@@ -12,3 +12,18 @@
 .diplomacy-target h3 {
   margin: 0;
 }
+.diplomacy-flags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.diplomacy-flags > :is(button, span) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.diplomacy-target [data-guarantee][aria-pressed='true'] {
+  background: #345541;
+  color: #fff5db;
+}

@@ -29,6 +29,33 @@
 .flag-GER {
   background: linear-gradient(#292b2b 0 33.33%, #923f3d 33.33% 66.66%, #ceb35b 66.66%);
 }
+.flag-GER.flag-iron-cross {
+  background: linear-gradient(#242528 0 33.33%, #f5efe4 33.33% 66.66%, #8b302c 66.66%);
+}
+.flag-iron-cross::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 47%;
+  aspect-ratio: 1;
+  background: #1d1d1e;
+  clip-path: polygon(
+    23% 0,
+    77% 0,
+    61% 39%,
+    100% 23%,
+    100% 77%,
+    61% 61%,
+    77% 100%,
+    23% 100%,
+    39% 61%,
+    0 77%,
+    0 23%,
+    39% 39%
+  );
+  outline: 1px solid #f5efe4;
+}
 .flag-GER span,
 .flag-FRA span,
 .flag-JPN span,

@@ -51,6 +51,7 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     ...createConstructionState(),
     tick: data.tick,
     nextId: data.nextId,
+    ...(finite(data.worldTension, 0, 100) ? { worldTension: data.worldTension } : {}),
     ...(data.germanFocus ? { germanFocus: restoreGermanFocus(data.germanFocus, data.tick) } : {}),
   };
   if (data.industrialSetupVersion === 1 || data.industrialSetupVersion === 2)
