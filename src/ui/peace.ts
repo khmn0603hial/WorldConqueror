@@ -1,3 +1,4 @@
+import { peaceProvinceIds } from '../engine/peace-regions';
 import { flag } from './nation';
 import { subjectParent } from '../data/subjects';
 import type { AtlasApp } from '../app';
@@ -102,7 +103,7 @@ export function bindPeace(app: AtlasApp) {
     }
     const can = accord.winner === store.nationId,
       states = app.ctx.world.states.filter(
-        (s) => s.ownerId === loser || accord.subjects?.includes(s.ownerId),
+        (region) => peaceProvinceIds(store.state, region, [loser, ...(accord.subjects ?? [])]).length,
       );
     app.ctx.ui.peacePreview = {
       loser,
@@ -142,20 +143,19 @@ export function bindPeace(app: AtlasApp) {
   }
   function toggle(id: string) {
     const accord = store.state.army?.peace?.find((p) => p.loser === loser);
-    if (accord?.puppetSeat === id) return true;
-    if (accord?.conference) {
-      if (![loser, ...(accord.subjects ?? [])].includes(app.ctx.index.states.get(id)?.ownerId ?? ''))
-        return false;
+    const region = app.ctx.index.states.get(id);
+    if (
+      !accord ||
+      !region ||
+      !peaceProvinceIds(store.state, region, [loser, ...(accord.subjects ?? [])]).length
+    )
+      return false;
+    if (accord.puppetSeat === id) return true;
+    if (accord.conference) {
       step('claim', id);
       return true;
     }
-    if (
-      store.state.army?.peace?.find((p) => p.loser === loser)?.winner !== store.nationId ||
-      ![loser, ...(app.ctx.ui.peacePreview?.subjects ?? [])].includes(
-        app.ctx.index.states.get(id)?.ownerId ?? '',
-      )
-    )
-      return false;
+    if (accord.winner !== store.nationId) return false;
     if (demands.has(id)) demands.delete(id);
     else demands.add(id);
     draw();

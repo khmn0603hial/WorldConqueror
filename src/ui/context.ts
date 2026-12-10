@@ -7,6 +7,7 @@ import type { ConstructionStore } from '../store/construction-store';
 import type { ScenarioYear } from '../store/scenario-simulation';
 
 export interface UiState {
+  productionCatalog?: 'current' | 'legacy';
   scenarioYear?: ScenarioYear;
   scenarioProgress?: number;
   diplomacyCountry?: string;

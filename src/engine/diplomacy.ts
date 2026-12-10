@@ -2,6 +2,7 @@ import type { ConstructionState, ConstructionContext } from '../types/constructi
 import { enterWar, joinWars } from './subject-wars.ts';
 import { factionLeader, notifyWarEntries } from './factions.ts';
 import { guaranteesIndependence } from './guarantees.ts';
+import { nonAggression, sovietPolishPair } from './partition-pacts.ts';
 import { hasWarJustification } from './war-justifications.ts';
 export function eliminated(s: ConstructionState, c: ConstructionContext, id: string) {
   if (!s.army?.annexed || !s.army.defeated?.includes(id)) return false;
@@ -14,8 +15,7 @@ export function warTargetBlock(s: ConstructionState, c: ConstructionContext, fro
     b = r?.nations[to];
   if (!a || !b || from === to || eliminated(s, c, from) || eliminated(s, c, to))
     return '선전포고할 수 없는 국가입니다.';
-  if (s.germanFocus?.pact && [from, to].includes('GER') && [from, to].includes('SOV'))
-    return '독소 불가침 협정이 발효 중입니다.';
+  if (nonAggression(s, from, to)) return '불가침 조약이 발효 중입니다.';
   if (a.atWarWith.includes(to)) return '이미 교전 중입니다.';
   if (guaranteesIndependence(s, from, to)) return '독립을 보장한 국가입니다.';
   if (factionLeader(s, from) && factionLeader(s, from) === factionLeader(s, to))
@@ -45,7 +45,12 @@ export function declareWar(s: ConstructionState, c: ConstructionContext, from: s
   if (warDeclarationBlock(s, c, from, to)) return s;
   const side = (id: string) => s.army?.factions?.[factionLeader(s, id) ?? ''] ?? [id];
   let next = s;
-  for (const ally of side(from)) for (const enemy of side(to)) next = enterWar(next, ally, enemy);
+  if (
+    sovietPolishPair(from, to) &&
+    (s.germanFocus?.pact || s.army?.europe?.separatePolishWar || s.army?.europe?.historicalStart)
+  )
+    next = enterWar(next, from, to);
+  else for (const ally of side(from)) for (const enemy of side(to)) next = enterWar(next, ally, enemy);
   if (next !== s) {
     const government = next.politics![from];
     next = {

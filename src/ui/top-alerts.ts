@@ -172,6 +172,7 @@ export function bindTopAlerts(app: AtlasApp) {
     if (!target) return;
     if (kind === 'focus_idle') target.click();
     target.scrollIntoView({ block: 'nearest' });
+    if (kind === 'naval' || kind === 'production') app.ctx.ui.productionCatalog = 'current';
     for (const highlighted of document.querySelectorAll('.alert-destination'))
       highlighted.classList.remove('alert-destination');
     requestAnimationFrame(() => {

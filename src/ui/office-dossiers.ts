@@ -112,13 +112,21 @@ export function refreshOffice(ctx: UiContext) {
     const state = game.construction.production ?? emptyProduction();
     const plan = productionPlan(id, game, state);
     const unfunded = nation.treasury + 1e-9 < maintenancePerDay(game.construction, id) / 4;
-    if (!root.querySelector('form'))
-      root.innerHTML = `<h2>${icon('lever')} 생산</h2><button data-production-map>자원 지도</button><section class="equipment-picker"><h3>장비</h3><p id="production-fees"></p><div id="equipment-options"></div></section><div id="production-lines"></div>`;
+    if (!root.querySelector('#equipment-options'))
+      root.innerHTML = `<h2>${icon('lever')} 생산</h2><button data-production-map>자원 지도</button><section class="equipment-picker"><h3>장비</h3><p id="production-fees"></p><div class="equipment-catalog-tabs" role="group" aria-label="장비 세대"><button data-production-catalog="current">신형 장비</button><button data-production-catalog="legacy">구식 장비</button></div><div id="equipment-options"></div></section><div id="production-lines"></div>`;
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-production-catalog]'))
+      button.setAttribute(
+        'aria-pressed',
+        String(button.dataset.productionCatalog === (ctx.ui.productionCatalog ?? 'current')),
+      );
     root.querySelector('#production-fees')!.textContent =
       `개설·전환 ¤${feeCost(game.construction, id, 'line').toFixed(1)} · 공장 추가 ¤${feeCost(game.construction, id, 'assignment').toFixed(1)} · 유지 ¤${feeCost(game.construction, id, 'maintenance').toFixed(2)}/일(배정 공장당)`;
     const options = root.querySelector('#equipment-options')!;
     const cards = equipmentCards(ctx, id);
-    if (options.innerHTML !== cards) options.innerHTML = cards;
+    if ((options as HTMLElement).dataset.rendered !== cards) {
+      updateMarkup(options, cards);
+      (options as HTMLElement).dataset.rendered = cards;
+    }
     const body = root.querySelector<HTMLElement>('#production-lines')!;
     const markup = `${unfunded ? '<p class="negative">화폐 부족 · 생산 중지</p>' : ''}<p>가용 병기창 ${plan.factories.length - plan.used}/${plan.factories.length} · 가용 조선소 ${plan.yards.length - plan.usedYards}/${plan.yards.length} · 발전소 +20% 적용 ${plan.factories.filter((x) => x > 1).length}개</p>
       <p>${(['STEEL', 'OIL', 'RARE_METALS'] as const)
@@ -149,22 +157,25 @@ export function refreshOffice(ctx: UiContext) {
 }
 
 function equipmentCards(ctx: UiContext, id: string) {
-  return (
-    '<div class="equipment-cards">' +
-    EQUIPMENT.map((k) => {
-      const level = currentModel(ctx.construction.state, id, k);
-      const total =
-        k === 'CONVOY'
-          ? (ctx.construction.state.resources?.nations[id]?.convoys ?? 0)
-          : (inventoryByModel(ctx.construction.state.production, id, k).find(
-              (model) => model.level === level,
-            )?.count ?? 0);
-      const name = modelLabel(id, k, level);
-      const label = `${icon('resources')} <span>${escape(name)}</span><strong>${total.toLocaleString('ko-KR')}</strong>`;
-      return `<button data-pick-equipment="${k}" data-hint="화폐 ${feeCost(ctx.construction.state, id, 'line').toFixed(1)} · 새 생산라인 개설">${label}</button>`;
-    }).join('') +
-    '</div>'
-  );
+  const { state } = ctx.construction;
+  const legacy = ctx.ui.productionCatalog === 'legacy';
+  const fee = feeCost(state, id, 'line').toFixed(1);
+  const cards = EQUIPMENT.flatMap((type) => {
+    const latest = currentModel(state, id, type);
+    const models = legacy ? Array.from({ length: latest - 1 }, (_, i) => latest - i - 1) : [latest];
+    const inventory = inventoryByModel(state.production, id, type);
+    return models.map((level) => {
+      const count =
+        type === 'CONVOY'
+          ? (state.resources?.nations[id]?.convoys ?? 0)
+          : (inventory.find((model) => model.level === level)?.count ?? 0);
+      const name = modelLabel(id, type, level);
+      return `<button data-pick-equipment="${type}" data-model-level="${level}" data-hint="화폐 ${fee} · ${escape(name)} 생산라인 개설">${icon('resources')} <span>${escape(name)}</span><strong>${count.toLocaleString('ko-KR')}</strong></button>`;
+    });
+  });
+  return cards.length
+    ? `<div class="equipment-cards">${cards.join('')}</div>`
+    : '<p>생산할 수 있는 구식 장비가 없습니다.</p>';
 }
 
 function warehouseCards(ctx: UiContext, id: string) {

@@ -5,6 +5,7 @@ import { setColonialLaw } from '../engine/occupation';
 import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
 import { declareWar, eliminated, warDeclarationBlock, warTargetBlock } from '../engine/diplomacy';
+import { breakGermanSovietPact } from '../engine/partition-pacts';
 import { hasWarJustification } from '../engine/war-justifications';
 import { bindActionConfirmation } from './confirm-action';
 import { proposeBill } from '../engine/politics';
@@ -88,6 +89,7 @@ export function refreshDiplomacy(ctx: UiContext, root: HTMLElement, n: string) {
       <p>${me?.atWarWith.includes(target.id) ? '교전 중' : leader && targetLeader === leader ? '같은 세력' : protection ? '독립보장 중' : me?.transitAllies.includes(target.id) ? '우호국' : '중립'}${targetLeader ? ` · ${bloc(targetLeader)}` : ''}</p>
       ${protectors.length || protection ? `<p>독립보장 제공국</p><div class="diplomacy-flags">${protection ? `<span>${flag(ctx.index.countries.get(n)!, false, store.state)} ${name(n)}</span>` : ''}${flags(protectors)}</div>` : ''}
       ${nationEffects(ctx, target.id)}
+      ${store.state.germanFocus?.pact && [n, target.id].includes('GER') && [n, target.id].includes('SOV') ? '<button data-break-pact>독소 불가침 조약 파기</button>' : ''}
       <button data-guarantee="${target.id}" aria-pressed="${protection}" ${me?.atWarWith.includes(target.id) ? 'disabled' : ''}>${protection ? '독립보장 철회' : '독립보장'}</button>
       <button data-justify-war="${target.id}" ${approved || pending || justificationBlock ? 'disabled' : ''} title="${escape(justificationBlock ?? '승인된 전쟁명분으로 이 국가에 선전포고할 수 있습니다.')}">${approved ? '전쟁명분 승인됨' : pending ? '전쟁명분 심의 중' : '전쟁명분 생성'}</button>
       <button data-declare-war="${target.id}" ${block ? 'disabled' : ''}>⚔ 선전포고</button>
@@ -153,6 +155,18 @@ export function bindDiplomacy(app: AtlasApp) {
     if (root) refreshDiplomacy(app.ctx, root, store.nationId);
   });
   document.addEventListener('click', (e) => {
+    if (
+      (e.target as Element).closest('[data-break-pact]') &&
+      ['GER', 'SOV'].includes(store.nationId ?? '')
+    ) {
+      confirm(
+        '독소 불가침 조약 파기',
+        '조약을 파기하면 상대국을 상대로 전쟁명분을 만들 수 있습니다.',
+        false,
+        () => store.editGovernment(breakGermanSovietPact, 'automatic'),
+      );
+      return;
+    }
     const links = (e.target as Element).closest<HTMLElement>(
       '[data-diplomacy-target], [data-guarantee]',
     );

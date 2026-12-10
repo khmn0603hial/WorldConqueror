@@ -170,3 +170,14 @@
     height: 25px;
   }
 }
+
+.equipment-catalog-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+.equipment-catalog-tabs button[aria-pressed='true'] {
+  background: #324538;
+  color: #fff2cf;
+  border-color: #ad9357;
+}

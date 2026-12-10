@@ -34,6 +34,9 @@ export type PoliticalEvent = {
     | 'faction_entry'
     | 'subject_call'
     | 'factory_sale'
+    | 'french_settlement'
+    | 'exile_request'
+    | 'poland_partitioned'
     | CrisisKind
     | WeeklyEventKind;
   warCall?: { child: string; opponent: string };
@@ -57,6 +60,8 @@ export const isChoiceEvent = (kind: PoliticalEvent['kind']) =>
   kind === 'ai_vote' ||
   kind === 'subject_call' ||
   kind === 'factory_sale' ||
+  kind === 'french_settlement' ||
+  kind === 'exile_request' ||
   isCrisisEvent(kind) ||
   isWeeklyEvent(kind);
 export interface PoliticalEvents {

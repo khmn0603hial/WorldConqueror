@@ -1,3 +1,4 @@
+import { europeWarTick } from '../engine/europe-war';
 import { advanceGermanFocus } from '../engine/german-focus';
 import { scenarioDiplomacy } from '../engine/scenario-diplomacy';
 import { advanceBotTechnology } from '../engine/bot-technology';
@@ -30,6 +31,7 @@ export function advanceWorldTick(
 ) {
   const arrears = playerId ? constructionCashBlocked(state, playerId) : false;
   let next = scenarioDiplomacy(processResearchTick(processConstructionTick(state, context, allocation)));
+  next = europeWarTick(next, context, playerId);
   next = supplyTick(next, context);
   next = planBotFronts(joinWars(next, playerId), context, playerId);
   next = advanceFrontPlans(next, context);

@@ -134,9 +134,11 @@ export function restoreGovernment(
                   'person_lost',
                   'import_stopped',
                   'faction_entry',
+                  'poland_partitioned',
                 ].includes(e.kind)) &&
               (isChoiceEvent(e.kind) ||
                 e.kind === 'faction_entry' ||
+                e.kind === 'poland_partitioned' ||
                 e.kind === 'person_lost' ||
                 e.kind === 'import_stopped' ||
                 (Number.isInteger(e.party) && valid(e.party!, 3))) &&

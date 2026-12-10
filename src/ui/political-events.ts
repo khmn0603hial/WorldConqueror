@@ -25,6 +25,9 @@ const headlines = {
   factory_sale: '공장 매각 처분',
   faction_entry: '세력 공동 참전',
   subject_call: '괴뢰국의 참전 요청',
+  french_settlement: '프랑스 항복과 휴전 조건',
+  exile_request: '런던 망명정부 요청',
+  poland_partitioned: '폴란드 분할',
   import_stopped: '자원 수입 중단',
   person_lost: '소요 현장에서 인물 사망',
   arrears: '공사대금 체불',
@@ -195,28 +198,34 @@ function renderNewspaper(ctx: UiContext, root: HTMLElement, event: PoliticalEven
   const person = id ? characters(id, true).find((p) => p.id === event.crisis?.personId) : undefined;
   const countryName = (id?: string) => ctx.index.countries.get(id ?? '')?.name ?? id ?? '';
   const [body, effect] =
-    event.kind === 'faction_entry'
-      ? [`${countryName(event.billName)}와의 전쟁에 세력 협약에 따라 자동 참전했습니다.`, '']
-      : event.kind === 'subject_call'
-        ? [
-            `${countryName(event.warCall?.child)}이(가) ${countryName(event.warCall?.opponent)}와(과) 전쟁에 들어가 종주국에 지원을 요청했다.`,
-            '',
-          ]
-        : brief
-          ? [brief.copy, '']
-          : event.kind === 'person_lost'
-            ? [
-                `${person?.name ?? '배치된 인물'}이 ${region ?? '배치 지역'}의 소요에 휘말려 사망했다.`,
-                '임명 명부에서 제거됐다.',
-              ]
-            : isCrisisEvent(event.kind)
-              ? [crisisCopy(event, region), '']
-              : event.kind === 'import_stopped'
-                ? [
-                    `${ctx.index.countries.get(event.crisis?.exporterId ?? '')?.name ?? '수출국'}의 ${event.crisis?.resource ? RESOURCE_VISUALS[event.crisis.resource].name : '자원'} 공급이 바닥나 수입 계약이 종료됐다.`,
-                    '이 계약에 배정했던 민간공장과 수송선이 반환됐다.',
-                  ]
-                : details(event);
+    event.kind === 'french_settlement'
+      ? ['프랑스가 항복했다. 독일 정부가 휴전과 영토 처리를 결정한다.', '']
+      : event.kind === 'exile_request'
+        ? [`${countryName(event.billName)} 정부가 런던에 망명 거점을 요청했다.`, '']
+        : event.kind === 'poland_partitioned'
+          ? ['독소 조약에 따라 폴란드 동부는 소련, 서부는 독일에 편입됐다.', '두 나라와 강제 종전.']
+          : event.kind === 'faction_entry'
+            ? [`${countryName(event.billName)}와의 전쟁에 세력 협약에 따라 자동 참전했습니다.`, '']
+            : event.kind === 'subject_call'
+              ? [
+                  `${countryName(event.warCall?.child)}이(가) ${countryName(event.warCall?.opponent)}와(과) 전쟁에 들어가 종주국에 지원을 요청했다.`,
+                  '',
+                ]
+              : brief
+                ? [brief.copy, '']
+                : event.kind === 'person_lost'
+                  ? [
+                      `${person?.name ?? '배치된 인물'}이 ${region ?? '배치 지역'}의 소요에 휘말려 사망했다.`,
+                      '임명 명부에서 제거됐다.',
+                    ]
+                  : isCrisisEvent(event.kind)
+                    ? [crisisCopy(event, region), '']
+                    : event.kind === 'import_stopped'
+                      ? [
+                          `${ctx.index.countries.get(event.crisis?.exporterId ?? '')?.name ?? '수출국'}의 ${event.crisis?.resource ? RESOURCE_VISUALS[event.crisis.resource].name : '자원'} 공급이 바닥나 수입 계약이 종료됐다.`,
+                          '이 계약에 배정했던 민간공장과 수송선이 반환됐다.',
+                        ]
+                      : details(event);
   const remaining = Math.max(0, Math.ceil((event.expires - ctx.construction.state.tick) / 4));
   const status = event.status === 'yes' ? '예' : event.status === 'no' ? '아니오' : '확인';
   const treasury = id ? (ctx.construction.state.resources?.nations[id]?.treasury ?? Infinity) : 0;

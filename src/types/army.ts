@@ -36,6 +36,18 @@ export interface Corps {
   retreat?: { from: string; tick: number };
 }
 export interface Army {
+  europe?: {
+    neutral: string[];
+    historicalStart?: true;
+    germanInvasion?: number;
+    separatePolishWar?: true;
+    partitioned?: true;
+    sovietCreditVoided?: true;
+    sovietPolishLosses?: number;
+    sovietPolishSites?: number;
+    exiles?: Partial<Record<'POL' | 'FRA', string>>;
+    frenchSettlement?: 'pending' | 'vichy' | 'annex';
+  };
   capitals?: Record<string, string>;
   subjects?: Record<string, string>;
   occupation?: Record<string, { resistance: number; supplied: number }>;

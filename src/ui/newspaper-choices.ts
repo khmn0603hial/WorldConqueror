@@ -23,6 +23,22 @@ export function newspaperChoices(
     ];
   }
   switch (kind) {
+    case 'french_settlement':
+      return [
+        {
+          label: '비시 프랑스 수립',
+          effect: '프랑스 남부와 알제리·튀니지·모로코에 괴뢰국 수립. 영국에 프랑스 망명정부 요청.',
+        },
+        { label: '프랑스 합병', effect: '독일이 프랑스 본토 합병. 이탈리아에 코르시카와 알제리 이양.' },
+      ];
+    case 'exile_request':
+      return [
+        {
+          label: '망명정부 수용',
+          effect: `런던에 거점을 주고 망명 사단 ${event.billName === 'POL' ? 5 : 10}개 창설.`,
+        },
+        { label: '요청 거부', effect: '런던 거점을 제공하지 않습니다.' },
+      ];
     case 'subject_call':
       return [
         { label: '참전', effect: '괴뢰국을 지원해 상대국과 전쟁에 들어갑니다.' },

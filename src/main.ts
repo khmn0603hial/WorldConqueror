@@ -1,5 +1,6 @@
 import { addColonialSubjects } from './engine/colonial-subjects';
 import { addSubject } from './engine/war-setup';
+import { addVichyIdentity } from './engine/europe-governments';
 import { addSlovakIdentity } from './engine/focus-territory';
 import { restoreRhineAdjacency } from './engine/rhine-adjacency';
 import { addManchurianFront, type FrontPatch } from './engine/manchurian-front';
@@ -26,12 +27,14 @@ async function boot() {
     load<FrontPatch>('manchurian-front.json'),
   ]);
   new AtlasApp(
-    addSlovakIdentity(
-      addColonialSubjects(
-        addSubject(
-          addManchurianFront(
-            correctNorthSakhalin(withMinorCities(restoreRhineAdjacency(world), minor), borders),
-            front,
+    addVichyIdentity(
+      addSlovakIdentity(
+        addColonialSubjects(
+          addSubject(
+            addManchurianFront(
+              correctNorthSakhalin(withMinorCities(restoreRhineAdjacency(world), minor), borders),
+              front,
+            ),
           ),
         ),
       ),

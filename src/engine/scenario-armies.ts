@@ -73,6 +73,11 @@ function seedDivisions(
 }
 
 export function seedScenarioArmies(s: ConstructionState, c: ConstructionContext, year: number) {
+  if ((year !== 1936 && year !== 1939) || !s.army) return s;
+  const polish = s.army.corps.filter((unit) => unit.nation === 'POL');
+  const preset = polish.find((unit) => unit.formation?.line.length);
+  if (preset?.formation)
+    s = seedDivisions(s, c, 'POL', preset, preset.formation, (year === 1939 ? 45 : 20) - polish.length);
   if (year !== 1939 || !s.army) return s;
   const italy = s.army.corps.filter((unit) => unit.nation === 'ITA');
   const italian = italy.find((unit) => unit.formation?.line.length);

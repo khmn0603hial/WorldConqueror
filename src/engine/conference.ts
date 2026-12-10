@@ -1,3 +1,4 @@
+import { peaceProvinceIds } from './peace-regions.ts';
 import type { Conference } from '../types/army';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import { subjectParent } from '../data/subjects.ts';
@@ -12,7 +13,24 @@ export function createConference(
   const points: Record<string, number> = {};
   for (const id of winners) points[id] = 1 + Math.floor((s.army?.casualties?.[id] ?? 0) / 1000);
   for (const [id, n] of Object.entries(s.army?.control ?? {}))
-    if (n in points && losers.includes(c.profiles.get(id)?.ownerId ?? '')) points[n] += 2;
+    if (n in points && losers.includes(s.army?.annexed?.[id] ?? c.profiles.get(id)?.ownerId ?? ''))
+      points[n] += 2;
+  const limitedSovietDelegation =
+    losers.includes('GBR') &&
+    s.army?.europe?.separatePolishWar &&
+    !s.resources?.nations.SOV?.atWarWith.includes('GBR');
+  if (winners.includes('SOV') && limitedSovietDelegation) {
+    const e = s.army!.europe!;
+    const held = Object.entries(s.army!.control).filter(
+      ([id, owner]) => owner === 'SOV' && c.profiles.get(id)?.ownerId === 'POL',
+    ).length;
+    points.SOV = e.sovietCreditVoided
+      ? 0
+      : Math.min(
+          15,
+          Math.ceil((e.sovietPolishLosses ?? 0) / 1000) + Math.ceil((e.sovietPolishSites ?? held) / 2),
+        );
+  }
   const ranked = [...winners].sort(
     (a, b) =>
       Number(factionLeader(s, b) === b) - Number(factionLeader(s, a) === a) ||
@@ -78,7 +96,7 @@ export function automateConference(
   protectedRegion?: string,
 ) {
   const regions = (c.politicalStates ?? []).filter(
-    (r) => losers.includes(r.ownerId) && r.id !== protectedRegion,
+    (r) => r.id !== protectedRegion && peaceProvinceIds(s, r, losers).length,
   );
   while (v.satisfied.length < v.order.length && currentDelegate(v) !== player) {
     const n = currentDelegate(v),

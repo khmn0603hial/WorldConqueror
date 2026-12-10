@@ -1,4 +1,5 @@
 import type { ConstructionContext, ConstructionState } from '../types/construction';
+import { prepare1939Diplomacy } from '../engine/europe-war';
 import { applyScenarioFocusAdditions } from '../engine/scenario-focus';
 import { seedScenarioArmies } from '../engine/scenario-armies';
 import { seedScenarioItalianIndustry } from '../engine/scenario-industry-overlay';
@@ -14,7 +15,8 @@ export async function readScenario(
   const end = scenarioTick(year);
   const prepare = (state: ConstructionState) => {
     const focuses = applyScenarioFocusAdditions(state, context, year);
-    return seedScenarioItalianIndustry(seedScenarioArmies(focuses, context, year), context, year);
+    const ready = seedScenarioItalianIndustry(seedScenarioArmies(focuses, context, year), context, year);
+    return year === 1939 ? prepare1939Diplomacy(ready) : ready;
   };
   const url = `${import.meta.env.BASE_URL}scenarios/${year}.json?world=${encodeURIComponent(fingerprint)}&v=${scenarioRevision}`;
   try {

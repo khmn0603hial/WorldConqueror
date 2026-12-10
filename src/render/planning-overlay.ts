@@ -1,3 +1,4 @@
+import { peaceProvinceIds } from '../engine/peace-regions';
 import { drawUsPolitics } from './us-politics';
 import { supplyAccess } from '../engine/railway';
 import { stateIndustry } from '../engine/economy';
@@ -33,9 +34,10 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
     const tile = document.createElement('canvas');
     tile.width = tile.height = 9;
     const pen = tile.getContext('2d')!;
-    for (const state of ctx.world.states.filter(
-      (s) => s.ownerId === peace.loser || peace.subjects?.includes(s.ownerId),
-    )) {
+    const losers = [peace.loser, ...(peace.subjects ?? [])];
+    for (const state of ctx.world.states) {
+      const ids = peaceProvinceIds(store.state, state, losers);
+      if (!ids.length) continue;
       const chosen = selected.has(state.id);
       pen.clearRect(0, 0, 9, 9);
       pen.strokeStyle = chosen
@@ -46,11 +48,22 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
       pen.moveTo(-3, 12);
       pen.lineTo(12, -3);
       pen.stroke();
-      const mask = new Path2D(),
-        path = paths.get(state) ?? pathOf(state.geometry);
-      paths.set(state, path);
-      for (const offset of [-MAP_WIDTH, 0, MAP_WIDTH])
-        mask.addPath(path, { a: camera.k, d: camera.k, e: camera.tx + offset * camera.k, f: camera.ty });
+      const mask = new Path2D();
+      const shapes =
+        ids.length === state.provinceIds.length
+          ? [state]
+          : ids.map((id) => ctx.index.provinces.get(id)!);
+      for (const shape of shapes) {
+        const path = paths.get(shape) ?? pathOf(shape.geometry);
+        paths.set(shape, path);
+        for (const offset of [-MAP_WIDTH, 0, MAP_WIDTH])
+          mask.addPath(path, {
+            a: camera.k,
+            d: camera.k,
+            e: camera.tx + offset * camera.k,
+            f: camera.ty,
+          });
+      }
       g.fillStyle = g.createPattern(tile, 'repeat')!;
       g.fill(mask, 'evenodd');
     }

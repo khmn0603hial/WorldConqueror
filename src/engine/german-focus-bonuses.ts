@@ -27,6 +27,8 @@ export const germanRenamed = (s: ConstructionState) =>
 export const germanRegime = (s: ConstructionState) =>
   germanRenamed(s) ? 'empire' : s.politics?.GER?.rulingBloc === 3 ? 'reich' : 'republic';
 export function historicalCountryName(s: ConstructionState, id: string, fallback: string) {
+  if ((id === 'POL' || id === 'FRA') && s.army?.europe?.exiles?.[id])
+    return id === 'POL' ? '폴란드 지하정부' : '프랑스 망명정부';
   if (id !== 'GER') return fallback;
   const regime = germanRegime(s);
   return regime === 'empire' ? '대게르만국' : regime === 'reich' ? '독일제3제국' : fallback;

@@ -18,7 +18,7 @@ import { provinceState } from './construction/state.ts';
 export const emptyArmy = (): Army => ({ corps: [], control: {}, mobilized: [], next: 1 });
 export const controller = (a: Army, c: ConstructionContext, id: string) =>
   a.control[id] ?? a.annexed?.[id] ?? c.profiles.get(id)?.ownerId;
-function muster(a: Army, nation: string, location: string, type: CorpsType, support: Support[]) {
+export function muster(a: Army, nation: string, location: string, type: CorpsType, support: Support[]) {
   const id = a.next++;
   a.corps.push({
     id,
@@ -223,6 +223,11 @@ export function resolveCombatTick(s: ConstructionState, c: ConstructionContext) 
       [b.left, b.hitLeft],
       [b.right, b.hitRight],
     ] as const) {
+      const opponents = side === b.left ? b.right.units : b.left.units;
+      const polishShare =
+        army.europe?.separatePolishWar && !army.europe.sovietCreditVoided
+          ? opponents.filter((unit) => unit.nation === 'POL').length / (opponents.length || 1)
+          : 0;
       for (const u of side.units) {
         const damage = hit / side.units.length;
         u.org = Math.max(0, Math.min(100 * side.density, u.org - damage * 0.8));
@@ -230,8 +235,10 @@ export function resolveCombatTick(s: ConstructionState, c: ConstructionContext) 
         u.personnel = Math.max(0, previousPersonnel - damage * 0.2);
         const manpower = u.formation ? formationStats(u.formation).men : 2000;
         const losses = (army.casualties ??= {});
-        losses[u.nation] =
-          (losses[u.nation] ?? 0) + (manpower * (previousPersonnel - u.personnel)) / 100;
+        const lost = (manpower * (previousPersonnel - u.personnel)) / 100;
+        losses[u.nation] = (losses[u.nation] ?? 0) + lost;
+        if (u.nation === 'SOV' && polishShare && army.europe)
+          army.europe.sovietPolishLosses = (army.europe.sovietPolishLosses ?? 0) + lost * polishShare;
         const oldStrength = u.strength;
         u.strength = Math.max(
           0,

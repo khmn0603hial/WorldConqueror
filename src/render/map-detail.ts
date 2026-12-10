@@ -6,4 +6,4 @@ export function mapDetail(zoom: number) {
   return 4;
 }
 
-export const divisionCounterScale = (zoom: number) => Math.max(0.2, Math.min(1, 0.2 + (zoom - 1) / 8));
+export const divisionCounterScale = (zoom: number) => Math.min(1, zoom / 9);

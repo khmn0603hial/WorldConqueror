@@ -32,6 +32,15 @@ export function nationEffects(ctx: UiContext, id: string) {
     return `<div class="nation-effect" data-nation-effect="${escape(title)}" tabindex="0" data-hint="${escape(title + '\n' + description + time)}">${image}<b>${escape(title)}</b></div>`;
   };
   const effects = [
+    ...(id === 'POL' && state.army?.europe?.partitioned
+      ? [
+          badge(
+            '폴란드 분할',
+            '폴란드 동부 소련 편입 · 서부 독일 편입 · 독일 및 소련과 강제 종전',
+            icon('flag'),
+          ),
+        ]
+      : []),
     ...(id === 'FRA'
       ? [badge('분열된 정부', '파리 함락 시 항복도 70%p · 나머지 핵심 도시의 합계는 30%p', icon('flag'))]
       : []),

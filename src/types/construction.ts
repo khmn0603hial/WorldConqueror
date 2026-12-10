@@ -37,6 +37,7 @@ export interface ProvinceConstruction {
   unrestRisk: number;
 }
 export interface ProvinceProfile {
+  landAreaEstimate?: number;
   stateId?: string;
   latitude?: number;
   center?: import('./world').Coordinate;

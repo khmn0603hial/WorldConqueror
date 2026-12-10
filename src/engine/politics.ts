@@ -1,3 +1,4 @@
+import { establishExile, frenchSettlement } from './europe-governments.ts';
 import { answerSubjectCall } from './subject-wars.ts';
 import { settleWeeklyEvent } from './weekly-effects.ts';
 import { isWeeklyEvent } from '../types/weekly-events.ts';
@@ -263,6 +264,18 @@ export function resolveGovernmentEvent(
   const event = eventState(politics).history.find((entry) => entry.id === eventId)!;
   if (event.kind === 'subject_call')
     return answerSubjectCall(updatePolitics(state, id, next), id, event.warCall, answer === 'yes');
+  if (event.kind === 'french_settlement')
+    return context
+      ? frenchSettlement(updatePolitics(state, id, next), context, answer === 'yes')
+      : state;
+  if (event.kind === 'exile_request') {
+    if (!context) return state;
+    const decided = updatePolitics(state, id, next);
+    return answer === 'yes' && (event.billName === 'POL' || event.billName === 'FRA')
+      ? establishExile(decided, context, event.billName)
+      : decided;
+  }
+  if (event.kind === 'poland_partitioned') return updatePolitics(state, id, next);
   if (event.kind === 'factory_sale') {
     if (answer === 'no') return updatePolitics(state, id, next);
     const sold = context ? sellFactory(state, context, id, event.id) : state;

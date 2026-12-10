@@ -3,16 +3,33 @@ import type { ConstructionState } from '../types/construction';
 import { initialPolitics } from './politics.ts';
 import { eventState } from './coalitions.ts';
 import { EVENT_LIFETIME } from '../types/political-events.ts';
+import { nonAggression, sovietPolishPair } from './partition-pacts.ts';
 import { guaranteesIndependence } from './guarantees.ts';
-export function enterWar(s: ConstructionState, a: string, b: string) {
+export function enterWar(s: ConstructionState, a: string, b: string): ConstructionState {
   if (guaranteesIndependence(s, a, b)) return s;
   let next = joinExistingWar(s, a, b);
   if (next === s) return s;
+  if (
+    sovietPolishPair(a, b) &&
+    (s.germanFocus?.pact || s.army?.europe?.separatePolishWar || s.army?.europe?.historicalStart)
+  ) {
+    return next.army && next.army.europe
+      ? { ...next, army: { ...next.army, europe: { ...next.army.europe, separatePolishWar: true } } }
+      : next;
+  }
   const offense = Object.values(s.army?.factions ?? {}).find((members) => members.includes(a)) ?? [a];
   for (const [guarantor, targets] of Object.entries(s.army?.guarantees ?? {})) {
     if (!targets.includes(b) || offense.includes(guarantor) || s.army?.defeated?.includes(guarantor))
       continue;
     for (const attacker of offense) next = joinExistingWar(next, guarantor, attacker);
+    if (next.resources?.nations[guarantor]?.atWarWith.includes(a) && next.army)
+      next = {
+        ...next,
+        army: {
+          ...next.army,
+          guarantees: { ...next.army.guarantees, [guarantor]: targets.filter((id) => id !== b) },
+        },
+      };
   }
   return next;
 }
@@ -20,7 +37,16 @@ export function joinExistingWar(s: ConstructionState, a: string, b: string) {
   const r = s.resources,
     left = r?.nations[a],
     right = r?.nations[b];
-  if (a === b || !r || !left || !right || left.atWarWith.includes(b)) return s;
+  if (
+    a === b ||
+    !r ||
+    !left ||
+    !right ||
+    left.atWarWith.includes(b) ||
+    nonAggression(s, a, b) ||
+    (s.army?.europe?.partitioned && sovietPolishPair(a, b))
+  )
+    return s;
   return {
     ...s,
     resources: {

@@ -1,3 +1,4 @@
+import { refreshOffice } from './office-dossiers';
 import { bindGermanFocus } from './german-focus';
 import { currentModel } from './production-models';
 import { disableSupplyOverlay } from './supply';
@@ -104,6 +105,11 @@ export function bindActions(app: AtlasApp) {
     const button = (event.target as Element).closest<HTMLButtonElement>('button');
     if (!button || button.disabled) return;
     const data = button.dataset;
+    if (data.productionCatalog === 'current' || data.productionCatalog === 'legacy') {
+      ctx.ui.productionCatalog = data.productionCatalog;
+      refreshOffice(ctx);
+      return;
+    }
     if (
       handleNewspaperAction(ctx, button) ||
       handleCharacterButton(app, data) ||
@@ -127,16 +133,10 @@ export function bindActions(app: AtlasApp) {
       }
       if (data.parliament) store.editGovernment((s) => parliamentAction(s, id, data.parliament!));
       if (data.pickEquipment) {
-        if (
-          !store.editProduction((s) =>
-            addProductionLine(
-              s,
-              id,
-              data.pickEquipment as EquipmentType,
-              currentModel(store.state, id, data.pickEquipment as EquipmentType),
-            ),
-          )
-        ) {
+        const type = data.pickEquipment as EquipmentType;
+        const level = Number(data.modelLevel);
+        if (!Number.isInteger(level) || level < 1 || level > currentModel(store.state, id, type)) return;
+        if (!store.editProduction((s) => addProductionLine(s, id, type, level))) {
           app.toast(`라인 개설에 화폐 ${feeCost(store.state, id, 'line').toFixed(1)}이 필요합니다.`);
           return;
         }

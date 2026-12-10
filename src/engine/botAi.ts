@@ -150,7 +150,13 @@ function botEvents(state: ConstructionState, context: ConstructionContext, id: s
   const politics = state.politics?.[id];
   if (!politics) return state;
   for (const event of eventState(politics).history) {
-    if (event.status || !isChoiceEvent(event.kind)) continue;
+    if (
+      event.status ||
+      !isChoiceEvent(event.kind) ||
+      event.kind === 'french_settlement' ||
+      event.kind === 'exile_request'
+    )
+      continue;
     const treasury = state.resources?.nations[id]?.treasury ?? 0;
     const requiresYes = isWeeklyEvent(event.kind) && !weeklyBriefs[event.kind].no;
     const preferYes =

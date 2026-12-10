@@ -37,6 +37,9 @@ export function createConstructionContext(
       name: p.name,
       latitude: p.center[1],
       center: p.center,
+      landAreaEstimate:
+        Math.abs((p.bounds[2] - p.bounds[0]) * (p.bounds[3] - p.bounds[1])) *
+        Math.cos((p.center[1] * Math.PI) / 180),
       europeanMetropolis:
         !!city?.populationMinimum &&
         europe.has(p.ownerId) &&

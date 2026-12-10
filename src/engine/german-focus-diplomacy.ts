@@ -8,6 +8,7 @@ import { eliminated, warTargetBlock } from './diplomacy.ts';
 import { guaranteesIndependence } from './guarantees.ts';
 import { removeAnnexedForces } from './annexed-forces.ts';
 import { establishSlovakia } from './focus-territory.ts';
+import { signPartitionPact } from './partition-pacts.ts';
 import { uzhhorodProvinceId } from '../data/czech-partition.ts';
 
 const targets: Record<string, string> = {
@@ -161,7 +162,10 @@ export function resolveGermanAppeal(
   if (block) return germanReport(next, focus, block);
   if (!yes) {
     if (ultimatums.has(focus)) {
-      state = enterWar(next, 'GER', target);
+      const allies = Object.values(next.army?.factions ?? {}).find((members) =>
+        members.includes(target),
+      ) ?? [target];
+      for (const enemy of allies) state = enterWar(state, 'GER', enemy);
       state = notifyWarEntries(s, joinWars(state));
     } else if (focus === 'armistice') {
       const politics = state.politics?.GER ?? initialPolitics('GER');
@@ -201,7 +205,7 @@ export function resolveGermanAppeal(
         state = transfer(next, c, '', 'DZG');
         break;
       case 'pact':
-        state = { ...next, germanFocus: { ...next.germanFocus, pact: true } };
+        state = signPartitionPact(next);
         break;
       case 'armistice':
         state = endGermanWar(next, target);
