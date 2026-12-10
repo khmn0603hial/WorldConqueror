@@ -1,5 +1,9 @@
 import type { ConstructionStore } from '../store/construction-store';
+type Confirmation = (title: string, detail: string, pause: boolean, apply: () => void) => void;
+const instances = new WeakMap<ConstructionStore, Confirmation>();
 export function bindActionConfirmation(store: ConstructionStore) {
+  const existing = instances.get(store);
+  if (existing) return existing;
   const dialog = document.createElement('dialog');
   dialog.className = 'action-confirmation';
   dialog.setAttribute('aria-labelledby', 'action-confirmation-title');
@@ -42,7 +46,7 @@ export function bindActionConfirmation(store: ConstructionStore) {
     },
     true,
   );
-  return (title: string, detail: string, pause: boolean, apply: () => void) => {
+  const open: Confirmation = (title, detail, pause, apply) => {
     if (dialog.open) return;
     pending = {
       apply,
@@ -56,4 +60,6 @@ export function bindActionConfirmation(store: ConstructionStore) {
     dialog.querySelector('p')!.textContent = detail;
     dialog.showModal();
   };
+  instances.set(store, open);
+  return open;
 }

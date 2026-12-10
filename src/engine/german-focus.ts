@@ -9,9 +9,25 @@ import { germanReport, germanWarFocusBlock, resolveGermanAppeal } from './german
 
 const empty: GermanFocusState = { completed: [], appeals: [], reports: [] };
 export const germanFocus = (s: ConstructionState) => s.germanFocus ?? empty;
+const contingent = new Set(['danzig', 'pact', 'administration', 'labor', 'minister', 'total-war']);
+const chapters = new Map<number, string[]>();
+for (const node of germanFocuses) {
+  if ((node.branch && node.branch !== 0) || contingent.has(node.id) || defensiveFocuses.has(node.id))
+    continue;
+  const chapter = chapters.get(node.year) ?? [];
+  chapter.push(node.id);
+  chapters.set(node.year, chapter);
+}
+export function previousChapter(year: number) {
+  return chapters.get(year === 1934 ? 1932 : year - 1) ?? [];
+}
+export function germanBranchAvailable(s: ConstructionState) {
+  const focus = germanFocus(s);
+  return focus.branch === undefined && previousChapter(1934).every((id) => focus.completed.includes(id));
+}
 export function selectGermanBranch(s: ConstructionState, branch: number) {
   const focus = germanFocus(s);
-  if (gameYear(s.tick) < 1933 || focus.branch !== undefined || ![0, 1, 2, 3].includes(branch)) return s;
+  if (!germanBranchAvailable(s) || ![0, 1, 2, 3].includes(branch)) return s;
   const politics = s.politics?.GER ?? initialPolitics('GER');
   return {
     ...s,
@@ -22,19 +38,23 @@ export function selectGermanBranch(s: ConstructionState, branch: number) {
 export function germanFocusLock(s: ConstructionState, id: string, c: ConstructionContext) {
   const node = focusById.get(id);
   const f = germanFocus(s);
-  const year = gameYear(s.tick);
   const germany = s.resources?.nations.GER;
   if (!node) return '알 수 없는 중점';
   if (f.completed.includes(id)) return '완료';
   if (f.active) return '다른 중점 진행 중';
-  if (year < node.year && !(id === 'proclamation' && year === 1944)) return `${node.year}년 해금`;
   if (node.branch !== undefined && f.branch !== node.branch)
     return `${germanBranches[node.branch]} 분기 필요`;
   if (node.prerequisite && !f.completed.includes(node.prerequisite)) return '선행 중점 필요';
+  if (
+    !f.completed.some((done) => (focusById.get(done)?.year ?? 0) >= node.year) &&
+    !(node.year === 1934 && f.branch !== undefined) &&
+    previousChapter(node.year).some((prior) => !f.completed.includes(prior))
+  )
+    return '이전 분기 중점 완료 필요';
   const warBlock = germanWarFocusBlock(s, c, id);
   if (warBlock) return warBlock;
   if (node.year >= 1944) {
-    const lost = f.lostSince1944 || (year >= 1944 && cityLoss(s, c, 'GER').percent > 0);
+    const lost = f.lostSince1944 || cityLoss(s, c, 'GER').percent > 0;
     if (defensiveFocuses.has(id) !== !!lost) return '전황 분기 조건 미충족';
   }
   if (
@@ -74,7 +94,9 @@ export function advanceGermanFocus(s: ConstructionState, c: ConstructionContext,
   const original = germanFocus(s);
   const war = s.resources.nations.GER.atWarWith.length > 0;
   const firstWar = war ? (original.wasAtWarSince ?? s.tick) : undefined;
-  const lost = original.lostSince1944 || (year >= 1944 && cityLoss(s, c, 'GER').percent > 0);
+  const lateFocus = (focusById.get(original.active?.id ?? '')?.year ?? 0) >= 1944;
+  const lost =
+    original.lostSince1944 || ((lateFocus || year >= 1944) && cityLoss(s, c, 'GER').percent > 0);
   let next =
     firstWar !== original.wasAtWarSince || lost !== !!original.lostSince1944
       ? { ...s, germanFocus: { ...original, wasAtWarSince: firstWar, lostSince1944: lost } }

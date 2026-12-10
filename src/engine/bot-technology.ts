@@ -14,12 +14,17 @@ import { equipmentLedger } from './equipment-ledger.ts';
 import { changeDivisionFormation } from './formation-change.ts';
 import { advanceBotArmy } from './bot-army.ts';
 import { equipmentNeeds } from './recruitment.ts';
+import { germanRearmament, prioritizeGermanArms } from './german-rearmament.ts';
 
 export function warSupport(state: ConstructionState, id: string) {
   const nation = state.resources?.nations[id];
   return Math.min(
     100,
-    25 + (nation?.atWarWith.length ? 45 : 0) + (state.economy?.[id]?.law === 'WAR_ECONOMY' ? 20 : 0),
+    25 +
+      (nation?.atWarWith.length ? 45 : 0) +
+      (state.economy?.[id]?.law === 'WAR_ECONOMY' ? 20 : 0) +
+      (germanRearmament(state, id) ? 15 : 0) +
+      (id === 'GER' && state.germanFocus?.completed.includes('general-staff') ? 10 : 0),
   );
 }
 
@@ -124,7 +129,9 @@ export function advanceBotTechnology(
         };
       }
     }
-    next = advanceBotArmy({ ...next, production }, context, id, year);
+    next = { ...next, production };
+    if (germanRearmament(next, id)) next = prioritizeGermanArms(next, resources(next));
+    next = advanceBotArmy(next, context, id, year);
     for (const unit of next.army?.corps.filter((u) => u.nation === id && u.formation) ?? []) {
       const form = unit.formation!;
       const stock = equipmentLedger(next.production!, id);

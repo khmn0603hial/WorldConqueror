@@ -1,3 +1,4 @@
+import { germanRearmament } from './german-rearmament.ts';
 import { botLogistics } from './bot-logistics.ts';
 import { queueRail } from './railway.ts';
 import { subjectTrade } from '../data/subjects.ts';
@@ -49,6 +50,7 @@ function dailyPlans(
   const economy = state.economy?.[id] ?? initialEconomy(id);
   const ledger = calculateNationalResources(id, game, market);
   const style = botPersonality(id);
+  const rearming = germanRearmament(state, id);
   const candidates: BotActionPlan[] = [];
   const foodDays = nation.stockpile.RATIONS / Math.max(1, ledger.RATIONS.consumption);
   const shortages = {
@@ -80,8 +82,8 @@ function dailyPlans(
         24 + style.industrialFocus / 2 + (profile.industryWeight ?? 0),
         '민수 기반 확장',
       );
-      if (nation.atWarWith.length && !shortages.STEEL)
-        add('MILITARY_ARSENAL', 76 + style.industrialFocus / 5, '군수 생산 확장');
+      if ((rearming || nation.atWarWith.length) && !shortages.STEEL)
+        add('MILITARY_ARSENAL', (rearming ? 108 : 76) + style.industrialFocus / 5, '군수 생산 확장');
       if (p.infrastructure < 5)
         add('INFRASTRUCTURE', 26 + p.factorySlots.length * 4, '시설 수용력 확장');
       if (shortages.RATIONS && land?.farmland) add('FARM', 110, '식량 비축 부족');
@@ -103,7 +105,7 @@ function dailyPlans(
         kind: 'trade',
         exporterId: other,
         resource,
-        score: (resource === 'RATIONS' ? 140 : 90) - style.diplomaticCaution / 8,
+        score: (resource === 'RATIONS' ? 140 : rearming ? 125 : 90) - style.diplomaticCaution / 8,
         reason: '비축 또는 자원 수지 보완',
       });
   }

@@ -1,3 +1,4 @@
+import { commanderSupplyUse, groupCommander } from './german-generals.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { Corps } from '../types/army';
 import { subjectTrade } from '../data/subjects.ts';
@@ -155,7 +156,10 @@ export function supplyTick(s: ConstructionState, c: ConstructionContext) {
     const usesVehicles = unit.formation?.line.length
       ? unit.formation.line.some((b) => b.weapon === 'ARMOR' || b.motorized)
       : ['armor', 'motor', 'mechanized'].includes(unit.type);
-    const consumption = Math.max(2, 3 * size) * (usesVehicles ? 1.5 : 1);
+    const consumption =
+      Math.max(2, 3 * size) *
+      (usesVehicles ? 1.5 : 1) *
+      commanderSupplyUse(groupCommander(s.army!, unit));
     const remaining =
       coverage < reserve ? Math.max(coverage, reserve - consumption * (1 - coverage / 100)) : coverage;
     if (remaining === unit.supplyReserve) return unit;

@@ -1,4 +1,5 @@
 import { restoreGermanFocus } from '../german-focus.ts';
+import { restoreFocusCores } from '../focus-territory.ts';
 import { focusById } from '../../data/german-focuses.ts';
 import { normalizeArmyFormationTypes } from '../formation-stats.ts';
 import { validRailPaths } from '../railway.ts';
@@ -20,7 +21,7 @@ import type {
 } from '../../types/construction.ts';
 import { BUILDING_CATALOG, EMPTY_COUNTS } from '../../data/buildings.ts';
 import { createConstructionState, nationState } from './state.ts';
-import { getMaxAllowedSlots } from './rules.ts';
+import { buildingLimit, getMaxAllowedSlots } from './rules.ts';
 
 const finite = (n: unknown, low: number, high: number): n is number =>
   typeof n === 'number' && Number.isFinite(n) && n >= low && n <= high;
@@ -83,6 +84,8 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     );
   if (data.supply?.rails && Array.isArray(data.supply.jobs) && data.supply.deliveries)
     state.supply = data.supply;
+  if (state.army) state.army = restoreFocusCores(state, context).army;
+  for (const owner of Object.values(state.army?.annexed ?? {})) nations.add(owner);
   const research = restoreResearch(data.research, nations, state.tick);
   if (research) state.research = research;
   for (const [id, nation] of Object.entries(data.nations)) {
@@ -114,11 +117,9 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     )
       throw new Error('잘못된 프로빈스 건설 저장값');
     const owner = state.army?.annexed?.[id] ?? profile.ownerId;
+    const bonus = getScienceModifiers(state, owner).maxSlotsBonus;
     const province: ProvinceConstruction = { ...saved, factorySlots: [], works: { ...saved.works } };
-    if (
-      saved.factorySlots.length >
-      getMaxAllowedSlots(province, profile.urbanTier, getScienceModifiers(state, owner).maxSlotsBonus)
-    )
+    if (saved.factorySlots.length > getMaxAllowedSlots(province, profile.urbanTier, bonus))
       throw new Error('저장 슬롯 한도 초과');
     for (const key of [
       'FORTIFICATIONS',
@@ -140,7 +141,10 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
         !integer(factory.completedAt, 0, data.tick)
       )
         throw new Error('잘못된 공장 저장값');
-      if (province.factorySlots.filter((f) => f.type === factory.type).length >= definition.maxLevel)
+      if (
+        province.factorySlots.filter((f) => f.type === factory.type).length >=
+        buildingLimit(factory.type, profile.urbanTier, bonus)
+      )
         throw new Error('건물 수 제한 초과');
       factoryIds.add(factory.id);
       province.factorySlots.push({ ...factory });

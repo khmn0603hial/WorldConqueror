@@ -65,6 +65,7 @@
   font-weight: bold;
 }
 .corps-counter {
+  transform: translate(-50%, -50%) scale(var(--counter-scale, 1));
   pointer-events: none;
   background: #292e2b;
   color: white;

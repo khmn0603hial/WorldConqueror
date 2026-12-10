@@ -3,6 +3,8 @@ export const supports = ['artillery', 'engineer', 'flak', 'scout', 'logistics'] 
 export type CorpsType = (typeof corpsTypes)[number];
 export type Support = (typeof supports)[number];
 export interface Commander {
+  name?: string;
+  level?: number;
   attack: number;
   defense: number;
   maneuver: number;
@@ -67,6 +69,7 @@ export interface Army {
   subjectCalls?: string[];
   defeated?: string[];
   annexed?: Record<string, string>;
+  focusCores?: Record<string, string>;
   control: Record<string, string>;
   mobilized: string[];
   next: number;

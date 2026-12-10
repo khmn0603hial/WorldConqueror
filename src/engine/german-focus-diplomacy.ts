@@ -7,6 +7,7 @@ import { initialPolitics } from './politics.ts';
 import { eliminated } from './diplomacy.ts';
 import { guaranteesIndependence } from './guarantees.ts';
 import { removeAnnexedForces } from './annexed-forces.ts';
+import { establishSlovakia } from './focus-territory.ts';
 
 const targets: Record<string, string> = {
   saar: 'GBR',
@@ -51,6 +52,13 @@ export function germanReport(s: ConstructionState, focus: string, text: string) 
     germanFocus: { ...s.germanFocus, reports: [...s.germanFocus.reports, { focus, text }].slice(-40) },
   };
 }
+function followUp(s: ConstructionState, focus: string, kind: GermanAppeal['followUp']) {
+  const f = s.germanFocus!;
+  return {
+    ...s,
+    germanFocus: { ...f, appeals: [...f.appeals, { focus, target: 'GER', followUp: kind }] },
+  };
+}
 function transfer(s: ConstructionState, c: ConstructionContext, name: string, owner: string) {
   if (!s.army) return s;
   const army = s.army;
@@ -67,6 +75,7 @@ function transfer(s: ConstructionState, c: ConstructionContext, name: string, ow
         ...army,
         control: { ...army.control, ...moved },
         annexed: { ...army.annexed, ...moved },
+        focusCores: { ...army.focusCores, ...moved },
       },
       c,
       [owner],
@@ -109,11 +118,8 @@ export function resolveGermanAppeal(
   accept?: boolean,
 ) {
   const f = s.germanFocus;
-  if (
-    !f?.appeals.some((entry) => entry.focus === focus && entry.target === target) ||
-    !s.resources?.nations[target]
-  )
-    return s;
+  const pending = f?.appeals.find((entry) => entry.focus === focus && entry.target === target);
+  if (!f || !pending || !s.resources?.nations[target]) return s;
   const seed = [...(focus + target)].reduce((n, ch) => Math.imul(n, 31) + ch.charCodeAt(0), s.tick);
   const units = (id: string) => s.army?.corps.filter((u) => u.nation === id).length ?? 0;
   const leverage = Math.min(10, Math.max(-25, units('GER') - units(target)));
@@ -126,6 +132,12 @@ export function resolveGermanAppeal(
     },
   };
   let state: ConstructionState = next;
+  if (pending.followUp === 'austria') return next;
+  if (pending.followUp === 'slovakia') {
+    const result =
+      accept !== false ? establishSlovakia(next, c) : transfer(next, c, '슬로바키아', 'CZE');
+    return germanReport(result, focus, accept !== false ? '슬로바키아 괴뢰국 수립' : '슬로바키아 합병');
+  }
   const block = germanWarFocusBlock(s, c, focus);
   if (block) return germanReport(next, focus, block);
   if (!yes) {
@@ -148,13 +160,20 @@ export function resolveGermanAppeal(
         state = transfer(next, c, '', 'SAR');
         break;
       case 'anschluss':
-        state = transfer(next, c, '', 'AUS');
+        state = followUp(transfer(next, c, '', 'AUS'), focus, 'austria');
         break;
       case 'munich':
         state = transfer(next, c, '주데텐', 'CZE');
         break;
       case 'czech':
-        state = transfer(transfer(next, c, '보헤미아', 'CZE'), c, '모라비아', 'CZE');
+        state = followUp(
+          ['보헤미아', '모라비아', '주데텐', '루테니아'].reduce<ConstructionState>(
+            (result, region) => transfer(result, c, region, 'CZE'),
+            next,
+          ),
+          focus,
+          'slovakia',
+        );
         break;
       case 'memel':
         state = transfer(next, c, '메멜', 'LIT');

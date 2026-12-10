@@ -11,13 +11,14 @@ import { bindGermanFocusTree } from './german-focus-tree';
 import { bindGermanFocusDetail } from './german-focus-detail';
 import { germanFocusProgress } from './focus-progress';
 export function germanFocusPanel(ctx: UiContext, id: string) {
+  if (id !== 'GER') return `<h2>${icon('target')} 국가중점</h2><p>등록된 계통도 없음</p>`;
   const report = germanFocus(ctx.construction.state)
     .reports.slice(-6)
     .reverse()
     .map((entry) => `<li>${escape(entry.text)}</li>`)
     .join('');
   return `<h2>${icon('target')} 독일 국가중점</h2>${germanFocusProgress(ctx)}
-    ${id === 'GER' ? '<button data-open-focus>계통도 열기</button>' : ''}<ul>${report}</ul>`;
+    <button data-open-focus>계통도 열기</button><ul>${report}</ul>`;
 }
 
 const choices: Record<string, [string, string]> = {
@@ -43,6 +44,8 @@ export function bindGermanFocus(app: AtlasApp) {
   let regime = germanRegime(store.state);
   const current = () => appealIs(germanFocus(store.state).appeals, store.nationId ?? '');
   const render = () => {
+    const tab = document.querySelector<HTMLButtonElement>('[data-tab="focus"]');
+    if (tab) tab.hidden = store.nationId !== 'GER';
     const identity = germanRegime(store.state);
     if (identity !== regime) {
       regime = identity;
@@ -57,10 +60,15 @@ export function bindGermanFocus(app: AtlasApp) {
       }
       return;
     }
-    const [yes, no] = choices[pending.focus] ?? ['요구 수락', '요구 거부'];
+    const [yes, no] =
+      pending.followUp === 'slovakia'
+        ? ['슬로바키아 괴뢰국 수립', '슬로바키아까지 합병']
+        : (choices[pending.focus] ?? ['요구 수락', '요구 거부']);
     updateMarkup(
       dialog,
-      `<h2>${focusById.get(pending.focus)?.name ?? '외교 전보'}</h2><button data-focus-answer="yes">${yes}</button> <button data-focus-answer="no">${no}</button>`,
+      pending.followUp === 'austria'
+        ? '<h2>오스트리아 합병</h2><p>오스트리아가 독일이 아니라고 누가 말할 수 있는가!</p><button data-focus-answer="yes">확인</button>'
+        : `<h2>${focusById.get(pending.focus)?.name ?? '외교 전보'}</h2><button data-focus-answer="yes">${yes}</button> <button data-focus-answer="no">${no}</button>`,
     );
     if (!dialog.open && !store.peacePaused) {
       dialog.show();
@@ -69,6 +77,7 @@ export function bindGermanFocus(app: AtlasApp) {
     }
   };
   store.subscribe(render);
+  render();
   dialog.addEventListener('click', (e) => {
     const result = (e.target as Element).closest<HTMLElement>('[data-focus-answer]')?.dataset
       .focusAnswer;

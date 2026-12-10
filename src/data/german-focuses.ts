@@ -1,3 +1,5 @@
+import { alternateAdditions, focusAdditions } from './german-focus-additions.ts';
+
 export const germanBranches = ['파시즘', '민주주의', '공산주의', '왕당복고'] as const;
 export const germanPlans = [
   [1930, '대공황의 그림자와 흔들리는 공화국'],
@@ -135,20 +137,57 @@ const chapters: Record<number, Row[]> = {
   ],
   1945: [['proclamation', '대게르만국 선포', 'politics', 60, 'recognition']],
 };
-export const germanFocuses = Object.entries(chapters).flatMap(([year, rows]) =>
-  rows.map(([id, name, category, days, prerequisite, branch]) => ({
+export const defensiveFocuses = new Set([
+  'emergency',
+  'armistice',
+  'late-defense',
+  'fortify',
+  'civil-shelters',
+  'emergency-transport',
+]);
+function chapterNodes(year: number, rows: Row[], branch?: number) {
+  return rows.map(([id, name, category, , prerequisite], i) => ({
     id,
     name,
     category,
-    days,
+    days: Math.floor((365 * (i + 1)) / rows.length) - Math.floor((365 * i) / rows.length),
     prerequisite,
-    branch: branch ?? (Number(year) >= 1934 ? 0 : undefined),
-    year: Number(year),
-  })),
-);
+    branch,
+    year,
+  }));
+}
+const extraRows = (additions: (typeof focusAdditions)[number] = []): Row[] =>
+  additions.map(([id, name, category]) => [id, name, category, 0]);
+export const germanFocuses = Object.entries(chapters)
+  .flatMap(([key, original]) => {
+    const year = Number(key);
+    const rows = [...original.filter((row) => !row[5]), ...extraRows(focusAdditions[year])];
+    if (year === 1944)
+      return [false, true].flatMap((defensive) =>
+        chapterNodes(
+          year,
+          rows.filter(([id]) => defensiveFocuses.has(id) === defensive),
+          0,
+        ),
+      );
+    return chapterNodes(year, rows, year >= 1934 ? 0 : undefined);
+  })
+  .concat(
+    [1, 2, 3].flatMap((branch) =>
+      chapterNodes(
+        1934,
+        [
+          ...Object.values(chapters)
+            .flat()
+            .filter((row) => row[5] === branch),
+          ...extraRows(alternateAdditions[branch]),
+        ],
+        branch,
+      ),
+    ),
+  );
 export type GermanFocus = (typeof germanFocuses)[number];
 export const focusById = new Map(germanFocuses.map((focus) => [focus.id, focus]));
-export const defensiveFocuses = new Set(['emergency', 'armistice', 'late-defense', 'fortify']);
 export const industrialInvestments = new Set([
   'daimler-investment',
   'krupp-investment',

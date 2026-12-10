@@ -13,6 +13,12 @@ import { provinceState } from './state.ts';
 
 export const hardCap = (tier: UrbanTier, bonus = 0) =>
   Math.floor((tier === 'RURAL' ? 3 : tier === 'TOWN' ? 6 : 10) * (1 + bonus));
+export const buildingLimit = (type: BuildingType, tier: UrbanTier, bonus = 0) => {
+  const building = BUILDING_CATALOG[type];
+  return building.isSlotBuilding && building.maxLevel > 1
+    ? Math.max(building.maxLevel, hardCap(tier, bonus))
+    : building.maxLevel;
+};
 export function getMaxAllowedSlots(
   province: Pick<ProvinceConstruction, 'infrastructure'>,
   tier: UrbanTier,
@@ -59,14 +65,16 @@ export function canConstruct(
       )
     : [];
   const reservedLevel = queued.filter((j) => j.buildingType === type).length;
-  if (buildingLevel(province, type) + reservedLevel >= building.maxLevel) {
-    return { ok: false, reason: `최대 레벨/개수 ${building.maxLevel}에 도달했습니다. (예약 포함)` };
+  const bonus = getScienceModifiers(state, nationId).maxSlotsBonus;
+  const maxLevel = buildingLimit(type, profile.urbanTier, bonus);
+  if (buildingLevel(province, type) + reservedLevel >= maxLevel) {
+    return { ok: false, reason: `최대 레벨/개수 ${maxLevel}에 도달했습니다. (예약 포함)` };
   }
   const reservedSlots = queued.filter((j) => BUILDING_CATALOG[j.buildingType].isSlotBuilding).length;
   if (
     building.isSlotBuilding &&
     province.factorySlots.length + reservedSlots >=
-      getMaxAllowedSlots(province, profile.urbanTier, getScienceModifiers(state, nationId).maxSlotsBonus)
+      getMaxAllowedSlots(province, profile.urbanTier, bonus)
   ) {
     return { ok: false, reason: '인프라 증설 선행 필요: 허용 슬롯이 가득 찼습니다. (예약 포함)' };
   }

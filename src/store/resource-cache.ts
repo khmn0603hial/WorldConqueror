@@ -15,7 +15,7 @@ export class ResourceCache {
   private ports = new Set<string>();
   read(state: ConstructionState, context: ConstructionContext): ResourceGameState {
     const game = resourceGame(state, context);
-    const annexKey = JSON.stringify([state.army?.annexed, state.army?.control]);
+    const annexKey = JSON.stringify([state.army?.annexed, state.army?.control, state.army?.focusCores]);
     const resistanceKey = JSON.stringify(state.army?.occupation ?? {});
     if (
       this.annexKey !== annexKey ||

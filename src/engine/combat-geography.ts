@@ -1,6 +1,16 @@
 import type { Coordinate, World } from '../types/world';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { Army } from '../types/army';
+import { sameFaction } from './factions.ts';
+
+export function defensePartner(s: ConstructionState, owner: string | undefined, unitNation: string) {
+  return (
+    !!owner &&
+    (owner === unitNation ||
+      sameFaction(s, owner, unitNation) ||
+      s.resources?.nations[owner]?.transitAllies.includes(unitNation) === true)
+  );
+}
 export function crossesRiver(
   a: Coordinate | undefined,
   b: Coordinate | undefined,
@@ -37,7 +47,10 @@ export function retreatRoute(
   n: string,
   engaged: Set<string>,
 ) {
-  const safe = (id: string) => (a.control[id] ?? c.profiles.get(id)?.ownerId) === n && !engaged.has(id);
+  const safe = (id: string) => {
+    const holder = a.control[id] ?? a.annexed?.[id] ?? c.profiles.get(id)?.ownerId;
+    return !engaged.has(id) && !!holder && (holder === n || sameFaction(s, n, holder));
+  };
   const seen = new Set([start]),
     queue = (c.profiles.get(start)?.neighborIds ?? []).filter(safe).map((id) => [id, id]);
   for (let i = 0; i < queue.length; i++) {

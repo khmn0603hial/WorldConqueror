@@ -1,8 +1,9 @@
 import { unitSupply } from './supply.ts';
+import { commanderSpecialties, groupCommander } from './german-generals.ts';
 import { reduceDivisionEquipment } from './reinforcement.ts';
 import { formationStats } from './formation-stats.ts';
 import { advanceMarches, travelTicks, arrive, manualOrder } from './manual-movement.ts';
-import { crossesRiver, retreatRoute } from './combat-geography.ts';
+import { crossesRiver, defensePartner, retreatRoute } from './combat-geography.ts';
 import {
   corpsTypes,
   supports,
@@ -16,7 +17,7 @@ import { provinceState } from './construction/state.ts';
 
 export const emptyArmy = (): Army => ({ corps: [], control: {}, mobilized: [], next: 1 });
 export const controller = (a: Army, c: ConstructionContext, id: string) =>
-  a.control[id] ?? c.profiles.get(id)?.ownerId;
+  a.control[id] ?? a.annexed?.[id] ?? c.profiles.get(id)?.ownerId;
 function muster(a: Army, nation: string, location: string, type: CorpsType, support: Support[]) {
   const id = a.next++;
   a.corps.push({
@@ -113,9 +114,7 @@ export function battlefield(s: ConstructionState, c: ConstructionContext, target
     p.factorySlots.filter((x) => x.type === 'SUPPLY_DEPOT').length * 2;
   const attack = army.corps.filter((u) => u.target === target);
   const holder = controller(army, c, target);
-  const defendingNation = (n: string) =>
-    holder === n || (!!holder && !!s.resources?.nations[holder]?.transitAllies.includes(n));
-  const defend = army.corps.filter((u) => u.location === target && defendingNation(u.nation));
+  const defend = army.corps.filter((u) => u.location === target && defensePartner(s, holder, u.nation));
   function side(units: Corps[], attacking: boolean) {
     const excess = Math.max(
         0,
@@ -131,10 +130,10 @@ export function battlefield(s: ConstructionState, c: ConstructionContext, target
       strength = 0,
       org = 0;
     for (const u of units) {
-      const group = army.groups?.find((g) => g.id === u.group);
-      const commander =
-        army.generals?.find((l) => l.id === group?.leader)?.stats ??
-        (group ? { attack: 1, defense: 1, maneuver: 1, logistics: 1 } : u.commander);
+      const leader = groupCommander(army, u);
+      const commander = leader ?? { attack: 1, defense: 1, maneuver: 1, logistics: 1 };
+      const leadership = 1 + (leader?.level ?? 0) / 100;
+      const specialty = commanderSpecialties(u, leader);
       const spec = u.formation && formationStats(u.formation);
       const [sa, ha, d, b, h] = spec
         ? [spec.soft, spec.hard, spec.defense, spec.breakthrough, spec.hardness]
@@ -143,7 +142,7 @@ export function battlefield(s: ConstructionState, c: ConstructionContext, target
         1,
         0.55 +
           p.infrastructure * 0.07 +
-          commander.logistics * 0.025 +
+          commander.logistics * leadership * 0.025 +
           (u.support.includes('logistics') ? 0.12 : 0),
       );
       const weather = environment === 'NORMAL' ? 1 : u.type === 'mountain' ? 0.95 : 0.8;
@@ -156,16 +155,22 @@ export function battlefield(s: ConstructionState, c: ConstructionContext, target
         !u.support.includes('engineer') &&
         crossesRiver(c.profiles.get(u.location)?.center, profile.center, c.rivers);
       const terrain = attacking && profile.mountain && u.type !== 'mountain' ? 0.8 : 1;
-      const fire = factor * (1 + commander.attack * 0.03) * terrain * (crossing ? 0.5 : 1);
-      soft += (sa + (u.support.includes('artillery') ? 5 * density : 0)) * fire;
-      hard += (ha + (u.support.includes('flak') ? 2 : 0)) * fire;
+      const fire = factor * (1 + commander.attack * leadership * 0.03) * terrain * (crossing ? 0.5 : 1);
+      soft +=
+        (sa * specialty.attack +
+          (u.support.includes('artillery') ? 5 * density * specialty.artillery : 0)) *
+        fire;
+      hard += (ha * specialty.attack + (u.support.includes('flak') ? 2 : 0)) * fire;
       defense +=
         d *
         factor *
-        (1 + commander.defense * 0.03) *
+        (1 + commander.defense * leadership * 0.03) *
+        specialty.defense *
         (attacking ? 1 : 1 + p.works.FORTIFICATIONS * 0.12);
       breakthrough +=
-        b * factor * (1 + commander.maneuver * 0.03 + (u.support.includes('scout') ? 0.1 : 0));
+        b *
+        factor *
+        (1 + commander.maneuver * leadership * 0.03 + (u.support.includes('scout') ? 0.1 : 0));
       strength += u.strength;
       org += u.org;
       hardness += h;

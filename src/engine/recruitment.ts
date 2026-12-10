@@ -143,9 +143,32 @@ export function canDeployInCore(
   const province = c.profiles.get(id);
   if (!province || (s.army?.control[id] ?? province.ownerId) !== nation) return false;
   return (
-    province.coreCountryIds?.includes(nation) ??
-    (province.ownerId === nation && province.homeland === true)
+    s.army?.focusCores?.[id] === nation ||
+    (province.coreCountryIds?.includes(nation) ??
+      (province.ownerId === nation && province.homeland === true))
   );
+}
+export function repeatTraining(
+  s: ConstructionState,
+  c: ConstructionContext,
+  nation: string,
+  id: number,
+) {
+  const army = s.army;
+  const at = army?.training?.findIndex((job) => job.id === id && job.nation === nation) ?? -1;
+  if (!army?.training || at < 0) return s;
+  const { rally, formation } = army.training[at];
+  if (!canDeployInCore(s, c, nation, rally)) return s;
+  const training = [...army.training];
+  training.splice(at + 1, 0, {
+    id: army.next,
+    nation,
+    rally,
+    formation: structuredClone(formation),
+    equipped: false,
+    progress: 0,
+  });
+  return { ...s, army: { ...army, training, next: army.next + 1 } };
 }
 export function equipmentNeeds(f: Formation) {
   const required = new Map<`${EquipmentType}:${number}`, number>();

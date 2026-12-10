@@ -14,6 +14,7 @@ import { nationState, provinceState } from './construction/state.ts';
 import { focusAppeal, germanReport } from './german-focus-diplomacy.ts';
 import { initialEconomy, setEconomyLaw } from './economy.ts';
 import { formAxis } from './scenario-diplomacy.ts';
+import { generalForFocus, germanGenerals } from './german-generals.ts';
 
 const factoryByFocus: Record<string, BuildingType> = {
   'municipal-infrastructure': 'INFRASTRUCTURE',
@@ -82,6 +83,7 @@ function grantIndustry(
   };
 }
 export function applyGermanFocus(s: ConstructionState, c: ConstructionContext, node: GermanFocus) {
+  if (!s.resources?.nations.GER || s.army?.defeated?.includes('GER')) return s;
   let next = node.id === 'axis-charter' ? formAxis(s) : s;
   if (node.category === 'politics') {
     const p = s.politics?.GER ?? initialPolitics('GER');
@@ -165,5 +167,7 @@ export function applyGermanFocus(s: ConstructionState, c: ConstructionContext, n
     };
   if (expansionFocuses.has(node.id))
     next = { ...next, worldTension: Math.min(100, (next.worldTension ?? 0) + 25) };
+  if (next.army && generalForFocus(node.id))
+    next = { ...next, army: germanGenerals(next.army, [node.id]) };
   return germanReport(next, node.id, node.name + ' 완료');
 }

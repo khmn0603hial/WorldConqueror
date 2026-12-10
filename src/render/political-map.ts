@@ -23,5 +23,5 @@ export function syncPoliticalMap(context: UiContext, map: WorldMap) {
     const color = colors[leader] ?? context.index.countries.get(leader)?.color;
     if (color) for (const nation of new Set([leader, ...members])) factions[nation] = color;
   }
-  map.setTerritory(territory, occupied, army?.capitals, colors, factions);
+  map.setTerritory(territory, occupied, army?.capitals, colors, factions, army?.focusCores);
 }

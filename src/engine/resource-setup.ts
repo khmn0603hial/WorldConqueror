@@ -128,6 +128,8 @@ export function initializeResources(
   if (!context.resourceGeography) return state;
   const nations = { ...state.resources?.nations },
     provinces = { ...state.provinces };
+  for (const owner of new Set(Object.values(state.army?.annexed ?? {})))
+    nations[owner] ??= newResourceNation();
   const constructionNations = { ...state.nations };
   let nextId = state.nextId;
   const seedFarms = !state.resources?.farmsInitialized;

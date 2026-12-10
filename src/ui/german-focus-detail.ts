@@ -13,6 +13,7 @@ import {
   startGermanFocus,
 } from '../engine/german-focus';
 import { focusIndustry } from '../engine/german-focus-effects';
+import { generalForFocus } from '../engine/german-generals';
 import type { AtlasApp } from '../app';
 import { focusRemaining } from './focus-progress';
 import { escape, icon } from './icons';
@@ -31,6 +32,8 @@ const accords: Record<string, string> = {
 };
 const extra: Record<string, string> = {
   'bank-stabilization': '인플레이션 −6%p',
+  rearmament: '전쟁 지지도 +15%p · AI 독일의 군수 공장 배정, 군수 자원 수입, 생산 예산 우선',
+  'general-staff': '전쟁 지지도 +10%p',
   mandate: '의회 해산 · 파시즘 집권 · 정당성 −3',
   unbroken: '정당성 +8 · 전황 보고 선택지',
   administration: '독일 점령지 저항도 −10%p',
@@ -66,6 +69,7 @@ function describe(node: GermanFocus) {
       if (node.id !== 'mandate' && node.id !== 'unbroken') effects.push('정당성 +3');
   }
   if (extra[node.id]) effects.push(extra[node.id]);
+  if (generalForFocus(node.id)) effects.push(`장군 임명 가능 · ${generalForFocus(node.id)}`);
   if (treasuryFocuses.has(node.id)) effects.push('일일 세입 +10%');
   if (expansionFocuses.has(node.id)) effects.push('세계 긴장도 +25%p');
   return effects;

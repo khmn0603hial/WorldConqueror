@@ -5,6 +5,7 @@ export function controlledCountryLabels(
   world: World,
   base: CountryLabel[],
   control: Record<string, string>,
+  blocs?: Map<string, string>,
 ) {
   const provinces = new Map(world.provinces.map((p) => [p.id, p])),
     affected = new Set<string>();
@@ -15,6 +16,14 @@ export function controlledCountryLabels(
       affected.add(n);
     }
   }
+  for (const [member, leader] of blocs ?? []) {
+    affected.add(member);
+    affected.add(leader);
+  }
+  const owner = (p: World['provinces'][number]) => {
+    const nation = control[p.id] ?? p.ownerId;
+    return blocs?.get(nation) ?? nation;
+  };
   for (const [child, parent] of [
     ['PHI', 'USA'],
     ['VIN', 'FRA'],
@@ -28,14 +37,14 @@ export function controlledCountryLabels(
     out = base.filter((l) => !affected.has(l.nation));
   const seen = new Set<string>();
   for (const seed of world.provinces) {
-    const nation = control[seed.id] ?? seed.ownerId;
+    const nation = owner(seed);
     if (seen.has(seed.id) || !affected.has(nation)) continue;
     const cluster = [seed];
     seen.add(seed.id);
     for (let i = 0; i < cluster.length; i++)
       for (const id of cluster[i].neighborIds) {
         const p = provinces.get(id);
-        if (!p || seen.has(id) || (control[id] ?? p.ownerId) !== nation) continue;
+        if (!p || seen.has(id) || owner(p) !== nation) continue;
         seen.add(id);
         cluster.push(p);
       }

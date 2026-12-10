@@ -1,4 +1,5 @@
 import { isCityVisible } from './city-visibility';
+import { mapDetail } from './map-detail';
 import { drawCityMarker } from './city-marker';
 import type { Scene } from './scene';
 import type { Coordinate } from '../types';
@@ -12,7 +13,7 @@ export function drawLabels(scene: Scene, zoom: number) {
     ['인 도 양', [76, -24]],
     ['북 극 해', [0, 78]],
   ];
-  if (zoom < 3) {
+  if (mapDetail(zoom) === 1) {
     ctx.fillStyle = '#b4c7c04d';
     ctx.font = '14px Georgia, serif';
     for (const [name, p] of oceanLabels) {
@@ -20,7 +21,7 @@ export function drawLabels(scene: Scene, zoom: number) {
       ctx.fillText(name, x, y);
     }
   }
-  if (zoom > 6 && scene.view.lens !== 'political') {
+  if (mapDetail(zoom) >= 3 && scene.view.lens !== 'political') {
     const visibleCityStates = new Set(
       scene.world.cities.filter((c) => isCityVisible(c, zoom)).map((c) => c.stateId),
     );
@@ -34,6 +35,8 @@ export function drawLabels(scene: Scene, zoom: number) {
   }
 }
 export function drawCities(scene: Scene, zoom: number) {
+  const detail = mapDetail(zoom);
+  if (!detail) return;
   const ctx = scene.ctx;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
@@ -50,7 +53,7 @@ export function drawCities(scene: Scene, zoom: number) {
   );
   for (const city of cities) {
     const capital = isCapital(city);
-    if (!capital && !isCityVisible(city, zoom)) continue;
+    if (!capital && (detail < 2 || !isCityVisible(city, zoom))) continue;
     const [x, y] = scene.screenPoint(city.mapCoordinate);
     if (x < 0 || y < 0 || x > scene.width || y > scene.height) continue;
     drawCityMarker(ctx, x, y, capital, city.role === 'minor' && !capital ? 0 : zoom);

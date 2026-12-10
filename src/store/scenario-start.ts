@@ -1,4 +1,7 @@
 import type { ConstructionContext, ConstructionState } from '../types/construction';
+import { applyScenarioFocusAdditions } from '../engine/scenario-focus';
+import { seedScenarioItaly } from '../engine/scenario-armies';
+import { seedScenarioItalianIndustry } from '../engine/scenario-industry-overlay';
 import { firstScenario, scenarioRevision, scenarioTick, type ScenarioYear } from './scenario-simulation';
 
 export async function readScenario(
@@ -9,6 +12,10 @@ export async function readScenario(
   progress: (value: number) => void,
 ): Promise<ConstructionState> {
   const end = scenarioTick(year);
+  const prepare = (state: ConstructionState) => {
+    const focuses = applyScenarioFocusAdditions(state, context, year);
+    return seedScenarioItalianIndustry(seedScenarioItaly(focuses, context, year), context, year);
+  };
   const url = `${import.meta.env.BASE_URL}scenarios/${year}.json?world=${encodeURIComponent(fingerprint)}&v=${scenarioRevision}`;
   try {
     const response = await fetch(url);
@@ -18,7 +25,8 @@ export async function readScenario(
         revision?: number;
         state: ConstructionState;
       };
-      if (world === fingerprint && revision === scenarioRevision && state.tick === end) return state;
+      if (world === fingerprint && revision === scenarioRevision && state.tick === end)
+        return prepare(state);
     }
   } catch {
     // The local build can regenerate snapshots from its own rules.
@@ -34,7 +42,7 @@ export async function readScenario(
       if (data.error) fail(data.error);
       else if (data.snapshot) {
         worker.terminate();
-        resolve(data.snapshot);
+        resolve(prepare(data.snapshot));
       } else if (typeof data.tick === 'number') progress(Math.floor((100 * data.tick) / end));
     };
     worker.postMessage({ context, start: firstScenario(context, targets, null), year });

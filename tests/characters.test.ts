@@ -19,6 +19,7 @@ import {
 import { germanFascistCabinet, nationalLeader } from '../src/engine/national-leader.ts';
 import { newResourceNation } from '../src/engine/resource-setup.ts';
 import { characters } from '../src/data/characters.ts';
+import { defensiveFocuses, focusById, germanFocuses } from '../src/data/german-focuses.ts';
 import type { ConstructionContext } from '../src/types/construction';
 import type { State } from '../src/types/world';
 
@@ -26,12 +27,20 @@ const home = { id: 'berlin', ownerId: 'GER', controllerId: 'GER' } as State;
 const foreign = { id: 'paris', ownerId: 'FRA', controllerId: 'FRA' } as State;
 
 const yearTick = (year: number) => (Date.UTC(year, 0, 1) - Date.UTC(1930, 0, 1)) / 21_600_000;
+const interwar = germanFocuses.filter((focus) => focus.year <= 1932).map((focus) => focus.id);
 
 test('Germany changes its leader and unlocks the five appointments with the fascist branch', () => {
   const fresh = { ...createConstructionState(), tick: yearTick(1933) };
   assert.equal(nationalLeader(fresh, 'GER'), '파울 폰 힌덴부르크');
   assert.equal(appointPerson(fresh, 'GER', 5, home), fresh);
-  const changed = selectGermanBranch(fresh, 0);
+  assert.equal(selectGermanBranch(fresh, 0), fresh);
+  const changed = selectGermanBranch(
+    {
+      ...fresh,
+      germanFocus: { completed: interwar, reports: [], appeals: [] },
+    },
+    0,
+  );
   assert.equal(nationalLeader(changed, 'GER'), '아돌프 히틀러');
   assert.deepEqual(
     characters('GER', germanFascistCabinet(changed, 'GER'))
@@ -54,22 +63,42 @@ test('Germany starts and completes focuses autonomously while the player is abro
     germanFocus(advanceGermanFocus({ ...fresh, tick: 4 }, context, 'FRA')).active?.id,
     'relief-works',
   );
-  const started = advanceGermanFocus(fresh, context, 'FRA');
+  const started = advanceGermanFocus(
+    {
+      ...fresh,
+      germanFocus: { completed: interwar, reports: [], appeals: [] },
+    },
+    context,
+    'FRA',
+  );
   assert.equal(germanFocus(started).active?.id, 'mandate');
-  const completed = advanceGermanFocus({ ...started, tick: started.tick + 55 * 4 }, context, 'FRA');
-  assert.deepEqual(germanFocus(completed).completed, ['mandate']);
+  const completed = advanceGermanFocus(
+    {
+      ...started,
+      tick: germanFocus(started).active!.finish,
+    },
+    context,
+    'FRA',
+  );
+  assert.deepEqual(germanFocus(completed).completed, [...interwar, 'mandate']);
   assert.equal(germanFocus(completed).active?.id, 'versailles');
 });
 
-test('Interwar focuses open by year and alternate routes follow the selected branch', () => {
+test('Interwar focuses unlock from predecessors and each route stage costs 365 days', () => {
   const context = { profiles: new Map() } as ConstructionContext;
   const fresh = createConstructionState();
   assert.equal(
     germanFocus(startGermanFocus(fresh, context, 'industrial-survey')).active?.id,
     'industrial-survey',
   );
-  assert.equal(germanFocusLock(fresh, 'constitutional-talks', context), '1932년 해금');
-  const available = { ...fresh, tick: yearTick(1934) };
+  assert.equal(germanFocusLock(fresh, 'constitutional-talks', context), '선행 중점 필요');
+  const available = { ...fresh, germanFocus: { completed: interwar, reports: [], appeals: [] } };
+  const stageDays = new Map<string, number>();
+  for (const node of germanFocuses) {
+    const key = [node.year, node.branch, defensiveFocuses.has(node.id)].join(':');
+    stageDays.set(key, (stageDays.get(key) ?? 0) + node.days);
+  }
+  assert.ok([...stageDays.values()].every((days) => days === 365));
   for (const [branch, id] of [
     [1, 'republic-guarantees'],
     [2, 'workers-councils'],
@@ -90,7 +119,7 @@ test('Cancelling a focus clears its remaining time without applying its completi
   assert.equal(germanFocus(cancelled).active, undefined);
   assert.deepEqual(germanFocus(cancelled).completed, []);
   const restarted = startGermanFocus({ ...cancelled, tick: 16 }, context, 'relief-works');
-  assert.equal(germanFocus(restarted).active?.finish, 216);
+  assert.equal(germanFocus(restarted).active?.finish, 16 + focusById.get('relief-works')!.days * 4);
 });
 
 test('Characters can be appointed in a fresh game, reassigned, and dismissed', () => {

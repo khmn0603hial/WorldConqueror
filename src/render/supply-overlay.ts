@@ -5,6 +5,7 @@ import { edgeKey, isSupplyHub, network, portLevel, supplyAccess, territory } fro
 import { supplyField } from '../engine/supply';
 import { seasonalSupply, supplyMonth } from '../engine/supply-terrain';
 import { drawSeaSupplyLines } from './sea-supply-lines';
+import { mapDetail } from './map-detail';
 import { getShortestDeltaX, MAP_WIDTH } from '../utils/mapWrap';
 const paths = new WeakMap<object, Path2D>();
 const patterns = new WeakMap<CanvasRenderingContext2D, CanvasPattern>();
@@ -99,6 +100,7 @@ export function drawSupplyMap(
   const top = labels ?? g;
   const atWar = new Set(s.state.resources?.nations[n]?.atWarWith ?? []);
   const zoom = f.k / f.baseScale;
+  if (mapDetail(zoom) < 2) return;
   const month = supplyMonth(s.state.tick);
   for (const p of s.context.profiles.values()) {
     if (!isSupplyHub(s.state, p)) continue;

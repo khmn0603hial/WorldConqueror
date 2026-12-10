@@ -6,6 +6,7 @@ import type { World } from '../types/world';
 import type { ConstructionState, ConstructionContext } from '../types/construction';
 import { emptyArmy, recruit } from './army.ts';
 import type { Battalion } from '../types/formation';
+import { germanGenerals } from './german-generals.ts';
 export function addSubject(world: World) {
   const states = world.states.filter((s) => s.ownerId === 'JPN' && s.name === '조선');
   if (!states.length) return world;
@@ -87,7 +88,8 @@ export function seedArmies(s: ConstructionState, c: ConstructionContext) {
       u.modelKey = name;
     }
   }
-  next = { ...next, army: addMechanizedPresets(registerStartingFormations(next.army!)) };
+  const army = addMechanizedPresets(registerStartingFormations(next.army!));
+  next = { ...next, army: s.resources?.nations.GER ? germanGenerals(army) : army };
   let production = next.production ?? emptyProduction();
   for (const nation of ['GBR', 'FRA']) {
     if (!next.resources?.nations[nation]) continue;

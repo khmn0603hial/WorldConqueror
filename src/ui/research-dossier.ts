@@ -1,3 +1,4 @@
+import { divisionReconRange } from '../engine/division-intelligence';
 import { SCIENCE_LABELS, SCIENCE_TREE } from '../data/science-tree';
 import {
   getEquipmentBaseStats,
@@ -144,6 +145,9 @@ export function refreshResearchMap(ctx: UiContext) {
           ? effectHint(project.effects)
           : '',
       'branch' in project && motorBranch(project.branch) ? '차량화 대대 해금 · 평지 10 km/h' : '',
+      'category' in project && project.category === 'SUPPORT_EQ'
+        ? `사단 탐지 범위 ${divisionReconRange(project.level)}개 프로빈스`
+        : '',
       ahead ? `현 연도 기준 기본 연구 속도의 ${(projectedRate(project, year) * 100).toFixed(1)}%` : '',
       lock,
     ]

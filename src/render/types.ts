@@ -5,6 +5,7 @@ export interface MapView {
   factionColors?: Record<string, string>;
   capitals?: Record<string, string>;
   territory?: Record<string, string>;
+  focusCores?: Record<string, string>;
   occupied?: string[];
   territoryVersion?: number;
   countryId: string;

@@ -29,6 +29,11 @@ export function renderDossier(ctx: UiContext) {
     state = index.states.get(ui.stateId!)!;
   const province = ui.provinceId ? index.provinces.get(ui.provinceId)! : null;
   const city = province?.cityId ? index.cities.get(province.cityId) : null;
+  const addedCores = ctx.construction.state.army?.focusCores;
+  const cores = new Set([
+    ...state.coreCountryIds,
+    ...state.provinceIds.map((id) => addedCores?.[id]).filter((id): id is string => !!id),
+  ]);
   $('#dossier').innerHTML = `
     <div class="dossier-top"><span class="eyebrow">지역 정보</span>
       <button class="icon-button small" id="clear-state" aria-label="주 정보 닫기">${icon('close')}</button>
@@ -38,7 +43,7 @@ export function renderDossier(ctx: UiContext) {
     <dl class="facts">
       <div><dt>소유국</dt><dd data-region-owners></dd></div>
       <div><dt>통제국</dt><dd data-region-controllers></dd></div>
-      <div><dt>코어 국가·지역</dt><dd>${state.coreCountryIds.map((id) => index.countries.get(id)!.name).join(' · ')}</dd></div>
+      <div><dt>코어 국가·지역</dt><dd>${[...cores].map((id) => escape(index.countries.get(id)?.name ?? id)).join(' · ')}</dd></div>
       <div><dt>주 내부 프로빈스</dt><dd>${state.provinceIds.length}개</dd></div>
       <div><dt>지역 구분</dt><dd>${state.provinceDensity.label}${state.isCapital ? ' · 수도주' : state.isFrontier ? ' · 국경주' : ''}</dd></div>
       <div><dt>계절</dt><dd data-dossier-season></dd></div>

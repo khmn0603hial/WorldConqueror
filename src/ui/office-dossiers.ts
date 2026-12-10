@@ -106,7 +106,7 @@ export function refreshOffice(ctx: UiContext) {
     root.dataset.law = key;
     updateMarkup(
       root,
-      `<h2>${icon('flag')} 국가</h2><p>전쟁 지지도 ${warSupport(game.construction, id)}%</p>${politicalSupport(ctx, id)}<p>지도자 · ${nationalLeader(game.construction, id)}</p>${effects}<p>${icon('flag')} 정당성 ${legitimacy.toFixed(1)}/100 · 집권당 지지율 증가 ${growth >= 0 ? '+' : ''}${growth}%</p><h3>진행 중인 국가중점</h3>${id === 'GER' ? germanFocusProgress(ctx) : '<p>없음</p>'}`,
+      `<h2>${icon('flag')} 국가</h2>${id === 'GER' ? `<section class="nation-focus"><h3>국가중점</h3>${germanFocusProgress(ctx)}<button data-open-focus>${icon('target')} 중점 선택</button></section>` : ''}<p>전쟁 지지도 ${warSupport(game.construction, id)}%</p>${politicalSupport(ctx, id)}<p>지도자 · ${nationalLeader(game.construction, id)}</p>${effects}<p>${icon('flag')} 정당성 ${legitimacy.toFixed(1)}/100 · 집권당 지지율 증가 ${growth >= 0 ? '+' : ''}${growth}%</p>`,
     );
   } else if (tab === 'production') {
     const state = game.construction.production ?? emptyProduction();

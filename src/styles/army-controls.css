@@ -245,6 +245,13 @@
   gap: 5px;
   margin-bottom: 5px;
 }
+.formation-catalog article:has([data-remove-formation]) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.formation-catalog [data-remove-formation] {
+  background: #743a31;
+  min-width: 2rem;
+}
 .formation-catalog button {
   background: #455645;
   color: #fff5dc;

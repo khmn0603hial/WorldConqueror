@@ -20,6 +20,8 @@ import { bindCommand } from './army-command';
 import type { AtlasApp } from '../app';
 import type { UiContext } from './context';
 import { battlefield } from '../engine/army';
+import { bindMarchCounters } from './march-counters';
+import { divisionCounterScale, mapDetail } from '../render/map-detail';
 import { refreshOffice } from './office-dossiers';
 import { escape } from './icons';
 import { updateMarkup } from './update-markup';
@@ -58,6 +60,7 @@ export function bindArmy(app: AtlasApp) {
   const markers = document.createElement('div');
   markers.className = 'army-markers';
   canvas.after(markers);
+  const animateMarches = bindMarchCounters(app, markers);
   bindWarReport(app);
   bindDesigner(app);
   const commandView = bindCommand(app, markers, draw);
@@ -97,8 +100,11 @@ export function bindArmy(app: AtlasApp) {
       return result;
     };
     commandView.drawPlan();
-    const parts: string[] = [movementGraphics(app, canvas)];
-    if (zoom >= 2) {
+    const level = mapDetail(zoom);
+    const scale = divisionCounterScale(zoom);
+    const moving: typeof a.corps = [];
+    const parts: string[] = [level >= 2 ? movementGraphics(app, canvas) : ''];
+    {
       const stacks = new Map<string, typeof a.corps>();
       for (const u of a.corps) {
         if (!canSee(u.location)) continue;
@@ -115,9 +121,10 @@ export function bindArmy(app: AtlasApp) {
           u.location,
           u.nation,
           u.type,
-          u.group ?? 0,
-          u.formation?.id ?? '',
-          u.modelKey ?? '',
+          level >= 2 ? (u.group ?? 0) : 0,
+          level >= 3 ? (u.formation?.id ?? '') : '',
+          level >= 3 ? (u.modelKey ?? '') : '',
+          level >= 2 ? (u.march?.path[0] ?? '') : '',
           commandView.parts.get(u.id) ?? 0,
         ].join('|');
         const group = stacks.get(key) ?? [];
@@ -131,12 +138,14 @@ export function bindArmy(app: AtlasApp) {
         rows.set(id, row + 1);
         const u = group[0],
           color = app.ctx.index.countries.get(u.nation)?.color ?? '#aaa';
+        const march = level >= 2 && u.march && !u.target ? u.id : null;
+        if (march !== null) moving.push(u);
         parts.push(
-          `<button class="corps-counter ${store.state.resources?.nations[n]?.atWarWith.includes(u.nation) ? 'hostile-counter' : ''}" data-location="${id}" ${u.nation === n ? `data-units="${group.map((unit) => unit.id).join(',')}"` : 'disabled'} style="${location(id)};margin-top:-${row * (zoom >= 10 ? 47 : 37)}px;border-top-color:${color}" title="${escape(u.formation?.name ?? names[u.type] + '사단')}">${u.group ? `<span style="display:inline-block;width:7px;height:7px;background:${corpsColor(u.group)}"></span>` : ''} ${divisionEmblems[u.type]} ${group.length}${zoom >= 10 ? ` <small>${escape(u.formation?.name ?? names[u.type] + '사단')}</small>` : ''} <i class="unit-meter org"><i style="width:${group.reduce((v, u) => v + u.org, 0) / group.length}%"></i></i><i class="unit-meter hp" title="내구도 · 편제 대비 장비 충족률 ${Math.round(group.reduce((v, u) => v + u.strength, 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + u.strength, 0) / group.length}%"></i></i><i class="unit-meter logistics" title="보급 ${Math.round(group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length}%"></i></i></button>`,
+          `<button class="corps-counter ${store.state.resources?.nations[n]?.atWarWith.includes(u.nation) ? 'hostile-counter' : ''}" data-location="${id}" ${march === null ? '' : `data-march="${march}"`} ${u.nation === n ? `data-units="${group.map((unit) => unit.id).join(',')}"` : 'disabled'} style="${location(id)};margin-top:-${row * (level >= 3 ? 47 : 37) * scale}px;--counter-scale:${scale};border-top-color:${color}" title="${escape(u.formation?.name ?? names[u.type] + '사단')}">${u.group ? `<span style="display:inline-block;width:7px;height:7px;background:${corpsColor(u.group)}"></span>` : ''} ${divisionEmblems[u.type]} ${group.length}${level >= 3 ? ` <small>${escape(u.formation?.name ?? names[u.type] + '사단')}</small>` : ''} <i class="unit-meter org"><i style="width:${group.reduce((v, u) => v + u.org, 0) / group.length}%"></i></i><i class="unit-meter hp" title="내구도 · 편제 대비 장비 충족률 ${Math.round(group.reduce((v, u) => v + u.strength, 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + u.strength, 0) / group.length}%"></i></i><i class="unit-meter logistics" title="보급 ${Math.round(group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length)}%"><i style="width:${group.reduce((v, u) => v + unitStock(store.state, store.context, u), 0) / group.length}%"></i></i></button>`,
         );
       }
     }
-    for (const id of targets) {
+    for (const id of level >= 2 ? targets : detail.open ? [selected] : []) {
       if (!canSee(id) && !(detail.open && selected === id)) continue;
       const b = battlefield(store.state, store.context, id);
       if (!b.left.units.length || ![...b.left.units, ...b.right.units].some((u) => u.nation === n))
@@ -179,6 +188,7 @@ export function bindArmy(app: AtlasApp) {
       updateMarkup(markers, markup);
       commandView.refresh();
     }
+    animateMarches(moving, viewport?.k ?? 0);
     if (detail.open && !targets.has(selected)) detail.close();
   }
   const before = app.map.onViewport;

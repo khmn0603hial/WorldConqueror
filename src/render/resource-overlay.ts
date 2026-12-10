@@ -5,6 +5,7 @@ import type { UiContext } from '../ui/context';
 import type { WorldMap } from './world-map';
 import type { CameraFrame } from './types';
 import { MAP_WIDTH } from '../utils/mapWrap';
+import { mapDetail } from './map-detail';
 import { RESOURCE_VISUALS } from '../data/resources';
 import { effectiveTradeDeals, provinceProduction, resourceOutputMultiplier } from '../engine/resources';
 export class ResourceOverlay {
@@ -61,6 +62,7 @@ export class ResourceOverlay {
     this.hits = [];
     const cells = new Set<string>(),
       zoom = camera.k / camera.baseScale;
+    const detail = mapDetail(zoom);
     const smelting = construction.placement === 'HEAVY_SMELTER';
     const showResources = ui.resourceMap || smelting;
     const type = smelting ? 'STEEL' : ui.resourceType;
@@ -70,10 +72,10 @@ export class ResourceOverlay {
       world.countries.map((country) => [country.id, resourceOutputMultiplier(game, country.id)]),
     );
     for (const province of world.provinces) {
-      const port = zoom >= 2 && (construction.state.provinces[province.id]?.works.NAVAL_PORT ?? 0) > 0;
+      const port = detail >= 2 && (construction.state.provinces[province.id]?.works.NAVAL_PORT ?? 0) > 0;
       const resource = game.provinces[province.id];
       const amount =
-        showResources && resource
+        showResources && detail >= 2 && resource
           ? smelting
             ? resource.base.STEEL
             : provinceProduction(resource, game, type) * (outputs.get(resource.controllerId) ?? 1)

@@ -1,6 +1,7 @@
 export interface GermanAppeal {
   focus: string;
   target: string;
+  followUp?: 'austria' | 'slovakia';
 }
 
 export interface GermanFocusState {

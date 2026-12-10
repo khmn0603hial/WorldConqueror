@@ -133,6 +133,16 @@ export class Scene extends SceneData {
             ctx.stroke(this.statePaths[i]);
       }
     }
+    if (this.view.lens === 'cores') {
+      const player = this.view.playerId ?? this.view.countryId;
+      ctx.fillStyle = '#c6b276';
+      for (const [id, nation] of Object.entries(this.view.focusCores ?? {})) {
+        if (nation !== player) continue;
+        const index = this.provinceIndex.get(id);
+        if (index !== undefined && this.visible(this.world.provinces[index].bounds))
+          ctx.fill(this.provincePaths[index], 'evenodd');
+      }
+    }
     if (this.view.lens === 'provinces' || zoom > 9) {
       ctx.strokeStyle = '#23302b75';
       ctx.lineWidth = 0.55 / this.k;

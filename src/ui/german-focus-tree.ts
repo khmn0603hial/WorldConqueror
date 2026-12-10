@@ -1,6 +1,10 @@
 import { germanBranches, germanFocuses, germanPlans } from '../data/german-focuses';
-import { germanFocus, germanFocusLock } from '../engine/german-focus';
-import { gameYear } from '../engine/research';
+import {
+  germanBranchAvailable,
+  germanFocus,
+  germanFocusLock,
+  previousChapter,
+} from '../engine/german-focus';
 import type { AtlasApp } from '../app';
 import { bindResearchPan } from './research-pan';
 import { escape, icon } from './icons';
@@ -34,7 +38,6 @@ function path(from: Point, to: Point) {
 function renderTree(app: AtlasApp) {
   const { context, state } = app.ctx.construction;
   const progress = germanFocus(state);
-  const year = gameYear(state.tick);
   const points = new Map<string, Point>();
   const cards: string[] = [];
   const edges: [string, string][] = [];
@@ -45,7 +48,9 @@ function renderTree(app: AtlasApp) {
       for (const [branch, title] of germanBranches.entries()) {
         const x = 195 + branch * columnWidth;
         const done = progress.branch === branch;
-        const available = year >= chapter && progress.branch === undefined;
+        const available = germanBranchAvailable(state);
+        const prior = previousChapter(1934).at(-1);
+        if (prior) edges.push([prior, `branch-${branch}`]);
         points.set(`branch-${branch}`, { x, y });
         cards.push(
           `<button class="focus-node ${done ? 'is-complete' : available ? 'is-available' : ''}" style="left:${x}px;top:${y}px" data-german-branch="${branch}" ${available ? '' : 'disabled'} title="4개 노선 중 하나만 선택할 수 있습니다.">${icon('flag')}<b>&lt; ${title} &gt;</b><small>${done ? '선택됨' : '양자택일'}</small></button>`,
@@ -71,8 +76,10 @@ function renderTree(app: AtlasApp) {
       if (node.prerequisite) edges.push([node.prerequisite, node.id]);
       else if (node.branch !== undefined && chapter === 1934)
         edges.push([`branch-${node.branch}`, node.id]);
-      else if (chapter === 1944 && (node.id === 'unbroken' || node.id === 'emergency'))
-        edges.push(['branch-0', node.id]);
+      else {
+        const prior = previousChapter(chapter).at(-1);
+        if (prior) edges.push([prior, node.id]);
+      }
       const exclusive = node.id === 'unbroken' || node.id === 'emergency';
       const benefit =
         node.id === 'bank-stabilization'
@@ -131,8 +138,16 @@ export function bindGermanFocusTree(app: AtlasApp) {
     else if (button && store.nationId === 'GER' && !dialog.open) {
       dialog.show();
       refresh();
-      const year = gameYear(store.state.tick);
-      viewport.scrollTop = Math.max(0, Math.min(year - 1930, germanPlans.length - 1) * rowHeight - 50);
+      const state = store.state;
+      const current = germanFocus(state).active?.id;
+      const node = current
+        ? germanFocuses.find((item) => item.id === current)
+        : germanFocuses.find((item) => !germanFocusLock(state, item.id, store.context));
+      const year = node?.year ?? (germanBranchAvailable(state) ? 1933 : 1930);
+      viewport.scrollTop = Math.max(
+        0,
+        germanPlans.findIndex(([chapter]) => chapter === year) * rowHeight - 50,
+      );
       viewport.focus();
     }
   });

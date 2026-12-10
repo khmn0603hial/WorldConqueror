@@ -6,6 +6,10 @@ import { joinExistingWar, joinWars } from './subject-wars.ts';
 
 export const factionLeader = (s: ConstructionState, id: string) =>
   Object.entries(s.army?.factions ?? {}).find(([, members]) => members.includes(id))?.[0];
+export function sameFaction(s: ConstructionState, a: string, b: string) {
+  const leader = factionLeader(s, a);
+  return !!leader && s.army?.factions?.[leader].includes(b) === true;
+}
 
 export function manageFaction(
   s: ConstructionState,

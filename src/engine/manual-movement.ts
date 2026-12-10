@@ -3,7 +3,8 @@ import { unitSupply } from './supply.ts';
 import { getWrappedDistance } from '../utils/mapWrap.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { Corps } from '../types/army';
-import { crossesRiver } from './combat-geography.ts';
+import { crossesRiver, defensePartner } from './combat-geography.ts';
+import { sameFaction } from './factions.ts';
 import { landTravelTicks } from './division-speed.ts';
 
 const crossingCache = new WeakMap<ConstructionContext, Map<string, boolean>>();
@@ -31,11 +32,13 @@ export function travelTicks(c: ConstructionContext, u: Corps, from: string, to: 
   return landTravelTicks(u, terrain / 3, a.center, b.center);
 }
 function relation(s: ConstructionState, c: ConstructionContext, n: string, id: string) {
-  const holder = s.army?.control[id] ?? c.profiles.get(id)?.ownerId;
+  const holder = s.army?.control[id] ?? s.army?.annexed?.[id] ?? c.profiles.get(id)?.ownerId;
   const foreign = s.resources?.nations[n];
   if (holder === n) return 'home';
-  if (holder && foreign?.transitAllies.includes(holder)) return 'ally';
-  return holder && foreign?.atWarWith.includes(holder) ? 'enemy' : 'neutral';
+  if (holder && foreign?.atWarWith.includes(holder)) return 'enemy';
+  return holder && (foreign?.transitAllies.includes(holder) || sameFaction(s, n, holder))
+    ? 'ally'
+    : 'neutral';
 }
 export function fastestRoute(
   s: ConstructionState,
@@ -98,7 +101,16 @@ export function manualOrder(
       path[0] &&
       !isSeaLeg(c, u.location, path[0]) &&
       relation(s, c, n, path[0]) === 'enemy' &&
-      s.army!.corps.some((d) => d.location === path[0] && d.nation !== n)
+      s.army!.corps.some(
+        (d) =>
+          d.location === path[0] &&
+          d.nation !== n &&
+          defensePartner(
+            s,
+            s.army?.control[path[0]] ?? s.army?.annexed?.[path[0]] ?? c.profiles.get(path[0])?.ownerId,
+            d.nation,
+          ),
+      )
         ? path[0]
         : undefined;
     const updated: Corps = {
@@ -132,8 +144,12 @@ export function advanceMarches(s: ConstructionState, c: ConstructionContext) {
     u.march.elapsed = Math.min(duration, u.march.elapsed + (0.35 + (0.65 * unitSupply(s, c, u)) / 100));
     if (relation(s, c, u.nation, id) === 'enemy') {
       if (isSeaLeg(c, u.location, id) && u.march.elapsed < duration) continue;
-      const holder = a.control[id] ?? c.profiles.get(id)?.ownerId;
-      if (a.corps.some((d) => d.location === id && d.nation === holder)) {
+      const holder = a.control[id] ?? a.annexed?.[id] ?? c.profiles.get(id)?.ownerId;
+      if (
+        a.corps.some(
+          (d) => d.location === id && d.nation !== u.nation && defensePartner(s, holder, d.nation),
+        )
+      ) {
         u.target = id;
         continue;
       }

@@ -69,7 +69,7 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
     );
     updateMarkup(
       picker,
-      `<header><b>제${group}군단 · 장군 임명</b><button data-close-command aria-label="닫기">×</button></header>${roster.map((l) => `<p><button data-general="${l.id}">♟ 장군 ${l.id} · 공격 ${l.stats.attack} / 방어 ${l.stats.defense} / 기동 ${l.stats.maneuver} / 보급 ${l.stats.logistics}${l.id === active.leader ? ' · 임명됨' : ''}</button></p>`).join('')}<button data-hire-general>＋ 새 장군 모집</button>`,
+      `<header><b>제${group}군단 · 장군 임명</b><button data-close-command aria-label="닫기">×</button></header>${roster.map((l) => `<p><button data-general="${l.id}">♟ ${escape(l.stats.name ?? '장군 ' + l.id)} · Lv.${l.stats.level ?? 1} · 공격 ${l.stats.attack} / 방어 ${l.stats.defense} / 기동 ${l.stats.maneuver} / 보급 ${l.stats.logistics}${l.id === active.leader ? ' · 임명됨' : ''}</button></p>`).join('')}<button data-hire-general>＋ 새 장군 모집</button>`,
     );
   }
   function select(node: HTMLElement) {
@@ -161,6 +161,7 @@ export function bindCommand(app: AtlasApp, markers: HTMLElement, redrawCounters:
         if ('hireGeneral' in d) {
           const roll = () => 1 + Math.floor(Math.random() * 10);
           const stats: Commander = {
+            level: n === 'GER' ? 10 : 1 + Math.floor(Math.random() * 7),
             attack: roll(),
             defense: roll(),
             maneuver: roll(),

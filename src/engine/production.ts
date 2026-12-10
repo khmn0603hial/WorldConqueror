@@ -102,7 +102,7 @@ export function productionPlan(
         cost,
         daily:
           (output *
-            0.5 *
+            5 *
             (1 + (science.factoryOutputBonus ?? 0)) *
             (game.construction.economy?.[nation]?.policies.includes('DEFICIT_BONDS') ? 1.2 : 1) *
             efficiency *

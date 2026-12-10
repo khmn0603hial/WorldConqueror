@@ -6,9 +6,13 @@ import type { ConstructionContext, ConstructionState } from '../types/constructi
 import { manualOrder } from './manual-movement.ts';
 import { supplyField } from './supply.ts';
 import { operations } from './operation-branches.ts';
+import { sameFaction } from './factions.ts';
 
 function friendlyFront(s: ConstructionState, nation: string, holder?: string) {
-  return holder === nation || (!!holder && subjectParent(holder, s.army) === nation);
+  return (
+    holder === nation ||
+    (!!holder && (subjectParent(holder, s.army) === nation || sameFaction(s, nation, holder)))
+  );
 }
 export function frontage(s: ConstructionState, c: ConstructionContext, n: string) {
   const borders = new Map<string, string[]>();
@@ -75,7 +79,7 @@ export function refreshFronts(s: ConstructionState, c: ConstructionContext) {
     const candidates = new Set(p.front);
     for (const id of p.front)
       for (const adj of c.profiles.get(id)?.neighborIds ?? [])
-        if (friendlyFront(s, g.nation, s.army!.control[adj]) || !friendlyFront(s, g.nation, holder(id)))
+        if (friendlyFront(s, g.nation, holder(adj)) || !friendlyFront(s, g.nation, holder(id)))
           candidates.add(adj);
     const front = [...candidates].filter(
       (id) =>
@@ -83,8 +87,16 @@ export function refreshFronts(s: ConstructionState, c: ConstructionContext) {
         c.profiles.get(id)?.neighborIds.some((adj) => holder(adj) === p.opponent),
     );
     const original = operations(p);
-    const remaining = original.filter((branch) => holder(branch.route.at(-1)!) === p.opponent);
-    const done = remaining.length !== original.length;
+    const remaining = original.flatMap((branch) => {
+      let endpoint = branch.route.length - 1;
+      while (endpoint >= 0 && holder(branch.route[endpoint]) !== p.opponent) endpoint--;
+      if (endpoint < 0) return [];
+      return endpoint === branch.route.length - 1
+        ? [branch]
+        : [{ ...branch, route: branch.route.slice(0, endpoint + 1) }];
+    });
+    const done =
+      remaining.length !== original.length || remaining.some((branch, i) => branch !== original[i]);
     if (!done && front.length === p.front.length && front.every((id, i) => id === p.front[i])) return g;
     if (done || !front.length) finished.add(g.id);
     changed = true;

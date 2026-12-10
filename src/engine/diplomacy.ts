@@ -40,14 +40,4 @@ export function declareWar(s: ConstructionState, c: ConstructionContext, from: s
   if (next !== s) next = { ...next, worldTension: Math.min(100, (next.worldTension ?? 0) + 5) };
   return notifyWarEntries(s, joinWars(next, from), [from, to]);
 }
-export function divisionVisible(
-  s: ConstructionState,
-  c: ConstructionContext,
-  n: string,
-  location: string,
-) {
-  const controls = (id: string) => s.army?.control[id] ?? c.profiles.get(id)?.ownerId;
-  return (
-    controls(location) === n || !!c.profiles.get(location)?.neighborIds.some((id) => controls(id) === n)
-  );
-}
+export { divisionVisible } from './division-intelligence.ts';

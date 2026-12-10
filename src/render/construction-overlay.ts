@@ -11,6 +11,8 @@ import type { CameraFrame } from './types';
 import type { WorldMap } from './world-map';
 import { provinceState } from '../engine/construction/state';
 import { hardCap } from '../engine/construction/rules';
+import { mapDetail } from './map-detail';
+import { getScienceModifiers } from '../engine/science-tech';
 import { BUILDING_VISUALS } from '../ui/building-visuals';
 import { MAP_WIDTH } from '../utils/mapWrap';
 
@@ -139,6 +141,13 @@ export class ConstructionOverlay {
     drawPlanning(ctx, camera, this.context);
     drawSupplyMap(ctx, camera, this.context, supplyLabels);
     drawRadarCoverage(ctx, camera, this.context);
+    const detail = mapDetail(camera.k / camera.baseScale);
+    if (detail < 2) {
+      this.hits = [];
+      this.canvas.dataset.hubs = '[]';
+      this.canvas.dataset.markers = '0';
+      return;
+    }
     const jobsByProvince = new Map<string, ConstructionJob[]>();
     for (const job of construction.state.queue) {
       const list = jobsByProvince.get(job.provinceId) ?? [];
@@ -156,14 +165,20 @@ export class ConstructionOverlay {
     );
     const hubs: { origin: Marker; pending: boolean }[] = [];
     for (const province of world.provinces) {
-      if (province.ownerId !== construction.nationId) continue;
+      if (
+        (construction.state.army?.annexed?.[province.id] ?? province.ownerId) !== construction.nationId
+      )
+        continue;
       const profile = construction.context.profiles.get(province.id)!;
       const state = provinceState(construction.state, construction.context, province.id);
       const provinceJobs = jobsByProvince.get(province.id) ?? [];
       const hubCount = state.factorySlots.filter((f) => f.type === 'SUPPLY_DEPOT').length;
       const max = Math.max(
           1,
-          hardCap(profile.urbanTier) -
+          hardCap(
+            profile.urbanTier,
+            getScienceModifiers(construction.state, construction.nationId!).maxSlotsBonus,
+          ) -
             hubCount -
             construction.state.queue.filter(
               (j) =>

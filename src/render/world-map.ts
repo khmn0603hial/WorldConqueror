@@ -78,8 +78,9 @@ export class WorldMap {
     capitals?: Record<string, string>,
     colors?: Record<string, string>,
     factionColors?: Record<string, string>,
+    focusCores?: Record<string, string>,
   ) {
-    const key = JSON.stringify([territory, occupied, capitals, colors, factionColors]);
+    const key = JSON.stringify([territory, occupied, capitals, colors, factionColors, focusCores]);
     if (key === this.territoryKey) return;
     this.territoryKey = key;
     this.update({
@@ -89,6 +90,7 @@ export class WorldMap {
       capitals,
       colors,
       factionColors,
+      focusCores,
       territoryVersion: (this.view.territoryVersion ?? 0) + 1,
     });
   }

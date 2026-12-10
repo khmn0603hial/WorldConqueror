@@ -14,6 +14,9 @@
 .feature-tabs svg {
   width: 21px;
 }
+.feature-tabs button[hidden] {
+  display: none;
+}
 .feature-tabs [aria-pressed='true'] {
   color: #ecd59b;
   border-color: #bca96f;

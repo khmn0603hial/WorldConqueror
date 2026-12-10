@@ -11,7 +11,8 @@ export function constructionTooltip(ctx: UiContext, id: string, interactive = fa
   const store = ctx.construction,
     profile = store.context.profiles.get(id)!;
   const province = provinceState(store.state, store.context, id);
-  const law = store.state.resources?.nations[profile.ownerId]?.law;
+  const owner = store.state.army?.annexed?.[id] ?? profile.ownerId;
+  const law = store.state.resources?.nations[owner]?.law;
   const tradeBonus = law ? TRADE_LAWS[law].construction : 0;
   const infraBonus = infrastructureSpeedBonus(province.infrastructure, 'CIVILIAN_COMPLEX');
   const totalBonus = ((1 + infraBonus / 100) * (1 + tradeBonus) - 1) * 100;
@@ -19,7 +20,7 @@ export function constructionTooltip(ctx: UiContext, id: string, interactive = fa
   const hubPending = store.state.queue.filter(
     (j) => j.provinceId === id && j.buildingType === 'SUPPLY_DEPOT' && j.operation !== 'demolish',
   ).length;
-  const bonus = getScienceModifiers(store.state, profile.ownerId).maxSlotsBonus;
+  const bonus = getScienceModifiers(store.state, owner).maxSlotsBonus;
   const cap = Math.max(0, hardCap(profile.urbanTier, bonus) - hubCount - hubPending),
     allowed = Math.max(
       0,
