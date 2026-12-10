@@ -348,11 +348,11 @@ test('Food demand triples for population, troops and other ration use before rat
   game.resources.nations.A.consumption.RATIONS = 3;
   game.resources.nations.A.consumption.STEEL = 7;
   const ledger = calculateNationalResources('A', game);
-  assert.equal(ledger.RATIONS.consumption, 51);
-  assert.equal(ledger.RATIONS.militaryRations, 12);
+  assert.equal(ledger.RATIONS.consumption, 45);
+  assert.equal(ledger.RATIONS.militaryRations, 6);
   assert.equal(ledger.STEEL.consumption, 7);
   game.construction.economy = { A: { ...initialEconomy('A'), rationingUntil: 120 } };
-  assert.ok(Math.abs(calculateNationalResources('A', game).RATIONS.consumption - 35.7) < 1e-8);
+  assert.ok(Math.abs(calculateNationalResources('A', game).RATIONS.consumption - 31.5) < 1e-8);
 });
 
 test('Inflation cuts every domestic resource and the real export capacity', () => {

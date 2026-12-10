@@ -100,4 +100,4 @@ export interface World {
     basis: string;
   };
 }
-export type Lens = 'political' | 'states' | 'provinces' | 'cores' | 'terrain';
+export type Lens = 'political' | 'states' | 'provinces' | 'cores' | 'terrain' | 'factions';

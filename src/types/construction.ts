@@ -85,6 +85,7 @@ export interface ConstructionEvent {
   text: string;
 }
 export interface ConstructionState {
+  germanFocus?: import('./german-focus').GermanFocusState;
   europeSupplyVersion?: 1;
   portSetupVersion?: 1;
   supply?: import('./supply').SupplyState;

@@ -20,6 +20,7 @@ export function bindTooltip(app: AtlasApp) {
   const { ctx, map } = app;
   const tooltip = $('#tooltip'),
     workspace = $('.workspace');
+  const controls = $('.map-controls');
   let lastKey = '',
     width = workspace.clientWidth,
     height = workspace.clientHeight,
@@ -114,6 +115,19 @@ export function bindTooltip(app: AtlasApp) {
       }
       tipHeight = tooltip.offsetHeight;
     }
-    tooltip.style.transform = `translate(${Math.max(0, Math.min(x + 18, width - 245))}px, ${Math.max(0, Math.min(y + 18, height - tipHeight - 8))}px)`;
+    const tipWidth = tooltip.offsetWidth || 245;
+    let left = Math.max(0, Math.min(x + 18, width - tipWidth - 8));
+    let top = Math.max(0, Math.min(y + 18, height - tipHeight - 8));
+    if (
+      left + tipWidth > controls.offsetLeft &&
+      top + tipHeight > controls.offsetTop &&
+      left < controls.offsetLeft + controls.offsetWidth &&
+      top < controls.offsetTop + controls.offsetHeight
+    ) {
+      const above = controls.offsetTop - tipHeight - 8;
+      if (above >= 0) top = above;
+      else left = Math.max(0, controls.offsetLeft - tipWidth - 8);
+    }
+    tooltip.style.transform = `translate(${left}px, ${top}px)`;
   };
 }

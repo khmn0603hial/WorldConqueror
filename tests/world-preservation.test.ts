@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 test('Reviewed upgraded map and coastal profile hashes stay synchronized', () => {
   const data = readFileSync(new URL('../public/world.json', import.meta.url));
   const digest = createHash('sha256').update(data).digest('hex');
-  assert.equal(digest, '087529d1393c0ff797173513d39c4af146c3a8b135ffa0e88f55d11181194d4c');
+  assert.equal(digest, '3ef2aa932c513d0e14d6ec8fa3385ae1fcfed2345493b4f4e1e5e21fa366494e');
   const profiles = JSON.parse(
     readFileSync(new URL('../public/construction-profiles.json', import.meta.url), 'utf8'),
   );

@@ -73,10 +73,14 @@ export class Scene extends SceneData {
       ctx.fill(path, 'evenodd');
     }
     ctx.globalAlpha = 1;
+    const color = (id: string) =>
+      this.view.lens === 'factions'
+        ? (this.view.factionColors?.[id] ?? '#7c847f')
+        : (this.view.colors?.[id] ?? this.countries.get(id)!.color);
     if (this.view.lens === 'political') {
       for (const part of this.countryParts) {
         if (!this.visible(part.bounds)) continue;
-        ctx.fillStyle = this.countries.get(part.id)!.color;
+        ctx.fillStyle = color(part.id);
         ctx.fill(part.paths[zoom < 3 ? 0 : zoom < 9 ? 1 : 2], 'evenodd');
       }
     }
@@ -91,7 +95,7 @@ export class Scene extends SceneData {
             : '#52635f'
           : this.view.lens === 'terrain'
             ? '#8a9670'
-            : this.countries.get(state.ownerId)!.color;
+            : color(state.ownerId);
       if (
         this.view.lens !== 'political' ||
         state.ownerId === 'KGG' ||
@@ -111,7 +115,7 @@ export class Scene extends SceneData {
         const country = this.countries.get(holder);
         if (i === undefined || !country || !this.visible(this.world.provinces[i].bounds)) continue;
         const path = this.provincePaths[i];
-        ctx.fillStyle = country.color;
+        ctx.fillStyle = color(holder);
         ctx.fill(path, 'evenodd');
         if (occupied.has(id)) {
           ctx.setLineDash([4 / this.k, 3 / this.k]);

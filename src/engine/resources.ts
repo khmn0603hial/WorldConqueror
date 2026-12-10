@@ -103,7 +103,7 @@ export function calculateNationalResources(
       const rationed =
         type === 'RATIONS' &&
         (game.construction.economy?.[nationId]?.rationingUntil ?? 0) > game.construction.tick;
-      const military = type === 'RATIONS' ? (nation?.militaryManpower ?? 0) / 500 : 0;
+      const military = type === 'RATIONS' ? (nation?.militaryManpower ?? 0) / 1000 : 0;
       const rationFactor = 3 * (rationed ? 0.7 : 1);
       const demand = (nation?.consumption[type] ?? 0) + baseline + military;
       const consumption = type === 'RATIONS' ? demand * rationFactor : demand;

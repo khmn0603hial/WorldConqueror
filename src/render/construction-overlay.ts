@@ -1,3 +1,4 @@
+import { syncPoliticalMap } from './political-map';
 import { LiveCountryLabels } from './live-country-labels';
 import { drawSupplyMap } from './supply-overlay';
 import { drawRadarCoverage } from './radar-coverage';
@@ -32,21 +33,7 @@ export class ConstructionOverlay {
     this.supplyLabels.setAttribute('aria-hidden', 'true');
     this.supplyLabels.hidden = true;
     this.canvas.after(this.supplyLabels);
-    const syncTerritory = () => {
-      const army = context.construction.nationId ? context.construction.state.army : undefined;
-      const territory = { ...army?.annexed, ...army?.control };
-      const occupied = Object.entries(army?.control ?? {})
-        .filter(([id, holder]) => {
-          const province = context.index.provinces.get(id);
-          return (
-            province &&
-            holder !== (army?.annexed?.[id] ?? province.ownerId) &&
-            !context.index.states.get(province.stateId)?.coreCountryIds.includes(holder)
-          );
-        })
-        .map(([id]) => id);
-      map.setTerritory(territory, occupied, army?.capitals);
-    };
+    const syncTerritory = () => syncPoliticalMap(context, map);
     syncTerritory();
     const labels = new LiveCountryLabels(context);
     map.onViewport = (camera) => {

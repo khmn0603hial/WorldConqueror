@@ -1,3 +1,4 @@
+import { advanceGermanFocus } from '../engine/german-focus';
 import { advanceBotTechnology } from '../engine/bot-technology';
 import { relocateCapitals } from '../engine/capitals';
 import { occupationTick } from '../engine/occupation';
@@ -36,7 +37,7 @@ export function advanceWorldTick(
     context,
     playerId,
   );
-  next = refreshFronts(next, context);
+  next = advanceGermanFocus(refreshFronts(next, context), context, playerId);
   if (next.resources) next = advanceResourceIndustry(resources(next), context);
   next = advanceBotTechnology(occupationTick(next, context), context, playerId);
   next = trainingTick(replenishPersonnel(next, context), context);

@@ -27,15 +27,36 @@ const names: Record<string, string[]> = {
   CHN: ['리원', '장웨이', '천리', '왕샤오', '류밍'],
 };
 const fallback = ['아드리안', '헬레나', '마르틴', '레나', '다니엘'];
-export function characters(nation: string) {
+const germanCabinet = [
+  ['요제프 괴벨스', 'agitator', '선동가'],
+  ['알베르트 슈페어', 'cabinet', '건축가'],
+  ['프리츠 토트', 'minister', '경제'],
+  ['헤르만 괴링', 'military', '공군'],
+  ['하인리히 힘러', 'military', '친위대'],
+] as const;
+export function characters(nation: string, includeCabinet = false) {
   const seed = Array.from(nation).reduce((n, ch) => n * 31 + ch.charCodeAt(0), 0);
-  return roles.map((role, id) => ({
+  const roster = roles.map((role, id) => ({
     id,
     role,
     name: (names[nation] ?? fallback)[id],
     ideology: (seed + id) % 4,
     appearance: seed + id * 17,
+    title: undefined as string | undefined,
   }));
+  return nation === 'GER' && includeCabinet
+    ? [
+        ...roster,
+        ...germanCabinet.map(([name, role, title], i) => ({
+          id: 5 + i,
+          name,
+          role,
+          title,
+          ideology: 3,
+          appearance: seed + 101 + 19 * i,
+        })),
+      ]
+    : roster;
 }
 
 export const personIdeologyGrowth = (role: PersonRole) => (role === 'agitator' ? 0.3 : 0.07);

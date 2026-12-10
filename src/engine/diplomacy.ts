@@ -17,6 +17,8 @@ export function warDeclarationBlock(
     b = r?.nations[to];
   if (!a || !b || from === to || eliminated(s, c, from) || eliminated(s, c, to))
     return '선전포고할 수 없는 국가입니다.';
+  if (s.germanFocus?.pact && [from, to].includes('GER') && [from, to].includes('SOV'))
+    return '독소 불가침 협정이 발효 중입니다.';
   if (a.atWarWith.includes(to)) return '이미 교전 중입니다.';
   if (factionLeader(s, from) && factionLeader(s, from) === factionLeader(s, to))
     return '같은 세력입니다.';

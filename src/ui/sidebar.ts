@@ -1,3 +1,4 @@
+import { historicalCountryName } from '../engine/german-focus-bonuses';
 import { subjectName } from '../data/subjects';
 import { refreshOffice } from './office-dossiers';
 import { resourcesDossier, refreshResourcesDossier } from './resources-dossier';
@@ -15,7 +16,7 @@ export function renderSidebar(ctx: UiContext) {
   $('#left-heading').innerHTML = playing(ctx)
     ? `
     <div class="panel-heading"><span class="eyebrow">YOUR NATION</span><div class="panel-heading-actions"><button id="close-left-panel" class="icon-button small" aria-label="왼쪽 패널 닫기">${icon('close')}</button></div></div>
-    <div class="player-name">${flag(country)}<div><h1>${subjectName(country.id, (id) => ctx.index.countries.get(id)?.name ?? id, ctx.construction.state.army)}</h1><span class="muted">플레이어 국가</span></div></div>`
+    <div class="player-name">${flag(country)}<div><h1>${subjectName(country.id, (id) => historicalCountryName(ctx.construction.state, id, ctx.index.countries.get(id)?.name ?? id), ctx.construction.state.army)}</h1><span class="muted">플레이어 국가</span></div></div>`
     : `
     <h1>국가 선택</h1>`;
   const search = `<label class="search-box">${icon('search')}<input id="search" type="search"
@@ -23,7 +24,7 @@ export function renderSidebar(ctx: UiContext) {
     value="${escape(ui.search)}"></label>`;
   $('#left-tools').innerHTML = playing(ctx)
     ? `
-    <div class="binder-heading">${({ construction: '건설', resources: '자원 · 무역', economy: '경제', politics: '정치', nation: '국가', production: '생산', warehouse: '비축물', characters: '인물', army: '사단', research: '연구', diplomacy: '외교', factions: '세력', occupation: '점령지' } as Partial<Record<typeof ui.tab, string>>)[ui.tab] ?? '지역 정보'}</div>`
+    <div class="binder-heading">${({ construction: '건설', resources: '자원 · 무역', economy: '경제', politics: '정치', nation: '국가', production: '생산', warehouse: '비축물', characters: '인물', army: '사단', research: '연구', diplomacy: '외교', factions: '세력', occupation: '점령지', focus: '국가중점' } as Partial<Record<typeof ui.tab, string>>)[ui.tab] ?? '지역 정보'}</div>`
     : `${search}
     <div class="list-caption"><span>플레이 가능한 국가</span><label class="region-filter">
       <select id="region" aria-label="대륙별 국가 필터">

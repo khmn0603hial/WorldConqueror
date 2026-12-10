@@ -1,3 +1,5 @@
+import { nationalLeader } from '../engine/national-leader';
+import { germanFocusPanel, germanFocusProgress } from './german-focus';
 import { colonialPanel } from './colonial';
 import { warSupport } from '../engine/bot-technology';
 import { refreshDiplomacy } from './diplomacy';
@@ -19,15 +21,6 @@ import { RESOURCE_VISUALS } from '../data/resources';
 import type { EquipmentType } from '../types/production';
 import { EQUIPMENT } from '../types/production';
 import { escape, icon } from './icons';
-const leaders: Record<string, string> = {
-  USA: '허버트 후버',
-  GBR: '램지 맥도널드',
-  FRA: '앙드레 타르디외',
-  GER: '파울 폰 힌덴부르크',
-  ITA: '베니토 무솔리니',
-  JPN: '하마구치 오사치',
-  SOV: '이오시프 스탈린',
-};
 export function cashFlow(ctx: UiContext, id: string) {
   const game = ctx.construction.resourceGame;
   const lines = [`민간 세입 +${currencyIncome(id, game).toFixed(1)}/일`];
@@ -69,7 +62,8 @@ export function refreshOffice(ctx: UiContext) {
   const game = ctx.construction.resourceGame;
   const nation = game.resources.nations[id];
   const tab = ctx.ui.tab;
-  if (tab === 'diplomacy' || tab === 'factions') refreshDiplomacy(ctx, root, id);
+  if (tab === 'focus') updateMarkup(root, germanFocusPanel(ctx, id));
+  else if (tab === 'diplomacy' || tab === 'factions') refreshDiplomacy(ctx, root, id);
   else if (tab === 'occupation')
     updateMarkup(root, colonialPanel(ctx, id) || '<h2>점령지</h2><p>점령 중인 지역이 없습니다.</p>');
   else if (tab === 'army') updateMarkup(root, armyPanel(ctx, id));
@@ -97,8 +91,11 @@ export function refreshOffice(ctx: UiContext) {
     const effects = nationEffects(ctx, id);
     const key = JSON.stringify([
       effects,
+      game.construction.germanFocus?.active,
+      game.construction.germanFocus?.active ? Math.floor(game.construction.tick / 4) : 0,
       politics?.popularity,
       legitimacy,
+      nationalLeader(game.construction, id),
       warSupport(game.construction, id),
       politics?.appointments,
       game.construction.economy?.[id]?.inflation,
@@ -108,7 +105,7 @@ export function refreshOffice(ctx: UiContext) {
     root.dataset.law = key;
     updateMarkup(
       root,
-      `<h2>${icon('flag')} 국가</h2><p>전쟁 지지도 ${warSupport(game.construction, id)}%</p>${politicalSupport(ctx, id)}<p>1930년 시작 지도자 · ${leaders[id] ?? '미등록'}</p>${effects}<p>${icon('flag')} 정당성 ${legitimacy.toFixed(1)}/100 · 집권당 지지율 증가 ${growth >= 0 ? '+' : ''}${growth}%</p><h3>진행 중인 국가중점</h3><p>없음</p>`,
+      `<h2>${icon('flag')} 국가</h2><p>전쟁 지지도 ${warSupport(game.construction, id)}%</p>${politicalSupport(ctx, id)}<p>지도자 · ${nationalLeader(game.construction, id)}</p>${effects}<p>${icon('flag')} 정당성 ${legitimacy.toFixed(1)}/100 · 집권당 지지율 증가 ${growth >= 0 ? '+' : ''}${growth}%</p><h3>진행 중인 국가중점</h3>${id === 'GER' ? germanFocusProgress(ctx) : '<p>없음</p>'}`,
     );
   } else if (tab === 'production') {
     const state = game.construction.production ?? emptyProduction();

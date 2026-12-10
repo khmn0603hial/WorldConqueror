@@ -1,3 +1,4 @@
+import { germanFascistCabinet } from './national-leader.ts';
 import { initialPolitics } from './politics.ts';
 import { characters } from '../data/characters.ts';
 import type { Appointment } from '../types/characters';
@@ -8,7 +9,7 @@ import { announce } from './coalitions.ts';
 export function assignedPeople(state: ConstructionState, id: string) {
   const assignments = state.politics?.[id]?.appointments ?? [];
   if (!assignments.length) return [];
-  return characters(id).flatMap((person) => {
+  return characters(id, germanFascistCabinet(state, id)).flatMap((person) => {
     const placement = assignments.find((x) => x.id === person.id && !x.dead && x.stateId);
     return placement?.stateId ? [{ ...person, stateId: placement.stateId }] : [];
   });
@@ -19,7 +20,7 @@ export function canPlaceInState(nation: string, region: State) {
 
 export function appointPerson(state: ConstructionState, id: string, personId: number, region?: State) {
   const politics = state.politics?.[id] ?? initialPolitics(id);
-  const person = characters(id).find((x) => x.id === personId);
+  const person = characters(id, germanFascistCabinet(state, id)).find((x) => x.id === personId);
   if (!politics || !person || politics.appointments?.some((x) => x.id === personId && x.dead))
     return state;
   if (region && !canPlaceInState(id, region)) return state;
@@ -35,7 +36,7 @@ export function restoreAppointments(
 ): Appointment[] {
   if (!Array.isArray(value)) return [];
   const seen = new Set<number>();
-  const roster = characters(id);
+  const roster = characters(id, true);
   return value.flatMap<Appointment>((entry) => {
     const p = roster.find((person) => person.id === entry?.id);
     if (!p || seen.has(p.id)) return [];

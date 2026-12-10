@@ -45,7 +45,7 @@
 
 ## 도시
 
-기존 100만 도시권 자료는 Otto Neurath, *Gesellschaft und Wirtschaft* (1930), 도표 66 Weltstädte를 참고했다. [David Rumsey 원본 레코드](https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~325212~90094171:Weltst%C3%A4dte---World-cities--)와 [도표 소개](https://www.visualcapitalist.com/vintage-viz-world-cities-one-million-residents/)를 출처로 유지한다. 해당 이미지는 배포하지 않는다.
+기존 100만 도시권 자료는 Otto Neurath, _Gesellschaft und Wirtschaft_ (1930), 도표 66 Weltstädte를 참고했다. [David Rumsey 원본 레코드](https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~325212~90094171:Weltst%C3%A4dte---World-cities--)와 [도표 소개](https://www.visualcapitalist.com/vintage-viz-world-cities-one-million-residents/)를 출처로 유지한다. 해당 이미지는 배포하지 않는다.
 
 이번 버전부터 사용자 요청으로 강대국·북유럽, 일반 국가 수도 주의 3개 도시, 중국 성도급 도시에는 100만 기준을 적용하지 않는다. 일반 국가의 다른 주에는 도시가 없다. 따라서 이전 목록에 있던 일부 대도시도 배치 규칙에 따라 제외된다. 아이슬란드는 네 북유럽 국가에 포함하지 않아 도시 마커는 없고 수도 프로빈스만 이름을 가진다.
 
@@ -110,6 +110,7 @@
 오데사 국경은 같은 주 안의 인접 구획을 강을 넘지 않는 경우에만 통합했다. 오데사 주 18→8, 루마니아 4주 9→5이며 총 5,183개 프로빈스다. 국제 국경·주 경계·기존 도시 위치는 유지했다. scripts/simplify_odessa.py는 0.7.1 입력 해시만 받는 일회성 도구다. 기존 ID 14개의 승계표는 world.metadata.odessaSimplification과 지도 프로필에 남긴다.
 
 조선 주의 소도시 표시명은 [일본 국립국회도서관의 조선 외방도 목록](https://ndlsearch.ndl.go.jp/rnavi/maps/post_309)과 [아시아역사자료센터의 조선총독부 영림서 자료](https://www.jacar.go.jp/exhibition/glossary/term2/0050-0020-0020-0010-0190.html)를 참고해 한자 표기로 표시한다. 한국어 검색 별칭, 원본 도시 좌표와 ID를 유지한다.
+
 ## 종속국 시나리오
 
 필리핀, 프랑스령 인도차이나, 이탈리아령 소말릴란드는 기존 주 경계와 도시 좌표를 그대로 쓰고, 게임을 불러올 때 별도 종속국으로 배정한다. 인도와 영연방 자치령, 몽골, 조선총독부의 종주국 관계는 전쟁 참가 테스트를 위한 시나리오 규칙이다.
@@ -128,3 +129,7 @@
 - 주별 양당 득표표 https://www.presidency.ucsb.edu/statistics/elections/1928
 
 캐나다 전략 주는 기존 프로빈스 경계를 따라 9개 구역으로 재편했다. 각 주에는 최소 5개의 기존 프로빈스가 포함되며, 국경·프로빈스 ID·도시 위치를 유지한다.
+
+### 메멜 주
+
+1930년 메멜은 리투아니아 소유의 별도 전략 주로 표시한다. 1924년 [클라이페다 협약](https://treaties.un.org/doc/Publication/UNTS/LON/Volume%2029/v29.pdf#page=87)의 영토 구분을 참고했으며, 기존 해안 프로빈스 두 개로 경계를 근사한다. 기존 클라이페다 도시 좌표와 모든 프로빈스 ID를 유지한다. `scripts/add_memel_region.py`는 직전 지도 해시에 한해 한 번 적용한다.

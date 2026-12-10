@@ -1,3 +1,4 @@
+import { restoreGermanFocus } from '../german-focus.ts';
 import { normalizeArmyFormationTypes } from '../formation-stats.ts';
 import { validRailPaths } from '../railway.ts';
 import { addMechanizedPresets, registerStartingFormations } from '../recruitment.ts';
@@ -45,6 +46,7 @@ export function restoreConstruction(raw: string, context: ConstructionContext): 
     ...createConstructionState(),
     tick: data.tick,
     nextId: data.nextId,
+    ...(data.germanFocus ? { germanFocus: restoreGermanFocus(data.germanFocus, data.tick) } : {}),
   };
   if (data.industrialSetupVersion === 1 || data.industrialSetupVersion === 2)
     state.industrialSetupVersion = data.industrialSetupVersion;

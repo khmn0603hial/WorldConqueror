@@ -1,3 +1,4 @@
+import { bindGermanFocus } from './german-focus';
 import { currentModel } from './production-models';
 import { disableSupplyOverlay } from './supply';
 import { getScienceModifiers } from '../engine/science-tech';
@@ -31,6 +32,7 @@ import { isFeatureTab } from './context';
 import type { UiState } from './context';
 import { renderList } from './sidebar';
 export function bindActions(app: AtlasApp) {
+  bindGermanFocus(app);
   const { ctx } = app,
     store = ctx.construction;
   bindTimeTelegraph(store);

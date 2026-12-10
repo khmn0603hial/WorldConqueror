@@ -192,7 +192,7 @@ function renderNewspaper(ctx: UiContext, root: HTMLElement, event: PoliticalEven
   const electionCost = id ? feeCost(state, id, 'politicalAction') : 0;
   const region = event.crisis?.stateId ? ctx.index.states.get(event.crisis.stateId)?.name : undefined;
   const brief = isWeeklyEvent(event.kind) ? weeklyBriefs[event.kind] : undefined;
-  const person = id ? characters(id).find((p) => p.id === event.crisis?.personId) : undefined;
+  const person = id ? characters(id, true).find((p) => p.id === event.crisis?.personId) : undefined;
   const countryName = (id?: string) => ctx.index.countries.get(id ?? '')?.name ?? id ?? '';
   const [body, effect] =
     event.kind === 'faction_entry'

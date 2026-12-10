@@ -1,11 +1,19 @@
 .workspace {
   height: calc(100dvh - 84px);
 }
-.map-toolbar.panel {
-  left: auto;
+.map-controls {
+  position: absolute;
   right: 18px;
   bottom: 18px;
-  top: auto;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.map-controls > .map-toolbar.panel {
+  position: relative;
+  inset: auto;
   transform: none;
   display: flex;
   flex-direction: column;
@@ -29,9 +37,9 @@
 .map-toolbar .divider {
   display: none;
 }
-#territory-finder {
-  bottom: 380px;
-  right: 18px;
+.map-controls > #territory-finder {
+  position: relative;
+  inset: auto;
 }
 #icon-hint > span:last-child {
   white-space: pre-line;
@@ -50,10 +58,12 @@
     min-height: calc(100dvh - 152px);
     height: calc(100dvh - 152px);
   }
-  .map-toolbar.panel {
+  .map-controls {
     right: 8px;
-    top: 8px;
-    bottom: auto;
+    bottom: 8px;
+    flex-direction: row;
+  }
+  .map-controls > .map-toolbar.panel {
     width: 44px;
     padding: 3px;
   }
@@ -64,11 +74,6 @@
   }
   .map-toolbar button span {
     display: none;
-  }
-  #territory-finder {
-    right: 60px;
-    top: 8px;
-    bottom: auto;
   }
 }
 

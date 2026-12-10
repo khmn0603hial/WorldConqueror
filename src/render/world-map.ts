@@ -76,8 +76,10 @@ export class WorldMap {
     territory: Record<string, string>,
     occupied: string[],
     capitals?: Record<string, string>,
+    colors?: Record<string, string>,
+    factionColors?: Record<string, string>,
   ) {
-    const key = JSON.stringify([territory, occupied, capitals]);
+    const key = JSON.stringify([territory, occupied, capitals, colors, factionColors]);
     if (key === this.territoryKey) return;
     this.territoryKey = key;
     this.update({
@@ -85,6 +87,8 @@ export class WorldMap {
       territory: Object.keys(territory).length ? territory : undefined,
       occupied,
       capitals,
+      colors,
+      factionColors,
       territoryVersion: (this.view.territoryVersion ?? 0) + 1,
     });
   }

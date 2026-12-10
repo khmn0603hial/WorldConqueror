@@ -1,3 +1,4 @@
+import { historicalCountryName } from '../engine/german-focus-bonuses';
 import { subjectRelations, subjectName, subjectParent } from '../data/subjects';
 import { colonialPanel } from './colonial';
 import { setColonialLaw } from '../engine/occupation';
@@ -15,7 +16,13 @@ export function refreshDiplomacy(ctx: UiContext, root: HTMLElement, n: string) {
   const store = ctx.construction,
     me = store.state.resources?.nations[n];
   const name = (id: string) =>
-    escape(subjectName(id, (id) => ctx.index.countries.get(id)?.name ?? id, store.state.army));
+    escape(
+      subjectName(
+        id,
+        (id) => historicalCountryName(store.state, id, ctx.index.countries.get(id)?.name ?? id),
+        store.state.army,
+      ),
+    );
   const subjects = Object.entries(subjectRelations(store.state.army))
     .filter(
       ([child, parent]) =>

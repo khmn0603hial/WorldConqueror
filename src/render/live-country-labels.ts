@@ -1,3 +1,4 @@
+import { historicalCountryName, germanRenamed } from '../engine/german-focus-bonuses';
 import { subjectName } from '../data/subjects';
 import { controlledCountryLabels } from './controlled-country-labels';
 import type { Coordinate } from '../types';
@@ -24,7 +25,7 @@ export class LiveCountryLabels {
     if (this.canvas.hidden) return;
     const army = this.ctx.construction.state.army;
     const control = army?.control ?? {},
-      ownerKey = JSON.stringify([control, army?.subjects]);
+      ownerKey = JSON.stringify([control, army?.subjects, germanRenamed(this.ctx.construction.state)]);
     const key = JSON.stringify([ownerKey, f]);
     if (key === this.previous) return;
     this.previous = key;
@@ -32,7 +33,16 @@ export class LiveCountryLabels {
       this.ownerKey = ownerKey;
       this.layout = controlledCountryLabels(this.ctx.world, this.base, control).map((label) => ({
         ...label,
-        name: subjectName(label.nation, (id) => this.ctx.index.countries.get(id)?.name ?? id, army),
+        name: subjectName(
+          label.nation,
+          (id) =>
+            historicalCountryName(
+              this.ctx.construction.state,
+              id,
+              this.ctx.index.countries.get(id)?.name ?? id,
+            ),
+          army,
+        ),
       }));
     }
     const ratio = Math.min(1.5, devicePixelRatio || 1);

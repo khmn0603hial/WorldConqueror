@@ -8,10 +8,47 @@ import {
 } from '../src/engine/characters.ts';
 import { eventState } from '../src/engine/coalitions.ts';
 import { createConstructionState } from '../src/engine/construction/state.ts';
+import { advanceGermanFocus, germanFocus, selectGermanBranch } from '../src/engine/german-focus.ts';
+import { germanFascistCabinet, nationalLeader } from '../src/engine/national-leader.ts';
+import { newResourceNation } from '../src/engine/resource-setup.ts';
+import { characters } from '../src/data/characters.ts';
+import type { ConstructionContext } from '../src/types/construction';
 import type { State } from '../src/types/world';
 
 const home = { id: 'berlin', ownerId: 'GER', controllerId: 'GER' } as State;
 const foreign = { id: 'paris', ownerId: 'FRA', controllerId: 'FRA' } as State;
+
+const yearTick = (year: number) => (Date.UTC(year, 0, 1) - Date.UTC(1930, 0, 1)) / 21_600_000;
+
+test('Germany changes its leader and unlocks the five appointments with the fascist branch', () => {
+  const fresh = { ...createConstructionState(), tick: yearTick(1933) };
+  assert.equal(nationalLeader(fresh, 'GER'), '파울 폰 힌덴부르크');
+  assert.equal(appointPerson(fresh, 'GER', 5, home), fresh);
+  const changed = selectGermanBranch(fresh, 0);
+  assert.equal(nationalLeader(changed, 'GER'), '아돌프 히틀러');
+  assert.deepEqual(
+    characters('GER', germanFascistCabinet(changed, 'GER'))
+      .slice(5)
+      .map((person) => person.title),
+    ['선동가', '건축가', '경제', '공군', '친위대'],
+  );
+  assert.equal(assignedPeople(appointPerson(changed, 'GER', 5, home), 'GER')[0]?.name, '요제프 괴벨스');
+});
+
+test('Germany starts and completes focuses autonomously while the player is abroad', () => {
+  const context = { profiles: new Map() } as ConstructionContext;
+  const fresh = {
+    ...createConstructionState(),
+    tick: yearTick(1934),
+    resources: { version: 1 as const, nextId: 1, nations: { GER: newResourceNation() }, deals: [] },
+  };
+  assert.equal(advanceGermanFocus(fresh, context, 'GER'), fresh);
+  const started = advanceGermanFocus(fresh, context, 'FRA');
+  assert.equal(germanFocus(started).active?.id, 'mandate');
+  const completed = advanceGermanFocus({ ...started, tick: started.tick + 55 * 4 }, context, 'FRA');
+  assert.deepEqual(germanFocus(completed).completed, ['mandate']);
+  assert.equal(germanFocus(completed).active?.id, 'versailles');
+});
 
 test('Characters can be appointed in a fresh game, reassigned, and dismissed', () => {
   const fresh = createConstructionState();

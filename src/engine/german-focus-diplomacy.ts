@@ -1,0 +1,205 @@
+import type { ConstructionContext, ConstructionState } from '../types/construction';
+import type { GermanAppeal } from '../types/german-focus';
+import { focusById } from '../data/german-focuses.ts';
+import { enterWar, joinWars } from './subject-wars.ts';
+import { notifyWarEntries } from './factions.ts';
+import { initialPolitics } from './politics.ts';
+
+const targets: Record<string, string> = {
+  saar: 'GBR',
+  anschluss: 'AUS',
+  munich: 'CZE',
+  czech: 'CZE',
+  memel: 'LIT',
+  pact: 'SOV',
+  danzig: 'POL',
+  versailles: 'ITA',
+  rome: 'ITA',
+  nordic: 'SWE',
+  'western-trade': 'NOR',
+  axis: 'ROM',
+  'oil-ports': 'ROM',
+  'neutral-trade': 'SWE',
+  recognition: 'ITA',
+  unbroken: 'GER',
+  proclamation: 'GER',
+};
+export function focusAppeal(s: ConstructionState, focus: string) {
+  const target = focus === 'armistice' ? s.resources?.nations.GER?.atWarWith[0] : targets[focus];
+  return target && s.resources?.nations[target] ? { focus, target } : undefined;
+}
+export function germanReport(s: ConstructionState, focus: string, text: string) {
+  if (!s.germanFocus) return s;
+  return {
+    ...s,
+    germanFocus: { ...s.germanFocus, reports: [...s.germanFocus.reports, { focus, text }].slice(-40) },
+  };
+}
+function transfer(s: ConstructionState, c: ConstructionContext, name: string, owner: string) {
+  if (!s.army) return s;
+  const army = s.army;
+  const ids = (c.politicalStates ?? [])
+    .filter((r) => r.ownerId === owner && (!name || (r.historicalRegion ?? r.name).includes(name)))
+    .flatMap((r) => r.provinceIds)
+    .filter((id) => (army.control[id] ?? army.annexed?.[id] ?? c.profiles.get(id)?.ownerId) === owner);
+  const moved = Object.fromEntries(ids.map((id) => [id, 'GER']));
+  const defeated = name ? army.defeated : [...new Set([...(army.defeated ?? []), owner])];
+  return {
+    ...s,
+    army: {
+      ...army,
+      control: { ...army.control, ...moved },
+      annexed: { ...army.annexed, ...moved },
+      defeated,
+    },
+  };
+}
+function endGermanWar(s: ConstructionState, target: string) {
+  const r = s.resources;
+  if (!r?.nations[target] || !r.nations.GER) return s;
+  return {
+    ...s,
+    resources: {
+      ...r,
+      nations: {
+        ...r.nations,
+        GER: { ...r.nations.GER, atWarWith: r.nations.GER.atWarWith.filter((n) => n !== target) },
+        [target]: {
+          ...r.nations[target],
+          atWarWith: r.nations[target].atWarWith.filter((n) => n !== 'GER'),
+        },
+      },
+    },
+  };
+}
+const weights: Record<string, number> = {
+  saar: 95,
+  anschluss: 95,
+  munich: 94,
+  czech: 92,
+  memel: 97,
+  pact: 94,
+  danzig: 3,
+  armistice: 10,
+};
+export function resolveGermanAppeal(
+  s: ConstructionState,
+  c: ConstructionContext,
+  focus: string,
+  target: string,
+  accept?: boolean,
+) {
+  const f = s.germanFocus;
+  if (
+    !f?.appeals.some((entry) => entry.focus === focus && entry.target === target) ||
+    !s.resources?.nations[target]
+  )
+    return s;
+  const seed = [...(focus + target)].reduce((n, ch) => Math.imul(n, 31) + ch.charCodeAt(0), s.tick);
+  const units = (id: string) => s.army?.corps.filter((u) => u.nation === id).length ?? 0;
+  const leverage = Math.min(10, Math.max(-25, units('GER') - units(target)));
+  const yes = accept ?? (seed >>> 0) % 100 < (weights[focus] ?? 82) + leverage;
+  const next = {
+    ...s,
+    germanFocus: {
+      ...f,
+      appeals: f.appeals.filter((entry) => entry.focus !== focus || entry.target !== target),
+    },
+  };
+  let state: ConstructionState = next;
+  if (!yes) {
+    if (['anschluss', 'munich', 'czech', 'memel', 'danzig'].includes(focus)) {
+      state = enterWar(next, 'GER', target);
+      if (focus === 'danzig')
+        for (const ally of ['GBR', 'FRA'])
+          if (state.resources?.nations[ally] && !state.army?.defeated?.includes(ally))
+            state = enterWar(state, ally, 'GER');
+      state = notifyWarEntries(s, joinWars(state));
+    } else if (focus === 'armistice') {
+      const politics = state.politics?.GER ?? initialPolitics('GER');
+      state = {
+        ...state,
+        politics: {
+          ...state.politics,
+          GER: { ...politics, legitimacy: Math.max(0, politics.legitimacy - 5) },
+        },
+      };
+    }
+  } else {
+    switch (focus) {
+      case 'saar':
+        state = transfer(next, c, '', 'SAR');
+        break;
+      case 'anschluss':
+        state = transfer(next, c, '', 'AUS');
+        break;
+      case 'munich':
+        state = transfer(next, c, '주데텐', 'CZE');
+        break;
+      case 'czech':
+        state = transfer(transfer(next, c, '보헤미아', 'CZE'), c, '모라비아', 'CZE');
+        break;
+      case 'memel':
+        state = transfer(next, c, '메멜', 'LIT');
+        break;
+      case 'danzig':
+        state = transfer(next, c, '', 'DZG');
+        break;
+      case 'pact':
+        state = { ...next, germanFocus: { ...next.germanFocus, pact: true } };
+        break;
+      case 'armistice':
+        state = endGermanWar(next, target);
+        break;
+      case 'unbroken':
+      case 'proclamation':
+        break;
+      default: {
+        const r = next.resources!;
+        const partner = r.nations[target];
+        state = {
+          ...next,
+          resources: {
+            ...r,
+            nations: {
+              ...r.nations,
+              [target]: {
+                ...partner,
+                transitAllies: [...new Set([...partner.transitAllies, 'GER'])],
+              },
+            },
+          },
+        };
+      }
+    }
+  }
+  if (focus === 'unbroken' && !yes && state.army?.occupation)
+    state = {
+      ...state,
+      army: {
+        ...state.army,
+        occupation: Object.fromEntries(
+          Object.entries(state.army.occupation).map(([key, value]) => [
+            key,
+            key.startsWith('GER:')
+              ? { ...value, resistance: Math.max(0, value.resistance - 15) }
+              : value,
+          ]),
+        ),
+      },
+    };
+  if (focus === 'proclamation' && !yes) {
+    const p = state.politics?.GER ?? initialPolitics('GER');
+    state = {
+      ...state,
+      politics: { ...state.politics, GER: { ...p, legitimacy: Math.min(100, p.legitimacy + 5) } },
+    };
+  }
+  return germanReport(
+    state,
+    focus,
+    `${focusById.get(focus)?.name ?? focus} · ${target} ${yes ? '수락' : '거부'}`,
+  );
+}
+export const appealIs = (entries: GermanAppeal[], target: string) =>
+  entries.find((entry) => entry.target === target);
