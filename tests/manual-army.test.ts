@@ -21,6 +21,7 @@ import {
 } from '../src/engine/recruitment.ts';
 import { createConstructionState } from '../src/engine/construction/state.ts';
 import { newResourceNation } from '../src/engine/resource-setup.ts';
+import { deployedEquipment } from '../src/engine/reinforcement.ts';
 import type {
   ConstructionState,
   ConstructionContext,
@@ -77,6 +78,28 @@ function setup() {
   };
   return recruit(s, ctx, 'X', 'A', 'infantry', []);
 }
+test('Deployed inventory totals only the actual equipment held by the requested nation', () => {
+  let s = recruit(setup(), ctx, 'X', 'A', 'infantry', []);
+  s = recruit(s, ctx, 'Y', 'E', 'infantry', []);
+  const [first, second, foreign] = s.army!.corps;
+  first.formation = { ...basicFormation(), line: [{ weapon: 'INFANTRY_EQ', level: 1 }] };
+  first.equipment = { 'INFANTRY_EQ:1': 12.5 };
+  second.formation = { ...basicFormation(), line: [{ weapon: 'INFANTRY_EQ', level: 2 }] };
+  second.equipment = { 'INFANTRY_EQ:2': 7 };
+  foreign.formation = first.formation;
+  foreign.equipment = { 'INFANTRY_EQ:1': 20 };
+  s.production = {
+    nextId: 1,
+    lines: [],
+    equipmentStockpile: { X: { INFANTRY_EQ: 200 } },
+    variantStockpile: { X: { 'INFANTRY_EQ:1': 200 } },
+  };
+  assert.deepEqual(Object.fromEntries(deployedEquipment(s, 'X')), {
+    'INFANTRY_EQ:1': 12.5,
+    'INFANTRY_EQ:2': 7,
+  });
+  assert.equal(s.production.equipmentStockpile.X.INFANTRY_EQ, 200);
+});
 test('An AI move into an undefended enemy province does not generate a defending division', () => {
   let s = setup();
   s.army!.corps[0].location = 'D';

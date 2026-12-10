@@ -19,9 +19,9 @@ import type { UiContext } from './context';
 import { emptyProduction, productionPlan, equipment } from '../engine/production';
 import { currencyIncome, effectiveTradeDeals } from '../engine/resources';
 import { RESOURCE_VISUALS } from '../data/resources';
-import type { EquipmentType } from '../types/production';
 import { EQUIPMENT } from '../types/production';
 import { escape, icon } from './icons';
+import { warehouseCards } from './warehouse';
 export function cashFlow(ctx: UiContext, id: string) {
   const game = ctx.construction.resourceGame;
   const lines = [`민간 세입 +${currencyIncome(id, game).toFixed(1)}/일`];
@@ -77,7 +77,7 @@ export function refreshOffice(ctx: UiContext) {
   } else if (tab === 'politics') {
     updateMarkup(root, governmentPanel(ctx, id, true));
   } else if (tab === 'warehouse') {
-    updateMarkup(root, `<h2>${icon('warehouse')} 비축물</h2>` + warehouseCards(ctx, id));
+    updateMarkup(root, `<h2>${icon('warehouse')} 비축물</h2>` + warehouseCards(ctx, id, true));
   } else if (tab === 'economy') {
     updateMarkup(
       root,
@@ -176,16 +176,4 @@ function equipmentCards(ctx: UiContext, id: string) {
   return cards.length
     ? `<div class="equipment-cards">${cards.join('')}</div>`
     : '<p>생산할 수 있는 구식 장비가 없습니다.</p>';
-}
-
-function warehouseCards(ctx: UiContext, id: string) {
-  const { state } = ctx.construction;
-  const cards = EQUIPMENT.flatMap<{ type: EquipmentType; level: number; count: number }>((type) => {
-    const level = currentModel(state, id, type);
-    if (type === 'CONVOY') return [{ type, level, count: state.resources?.nations[id]?.convoys ?? 0 }];
-    const rows = inventoryByModel(state.production, id, type).map((row) => ({ type, ...row }));
-    if (!rows.some((row) => row.level === level)) rows.push({ type, level, count: 0 });
-    return rows;
-  });
-  return `<div class="equipment-cards">${cards.map(({ type, level, count }) => `<article>${icon('resources')} <span>${escape(modelLabel(id, type, level))}</span><strong>${count.toLocaleString('ko-KR')}</strong></article>`).join('')}</div>`;
 }

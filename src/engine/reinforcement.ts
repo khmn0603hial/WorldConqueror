@@ -15,6 +15,16 @@ export function equipmentOnHand(u: Corps) {
     ]),
   ) as NonNullable<Corps['equipment']>;
 }
+export function deployedEquipment(state: ConstructionState, nation: string) {
+  const totals = new Map<string, number>();
+  for (const division of state.army?.corps ?? []) {
+    if (division.nation !== nation) continue;
+    for (const [model, count] of Object.entries(equipmentOnHand(division))) {
+      if (count) totals.set(model, (totals.get(model) ?? 0) + count);
+    }
+  }
+  return totals;
+}
 export function reduceDivisionEquipment(u: Corps, oldStrength: number) {
   if (!u.equipment || oldStrength <= 0) return;
   const ratio = u.strength / oldStrength;

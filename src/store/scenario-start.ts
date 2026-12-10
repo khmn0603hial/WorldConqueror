@@ -4,6 +4,7 @@ import { applyScenarioFocusAdditions } from '../engine/scenario-focus';
 import { seedScenarioArmies } from '../engine/scenario-armies';
 import { seedScenarioItalianIndustry } from '../engine/scenario-industry-overlay';
 import { firstScenario, scenarioRevision, scenarioTick, type ScenarioYear } from './scenario-simulation';
+import { seedWesternSupply1939 } from '../engine/scenario-western-supply';
 
 export async function readScenario(
   year: ScenarioYear,
@@ -16,7 +17,7 @@ export async function readScenario(
   const prepare = (state: ConstructionState) => {
     const focuses = applyScenarioFocusAdditions(state, context, year);
     const ready = seedScenarioItalianIndustry(seedScenarioArmies(focuses, context, year), context, year);
-    return year === 1939 ? prepare1939Diplomacy(ready) : ready;
+    return year === 1939 ? seedWesternSupply1939(prepare1939Diplomacy(ready), context) : ready;
   };
   const url = `${import.meta.env.BASE_URL}scenarios/${year}.json?world=${encodeURIComponent(fingerprint)}&v=${scenarioRevision}`;
   try {

@@ -11,6 +11,7 @@ import { newResourceNation } from '../src/engine/resource-setup.ts';
 import type { ConstructionState, ProvinceProfile } from '../src/types/construction';
 import { appendOperation, removeOperation } from '../src/engine/operation-branches.ts';
 import { seedBorderForts } from '../src/engine/construction/initial-forts.ts';
+import { botLogistics } from '../src/engine/bot-logistics.ts';
 
 const province = (
   id: string,
@@ -199,6 +200,34 @@ test('The adjacent French and German homeland provinces start with level ten and
   assert.equal(fortified.provinces['enemy-border'].works.FORTIFICATIONS, 10);
   assert.equal(fortified.provinces['rear-flat'], original.provinces['rear-flat']);
   assert.equal(seedBorderForts(fortified, c), fortified);
+});
+
+test('AI prioritizes an unsupplied garrison and connects an existing isolated hub', () => {
+  const c = {
+    profiles: new Map([
+      ['seat', province('seat', 'GER', ['front'], 5)],
+      ['front', province('front', 'GER', ['seat'])],
+    ]),
+  };
+  let s = {
+    ...setup(),
+    army: emptyArmy(),
+    supply: { rails: {}, jobs: [], deliveries: {} },
+  } as ConstructionState;
+  s = recruit(s, c, 'GER', 'front', 'infantry', []);
+  const one = botLogistics(s, c, 'GER')[0];
+  assert.ok(one?.kind === 'build' && one.building === 'SUPPLY_DEPOT' && one.provinceId === 'front');
+  s = recruit(s, c, 'GER', 'front', 'infantry', []);
+  assert.ok(botLogistics(s, c, 'GER')[0].score > one.score);
+  s.provinces.front = provinceState(s, c, 'front');
+  s.provinces.front.factorySlots.push({
+    id: 'depot',
+    type: 'SUPPLY_DEPOT',
+    costIC: 100,
+    completedAt: 0,
+  });
+  const connected = botLogistics(s, c, 'GER')[0];
+  assert.ok(connected?.kind === 'rail' && connected.from === 'seat' && connected.to === 'front');
 });
 
 test('AI skips neutral borders and collapses duplicate automated fronts after justification', () => {

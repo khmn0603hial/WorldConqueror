@@ -5,7 +5,7 @@ const initialCache = new WeakMap<ConstructionContext, SupplyState>();
 const capitalCache = new WeakMap<ConstructionContext, Map<string, string>>();
 export const edgeKey = (a: string, b: string) => (a < b ? a + '|' + b : b + '|' + a);
 export const territory = (s: ConstructionState, c: ConstructionContext, id: string) =>
-  s.army?.control[id] ?? c.profiles.get(id)?.ownerId;
+  s.army?.control[id] ?? s.army?.annexed?.[id] ?? c.profiles.get(id)?.ownerId;
 export function supplyAccess(s: ConstructionState, c: ConstructionContext, n: string, id: string) {
   const owner = territory(s, c, id),
     nation = s.resources?.nations[n];
@@ -99,6 +99,12 @@ export function initialSupply(c: ConstructionContext) {
   return supply;
 }
 export const network = (s: ConstructionState, c: ConstructionContext) => s.supply ?? initialSupply(c);
+export function seedRailConnections(s: ConstructionState, c: ConstructionContext, routes: string[][]) {
+  const supply = network(s, c);
+  const rails = { ...supply.rails };
+  for (const route of routes) add(rails, route, false);
+  return { ...s, supply: { ...supply, rails } };
+}
 export function connectStartingPorts(
   net: SupplyState,
   c: ConstructionContext,

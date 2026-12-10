@@ -64,7 +64,7 @@ function dailyPlans(
     !state.queue.some((job) => job.nationId === id) &&
     economyAllocation(state, context, id).available
   ) {
-    if (weekly) candidates.push(...botLogistics(state, context, id));
+    candidates.push(...botLogistics(state, context, id));
     for (const profile of profiles) {
       const p = provinceState(state, context, profile.id);
       const land = game.provinces[profile.id];
