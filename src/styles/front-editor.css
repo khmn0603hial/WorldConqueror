@@ -25,14 +25,17 @@
   pointer-events: none;
 }
 .front-runner {
-  fill: white;
-  stroke: #252922;
-  stroke-width: 1.5;
-  animation: run-operation 1.8s linear infinite;
+  stroke-dasharray: 7 5;
+  animation: run-operation 0.45s linear infinite;
 }
 @keyframes run-operation {
   to {
-    offset-distance: 100%;
+    stroke-dashoffset: -12;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .front-runner {
+    animation: none;
   }
 }
 .command-missions button[data-plan] {
