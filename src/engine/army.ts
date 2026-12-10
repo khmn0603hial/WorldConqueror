@@ -17,6 +17,8 @@ import {
 import type { ConstructionState, ConstructionContext } from '../types/construction';
 import { provinceState } from './construction/state.ts';
 
+const combatAttrition = 0.4;
+
 export const emptyArmy = (): Army => ({ corps: [], control: {}, mobilized: [], next: 1 });
 export const controller = (a: Army, c: ConstructionContext, id: string) =>
   a.control[id] ?? a.annexed?.[id] ?? c.profiles.get(id)?.ownerId;
@@ -233,9 +235,10 @@ export function resolveCombatTick(s: ConstructionState, c: ConstructionContext) 
           : 0;
       for (const u of side.units) {
         const damage = hit / side.units.length;
+        const lossesPerDivision = damage * 0.2;
         u.org = Math.max(0, Math.min(100 * side.density, u.org - damage * 0.8));
         const previousPersonnel = u.personnel ?? 100;
-        u.personnel = Math.max(0, previousPersonnel - damage * 0.2);
+        u.personnel = Math.max(0, previousPersonnel - lossesPerDivision * combatAttrition);
         const manpower = u.formation ? formationStats(u.formation).men : 2000;
         const losses = (army.casualties ??= {});
         const lost = (manpower * (previousPersonnel - u.personnel)) / 100;
@@ -243,10 +246,8 @@ export function resolveCombatTick(s: ConstructionState, c: ConstructionContext) 
         if (u.nation === 'SOV' && polishShare && army.europe)
           army.europe.sovietPolishLosses = (army.europe.sovietPolishLosses ?? 0) + lost * polishShare;
         const oldStrength = u.strength;
-        u.strength = Math.max(
-          0,
-          u.strength - damage * 0.2 * (unitSupply(next, c, u) <= 50 ? 2.5 : 1) - side.excess,
-        );
+        const equipmentLoss = lossesPerDivision * (unitSupply(next, c, u) <= 50 ? 2.5 : 1) + side.excess;
+        u.strength = Math.max(0, u.strength - equipmentLoss * combatAttrition);
         reduceDivisionEquipment(u, oldStrength);
         if (u.personnel === 0 || (oldStrength > 0 && u.strength === 0)) {
           army.corps = army.corps.filter((x) => x !== u);
