@@ -1,6 +1,16 @@
 import { fallbackSite } from '../engine/fallback-line';
 import type { AtlasApp } from '../app';
 import type { FrontPlan } from '../types/army';
+import { frontEdges } from '../utils/front-edges';
+import { invasionRoute } from '../engine/front-plans';
+
+export function traceObjective(app: AtlasApp, plan: FrontPlan, id: string, objectives: Set<string>) {
+  const store = app.ctx.construction;
+  const route = invasionRoute(store.state, store.context, plan.front, plan.opponent, id);
+  if (route.length < 2) return undefined;
+  objectives.add(id);
+  return route;
+}
 
 export function planningArea(
   app: AtlasApp,
@@ -43,4 +53,21 @@ export function hatchPath(app: AtlasApp, ids: string[]) {
         paths.push('M' + ring.map((pt) => app.map.screenPoint(pt).join(',')).join('L') + 'Z');
   }
   return paths.join('');
+}
+
+export function objectivePath(app: AtlasApp, ids: string[]) {
+  const selected = new Set(ids);
+  const provinces = app.ctx.index.provinces;
+  return ids
+    .map((id) => {
+      const province = provinces.get(id);
+      if (!province) return '';
+      const outline = province.neighborIds
+        .filter((neighbor) => !selected.has(neighbor) && provinces.has(neighbor))
+        .flatMap((neighbor) => frontEdges(province, provinces.get(neighbor)!))
+        .map(([a, b]) => `M${app.map.screenPoint(a).join(',')}L${app.map.screenPoint(b).join(',')}`)
+        .join('');
+      return outline || (ids.length === 1 ? hatchPath(app, [id]) : '');
+    })
+    .join('');
 }

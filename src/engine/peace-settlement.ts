@@ -8,6 +8,7 @@ import { controller } from './army.ts';
 import { joinWars } from './subject-wars.ts';
 import { restorePolishFront } from './europe-war.ts';
 import { getGreatCircleDistanceKm } from '../utils/mapWrap.ts';
+import { puppetTerritories } from './peace-puppets.ts';
 
 export function finishPeace(
   s: ConstructionState,
@@ -28,11 +29,16 @@ export function finishPeace(
       releaseOccupation(army.control, army.annexed, id);
   }
   for (const region of c.politicalStates ?? [])
-    if (demands.includes(region.id) && region.id !== agreement.puppetSeat)
+    if (
+      demands.includes(region.id) &&
+      region.id !== agreement.puppetSeat &&
+      !agreement.conference?.puppetClaims?.[region.id]
+    )
       for (const id of peaceProvinceIds(s, region, members)) {
         army.control[id] = agreement.conference?.claims[region.id] ?? agreement.winner;
         army.annexed[id] = army.control[id];
       }
+  const puppetResources = puppetTerritories(s, c, army, loser);
   const destinations = new Map<string, ProvinceProfile[]>();
   const relocated = new Map<string, string>();
   for (const unit of army.corps) {
@@ -85,9 +91,9 @@ export function finishPeace(
       if (leader === loser) delete army.factions![leader];
       else army.factions![leader] = group.filter((id) => id !== loser);
     }
-    const resources = s.resources && {
-      ...s.resources,
-      deals: s.resources.deals.map((d) => {
+    const resources = puppetResources && {
+      ...puppetResources,
+      deals: puppetResources.deals.map((d) => {
         const price = subjectTrade(d.importerId, d.exporterId, army) ? 0 : d.units / TRADE_PRICE.units;
         return {
           ...d,
@@ -109,7 +115,8 @@ export function finishPeace(
       player,
     );
   }
-  return { ...s, army: removeAnnexedForces(army, c, members) };
+  const settled = { ...s, resources: puppetResources, army: removeAnnexedForces(army, c, members) };
+  return puppetResources !== s.resources ? joinWars(settled, player) : settled;
 }
 
 function releaseOccupation(control: Army['control'], annexed: Army['annexed'], id: string) {

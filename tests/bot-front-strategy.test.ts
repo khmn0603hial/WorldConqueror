@@ -6,9 +6,10 @@ import { declarePreparedBotWars } from '../src/engine/bot-war-declarations.ts';
 import { initialPolitics } from '../src/engine/politics.ts';
 import { createConstructionState, provinceState } from '../src/engine/construction/state.ts';
 import { planBotFronts } from '../src/engine/bot-fronts.ts';
-import { advanceFrontPlans, editCorpsPlan } from '../src/engine/front-plans.ts';
+import { advanceFrontPlans, editCorpsPlan, refreshFronts } from '../src/engine/front-plans.ts';
 import { newResourceNation } from '../src/engine/resource-setup.ts';
 import type { ConstructionState, ProvinceProfile } from '../src/types/construction';
+import { appendOperation, removeOperation } from '../src/engine/operation-branches.ts';
 
 const province = (
   id: string,
@@ -219,4 +220,19 @@ test('Overseas fronts dispatch homeland units via friendly departure and arrival
   deployed.army!.corps[0].march!.path.shift();
   const travelled = resolveCombatTick(deployed, c).army!.corps[0];
   assert.ok(travelled.location === 'arrival' || (travelled.march?.elapsed ?? 0) > 0);
+});
+
+test('An operation retains its unoccupied objective line and can promote a second line', () => {
+  const s = setup();
+  const base = { opponent: 'FRA', front: ['front'], route: [], running: false };
+  const first = { route: ['front', 'enemy-border', 'capital'], objectives: ['enemy-border', 'capital'] };
+  const second = { route: ['front', 'enemy-border', 'industry'], objectives: ['industry'] };
+  const plan = appendOperation(appendOperation(base, first), second);
+  assert.deepEqual(removeOperation(plan, 0).objectives, ['industry']);
+  s.army!.groups = [{ id: 1, nation: 'GER', plan }];
+  s.army!.control.capital = 'GER';
+  const refreshed = refreshFronts(s, context).army!.groups![0].plan!;
+  assert.deepEqual(refreshed.route, ['front', 'enemy-border']);
+  assert.deepEqual(refreshed.objectives, ['enemy-border']);
+  assert.deepEqual(refreshed.branches?.[0].objectives, ['industry']);
 });

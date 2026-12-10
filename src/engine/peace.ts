@@ -14,7 +14,21 @@ import { finishPeace, occupiedDemands } from './peace-settlement.ts';
 export { finishPeace, occupiedDemands, restoreSettledOccupations } from './peace-settlement.ts';
 type SurrenderCities = { cities: ProvinceProfile[]; weights: Map<string, number> };
 const cityProfiles = new WeakMap<ConstructionContext, Map<string, SurrenderCities>>();
+function surrenderWeights(
+  cities: ProvinceProfile[],
+  capital: ProvinceProfile | undefined,
+  share: number,
+) {
+  const weights = new Map<string, number>();
+  const others = cities.filter((p) => p !== capital);
+  const population = others.reduce((sum, p) => sum + (p.surrenderPopulation ?? 1), 0);
+  if (capital) weights.set(capital.id, others.length ? share : 100);
+  for (const p of others)
+    weights.set(p.id, ((capital ? 100 - share : 100) * (p.surrenderPopulation ?? 1)) / population);
+  return weights;
+}
 export function cityLoss(s: ConstructionState, c: ConstructionContext, n: string) {
+  const puppet = s.army?.puppetCountries?.[n];
   let all = cityProfiles.get(c);
   if (!all) {
     all = new Map();
@@ -24,21 +38,21 @@ export function cityLoss(s: ConstructionState, c: ConstructionContext, n: string
       record.cities.push(p);
       all.set(p.ownerId, record);
     }
-    for (const [nation, { cities, weights }] of all) {
+    for (const [nation, record] of all) {
+      const { cities } = record;
       const capital = cities.find((p) => p.victoryPoints === 5);
-      const others = cities.filter((p) => p !== capital);
-      const population = others.reduce((sum, p) => sum + (p.surrenderPopulation ?? 1), 0);
-      const capitalShare = nation === 'FRA' ? 70 : 30;
-      if (capital) weights.set(capital.id, others.length ? capitalShare : 100);
-      for (const p of others)
-        weights.set(
-          p.id,
-          ((capital ? 100 - capitalShare : 100) * (p.surrenderPopulation ?? 1)) / population,
-        );
+      record.weights = surrenderWeights(cities, capital, nation === 'FRA' ? 70 : 30);
     }
     cityProfiles.set(c, all);
   }
-  const { cities, weights } = all.get(n) ?? { cities: [], weights: new Map<string, number>() };
+  let { cities, weights } = all.get(n) ?? { cities: [], weights: new Map<string, number>() };
+  if (puppet) {
+    const seat = c.profiles.get(s.army?.capitals?.[n] ?? puppet.seat);
+    cities = [...c.profiles.values()].filter(
+      (p) => (p === seat || p.surrenderPopulation) && s.army?.annexed?.[p.id] === n,
+    );
+    weights = surrenderWeights(cities, seat && cities.includes(seat) ? seat : undefined, 30);
+  }
   const lost = cities.filter((p) =>
     s.resources?.nations[n]?.atWarWith.includes(s.army?.control[p.id] ?? ''),
   );

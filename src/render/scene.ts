@@ -112,8 +112,12 @@ export class Scene extends SceneData {
       const occupied = new Set(this.view.occupied);
       for (const [id, holder] of Object.entries(this.view.territory)) {
         const i = this.provinceIndex.get(id);
-        const country = this.countries.get(holder);
-        if (i === undefined || !country || !this.visible(this.world.provinces[i].bounds)) continue;
+        if (
+          i === undefined ||
+          (!this.countries.has(holder) && !this.view.colors?.[holder]) ||
+          !this.visible(this.world.provinces[i].bounds)
+        )
+          continue;
         const path = this.provincePaths[i];
         ctx.fillStyle = color(holder);
         ctx.fill(path, 'evenodd');

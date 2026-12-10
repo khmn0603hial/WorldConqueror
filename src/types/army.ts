@@ -84,6 +84,7 @@ export interface Army {
   defeated?: string[];
   annexed?: Record<string, string>;
   focusCores?: Record<string, string>;
+  puppetCountries?: Record<string, { origin: string; sponsor: string; seat: string }>;
   control: Record<string, string>;
   mobilized: string[];
   next: number;
@@ -93,15 +94,25 @@ export interface Conference {
   turn: number;
   points: Record<string, number>;
   claims: Record<string, string>;
+  puppetClaims?: Record<string, true>;
+  claimCosts?: Record<string, number>;
   satisfied: string[];
-  dispute?: { region: string; bidders: [string, string]; next: string; high: string; bid: number };
+  dispute?: {
+    region: string;
+    bidders: [string, string];
+    next: string;
+    high: string;
+    bid: number;
+    puppetBidders?: Record<string, true>;
+  };
 }
 export interface OperationBranch {
   route: string[];
   kind?: 'advance' | 'offensive';
+  objectives?: string[];
 }
 export type OperationStance = 'aggressive' | 'active' | 'cautious';
-export interface FrontPlan {
+export interface FrontPlan extends OperationBranch {
   defense?: 'hold' | 'depth';
   depthLine?: string[];
   preparing?: true;
@@ -109,7 +120,5 @@ export interface FrontPlan {
   branches?: OperationBranch[];
   opponent: string;
   front: string[];
-  route: string[];
-  kind?: 'advance' | 'offensive';
   running: boolean;
 }

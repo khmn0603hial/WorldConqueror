@@ -71,7 +71,8 @@ export function invasionRoute(
 }
 export function refreshFronts(s: ConstructionState, c: ConstructionContext) {
   if (!s.army?.groups?.some((g) => g.plan)) return s;
-  const holder = (id: string) => s.army!.control[id] ?? c.profiles.get(id)?.ownerId;
+  const holder = (id: string) =>
+    s.army!.control[id] ?? s.army!.annexed?.[id] ?? c.profiles.get(id)?.ownerId;
   const finished = new Set<number>();
   const assigned = new Map<string, Set<string>>();
   let changed = false;
@@ -99,10 +100,15 @@ export function refreshFronts(s: ConstructionState, c: ConstructionContext) {
     const remaining = original.flatMap((branch) => {
       let endpoint = branch.route.length - 1;
       while (endpoint >= 0 && holder(branch.route[endpoint]) !== p.opponent) endpoint--;
-      if (endpoint < 0) return [];
-      return endpoint === branch.route.length - 1
+      const objectives = branch.objectives?.filter((id) => holder(id) === p.opponent);
+      if (endpoint < 0) {
+        const goal = objectives?.at(-1);
+        const route = goal ? invasionRoute(s, c, front, p.opponent, goal) : [];
+        return route.length > 1 ? [{ ...branch, route, objectives }] : [];
+      }
+      return endpoint === branch.route.length - 1 && objectives?.length === branch.objectives?.length
         ? [branch]
-        : [{ ...branch, route: branch.route.slice(0, endpoint + 1) }];
+        : [{ ...branch, route: branch.route.slice(0, endpoint + 1), objectives }];
     });
     const done =
       remaining.length !== original.length || remaining.some((branch, i) => branch !== original[i]);
@@ -119,6 +125,7 @@ export function refreshFronts(s: ConstructionState, c: ConstructionContext) {
               ? {
                   route: remaining[0]?.route ?? [],
                   kind: remaining[0]?.kind,
+                  objectives: remaining[0]?.objectives,
                   branches: remaining.slice(1),
                   running: (remaining.length > 0 || p.stance === 'aggressive') && p.running,
                 }
@@ -187,7 +194,9 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
     const attack = plan.running && s.resources?.nations[group.nation]?.atWarWith.includes(plan.opponent);
     const branches = operations(plan);
     const orders = branches.map((branch) => {
-      const axis = branch.route.filter((id) => holder(id) === plan.opponent);
+      const axis = [...new Set([...branch.route, ...(branch.objectives ?? [])])].filter(
+        (id) => holder(id) === plan.opponent,
+      );
       if (branch.kind !== 'offensive') return axis;
       const flank = new Set<string>();
       for (const id of branch.route)

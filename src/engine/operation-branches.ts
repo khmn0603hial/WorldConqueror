@@ -5,12 +5,19 @@ export function operations(plan: FrontPlan): OperationBranch[] {
   return [plan, ...(plan.branches ?? [])].filter((order) => order.route.length > 1);
 }
 
+export function appendOperation(plan: FrontPlan, branch: OperationBranch): FrontPlan {
+  return plan.route.length
+    ? { ...plan, branches: [...(plan.branches ?? []), branch] }
+    : { ...plan, ...branch };
+}
+
 export function removeOperation(plan: FrontPlan, index: number): FrontPlan {
   const orders = operations(plan).filter((_, i) => i !== index);
   return {
     ...plan,
     route: orders[0]?.route ?? [],
     kind: orders[0]?.kind,
+    objectives: orders[0]?.objectives,
     branches: orders.slice(1),
     running: orders.length > 0 && plan.running,
   };

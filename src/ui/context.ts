@@ -31,6 +31,7 @@ export interface UiState {
     loser: string;
     subjects?: string[];
     claims?: Record<string, string>;
+    puppetClaims?: Record<string, true>;
     demands: string[];
   };
   armyPlacement?: boolean;

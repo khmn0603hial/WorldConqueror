@@ -1,13 +1,13 @@
 import { coverageShade, frontOrders, frontMarkup } from './front-orders';
-import { assignFront, removeOperation } from '../engine/operation-branches';
+import { appendOperation, assignFront, removeOperation } from '../engine/operation-branches';
 import { bindFallback } from './fallback-editor';
 import { bindFrontHandles } from './front-handles';
-import { planningArea, hatchPath } from './front-hatch';
+import { planningArea, hatchPath, traceObjective } from './front-hatch';
 import { tracePreview, cursorBorder, dragFront, extendTrace, provinceUnderPointer } from './front-trace';
 import '../styles/front-editor.css';
 import type { AtlasApp } from '../app';
 import type { FrontPlan } from '../types/army';
-import { borderSections, editCorpsPlan, frontage, invasionRoute } from '../engine/front-plans';
+import { borderSections, editCorpsPlan, frontage } from '../engine/front-plans';
 import { corpsColor } from './corps-color';
 
 export function bindFrontEditor(
@@ -29,6 +29,7 @@ export function bindFrontEditor(
     hatchFrame = '',
     hatch = '';
   let sections: string[][] = [];
+  const objectives = new Set<string>();
   let borders = new Map<string, string[]>();
   const group = () =>
     store.state.army?.groups?.find((g) => g.id === groupId() && g.nation === store.nationId);
@@ -67,6 +68,10 @@ export function bindFrontEditor(
     }
     nodes.push(...frontOrders(app, mode, g?.id, selected, handles));
     nodes.push(tracePreview(app, mode, borders, anchor, trail, enemy, g ? corpsColor(g.id) : 'white'));
+    if (objectives.size)
+      nodes.push(
+        `<path d="${hatchPath(app, [...objectives])}" fill="url(#assign-green)" pointer-events="none"/>`,
+      );
     if (hatchIds.length) {
       const frame = [...app.map.screenPoint([0, 0]), ...app.map.screenPoint([10, 10])].join(',');
       if (frame !== hatchFrame) {
@@ -105,6 +110,7 @@ export function bindFrontEditor(
     hatch = '';
     anchor = '';
     trail = [];
+    objectives.clear();
     draw();
     refreshMenu();
   }
@@ -256,7 +262,7 @@ export function bindFrontEditor(
     } else {
       const id = provinceUnderPointer(app, map, e);
       const p = group()?.plan;
-      if (p && id) trail = invasionRoute(store.state, store.context, p.front, p.opponent, id);
+      if (p && id) trail = traceObjective(app, p, id, objectives) ?? trail;
     }
     draw();
   };
@@ -264,20 +270,17 @@ export function bindFrontEditor(
     if (mode === 'trace' || !anchor) return;
     if (mode === 'front')
       change({ plan: { opponent: enemy, front: trail, route: [], running: false, stance: 'active' } });
-    else if (group()?.plan && trail.length > 1)
-      change({
-        plan: {
-          ...group()!.plan!,
-          ...(group()!.plan!.route.length
-            ? {
-                branches: [
-                  ...(group()!.plan!.branches ?? []),
-                  { route: trail, kind: mode === 'advance' ? 'advance' : 'offensive' },
-                ],
-              }
-            : { route: trail, kind: mode === 'advance' ? 'advance' : 'offensive' }),
-        },
-      });
+    else {
+      const plan = group()?.plan;
+      if (plan && trail.length > 1)
+        change({
+          plan: appendOperation(plan, {
+            route: trail,
+            kind: mode === 'advance' ? 'advance' : 'offensive',
+            objectives: [...objectives],
+          }),
+        });
+    }
     reset();
   };
   svg.onpointercancel = reset;

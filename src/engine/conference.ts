@@ -53,6 +53,16 @@ function advance(v: Conference) {
   } while (v.satisfied.includes(currentDelegate(v)));
 }
 export function negotiate(v: Conference, n: string, action: string, region = ''): Conference {
+  if (action === 'cancel' && v.claims[region] === n && v.dispute?.region !== region) {
+    const next = structuredClone(v);
+    next.points[n] += next.claimCosts?.[region] ?? 1;
+    delete next.claims[region];
+    delete next.puppetClaims?.[region];
+    delete next.claimCosts?.[region];
+    next.satisfied = next.satisfied.filter((id) => id !== n);
+    if (!next.dispute && next.satisfied.includes(currentDelegate(next))) advance(next);
+    return next;
+  }
   if (currentDelegate(v) !== n || v.satisfied.includes(n)) return v;
   const next = structuredClone(v),
     d = next.dispute;
@@ -64,8 +74,11 @@ export function negotiate(v: Conference, n: string, action: string, region = '')
       return next;
     }
     if (action !== 'yield') return v;
-    next.claims[d.region] = d.high;
-    next.points[d.high] -= d.bid;
+    const owner = next.claims[d.region];
+    if (owner === d.high) {
+      // The defender keeps the demand and pays the winning bid.
+      setDemand(next, d.region, owner, d.bid, !!d.puppetBidders?.[owner]);
+    } else setDemand(next, d.region, d.high, d.bid, !!d.puppetBidders?.[d.high]);
     delete next.dispute;
   } else if (action === 'puppet' && next.points[n] >= 1) {
     next.points[n]--;
@@ -73,19 +86,32 @@ export function negotiate(v: Conference, n: string, action: string, region = '')
     next.satisfied.push(n);
   } else if (action === 'pass') {
     /* No demand on this turn. */
-  } else if (action === 'claim' && region && next.points[n] >= 1) {
+  } else if ((action === 'claim' || action === 'puppet-claim') && region && next.points[n] >= 1) {
     const owner = next.claims[region];
     if (owner === n) return v;
+    const puppet = action === 'puppet-claim';
     if (owner && !next.satisfied.includes(owner)) {
       next.dispute = { region, bidders: [owner, n], next: owner, high: n, bid: 1 };
+      if (puppet || next.puppetClaims?.[region]) {
+        next.dispute.puppetBidders = {};
+        if (puppet) next.dispute.puppetBidders[n] = true;
+        if (next.puppetClaims?.[region]) next.dispute.puppetBidders[owner] = true;
+      }
       return next;
     }
     // A delegate who has finished cannot counterbid. Its provisional claims remain contestable.
-    next.claims[region] = n;
-    next.points[n]--;
+    setDemand(next, region, n, 1, puppet);
   } else return v;
   advance(next);
   return next;
+}
+function setDemand(v: Conference, region: string, nation: string, cost: number, puppet: boolean) {
+  const previous = v.claims[region] === nation ? (v.claimCosts?.[region] ?? 1) : 0;
+  v.claims[region] = nation;
+  v.points[nation] -= cost;
+  (v.claimCosts ??= {})[region] = previous + cost;
+  if (puppet) (v.puppetClaims ??= {})[region] = true;
+  else delete v.puppetClaims?.[region];
 }
 export function automateConference(
   v: Conference,

@@ -1,7 +1,7 @@
 import type { AtlasApp } from '../app';
 import { operations } from '../engine/operation-branches';
 import { borderPath, frontLayers } from './front-trace';
-import { hatchPath } from './front-hatch';
+import { hatchPath, objectivePath } from './front-hatch';
 import { corpsColor } from './corps-color';
 import { troopNames } from './recruitment';
 import { escape } from './icons';
@@ -76,10 +76,16 @@ export function frontOrders(
         f.running && store.state.resources?.nations[unit.nation]?.atWarWith.includes(f.opponent);
       const marker = `marker-end="url(#${wide ? 'front-wide' : 'front-tip'})"`;
       const width = wide ? 15 : 8;
-      nodes.push(
-        path(branch.route, color, width, running ? `${attrs} opacity=".55"` : `${attrs} ${marker}`),
+      const objective = objectivePath(
+        app,
+        branch.objectives?.length ? branch.objectives : [branch.route.at(-1)!],
       );
-      if (running) nodes.push(path(branch.route, '#f4bff0', width, `class="front-runner" ${marker}`));
+      nodes.push(
+        `<path d="${objective}" ${attrs} class="operation-objective" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`,
+      );
+      nodes.push(path(branch.route, color, width, `${attrs} ${marker}`));
+      if (running)
+        nodes.push(path(branch.route, corpsColor(unit.id, 72), width, 'class="front-runner"'));
       if (mode === 'delete' && unit.id === active)
         nodes.push(path(branch.route, 'transparent', 24, attrs));
     }

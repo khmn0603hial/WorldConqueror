@@ -39,14 +39,15 @@ export function drawPlanning(g: CanvasRenderingContext2D, camera: CameraFrame, c
       const ids = peaceProvinceIds(store.state, state, losers);
       if (!ids.length) continue;
       const chosen = selected.has(state.id);
+      const puppet = peace.puppetClaims?.[state.id];
       pen.clearRect(0, 0, 9, 9);
       pen.strokeStyle = chosen
         ? (ctx.index.countries.get(peace.claims?.[state.id] ?? peace.winner)?.color ?? color)
         : '#f2d890';
-      pen.lineWidth = 3;
+      pen.lineWidth = puppet ? 4 : 3;
       pen.beginPath();
-      pen.moveTo(-3, 12);
-      pen.lineTo(12, -3);
+      pen.moveTo(-3, puppet ? -3 : 12);
+      pen.lineTo(12, puppet ? 12 : -3);
       pen.stroke();
       const mask = new Path2D();
       const shapes =
