@@ -8,6 +8,7 @@ export function seedBorderDefense(
   s: ConstructionState,
   c: ConstructionContext,
   player: string | null,
+  onlyNation?: string,
 ): ConstructionState {
   const army = s.army;
   if (!army) return s;
@@ -15,7 +16,12 @@ export function seedBorderDefense(
   const ordered = new Set(groups.filter((g) => g.plan || g.fallback?.length).map((g) => g.id));
   const available = new Map<string, Corps[]>();
   for (const unit of army.corps) {
-    if (unit.nation === player || unit.target || unit.march || (unit.group && ordered.has(unit.group)))
+    if (
+      (onlyNation && unit.nation !== onlyNation) ||
+      unit.nation === player ||
+      (!onlyNation && (unit.target || unit.march)) ||
+      (unit.group && ordered.has(unit.group))
+    )
       continue;
     const units = available.get(unit.nation) ?? [];
     units.push(unit);

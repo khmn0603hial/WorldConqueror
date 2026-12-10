@@ -1,3 +1,4 @@
+import { seedBorderDefense } from '../engine/scenario-defense';
 import { ensureConsoleNation, grantLatestEquipment, unlockAllResearch } from '../engine/console-cheats';
 import type { AtlasApp } from '../app';
 import { chooseCountry } from '../game';
@@ -42,10 +43,13 @@ export function bindBotConsole(app: AtlasApp) {
       return;
     }
 
+    const previous = store.nationId;
     try {
       store.editGovernment((s) => ensureConsoleNation(s, id, true), 'automatic');
       app.ctx.ui.saved = chooseCountry(app.ctx.ui.game, app.ctx.world, id, true);
       app.start(true);
+      if (previous && previous !== id && store.nationId === id)
+        store.editGovernment((s) => seedBorderDefense(s, store.context, id, previous), 'automatic');
       input.value = '';
       console.hidden = true;
     } catch {
