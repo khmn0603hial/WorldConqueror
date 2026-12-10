@@ -1,3 +1,4 @@
+import { alliedDeploymentShare, deploymentZone } from './bot-front-deployment.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import type { Army, Corps } from '../types/army';
 import { borderSections, frontage } from './front-plans.ts';
@@ -38,7 +39,14 @@ export function seedBorderDefense(
   for (const [nation, units] of available) {
     const enemies = s.resources?.nations[nation]?.atWarWith ?? [];
     const lines = [...frontage(s, c, nation)]
-      .flatMap(([opponent, ids]) => borderSections(c, ids).map((front) => ({ opponent, front })))
+      .flatMap(([opponent, ids]) =>
+        (['home', 'allied', 'other'] as const).flatMap((zone) =>
+          borderSections(
+            c,
+            ids.filter((id) => deploymentZone(s, c, nation, id) === zone),
+          ).map((front) => ({ opponent, front, zone })),
+        ),
+      )
       .sort(
         (a, b) =>
           Number(enemies.includes(b.opponent)) - Number(enemies.includes(a.opponent)) ||
@@ -53,12 +61,26 @@ export function seedBorderDefense(
       units.sort((a, b) => distance(a) - distance(b));
       assign({ nation, name: '항구 방어', fallback: [port.id] }, units.splice(0, 1));
     }
-    const active = lines.slice(0, units.length);
-    for (const [i, line] of active.entries())
-      assign(
-        { nation, plan: { ...line, route: [], running: false } },
-        units.filter((_, index) => index % active.length === i),
+    const home = lines.filter((line) => line.zone === 'home');
+    const allied = lines.filter((line) => line.zone === 'allied');
+    const deploy = (sites: typeof lines, assigned: Corps[]) => {
+      const active = sites.slice(0, assigned.length);
+      for (const [i, { opponent, front }] of active.entries())
+        assign(
+          { nation, plan: { opponent, front, route: [], running: false } },
+          assigned.filter((_, index) => index % active.length === i),
+        );
+    };
+    if (home.length && allied.length) {
+      const ranked = [...units].sort(
+        (a, b) =>
+          Number(deploymentZone(s, c, nation, b.location) === 'allied') -
+          Number(deploymentZone(s, c, nation, a.location) === 'allied'),
       );
+      const count = Math.round(ranked.length * alliedDeploymentShare(nation));
+      deploy(allied, ranked.slice(0, count));
+      deploy(home, ranked.slice(count));
+    } else deploy(home.length ? home : allied.length ? allied : lines, units);
   }
   if (!placements.size) return s;
   const corps = army.corps.map((u) =>

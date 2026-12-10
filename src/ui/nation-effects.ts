@@ -32,6 +32,9 @@ export function nationEffects(ctx: UiContext, id: string) {
     return `<div class="nation-effect" data-nation-effect="${escape(title)}" tabindex="0" data-hint="${escape(title + '\n' + description + time)}">${image}<b>${escape(title)}</b></div>`;
   };
   const effects = [
+    ...(id === 'USA'
+      ? [badge('적극적 방위전략', 'AI 전선 배정 목표 · 동맹국 영토 80%', icon('flag'))]
+      : []),
     ...(id === 'POL' && state.army?.europe?.partitioned
       ? [
           badge(

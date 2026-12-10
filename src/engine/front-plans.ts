@@ -220,7 +220,14 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
             slots[i % slots.length],
           )
         : preferred;
-      if (goal && u.location !== goal) moves.set(u.id, { goal, source: attack ? 'plan' : 'fallback' });
+      if (goal && u.location !== goal)
+        moves.set(u.id, {
+          goal,
+          source:
+            attack || holder(goal) !== group.nation || holder(u.location) !== group.nation
+              ? 'plan'
+              : 'fallback',
+        });
     }
   }
   return issueMovementOrders(next, c, moves);

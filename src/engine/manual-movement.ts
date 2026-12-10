@@ -1,3 +1,4 @@
+import { liberatedController } from './liberation.ts';
 import { seaDistance } from './sea-regions.ts';
 import { unitSupply } from './supply.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
@@ -213,7 +214,7 @@ export function advanceMarches(s: ConstructionState, c: ConstructionContext) {
         u.target = id;
         continue;
       }
-      if (u.march.elapsed === duration) a.control[id] = u.nation;
+      if (u.march.elapsed === duration) a.control[id] = liberatedController(s, c, id, u.nation);
     }
     delete u.target;
     if (u.march.elapsed === duration) arrive(u, id);

@@ -1,3 +1,4 @@
+import { alliedDeploymentShare, balanceFrontGroups, deploymentZone } from './bot-front-deployment.ts';
 import type { ConstructionContext, ConstructionState } from '../types/construction';
 import { borderSections, frontage } from './front-plans.ts';
 import { warPreparations } from './war-justifications.ts';
@@ -38,7 +39,7 @@ export function planBotFronts(s: ConstructionState, c: ConstructionContext, play
     if (!relations.atWarWith.length && !planned?.size) continue;
     const units = corps.filter((u) => u.nation === nation);
     if (!units.length) continue;
-    let borders: ReturnType<typeof frontage> | undefined;
+    const borders = frontage(s, c, nation);
     const free = units.filter((u) => !u.group);
     if (free.length) {
       const id = serial++;
@@ -46,22 +47,75 @@ export function planBotFronts(s: ConstructionState, c: ConstructionContext, play
       corps = corps.map((u) => (u.nation === nation && !u.group ? { ...u, group: id } : u));
       changed = true;
     }
+    const opponents = [...new Set([...relations.atWarWith, ...(planned ?? [])])];
+    const allied = (id: string) => deploymentZone(s, c, nation, id) === 'allied';
+    const options = opponents.flatMap((opponent) => {
+      const zones = new Map<string, string[]>();
+      for (const id of borders.get(opponent) ?? []) {
+        const zone = deploymentZone(s, c, nation, id);
+        const sites = zones.get(zone) ?? [];
+        sites.push(id);
+        zones.set(zone, sites);
+      }
+      return [...zones].flatMap(([zone, ids]) =>
+        borderSections(c, ids).map((front) => ({ opponent, zone, front })),
+      );
+    });
+    if (!options.length) continue;
+    if (options.some((o) => o.zone === 'allied') && !options.some((o) => o.zone === 'home')) {
+      for (const [opponent, ids] of borders) {
+        const homeland = ids.filter((id) => deploymentZone(s, c, nation, id) === 'home');
+        for (const front of borderSections(c, homeland)) options.push({ opponent, zone: 'home', front });
+      }
+    }
+    const hasHome = options.some((o) => o.zone === 'home');
+    const hasAllied = options.some((o) => o.zone === 'allied');
+    const reserveIds = new Set(
+      groups.filter((g) => g.fallback?.length || g.plan?.preparing).map((g) => g.id),
+    );
+    const deployable = units.filter((u) => !u.group || !reserveIds.has(u.group)).length;
+    const balanced =
+      hasHome && hasAllied
+        ? balanceFrontGroups(
+            groups,
+            corps,
+            nation,
+            allied,
+            Math.round(deployable * alliedDeploymentShare(nation)),
+            serial,
+          )
+        : undefined;
+    if (balanced) {
+      changed ||= balanced.corps !== corps;
+      corps = balanced.corps;
+      serial = balanced.next;
+    }
     for (const [i, g] of groups.entries()) {
       if (g.nation !== nation || g.fallback?.length || g.plan?.preparing) continue;
-      borders ??= frontage(s, c, nation);
-      const existing = g.plan?.opponent;
-      const opponent =
-        existing && borders.get(existing)?.length && relations.atWarWith.includes(existing)
-          ? existing
-          : [...relations.atWarWith, ...(planned ?? [])].find((n) => borders!.get(n)?.length);
-      if (!opponent) continue;
       const assigned = corps.filter((u) => u.group === g.id);
+      if (!assigned.length) continue;
+      const zone = balanced?.zones.get(g.id) ?? (hasHome ? 'home' : hasAllied ? 'allied' : 'other');
       const positions = new Set([...assigned.map((u) => u.location), ...(g.plan?.front ?? [])]);
-      const sections = borderSections(c, borders.get(opponent)!);
       const nearby = (ids: string[]) => ids.filter((id) => positions.has(id)).length;
-      const front = sections.sort((a, b) => nearby(b) - nearby(a) || b.length - a.length)[0];
+      const candidates = options.filter((o) => o.zone === zone);
+      const { opponent, front } = (candidates.length ? candidates : options).sort(
+        (a, b) =>
+          Number(relations.atWarWith.includes(b.opponent)) -
+            Number(relations.atWarWith.includes(a.opponent)) ||
+          nearby(b.front) - nearby(a.front) ||
+          b.front.length - a.front.length,
+      )[0];
       if (!relations.atWarWith.includes(opponent)) {
-        groups[i] = { ...g, plan: { opponent, front, route: [], running: false, preparing: true } };
+        const plan: FrontPlan = {
+          opponent,
+          front,
+          route: [],
+          running: false,
+          ...(planned?.has(opponent) ? { preparing: true } : {}),
+        };
+        if (JSON.stringify(g.plan) === JSON.stringify(plan)) continue;
+        groups[i] = { ...g, plan };
+        if (g.plan?.running) halt.add(g.id);
         changed = true;
         continue;
       }

@@ -1,3 +1,4 @@
+import { liberatedController } from './liberation.ts';
 import { unitSupply } from './supply.ts';
 import { commanderSpecialties, groupCommander } from './german-generals.ts';
 import { reduceDivisionEquipment } from './reinforcement.ts';
@@ -264,7 +265,7 @@ export function resolveCombatTick(s: ConstructionState, c: ConstructionContext) 
     if (!army.corps.some((u) => u.location === target && b.left.units.includes(u))) {
       for (const u of army.corps.filter((u) => u.target === target)) {
         if (u.march && u.march.elapsed < travelTicks(c, u, u.location, target)) continue;
-        army.control[target] = u.nation;
+        army.control[target] = liberatedController(next, c, target, u.nation);
         arrive(u, target);
         u.commander.victories++;
         if (u.commander.victories % 3 === 0) u.commander.attack = Math.min(10, u.commander.attack + 1);

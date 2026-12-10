@@ -81,3 +81,47 @@ test('Overwhelming pressure stops AI attacks and assigns a protected line with e
     .map((unit) => unit.march?.path.at(-1));
   assert.deepEqual(orders?.sort(), ['rear-flat', 'rear-flat', 'rear-hill']);
 });
+import { liberatedController } from '../src/engine/liberation.ts';
+
+test('AI reserves four fifths of front assignments for home, or for allies when American', () => {
+  for (const nation of ['GER', 'USA']) {
+    const c = {
+      profiles: new Map([
+        ['own', { ...province('own', nation, ['enemy']), homeland: true }],
+        ['ally', { ...province('ally', 'GBR', ['enemy']), homeland: true }],
+        ['enemy', province('enemy', 'FRA', ['own', 'ally'])],
+      ]),
+    };
+    let s = setup();
+    s.army = { ...emptyArmy(), factions: { GBR: ['GBR', nation] } };
+    s.resources!.nations[nation] = { ...newResourceNation(), atWarWith: ['FRA'] };
+    for (let i = 0; i < 10; i++) s = recruit(s, c, nation, 'own', 'infantry', []);
+    const result = planBotFronts(s, c, 'FRA');
+    const allied = result.army!.groups!.find((g) => g.plan?.front.includes('ally'));
+    const home = result.army!.groups!.find((g) => g.plan?.front.includes('own'));
+    assert.ok(allied && home);
+    assert.equal(
+      result.army!.corps.filter((u) => u.group === allied.id).length,
+      nation === 'USA' ? 8 : 2,
+    );
+    assert.equal(result.army!.corps.filter((u) => u.group === home.id).length, nation === 'USA' ? 2 : 8);
+    const later = planBotFronts({ ...result, tick: 4 }, c, 'FRA');
+    assert.equal(later.army!.groups!.length, 2);
+  }
+});
+
+test('Liberation returns allied cores while ordinary allied colonies stay under the captor', () => {
+  const home = { ...province('allied', 'GBR', []), coreCountryIds: ['GBR'] };
+  const colony = { ...province('colony', 'GBR', []), coreCountryIds: ['NAT'] };
+  const c = {
+    profiles: new Map([
+      [home.id, home],
+      [colony.id, colony],
+    ]),
+  };
+  const s = setup();
+  s.army!.factions = { GBR: ['GBR', 'GER'] };
+  s.army!.control = { allied: 'FRA', colony: 'FRA' };
+  assert.equal(liberatedController(s, c, 'allied', 'GER'), 'GBR');
+  assert.equal(liberatedController(s, c, 'colony', 'GER'), 'GER');
+});
