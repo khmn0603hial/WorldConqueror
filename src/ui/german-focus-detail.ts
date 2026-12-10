@@ -20,6 +20,8 @@ import { escape, icon } from './icons';
 import { updateMarkup } from './update-markup';
 
 const accords: Record<string, string> = {
+  'benelux-bypass':
+    '독일이 벨기에·네덜란드·룩셈부르크 중 외교 조건을 충족하는 국가에 대한 전쟁명분을 획득합니다.',
   'axis-charter': '독일이 추축국을 창설하고 이탈리아를 가입시킵니다.',
   saar: '영국이 수락하면 자르가 독일로 편입됩니다.',
   anschluss: '오스트리아에 합병을 요구합니다. 거부하면 교전이 시작됩니다.',

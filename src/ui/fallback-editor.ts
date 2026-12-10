@@ -96,11 +96,15 @@ export function bindFallback(
   function markup(hidden: (id: number) => boolean) {
     const point = (id: string) => app.map.screenPoint(app.ctx.index.provinces.get(id)!.center);
     const lines = (store.state.army?.groups ?? []).filter(
-      (g) => g.nation === store.nationId && g.fallback?.length && !hidden(g.id),
+      (g) =>
+        g.nation === store.nationId &&
+        (g.fallback?.length || g.plan?.depthLine?.length) &&
+        !hidden(g.id),
     );
     return (
-      lines.map((g) => crosses(g.fallback!.map(point), corpsColor(g.id), g.id)).join('') +
-      crosses(trail.map(point), '#ffeba2', groupId())
+      lines
+        .map((g) => crosses((g.fallback ?? g.plan!.depthLine!).map(point), corpsColor(g.id), g.id))
+        .join('') + crosses(trail.map(point), '#ffeba2', groupId())
     );
   }
   return { markup, clear, save };

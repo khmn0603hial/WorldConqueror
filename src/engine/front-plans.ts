@@ -7,6 +7,7 @@ import { manualOrder } from './manual-movement.ts';
 import { supplyField } from './supply.ts';
 import { operations } from './operation-branches.ts';
 import { sameFaction } from './factions.ts';
+import { defensiveTerrain } from './bot-front-strategy.ts';
 
 function friendlyFront(s: ConstructionState, nation: string, holder?: string) {
   return (
@@ -154,10 +155,22 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
     const plan = group.plan;
     if (!plan?.front.length) continue;
     const holder = (id: string) => s.army?.control[id] ?? c.profiles.get(id)?.ownerId;
-    const sites = plan.front.filter((id) => friendlyFront(s, group.nation, holder(id)));
+    const fallback = plan.depthLine?.filter((id) => friendlyFront(s, group.nation, holder(id)));
+    const sites = (fallback?.length ? fallback : plan.front).filter((id) =>
+      friendlyFront(s, group.nation, holder(id)),
+    );
     if (!sites.length) continue;
     const supply = supplyField(s, c);
     sites.sort((a, b) => (supply.get(b) ?? 0) - (supply.get(a) ?? 0));
+    const exposed = new Set(
+      sites
+        .flatMap((id) => c.profiles.get(id)?.neighborIds ?? [])
+        .filter((id) =>
+          plan.depthLine?.length ? plan.front.includes(id) : holder(id) === plan.opponent,
+        ),
+    );
+    const weak = plan.defense ? sites.filter((id) => defensiveTerrain(c, id, exposed) === 0) : [];
+    const slots = [...sites, ...weak];
     const units = (byGroup.get(group.id) ?? []).sort(
       (a, b) => (b.formation?.line.length ?? 1) - (a.formation?.line.length ?? 1),
     );
@@ -178,7 +191,13 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
       if (u.retreat?.tick === s.tick) continue;
       if (u.target || u.march) {
         const destination = u.march?.path.at(-1) ?? u.target!;
-        if (!u.planOrder || !attack || plan.stance || objectives.includes(destination)) continue;
+        if (
+          !u.planOrder ||
+          (attack
+            ? plan.stance || objectives.includes(destination)
+            : !plan.defense || slots.includes(destination))
+        )
+          continue;
       }
       const preferred = attack
         ? objectives[
@@ -186,7 +205,7 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
               ? Math.floor(i / orders.length) % objectives.length
               : 0
           ]
-        : sites[i % sites.length];
+        : slots[i % slots.length];
       const goal = attack
         ? operationTarget(
             s,
@@ -197,11 +216,19 @@ export function advanceFrontPlans(s: ConstructionState, c: ConstructionContext) 
             objectives,
             preferred,
             defenders,
-            sites[i % sites.length],
+            slots[i % slots.length],
           )
         : preferred;
       if (goal && u.location !== goal)
-        next = manualOrder(next, c, group.nation, new Set([u.id]), goal, false, 'plan');
+        next = manualOrder(
+          next,
+          c,
+          group.nation,
+          new Set([u.id]),
+          goal,
+          false,
+          !attack && plan.defense ? 'fallback' : 'plan',
+        );
     }
   }
   return next;

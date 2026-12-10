@@ -88,6 +88,8 @@ export interface OperationBranch {
 }
 export type OperationStance = 'aggressive' | 'active' | 'cautious';
 export interface FrontPlan {
+  defense?: 'hold' | 'depth';
+  depthLine?: string[];
   preparing?: true;
   stance?: OperationStance;
   branches?: OperationBranch[];

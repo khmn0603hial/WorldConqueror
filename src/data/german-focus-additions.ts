@@ -1,4 +1,9 @@
-type Addition = [id: string, name: string, category: 'politics' | 'industry' | 'research'];
+type Addition = [
+  id: string,
+  name: string,
+  category: 'politics' | 'industry' | 'research' | 'diplomacy',
+  prerequisite?: string,
+];
 
 export const focusAdditions: Record<number, Addition[]> = {
   1930: [
@@ -21,6 +26,7 @@ export const focusAdditions: Record<number, Addition[]> = {
   1936: [['armored-school', '기갑 교육단', 'research']],
   1937: [['general-staff', '참모본부 개편', 'politics']],
   1940: [
+    ['benelux-bypass', '베네룩스 우회', 'diplomacy', 'western-trade'],
     ['western-commands', '서부 지휘부 재편', 'politics'],
     ['repair-depots', '철도 정비창', 'industry'],
   ],

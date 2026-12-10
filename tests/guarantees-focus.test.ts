@@ -19,7 +19,7 @@ import type { Army } from '../src/types/army';
 import type { ConstructionState, ConstructionContext, ProvinceProfile } from '../src/types/construction';
 import type { State } from '../src/types/world';
 
-const ids = ['GER', 'ITA', 'GBR', 'FRA', 'SOV', 'POL', 'BEL', 'HOL', 'ROM', 'CZE', 'DEN', 'AUS'];
+const ids = ['GER', 'ITA', 'GBR', 'FRA', 'SOV', 'POL', 'BEL', 'HOL', 'LUX', 'ROM', 'CZE', 'DEN', 'AUS'];
 const profile = (id: string, ownerId: string): ProvinceProfile => ({
   id,
   ownerId,
@@ -99,6 +99,14 @@ test('A war justification requires approval, alerts both AI borders, and is cons
   const immediate = proposeBill(dissolved, 'GER', proposal);
   assert.equal(immediate.politics?.GER.bill, undefined);
   assert.equal(hasWarJustification(immediate, 'GER', 'POL'), true);
+});
+
+test('The German Benelux focus grants eligible war justifications without declaring war', () => {
+  const initial = setIndependenceGuarantee(setup(), 'GER', 'BEL', true);
+  const s = applyGermanFocus(initial, context, focusById.get('benelux-bypass')!);
+  assert.deepEqual(s.politics?.GER.warJustifications, ['HOL', 'LUX']);
+  assert.deepEqual(s.resources?.nations.GER.atWarWith, []);
+  assert.equal(s.worldTension, 25);
 });
 
 test('German investment grants ten factories, the Axis recruits Italy, and expansion raises tension', () => {

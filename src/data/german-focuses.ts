@@ -157,7 +157,7 @@ function chapterNodes(year: number, rows: Row[], branch?: number) {
   }));
 }
 const extraRows = (additions: (typeof focusAdditions)[number] = []): Row[] =>
-  additions.map(([id, name, category]) => [id, name, category, 0]);
+  additions.map(([id, name, category, prerequisite]) => [id, name, category, 0, prerequisite]);
 export const germanFocuses = Object.entries(chapters)
   .flatMap(([key, original]) => {
     const year = Number(key);
@@ -200,6 +200,7 @@ export const treasuryFocuses = new Set([
   'monarchist-treasury',
 ]);
 export const expansionFocuses = new Set([
+  'benelux-bypass',
   'saar',
   'rhineland',
   'anschluss',

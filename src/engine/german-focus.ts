@@ -9,7 +9,15 @@ import { germanReport, germanWarFocusBlock, resolveGermanAppeal } from './german
 
 const empty: GermanFocusState = { completed: [], appeals: [], reports: [] };
 export const germanFocus = (s: ConstructionState) => s.germanFocus ?? empty;
-const contingent = new Set(['danzig', 'pact', 'administration', 'labor', 'minister', 'total-war']);
+const contingent = new Set([
+  'danzig',
+  'pact',
+  'administration',
+  'benelux-bypass',
+  'labor',
+  'minister',
+  'total-war',
+]);
 const chapters = new Map<number, string[]>();
 for (const node of germanFocuses) {
   if ((node.branch && node.branch !== 0) || contingent.has(node.id) || defensiveFocuses.has(node.id))

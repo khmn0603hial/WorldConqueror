@@ -4,7 +4,7 @@ import { focusById } from '../data/german-focuses.ts';
 import { enterWar, joinWars } from './subject-wars.ts';
 import { notifyWarEntries } from './factions.ts';
 import { initialPolitics } from './politics.ts';
-import { eliminated } from './diplomacy.ts';
+import { eliminated, warTargetBlock } from './diplomacy.ts';
 import { guaranteesIndependence } from './guarantees.ts';
 import { removeAnnexedForces } from './annexed-forces.ts';
 import { establishSlovakia } from './focus-territory.ts';
@@ -29,7 +29,13 @@ const targets: Record<string, string> = {
   proclamation: 'GER',
 };
 const ultimatums = new Set(['anschluss', 'munich', 'czech', 'memel', 'danzig']);
+export const beneluxTargets = (s: ConstructionState, c: ConstructionContext) =>
+  ['BEL', 'HOL', 'LUX'].filter(
+    (id) => !warTargetBlock(s, c, 'GER', id) && !s.politics?.GER?.warJustifications?.includes(id),
+  );
 export function germanWarFocusBlock(s: ConstructionState, c: ConstructionContext, focus: string) {
+  if (focus === 'benelux-bypass')
+    return beneluxTargets(s, c).length ? '' : '전쟁명분을 얻을 수 있는 베네룩스 국가가 없습니다.';
   if (!ultimatums.has(focus)) return '';
   const target = targets[focus];
   if (!s.resources?.nations[target] || eliminated(s, c, target))

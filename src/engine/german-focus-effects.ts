@@ -11,7 +11,7 @@ import type {
 import { initialPolitics } from './politics.ts';
 import { canConstruct } from './construction/rules.ts';
 import { nationState, provinceState } from './construction/state.ts';
-import { focusAppeal, germanReport } from './german-focus-diplomacy.ts';
+import { beneluxTargets, focusAppeal, germanReport } from './german-focus-diplomacy.ts';
 import { initialEconomy, setEconomyLaw } from './economy.ts';
 import { formAxis } from './scenario-diplomacy.ts';
 import { generalForFocus, germanGenerals } from './german-generals.ts';
@@ -85,6 +85,18 @@ function grantIndustry(
 export function applyGermanFocus(s: ConstructionState, c: ConstructionContext, node: GermanFocus) {
   if (!s.resources?.nations.GER || s.army?.defeated?.includes('GER')) return s;
   let next = node.id === 'axis-charter' ? formAxis(s) : s;
+  if (node.id === 'benelux-bypass') {
+    const government = s.politics?.GER ?? initialPolitics('GER');
+    const targets = beneluxTargets(s, c);
+    if (!targets.length) return s;
+    next = {
+      ...s,
+      politics: {
+        ...s.politics,
+        GER: { ...government, warJustifications: [...(government.warJustifications ?? []), ...targets] },
+      },
+    };
+  }
   if (node.category === 'politics') {
     const p = s.politics?.GER ?? initialPolitics('GER');
     const supported = node.branch === undefined ? (p.rulingBloc ?? 1) : [3, 1, 0, 2][node.branch];
