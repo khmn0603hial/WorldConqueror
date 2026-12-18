@@ -35,8 +35,14 @@ export function restoreProduction(
     )
       return [];
     ids.add(l.id);
-    const { quality, ...rest } = l;
-    return [{ ...rest, progressIC: quality ? l.progressIC / legacyCost[quality] : l.progressIC }];
+    const { quality, requestedFactories, ...rest } = l;
+    return [
+      {
+        ...rest,
+        ...(count(requestedFactories) > rest.assignedFactories ? { requestedFactories } : {}),
+        progressIC: quality ? l.progressIC / legacyCost[quality] : l.progressIC,
+      },
+    ];
   });
   const equipmentStockpile: ProductionState['equipmentStockpile'] = {};
   const variantStockpile: NonNullable<ProductionState['variantStockpile']> = {};

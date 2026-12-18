@@ -7,4 +7,4 @@ export function mapDetail(zoom: number) {
 }
 
 export const divisionCounterScale = (zoom: number) => Math.min(1, zoom / 9);
-export const showSupplyHubs = (zoom: number) => Math.round(zoom * 100) > 1180;
+export const showSupplyHubs = (zoom: number) => Math.round(zoom * 100) > 4500;

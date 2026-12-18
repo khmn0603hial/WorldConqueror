@@ -59,7 +59,9 @@ export function productionFee(before: ProductionState, after: ProductionState, i
         (old.modelLevel ?? 1) !== (line.modelLevel ?? 1)
       )
         opened++;
-      added += Math.max(0, line.assignedFactories - (old?.assignedFactories ?? 0));
+      const requested = line.requestedFactories ?? line.assignedFactories;
+      const previouslyRequested = old?.requestedFactories ?? old?.assignedFactories ?? 0;
+      added += Math.max(0, requested - previouslyRequested);
     }
   return { opened, added };
 }

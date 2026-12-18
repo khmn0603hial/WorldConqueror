@@ -41,7 +41,7 @@ export function handleProductionLine(app: AtlasApp, data: DOMStringMap) {
       Number.isInteger(target) &&
       target >= 1 &&
       target <= factoryGridCapacity
-        ? target - line.assignedFactories
+        ? target - (line.requestedFactories ?? line.assignedFactories)
         : data.op === 'plus'
           ? 1
           : data.op === 'minus'

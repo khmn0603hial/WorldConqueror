@@ -14,6 +14,7 @@ export interface ProductionLine {
   equipmentType: EquipmentType;
   modelLevel?: number;
   assignedFactories: number;
+  requestedFactories?: number;
   efficiency: number;
   progressIC: number;
 }

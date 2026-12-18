@@ -11,10 +11,13 @@ import { initialEconomy, processEconomyTick, economyAllocation } from '../src/en
 import { proposeBill, parliamentAction, processPoliticsTick } from '../src/engine/politics.ts';
 import {
   addProductionLine,
+  adjustLineFactories,
+  clampProductionFactories,
   emptyProduction,
   processProductionTick,
   productionPlan,
 } from '../src/engine/production.ts';
+import { restoreProduction } from '../src/engine/production-save.ts';
 import { restoreConstruction } from '../src/engine/construction/persistence.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -245,6 +248,40 @@ test('Convoy production uses a coastal shipyard pool separate from military fact
   assert.equal(processProductionTick(game, production).convoys.A, 1);
   game.provinces.A.controllerId = 'B';
   assert.equal(productionPlan('A', game, production).lines[0].line.assignedFactories, 0);
+});
+
+test('Factory requests survive a save and fill in order as spare factories arrive', () => {
+  const game = fixture();
+  const start = addProductionLine(
+    addProductionLine(emptyProduction(), 'A', 'ARTILLERY'),
+    'A',
+    'INFANTRY_EQ',
+  );
+  const [waiting, incumbent] = start.lines;
+  incumbent.assignedFactories = 2;
+  const requested = adjustLineFactories(start, 'A', waiting.id, 5, 0);
+  const restored = restoreProduction(JSON.parse(JSON.stringify(requested)), new Set(['A']))!;
+  const withCapacity = (count: number, production: typeof start) =>
+    clampProductionFactories(
+      { ...game, factoryPools: new Map([['A', Array(count).fill(1)]]) },
+      production,
+    );
+  assert.deepEqual(
+    withCapacity(2, restored).lines.map((line) => line.assignedFactories),
+    [0, 2],
+  );
+  const partial = withCapacity(4, restored);
+  assert.deepEqual(
+    partial.lines.map((line) => line.assignedFactories),
+    [2, 2],
+  );
+  assert.equal(partial.lines[0].requestedFactories, 5);
+  const filled = withCapacity(7, partial);
+  assert.equal(filled.lines[0].requestedFactories, undefined);
+  assert.deepEqual(
+    filled.lines.map((line) => line.assignedFactories),
+    [5, 2],
+  );
 });
 
 test('Fiscal crash freezes construction and bills wait for majority votes', () => {

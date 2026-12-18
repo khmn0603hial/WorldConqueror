@@ -211,19 +211,16 @@ export function adjustLineFactories(
   delta: number,
   available: number,
 ) {
+  const line = state.lines.find((entry) => entry.id === id && entry.nationId === nation);
+  if (!line || !delta) return state;
+  const requested = Math.max(0, (line.requestedFactories ?? line.assignedFactories) + delta);
+  const assignedFactories = Math.min(requested, line.assignedFactories + Math.max(0, available));
+  const updated = { ...line, assignedFactories };
+  if (requested > assignedFactories) updated.requestedFactories = requested;
+  else delete updated.requestedFactories;
   return {
     ...state,
-    lines: state.lines.map((l) =>
-      l.id === id && l.nationId === nation
-        ? {
-            ...l,
-            assignedFactories: Math.max(
-              0,
-              l.assignedFactories + (delta < 0 ? delta : Math.min(delta, available)),
-            ),
-          }
-        : l,
-    ),
+    lines: state.lines.map((entry) => (entry === line ? updated : entry)),
   };
 }
 export function moveLineDown(state: ProductionState, nation: string, id: number) {
@@ -271,16 +268,30 @@ export function clampProductionFactories(
   if (!state.lines.length) return state;
   const pools = factoryPools(game);
   const remaining = new Map<string, number>();
+  const poolKey = (line: ProductionLine) =>
+    line.nationId + (line.equipmentType === 'CONVOY' ? ':naval' : ':land');
   let changed = false;
-  const lines = state.lines.map((line) => {
+  const clamped = state.lines.map((line) => {
     const naval = line.equipmentType === 'CONVOY';
-    const key = line.nationId + (naval ? ':naval' : ':land');
+    const key = poolKey(line);
     const available = remaining.get(key) ?? factoryOutputs(game, line.nationId, naval, pools).length;
     const assignedFactories = Math.min(available, line.assignedFactories);
     remaining.set(key, available - assignedFactories);
     if (assignedFactories === line.assignedFactories) return line;
     changed = true;
     return { ...line, assignedFactories };
+  });
+  const lines = clamped.map((line) => {
+    if (line.requestedFactories === undefined) return line;
+    const key = poolKey(line);
+    const available = remaining.get(key) ?? 0;
+    const supplied = Math.max(0, Math.min(available, line.requestedFactories - line.assignedFactories));
+    if (!supplied) return line;
+    changed = true;
+    remaining.set(key, available - supplied);
+    const updated = { ...line, assignedFactories: line.assignedFactories + supplied };
+    if (updated.assignedFactories === line.requestedFactories) delete updated.requestedFactories;
+    return updated;
   });
   return changed ? { ...state, lines } : state;
 }
