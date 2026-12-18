@@ -1,3 +1,4 @@
+import { handleProductionLine } from './production-actions';
 import { refreshOffice } from './office-dossiers';
 import { bindGermanFocus } from './german-focus';
 import { currentModel } from './production-models';
@@ -15,14 +16,7 @@ import { bindActionConfirmation } from './confirm-action';
 import { parliamentAction } from '../engine/politics';
 import { toggleFiscalPolicy } from '../engine/economy';
 import type { FiscalPolicy } from '../types/economy';
-import {
-  addProductionLine,
-  adjustLineFactories,
-  moveLineDown,
-  productionPlan,
-  removeProductionLine,
-  retoolLine,
-} from '../engine/production';
+import { addProductionLine, retoolLine } from '../engine/production';
 import type { EquipmentType } from '../types/production';
 import { refreshResourcesDossier } from './resources-dossier';
 import { bindTimeTelegraph } from './time-telegraph';
@@ -148,42 +142,7 @@ export function bindActions(app: AtlasApp) {
       ctx.ui.resourceMap = !ctx.ui.resourceMap;
       app.resourceOverlay.invalidate();
     }
-    if (data.line && store.nationId) {
-      const nation = store.nationId,
-        id = Number(data.line);
-      const updated = store.editProduction((state) => {
-        if (data.op === 'remove') return removeProductionLine(state, nation, id);
-        if (data.op === 'down') return moveLineDown(state, nation, id);
-        if (data.op === 'upgrade') {
-          const line = state.lines.find((entry) => entry.id === id && entry.nationId === nation);
-          return line
-            ? retoolLine(
-                state,
-                nation,
-                id,
-                line.equipmentType,
-                currentModel(store.state, nation, line.equipmentType),
-                0.3 + (getScienceModifiers(store.state, nation).efficiencyRetentionBonus ?? 0),
-              )
-            : state;
-        }
-        const plan = productionPlan(nation, store.resourceGame, state);
-        return adjustLineFactories(
-          state,
-          nation,
-          id,
-          data.op === 'plus' ? 1 : -1,
-          state.lines.find((l) => l.id === id)?.equipmentType === 'CONVOY'
-            ? plan.yards.length - plan.usedYards
-            : plan.factories.length - plan.used,
-        );
-      });
-      if (!updated && data.op === 'upgrade') app.toast('화폐 부족');
-      else if (!updated)
-        app.toast(
-          `공장 추가 배정에 화폐 ${feeCost(store.state, nation, 'assignment').toFixed(1)}이 필요합니다.`,
-        );
-    }
+    if (data.line) handleProductionLine(app, data);
     if (data.resourcePick) {
       ctx.ui.resourceType = data.resourcePick as typeof ctx.ui.resourceType;
       refreshResourcesDossier(ctx);

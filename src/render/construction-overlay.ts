@@ -11,7 +11,7 @@ import type { CameraFrame } from './types';
 import type { WorldMap } from './world-map';
 import { provinceState } from '../engine/construction/state';
 import { hardCap } from '../engine/construction/rules';
-import { mapDetail } from './map-detail';
+import { mapDetail, showSupplyHubs } from './map-detail';
 import { getScienceModifiers } from '../engine/science-tech';
 import { BUILDING_VISUALS } from '../ui/building-visuals';
 import { MAP_WIDTH } from '../utils/mapWrap';
@@ -141,7 +141,9 @@ export class ConstructionOverlay {
     drawPlanning(ctx, camera, this.context);
     drawSupplyMap(ctx, camera, this.context, supplyLabels);
     drawRadarCoverage(ctx, camera, this.context);
-    const detail = mapDetail(camera.k / camera.baseScale);
+    const zoom = camera.k / camera.baseScale;
+    const detail = mapDetail(zoom);
+    const showHubs = showSupplyHubs(zoom);
     if (detail < 2) {
       this.hits = [];
       this.canvas.dataset.hubs = '[]';
@@ -204,7 +206,7 @@ export class ConstructionOverlay {
         if (x < -radius || y < -radius || x > camera.width + radius || y > camera.height + radius)
           continue;
         const origin = { id: province.id, x, y, radius: ui.constructionMap ? radius : 0 };
-        if (!ui.supplyMap && (hubCount || (ui.constructionMap && hubPending)))
+        if (showHubs && !ui.supplyMap && (hubCount || (ui.constructionMap && hubPending)))
           hubs.push({ origin, pending: hubCount === 0 });
         if (
           !ui.constructionMap ||

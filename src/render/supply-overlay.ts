@@ -5,7 +5,7 @@ import { edgeKey, isSupplyHub, network, portLevel, supplyAccess, territory } fro
 import { supplyField } from '../engine/supply';
 import { seasonalSupply, supplyMonth } from '../engine/supply-terrain';
 import { drawSeaSupplyLines } from './sea-supply-lines';
-import { mapDetail } from './map-detail';
+import { mapDetail, showSupplyHubs } from './map-detail';
 import { getShortestDeltaX, MAP_WIDTH } from '../utils/mapWrap';
 const paths = new WeakMap<object, Path2D>();
 const patterns = new WeakMap<CanvasRenderingContext2D, CanvasPattern>();
@@ -109,7 +109,7 @@ export function drawSupplyMap(
     const friendly = supplyAccess(s.state, s.context, n, p.id);
     const hostile = atWar.has(territory(s.state, s.context, p.id) ?? '');
     const d = net.deliveries[p.id];
-    if (zoom >= 2 || (friendly && d)) {
+    if (showSupplyHubs(zoom)) {
       top.font = 'bold 13px sans-serif';
       top.lineWidth = 3;
       top.strokeStyle = '#142438';
@@ -119,9 +119,6 @@ export function drawSupplyMap(
       const label = friendly ? `${symbol} ${Math.round(stock)}%` : symbol;
       top.strokeText(label, point[0] + 5, point[1] - 7);
       top.fillText(label, point[0] + 5, point[1] - 7);
-    } else {
-      top.fillStyle = friendly ? '#dbf2ff' : hostile ? '#ff8077' : '#ffd49a';
-      top.fillRect(point[0] - 2, point[1] - 2, 4, 4);
     }
     if (friendly && d && d.route.length > 1) {
       let i = 0,

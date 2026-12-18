@@ -219,7 +219,7 @@ export function adjustLineFactories(
             ...l,
             assignedFactories: Math.max(
               0,
-              l.assignedFactories + (delta < 0 ? -1 : Math.min(1, available)),
+              l.assignedFactories + (delta < 0 ? delta : Math.min(delta, available)),
             ),
           }
         : l,

@@ -56,6 +56,42 @@
 .equipment-cards strong {
   font-size: 26px;
 }
+.trade-row > .production-factory-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  max-width: 250px;
+  padding: 4px;
+  margin: 6px 0;
+  background: #171b19;
+  border: 1px solid #59645d;
+}
+.production-factory-grid button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 27px;
+  padding: 0;
+  color: #aeb9b1;
+  background: #292e2b;
+  border: 1px solid #4a534d;
+}
+.production-factory-grid button[aria-pressed='true'] {
+  color: #d5efd9;
+  background: #346346;
+  border-color: #75a785;
+}
+.production-factory-grid button:not(:disabled):hover {
+  background: #497b58;
+  color: #fff;
+}
+.production-factory-grid button:disabled {
+  opacity: 0.55;
+}
+.production-factory-grid svg {
+  width: 16px;
+  height: 16px;
+}
 .warehouse-cards {
   grid-template-columns: 1fr;
 }

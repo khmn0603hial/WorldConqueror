@@ -77,6 +77,10 @@
 .corps-counter small {
   display: block;
 }
+.corps-counter.city-counter {
+  transform: translate(calc(-100% - 12px), -50%) scale(var(--counter-scale, 1));
+  transform-origin: right center;
+}
 .battle-columns {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -1,0 +1,131 @@
+:root {
+  --gold: #a8cbb0;
+  --green: #a8cbb0;
+  --muted: #a6b1aa;
+  --panel: #232925;
+  --border: #66766a60;
+  --paper: #d6dcd7;
+  --paper-field: #e4e9e5;
+  --paper-ink: #222b25;
+  --paper-muted: #48584d;
+  --paper-edge: #7a8c7f;
+}
+
+.workspace .left-panel {
+  background: linear-gradient(135deg, var(--paper-field), var(--paper));
+  color: var(--paper-ink);
+  border-color: #4a5850;
+  box-shadow:
+    0 6px 25px #0006,
+    inset 6px 0 0 #819187;
+}
+.left-panel :is(.panel-heading, .player-name h1, .player-name .muted, .section-label, .binder-heading),
+.left-panel :is(.resources-dossier, .construction-dossier) {
+  color: var(--paper-ink);
+}
+.left-panel :is(button, select, input):not(.corps-counter, .country-flag) {
+  border-color: var(--paper-edge);
+}
+.left-panel :is(button, select, input):not(.corps-counter, .country-flag):not(:disabled):hover {
+  outline-color: #52835d;
+}
+.left-panel :is(.trade-row, .equipment-cards > article) {
+  border-color: var(--paper-edge);
+}
+.left-feature-rail button,
+.left-feature-rail > summary {
+  background: #2a332d;
+  color: #dce8df;
+  border-color: #728579;
+}
+.left-panel :is(.construction-stats, .queue-strip, .briefing) {
+  background: #c4cec6;
+  border-color: var(--paper-edge);
+}
+.left-panel
+  :is(
+    .queue-location,
+    .queue-name,
+    .queue-body > small,
+    .construction-stats dd,
+    .briefing p,
+    .briefing strong,
+    .catalog-label,
+    .construction-totals,
+    .province-grid button,
+    .round-blueprint b,
+    .round-blueprint > span:last-child
+  ) {
+  color: var(--paper-muted);
+}
+.left-panel :is(.primary, .province-grid button.active) {
+  background: #376347;
+  color: #f0f7f2;
+}
+.left-panel .round-building-icon {
+  background: linear-gradient(145deg, #e5ebe6, #aab9ae);
+  border-color: var(--paper-edge);
+}
+#construction-catalog-popout,
+.workspace #territory-finder,
+body :is(dialog.focus-detail, dialog.action-confirmation, dialog.battle-detail) {
+  color: var(--paper-ink);
+  background: var(--paper);
+  border-color: var(--paper-edge);
+}
+.workspace #territory-finder :is(summary, input, #finder-results button) {
+  background: var(--paper-field);
+  color: var(--paper-ink);
+  border-color: var(--paper-edge);
+}
+body :is(dialog.focus-detail, dialog.action-confirmation, dialog.battle-detail) :is(h2, h3, p) {
+  color: var(--paper-ink);
+}
+.political-newspaper {
+  color: var(--paper-ink);
+  background: repeating-linear-gradient(0deg, #d8ded9 0 2px, #e4e9e5 2px 4px);
+  border-color: var(--paper-edge);
+}
+.left-panel :is(.trade-quantity button, .equipment-cards button, select, input) {
+  background: var(--paper-field);
+  color: var(--paper-ink);
+}
+.left-feature-rail button[aria-pressed='true'] {
+  background: #385943;
+  color: #eef7f0;
+  border-color: #92bd9c;
+}
+
+#production-lines .trade-row {
+  background: #292f2b;
+  color: #e7eee9;
+  border: 1px solid #66786b;
+  padding: 9px;
+  margin: 8px 0;
+}
+#production-lines .trade-row :is(button:not([data-factory-target]), select) {
+  background: #3d4b42;
+  color: #eff6f1;
+  border-color: #7b9080;
+}
+#production-lines .trade-row .line-maintenance {
+  color: #c0cec4;
+}
+#production-lines .negative {
+  color: #ffaaa0;
+}
+#production-lines .positive {
+  color: #a6d6af;
+}
+
+#tooltip {
+  background: #17221b;
+  color: #e4efe7;
+  border-color: #748779;
+}
+#tooltip :is(b, span, small) {
+  color: #d1e2d5;
+}
+.map-tooltip.construction-tooltip .pie-small-legend span {
+  color: #d1e2d5;
+}
