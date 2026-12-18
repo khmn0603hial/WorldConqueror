@@ -7,6 +7,7 @@ import type { UiContext } from '../ui/context';
 import { layoutCountryLabels, paintCountryLabels, type CountryLabel } from './country-labels.ts';
 import { MAP_WIDTH } from '../utils/mapWrap.ts';
 import { factionName } from '../engine/factions';
+import { paintCityNames } from './live-city-labels';
 
 export class LiveCountryLabels {
   private canvas = document.createElement('canvas');
@@ -22,7 +23,7 @@ export class LiveCountryLabels {
   }
   draw(f: CameraFrame) {
     const zoom = f.k / f.baseScale;
-    this.canvas.hidden = !this.ctx.ui.labels || zoom >= 16;
+    this.canvas.hidden = !this.ctx.ui.labels || (zoom >= 16 && !this.ctx.ui.cities);
     if (this.canvas.hidden) return;
     const army = this.ctx.construction.state.army;
     const control = { ...army?.annexed, ...army?.control };
@@ -33,7 +34,8 @@ export class LiveCountryLabels {
       factions,
       germanRegime(this.ctx.construction.state),
     ]);
-    const key = JSON.stringify([ownerKey, f]);
+    const player = this.ctx.construction.nationId;
+    const key = JSON.stringify([ownerKey, f, army?.capitals, this.ctx.ui.cities, player]);
     if (key === this.previous) return;
     this.previous = key;
     if (ownerKey !== this.ownerKey) {
@@ -85,6 +87,8 @@ export class LiveCountryLabels {
         period = f.k * MAP_WIDTH;
       return [x + Math.round((f.width / 2 - x) / period) * period, (90 - point[1]) * f.k + f.ty];
     };
-    paintCountryLabels(ctx, this.layout, project, f.width, f.height, f.k, zoom);
+    if (zoom < 16) paintCountryLabels(ctx, this.layout, project, f.width, f.height, f.k, zoom);
+    if (this.ctx.ui.cities)
+      paintCityNames(ctx, this.ctx.world, f, project, control, army?.capitals, player);
   }
 }

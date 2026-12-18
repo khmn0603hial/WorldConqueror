@@ -116,7 +116,6 @@ export function refreshNationalStatus(ctx: UiContext) {
       '실업률',
       '건설·철거에 따라 변동',
     ],
-    ['states', icon('layers'), country.ownedStateIds.length, '주', '보유 주'],
   ];
   const root = document.querySelector<HTMLElement>('#national-status')!;
   const key = JSON.stringify([nationId, metrics]);

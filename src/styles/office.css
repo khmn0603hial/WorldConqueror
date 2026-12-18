@@ -66,7 +66,7 @@
   background: #171b19;
   border: 1px solid #59645d;
 }
-.production-factory-grid button {
+#office-dossier .production-factory-grid button {
   display: grid;
   place-items: center;
   min-width: 0;
@@ -76,21 +76,21 @@
   background: #292e2b;
   border: 1px solid #4a534d;
 }
-.production-factory-grid button[data-factory-status='active'] {
+#office-dossier .production-factory-grid button[data-factory-status='active'] {
   color: #e2f3ff;
   background: #265c92;
   border-color: #85b7e8;
 }
-.production-factory-grid button[data-factory-status='unavailable'] {
+#office-dossier .production-factory-grid button[data-factory-status='unavailable'] {
   color: #a0a5a8;
   background: #424649;
 }
-.production-factory-grid button[data-factory-status='waiting'] {
+#office-dossier .production-factory-grid button[data-factory-status='waiting'] {
   color: #edf0f1;
   background: #676d72;
   border: 1px dashed #c3c7ca;
 }
-.production-factory-grid button:hover {
+#office-dossier .production-factory-grid button:hover {
   outline: 1px solid #c0dfff;
   outline-offset: -2px;
   color: #fff;
